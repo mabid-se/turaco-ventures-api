@@ -1,0 +1,60 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "node", "vitest"],
+  "env": {
+    "node": true
+  },
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "typescript/no-floating-promises": "error",
+    "no-nested-ternary": "error",
+    "no-console": "error",
+    "complexity": ["error", { "max": 10 }],
+    "max-lines-per-function": [
+      "error",
+      { "max": 50, "skipBlankLines": true, "skipComments": true }
+    ],
+    "max-lines": ["error", { "max": 250, "skipBlankLines": true, "skipComments": true }],
+    "vitest/no-disabled-tests": "error",
+    "vitest/no-focused-tests": "error",
+    "max-params": ["error", { "max": 4 }]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.controller.ts"],
+      "rules": {
+        "max-lines": ["error", { "max": 150, "skipBlankLines": true, "skipComments": true }]
+      }
+    },
+    {
+      "files": ["**/*.service.ts"],
+      "rules": {
+        "max-lines": ["error", { "max": 300, "skipBlankLines": true, "skipComments": true }]
+      }
+    },
+    {
+      "files": ["**/*.spec.ts", "**/*.e2e-spec.ts", "test/**"],
+      "rules": {
+        "max-lines-per-function": "off",
+        "max-lines": "off",
+        "no-console": "off"
+      }
+    },
+    {
+      "files": ["**/*.logic.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@nestjs/*", "@prisma/*", "**/prisma/*"],
+                "message": "Logic files must stay pure."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
