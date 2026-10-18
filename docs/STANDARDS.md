@@ -16,13 +16,13 @@ This file is the full set of engineering standards. `AGENTS.md` holds the short 
 |---|---|---|
 | `start:dev` | `nest start --watch` | developer |
 | `build` / `start:prod` | `nest build` / `node dist/main` | CI, hosting |
-| `lint` | `eslint . --max-warnings=0` | hook, CI |
+| `lint` | `oxlint -c oxlint.json src/ test/ --deny-warnings` | hook, CI |
 | `format` / `format:check` | `prettier --write .` / `prettier --check .` | hook, CI |
 | `typecheck` | `tsc --noEmit` | hook, CI |
-| `test:unit` | `jest --selectProjects unit` (pure logic, no database) | hook (related), pre-push, CI |
-| `test:e2e` | `jest --selectProjects e2e` (HTTP tests, test database) | CI, slice end |
+| `test:unit` | `vitest run` (files named `*.spec.ts`; pure logic, no database) | hook (related), pre-push, CI |
+| `test:e2e` | `vitest run --config ./vitest.config.e2e.ts` (files named `*.e2e-spec.ts`; HTTP tests, test database) | CI, slice end |
 | `test` | runs both | CI, slice end |
-| `test:coverage` | `jest --coverage` | CI |
+| `test:coverage` | `vitest run --coverage` | CI |
 | `openapi:export` | writes `openapi.json` | after endpoint changes, CI check |
 | `db:migrate:test` | `prisma migrate deploy` against the test database | test setup |
 | `prepare` | `husky` | installs git hooks on `npm install` |
@@ -33,9 +33,9 @@ This file is the full set of engineering standards. `AGENTS.md` holds the short 
 
 | Level | Tool | What it covers | Database | Mocks allowed |
 |---|---|---|---|---|
-| Unit | Jest | `*.logic.ts` (pricing, rate selection, summaries, formatting) | none | none |
-| HTTP (e2e) | Jest + Supertest | Endpoints through the real Nest app: validation, guards, roles, services, Prisma | real test database | external services (storage, email, Turnstile) and time |
-| Permissions | Jest + Supertest | One allowed and one forbidden case per role per endpoint | real test database | same |
+| Unit | Vitest | `*.logic.ts` (pricing, rate selection, summaries, formatting) | none | none |
+| HTTP (e2e) | Vitest + Supertest | Endpoints through the real Nest app: validation, guards, roles, services, Prisma | real test database | external services (storage, email, Turnstile) and time |
+| Permissions | Vitest + Supertest | One allowed and one forbidden case per role per endpoint | real test database | same |
 | Migrations | CI | A fresh database migrates from zero with `prisma migrate deploy` and the HTTP tests then pass | fresh database | n/a |
 
 Rules:
@@ -60,7 +60,7 @@ Same base as the frontend, adapted to the backend.
 
 | Hook | What runs | Why |
 |---|---|---|
-| `pre-commit` | `lint-staged` (Prettier, ESLint, related unit tests, Prisma format and validate when the schema is staged), then `npm run typecheck` | Fast feedback; typecheck needs the whole project |
+| `pre-commit` | `lint-staged` (Prettier, oxlint, related unit tests, Prisma format and validate when the schema is staged), then `npm run typecheck` | Fast feedback; typecheck needs the whole project |
 | `commit-msg` | `commitlint` with the conventional config | Readable history (`feat(leads): add create endpoint`) |
 | `pre-push` | `npm run test:unit` | Catches logic bugs before CI. HTTP tests need the test database, so CI runs them |
 
@@ -81,8 +81,8 @@ npm run test:unit
 {
   "*.ts": [
     "prettier --write",
-    "eslint --fix --max-warnings=0",
-    "jest --selectProjects unit --findRelatedTests --passWithNoTests"
+    "oxlint -c oxlint.json --deny-warnings",
+    "vitest related --run --passWithNoTests"
   ],
   "prisma/schema.prisma": ["npx prisma format", "npx prisma validate"],
   "*.{js,json,md,yml,yaml}": ["prettier --write"]
@@ -115,25 +115,129 @@ Rules:
 
 This mirrors the frontend's UI and logic split: the rules that matter (money, statuses) sit in pure functions that are fast to test and easy for an agent to get right.
 
-Size limits (ESLint, adjustable): controller 150 lines, service 300, any other file 250, function 50 lines, cyclomatic complexity 10, at most 4 parameters (use an object), no nested ternaries.
+Size limits (oxlint, adjustable): controller 150 lines, service 300, any other file 250, function 50 lines, cyclomatic complexity 10, at most 4 parameters (use an object), no nested ternaries.
 
-```js
-// eslint.config.mjs (excerpt)
+```json
+// oxlint.json (verified: each rule fires on a deliberately bad file)
 {
-  files: ['src/**/*.ts'],
-  rules: {
-    'max-lines': ['error', { max: 250, skipBlankLines: true, skipComments: true }],
-    'max-lines-per-function': ['error', { max: 50, skipBlankLines: true, skipComments: true }],
-    complexity: ['error', 10],
-    'max-params': ['error', 4],
-    'no-nested-ternary': 'error',
-    'no-console': 'error',
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "node",
+    "vitest"
+  ],
+  "env": {
+    "node": true
   },
-},
-{ files: ['src/**/*.controller.ts'], rules: { 'max-lines': ['error', { max: 150, skipBlankLines: true, skipComments: true }] } },
-{ files: ['src/**/*.service.ts'], rules: { 'max-lines': ['error', { max: 300, skipBlankLines: true, skipComments: true }] } },
-{ files: ['src/**/*.logic.ts'], rules: { 'no-restricted-imports': ['error', { patterns: ['@nestjs/*', '@prisma/*', '**/prisma/*'] }] } },
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "typescript/no-floating-promises": "error",
+    "no-nested-ternary": "error",
+    "no-console": "error",
+    "complexity": [
+      "error",
+      {
+        "max": 10
+      }
+    ],
+    "max-lines-per-function": [
+      "error",
+      {
+        "max": 50,
+        "skipBlankLines": true,
+        "skipComments": true
+      }
+    ],
+    "max-lines": [
+      "error",
+      {
+        "max": 250,
+        "skipBlankLines": true,
+        "skipComments": true
+      }
+    ],
+    "vitest/no-disabled-tests": "error",
+    "vitest/no-focused-tests": "error",
+    "max-params": [
+      "error",
+      {
+        "max": 4
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/*.controller.ts"
+      ],
+      "rules": {
+        "max-lines": [
+          "error",
+          {
+            "max": 150,
+            "skipBlankLines": true,
+            "skipComments": true
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/*.service.ts"
+      ],
+      "rules": {
+        "max-lines": [
+          "error",
+          {
+            "max": 300,
+            "skipBlankLines": true,
+            "skipComments": true
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/*.spec.ts",
+        "**/*.e2e-spec.ts",
+        "test/**"
+      ],
+      "rules": {
+        "max-lines-per-function": "off",
+        "max-lines": "off",
+        "no-console": "off"
+      }
+    },
+    {
+      "files": [
+        "**/*.logic.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@nestjs/*",
+                  "@prisma/*",
+                  "**/prisma/*"
+                ],
+                "message": "Logic files must stay pure."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
 ```
+
+Note: `typescript/no-floating-promises` needs type-aware linting in oxlint; if it does nothing in your setup, `tsc --noEmit` and code review cover it. The `$schema` path only works after `npm install`.
 
 ### 16.6 Database and naming conventions **(suggested)**
 

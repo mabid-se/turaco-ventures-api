@@ -64,7 +64,7 @@ Why this matters for you: the frontend must never be trusted. For example, the b
 | 15 | Small scale: under 5 staff, under 50 bookings a month in year one. | Decided |
 | 16 | npm is the only package manager. | Decided |
 | 17 | Strict test-driven development; every task starts from an approved spec file written from the owner's template (required sections: Goal, Non-goals, Acceptance criteria, Affected modules, API contract, Data and transaction behavior, Authorization behavior, Error behavior, Observability behavior, Test evidence; extra sections are allowed). | Decided |
-| 18 | Git hooks: Husky + lint-staged + Prettier, plus ESLint, whole-project typecheck, related unit tests, Prisma validate and commitlint. | Decided (additions suggested) |
+| 18 | Git hooks: Husky + lint-staged + Prettier, plus oxlint, whole-project typecheck, related unit tests, Prisma validate and commitlint. | Decided (additions suggested) |
 | 19 | Generated human-readable text (PDFs, receipts, WhatsApp text, emails) shows dates as `May 12th, 2026` in Pakistan time; API JSON stays UTC ISO. Urdu text date format to be confirmed. | Assumption |
 | 20 | Backend standards in section 16 marked "suggested" (real test database, thin controllers, pure logic files, size limits) are my proposals for the owner to accept or change. | Proposed |
 
@@ -81,16 +81,23 @@ Why this matters for you: the frontend must never be trusted. For example, the b
 | Validation | class-validator + class-transformer (or Zod) | Reject bad input at the door |
 | API docs | @nestjs/swagger | Auto-generates the OpenAPI spec the frontend uses |
 | Auth | Better Auth (NestJS integration) | Sessions, social login |
-| Testing | Jest + Supertest (Nest's default) against a real test database | Strict TDD (section 16.2) |
+| Testing | Vitest + Supertest (Nest 12's default) against a real test database | Strict TDD (section 16.2). Verified: Nest 12 scaffolds Vitest, and dependency injection works under it |
 | PDF | PDFKit or Puppeteer/React-PDF based renderer | Quote PDF and payment receipt PDF |
 | File upload | Presigned URLs to object storage | Browser uploads directly; API stays light |
 | Email | Resend (free tier) or SMTP | Verification, reset password; later notifications |
 | Rate limiting | @nestjs/throttler | Protects public forms |
 | Spam protection | Cloudflare Turnstile verification | On public forms |
 | Logging | Pino or Nest logger | Find problems fast |
-| Lint and format | ESLint (zero warnings) + Prettier | Rules in section 16.5 |
+| Lint and format | oxlint (Nest 12's default linter, zero warnings) + Prettier | Rules in section 16.5. oxlint reads `oxlint.json`; the size, complexity and ternary rules were verified to trigger |
 | Git hooks | Husky + lint-staged (+ commitlint) | Section 16.3 |
 | Hosting | To be verified (see section 14) | Free-tier terms matter |
+
+**Notes from a verified Nest 12 scaffold (October 2026)**
+
+- `nest new` now produces an **ESM** project (`"type": "module"`): relative imports in source files end in `.js` (`import { AppModule } from './app.module.js'`), even though the files are `.ts`. This surprises people; `AGENTS.md` states it so agents do not break it.
+- The scaffold's sample e2e test imports `supertest/types`, which fails `tsc --noEmit`. Fix it once (see `docs/SETUP-M0.md`).
+- Prisma 7 needs a **driver adapter** (`@prisma/adapter-pg`) and a `prisma.config.ts`; the client is generated into `src/generated/prisma` (git-ignored). Details in `docs/SETUP-M0.md`.
+- npm 10.9.x can crash on this dependency tree (`Cannot read properties of null (reading 'edgesOut')`). Update npm, then install again. npm 12 also blocks dependency install scripts until you approve them (`npm install-scripts approve <package>`).
 
 ---
 
@@ -343,6 +350,31 @@ This is an assumption. Keep the rules in ONE file (`permissions.ts`) so changing
 
 ## 9. Milestones in detail
 
+### Which repo first (build order across `turaco-api` and `turaco-web`)
+
+**Rule: the API leads, the web follows, one slice at a time.** For every feature, the API slice is specified, built with tests and exported to `openapi.json` first. Only then does the web slice start, using the generated client. Work in vertical slices (for example "destinations API", then "destinations admin page", then the next resource), not "all the API of the milestone, then all the web of the milestone". A contract mistake then shows up after one small slice, not after eight.
+
+| Milestone | First | Then | Notes |
+|---|---|---|---|
+| M0 | Both, mostly in parallel | Web API-client slice waits | Web format helpers, design system and mockups need no API. The web `M0-03` (API client) waits for API `M0-05` (OpenAPI export) and `M0-06` (health endpoint) |
+| M1 | API: public endpoints and lead form | Web: public pages and quote form | Web mockups for M1 are done in M0, so web UI work can start with static data only if the owner wants a preview; real wiring waits for the API |
+| M2 | API: Better Auth, roles, staff, leads inbox endpoints | Web: login, guards, admin shell, leads inbox | Auth is the riskiest cross-repo piece; test it end to end before anything else |
+| M3 | API: one resource at a time | Web: that resource's admin page | Loop per resource: destinations, trips, hotels, vehicles, vendors and rates |
+| M4 | API: pricing logic, quotations, PDF, share link, WhatsApp text | Web: quotation builder, share page | The pricing worked example is the first API test; the web only displays what the preview endpoint returns |
+| M5 | API: `/me` endpoints and booking requests | Web: customer account | Ownership tests on the API come first |
+| M6 | API: trip runs, expenses, payments, receipts, reports | Web: mobile-first expense entry, ledger, reports | |
+| M7 | Both, in parallel | | Performance, accessibility, error tracking, QA; security checks on the API |
+
+**Exceptions where the web may go first:** HTML mockups and the design system (they are reference files, not code), pure UI components that need no data (shared components, layouts), and static content pages.
+
+**Hand-over between the repos (3 commands):**
+1. API repo: `npm run openapi:export`, commit `openapi.json`.
+2. Web repo: `npm run api:sync` (copies `../turaco-api/openapi.json` to `openapi/openapi.json`) and `npm run api:generate` (writes `src/lib/api/generated`).
+3. Web repo: commit both files with the feature.
+
+The web repo keeps its own committed copy of `openapi.json`, so it builds without the API repo and agents never need access to the other repo. Specs record the link: the web spec lists the API spec under "Related spec" and "API contract".
+
+
 Backend milestones match the frontend milestones, so both sides finish a slice together.
 
 | Milestone | Name | Outcome |
@@ -364,7 +396,7 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 
 **Features covered**
 - NestJS project (TypeScript strict) set up with **npm** (`package-lock.json`, `.nvmrc`, `engines`), config module and environment validation (app refuses to start if `DATABASE_URL` is missing)
-- Quality tooling: ESLint with the limits from section 16.5, Prettier, Jest + Supertest with a protected test database, Husky, lint-staged, commitlint (section 16.3)
+- Quality tooling: oxlint with the limits from section 16.5, Prettier, Vitest + Supertest with a protected test database, Husky, lint-staged, commitlint (section 16.3)
 - `docs/STANDARDS.md`, `docs/specs/_TEMPLATE.spec.md`, `AGENTS.md` and the first four skills (section 15)
 - Postgres database (Neon) + Prisma set up, first migration, `seed.ts`
 - Global validation, exception filter (the single error shape), logging
@@ -801,13 +833,13 @@ Important: do **not** put `.agents/` in `.gitignore`; Antigravity needs to see i
 
 **Phase A - one-time setup (do this before the first feature)**
 
-1. **Create the repo and scaffold with official tools, using npm** (`npx @nestjs/cli new turaco-api --package-manager npm`). Initialize git, commit the empty scaffold and `package-lock.json`.
-2. **Split this requirements document into one file per milestone** in `docs/milestones/` and attach only the current milestone to prompts. (Ask me and I will split the documents for you.)
+1. **Create the repo and scaffold with official tools, using npm.** Follow `docs/SETUP-M0.md` (verified commands: `nest new`, packages, Prisma, Neon, configs, hooks, first commit). The owner does this by hand to save agent credits.
+2. **Use the per-milestone files** in `docs/milestones/` (already split in the docs package) and attach only the current milestone to prompts.
 3. **Create `docs/STANDARDS.md`** (copy of section 16) and `docs/specs/_TEMPLATE.spec.md` (from `spec-template.md`).
-4. **Write `AGENTS.md`** from the template in section 15.5.
+4. **Use the provided `AGENTS.md`** (based on the template in section 15.5) and the ready-made skills in `.agents/skills/`. Starting prompts are in `docs/prompts/README.md`.
 5. **Add the core skills** from section 15.6: `write-spec`, `tdd-cycle`, `new-nest-feature-module`, `prisma-migration` first.
 6. **Set up the test database** (a separate Neon branch or a local Postgres database named with a `_test` suffix) and the test scripts (section 16.2). Prove the safety guard works: tests must refuse to run against a database whose name does not end in `_test`.
-7. **Install the quality tooling** (section 16.3): ESLint rules, Prettier, Husky, lint-staged, commitlint. Prove it works with a deliberately bad commit (a type error, a lint error, a failing test) and confirm it is blocked.
+7. **Install the quality tooling** (section 16.3): oxlint rules, Prettier, Husky, lint-staged, commitlint. Prove it works with a deliberately bad commit (a type error, a lint error, a failing test) and confirm it is blocked.
 8. **Create `docs/PROGRESS.md`** with three headings: Done, Next, Decisions and known issues. Keep it under one page.
 9. **Check the OpenAPI export.** Make sure `npm run openapi:export` works and commit the first `openapi.json`, so the frontend repo can generate its client from it. (Mockups live in the frontend repo, not here.)
 10. **Set your budget limit and default model** in the tool settings.
@@ -924,7 +956,7 @@ Lint, typecheck and tests must pass before you say a task is done.
 
 ## Stack
 NestJS, TypeScript strict, PostgreSQL (Neon), Prisma, Better Auth,
-class-validator DTOs, @nestjs/swagger, @nestjs/throttler, Jest + Supertest.
+class-validator DTOs, @nestjs/swagger, @nestjs/throttler, Vitest + Supertest.
 
 ## Code rules
 - One feature = one module folder: module, controller, service, dto/,
@@ -955,7 +987,7 @@ class-validator DTOs, @nestjs/swagger, @nestjs/throttler, Jest + Supertest.
   generates cleanly. Run npm run openapi:export after endpoint changes.
 - Public endpoints: throttled, validated, never return unpublished data.
 - Schema changes only through Prisma migrations. Never edit an applied migration.
-- Size limits (ESLint): controllers 150 lines, services 300, other files 250,
+- Size limits (oxlint): controllers 150 lines, services 300, other files 250,
   functions 50 lines, complexity 10, no nested ternaries.
 
 ## Tests
@@ -1134,8 +1166,8 @@ Any new resource with its own table and endpoints. Requires an approved spec.
 
 **Automatic checks (cheaper than prompts)**
 
-- TypeScript strict mode, ESLint (zero warnings) with the size and complexity limits in section 16.5, and Prettier.
-- Husky + lint-staged on commit (Prettier, ESLint, related unit tests, Prisma format and validate), whole-project typecheck on commit, commitlint on the commit message, unit tests on push (section 16.3).
+- TypeScript strict mode, oxlint (zero warnings) with the size and complexity limits in section 16.5, and Prettier.
+- Husky + lint-staged on commit (Prettier, oxlint, related unit tests, Prisma format and validate), whole-project typecheck on commit, commitlint on the commit message, unit tests on push (section 16.3).
 - GitHub Actions: `npm ci`, lint, format check, typecheck, unit and HTTP tests against the test database, migration from an empty database, `npm audit`, and the `openapi.json` drift check on every push.
 
 ### 15.8 Definition of done for every agent-built slice
@@ -1169,13 +1201,13 @@ Copy this section to `docs/STANDARDS.md` in the repo. `AGENTS.md` holds the shor
 |---|---|---|
 | `start:dev` | `nest start --watch` | developer |
 | `build` / `start:prod` | `nest build` / `node dist/main` | CI, hosting |
-| `lint` | `eslint . --max-warnings=0` | hook, CI |
+| `lint` | `oxlint -c oxlint.json src/ test/ --deny-warnings` | hook, CI |
 | `format` / `format:check` | `prettier --write .` / `prettier --check .` | hook, CI |
 | `typecheck` | `tsc --noEmit` | hook, CI |
-| `test:unit` | `jest --selectProjects unit` (pure logic, no database) | hook (related), pre-push, CI |
-| `test:e2e` | `jest --selectProjects e2e` (HTTP tests, test database) | CI, slice end |
+| `test:unit` | `vitest run` (files named `*.spec.ts`; pure logic, no database) | hook (related), pre-push, CI |
+| `test:e2e` | `vitest run --config ./vitest.config.e2e.ts` (files named `*.e2e-spec.ts`; HTTP tests, test database) | CI, slice end |
 | `test` | runs both | CI, slice end |
-| `test:coverage` | `jest --coverage` | CI |
+| `test:coverage` | `vitest run --coverage` | CI |
 | `openapi:export` | writes `openapi.json` | after endpoint changes, CI check |
 | `db:migrate:test` | `prisma migrate deploy` against the test database | test setup |
 | `prepare` | `husky` | installs git hooks on `npm install` |
@@ -1186,9 +1218,9 @@ Copy this section to `docs/STANDARDS.md` in the repo. `AGENTS.md` holds the shor
 
 | Level | Tool | What it covers | Database | Mocks allowed |
 |---|---|---|---|---|
-| Unit | Jest | `*.logic.ts` (pricing, rate selection, summaries, formatting) | none | none |
-| HTTP (e2e) | Jest + Supertest | Endpoints through the real Nest app: validation, guards, roles, services, Prisma | real test database | external services (storage, email, Turnstile) and time |
-| Permissions | Jest + Supertest | One allowed and one forbidden case per role per endpoint | real test database | same |
+| Unit | Vitest | `*.logic.ts` (pricing, rate selection, summaries, formatting) | none | none |
+| HTTP (e2e) | Vitest + Supertest | Endpoints through the real Nest app: validation, guards, roles, services, Prisma | real test database | external services (storage, email, Turnstile) and time |
+| Permissions | Vitest + Supertest | One allowed and one forbidden case per role per endpoint | real test database | same |
 | Migrations | CI | A fresh database migrates from zero with `prisma migrate deploy` and the HTTP tests then pass | fresh database | n/a |
 
 Rules:
@@ -1213,7 +1245,7 @@ Same base as the frontend, adapted to the backend.
 
 | Hook | What runs | Why |
 |---|---|---|
-| `pre-commit` | `lint-staged` (Prettier, ESLint, related unit tests, Prisma format and validate when the schema is staged), then `npm run typecheck` | Fast feedback; typecheck needs the whole project |
+| `pre-commit` | `lint-staged` (Prettier, oxlint, related unit tests, Prisma format and validate when the schema is staged), then `npm run typecheck` | Fast feedback; typecheck needs the whole project |
 | `commit-msg` | `commitlint` with the conventional config | Readable history (`feat(leads): add create endpoint`) |
 | `pre-push` | `npm run test:unit` | Catches logic bugs before CI. HTTP tests need the test database, so CI runs them |
 
@@ -1234,8 +1266,8 @@ npm run test:unit
 {
   "*.ts": [
     "prettier --write",
-    "eslint --fix --max-warnings=0",
-    "jest --selectProjects unit --findRelatedTests --passWithNoTests"
+    "oxlint -c oxlint.json --deny-warnings",
+    "vitest related --run --passWithNoTests"
   ],
   "prisma/schema.prisma": ["npx prisma format", "npx prisma validate"],
   "*.{js,json,md,yml,yaml}": ["prettier --write"]
@@ -1268,25 +1300,129 @@ Rules:
 
 This mirrors the frontend's UI and logic split: the rules that matter (money, statuses) sit in pure functions that are fast to test and easy for an agent to get right.
 
-Size limits (ESLint, adjustable): controller 150 lines, service 300, any other file 250, function 50 lines, cyclomatic complexity 10, at most 4 parameters (use an object), no nested ternaries.
+Size limits (oxlint, adjustable): controller 150 lines, service 300, any other file 250, function 50 lines, cyclomatic complexity 10, at most 4 parameters (use an object), no nested ternaries.
 
-```js
-// eslint.config.mjs (excerpt)
+```json
+// oxlint.json (verified: each rule fires on a deliberately bad file)
 {
-  files: ['src/**/*.ts'],
-  rules: {
-    'max-lines': ['error', { max: 250, skipBlankLines: true, skipComments: true }],
-    'max-lines-per-function': ['error', { max: 50, skipBlankLines: true, skipComments: true }],
-    complexity: ['error', 10],
-    'max-params': ['error', 4],
-    'no-nested-ternary': 'error',
-    'no-console': 'error',
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "node",
+    "vitest"
+  ],
+  "env": {
+    "node": true
   },
-},
-{ files: ['src/**/*.controller.ts'], rules: { 'max-lines': ['error', { max: 150, skipBlankLines: true, skipComments: true }] } },
-{ files: ['src/**/*.service.ts'], rules: { 'max-lines': ['error', { max: 300, skipBlankLines: true, skipComments: true }] } },
-{ files: ['src/**/*.logic.ts'], rules: { 'no-restricted-imports': ['error', { patterns: ['@nestjs/*', '@prisma/*', '**/prisma/*'] }] } },
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "typescript/no-floating-promises": "error",
+    "no-nested-ternary": "error",
+    "no-console": "error",
+    "complexity": [
+      "error",
+      {
+        "max": 10
+      }
+    ],
+    "max-lines-per-function": [
+      "error",
+      {
+        "max": 50,
+        "skipBlankLines": true,
+        "skipComments": true
+      }
+    ],
+    "max-lines": [
+      "error",
+      {
+        "max": 250,
+        "skipBlankLines": true,
+        "skipComments": true
+      }
+    ],
+    "vitest/no-disabled-tests": "error",
+    "vitest/no-focused-tests": "error",
+    "max-params": [
+      "error",
+      {
+        "max": 4
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/*.controller.ts"
+      ],
+      "rules": {
+        "max-lines": [
+          "error",
+          {
+            "max": 150,
+            "skipBlankLines": true,
+            "skipComments": true
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/*.service.ts"
+      ],
+      "rules": {
+        "max-lines": [
+          "error",
+          {
+            "max": 300,
+            "skipBlankLines": true,
+            "skipComments": true
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/*.spec.ts",
+        "**/*.e2e-spec.ts",
+        "test/**"
+      ],
+      "rules": {
+        "max-lines-per-function": "off",
+        "max-lines": "off",
+        "no-console": "off"
+      }
+    },
+    {
+      "files": [
+        "**/*.logic.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@nestjs/*",
+                  "@prisma/*",
+                  "**/prisma/*"
+                ],
+                "message": "Logic files must stay pure."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
 ```
+
+Note: `typescript/no-floating-promises` needs type-aware linting in oxlint; if it does nothing in your setup, `tsc --noEmit` and code review cover it. The `$schema` path only works after `npm install`.
 
 ### 16.6 Database and naming conventions **(suggested)**
 

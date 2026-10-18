@@ -54,6 +54,6 @@ Why this matters for you: the frontend must never be trusted. For example, the b
 | 15 | Small scale: under 5 staff, under 50 bookings a month in year one. | Decided |
 | 16 | npm is the only package manager. | Decided |
 | 17 | Strict test-driven development; every task starts from an approved spec file written from the owner's template (required sections: Goal, Non-goals, Acceptance criteria, Affected modules, API contract, Data and transaction behavior, Authorization behavior, Error behavior, Observability behavior, Test evidence; extra sections are allowed). | Decided |
-| 18 | Git hooks: Husky + lint-staged + Prettier, plus ESLint, whole-project typecheck, related unit tests, Prisma validate and commitlint. | Decided (additions suggested) |
+| 18 | Git hooks: Husky + lint-staged + Prettier, plus oxlint, whole-project typecheck, related unit tests, Prisma validate and commitlint. | Decided (additions suggested) |
 | 19 | Generated human-readable text (PDFs, receipts, WhatsApp text, emails) shows dates as `May 12th, 2026` in Pakistan time; API JSON stays UTC ISO. Urdu text date format to be confirmed. | Assumption |
 | 20 | Backend standards in section 16 marked "suggested" (real test database, thin controllers, pure logic files, size limits) are my proposals for the owner to accept or change. | Proposed |

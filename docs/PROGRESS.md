@@ -4,7 +4,8 @@
 - (nothing yet)
 
 ## Next
-- M0-01 (see `docs/milestones/M0-foundations.md`, "Suggested spec slices")
+- Finish `docs/SETUP-M0.md` by hand, then run Prompt 0 and Prompt 1 from `docs/prompts/README.md`.
+- Then the M0 slices in the order given in `docs/prompts/README.md`.
 
 ## Decisions and known issues
 - (none yet)

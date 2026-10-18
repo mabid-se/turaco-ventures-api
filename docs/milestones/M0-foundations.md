@@ -11,11 +11,13 @@
 > Section numbers below refer to `docs/requirements-full.md`; see `docs/milestones/README.md` for the matching files.
 > Every task in this milestone starts with an approved spec (`docs/specs/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
 
+> **Manual setup first.** The owner creates the project and installs dependencies by hand using `docs/SETUP-M0.md`. That covers the manual half of `M0-01`. The agent then verifies it with Prompt 1 in `docs/prompts/README.md` and builds the remaining slices.
+
 ## Suggested spec slices
 
 Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
-- `M0-01-scaffold-and-tooling`: NestJS with npm, ESLint limits, Prettier, Jest, Husky, lint-staged, commitlint (Tests: n/a for config)
+- `M0-01-scaffold-and-tooling`: NestJS with npm, oxlint limits, Prettier, Vitest, Husky, lint-staged, commitlint (Tests: n/a for config)
 - `M0-02-config-and-env-validation`
 - `M0-03-prisma-and-test-database`: first migration, seed, protected test database, test helpers
 - `M0-04-global-validation-errors-logging`
@@ -29,7 +31,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 **Features covered**
 - NestJS project (TypeScript strict) set up with **npm** (`package-lock.json`, `.nvmrc`, `engines`), config module and environment validation (app refuses to start if `DATABASE_URL` is missing)
-- Quality tooling: ESLint with the limits from section 16.5, Prettier, Jest + Supertest with a protected test database, Husky, lint-staged, commitlint (section 16.3)
+- Quality tooling: oxlint with the limits from section 16.5, Prettier, Vitest + Supertest with a protected test database, Husky, lint-staged, commitlint (section 16.3)
 - `docs/STANDARDS.md`, `docs/specs/_TEMPLATE.spec.md`, `AGENTS.md` and the first four skills (section 15)
 - Postgres database (Neon) + Prisma set up, first migration, `seed.ts`
 - Global validation, exception filter (the single error shape), logging
