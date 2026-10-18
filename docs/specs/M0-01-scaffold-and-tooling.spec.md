@@ -70,7 +70,7 @@ Not applicable: no logging yet (M0-04). Rule: secrets (`.env`, connection string
 ## Decisions (from the owner, October 19th, 2026)
 
 - `AGENTS.md` is restored and stays.
-- `.claude/` is added to `.gitignore` (local tool settings). The extra Prisma skills in `.agents/skills/` are not part of this commit.
+- `.claude/` is ignored as local tool settings. Keep the 12 project-maintained skills in `.agents/skills/` tracked; ignore the 10 imported generic Prisma skill directories by exact path. Do not ignore `.agents/` as a whole.
 - The Neon `dev` branch with `turaco_dev` and `turaco_test` exists, and the owner has created `.env` by hand. The agent never prints its values.
 - A `.gitattributes` with `* text=auto eol=lf` is added (the machine has `core.autocrlf=true`, which would break Prettier checks).
 - The scaffold is generated in a temporary folder and copied into the repo root.

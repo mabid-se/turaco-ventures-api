@@ -7,3 +7,14 @@ coverage
 !.env.example
 src/generated
 .claude/
+# Imported generic Prisma references; project-maintained skills remain tracked.
+.agents/skills/prisma-cli/
+.agents/skills/prisma-client-api/
+.agents/skills/prisma-compute/
+.agents/skills/prisma-database-setup/
+.agents/skills/prisma-driver-adapter-implementation/
+.agents/skills/prisma-mongodb-upgrade/
+.agents/skills/prisma-orm-setup/
+.agents/skills/prisma-postgres/
+.agents/skills/prisma-postgres-setup/
+.agents/skills/prisma-upgrade-v7/
