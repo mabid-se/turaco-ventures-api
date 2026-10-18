@@ -1,6 +1,6 @@
 # M0-01 Scaffold and tooling
 
-Status: approved
+Status: implemented
 Approved: October 19th, 2026
 Repo: api
 Related spec: none (web counterpart: its own M0-01 scaffold spec)
@@ -79,22 +79,18 @@ Not applicable: no logging yet (M0-04). Rule: secrets (`.env`, connection string
 
 Tests: n/a (configuration, dependency changes and generated code). The checks below are the verification, run on October 19th, 2026 (Node 24.13.1, npm 11.8.0). Connection strings are never shown.
 
-| AC    | Result     | Evidence                                                                                                                                                                    |
-| ----- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AC-1  | pass       | `npm ci` exit 0; only `package-lock.json` exists; `.nvmrc` = `24`; `engines.node` = `>=22`                                                                                  |
-| AC-2  | pass       | `format:check` "All matched files use Prettier code style!"; `lint` and `typecheck` exit 0 with no output; `npm test`: unit 1 passed, e2e 1 passed                          |
-| AC-3  | pass       | `npm run start:dev`, then `GET http://localhost:4000` returned `Hello World!`                                                                                               |
-| AC-4  | pass       | `DATABASE_URL` unset in the shell; `npm run openapi:export` exit 0; `openapi.json` is valid JSON (`openapi: 3.0.0`, one path `/api/v1`)                                     |
-| AC-5  | pass       | Pre-commit failed on `src/bad.ts:1:1 no-console` and `src/bad.ts:1:18 no-explicit-any`; `husky - pre-commit script failed (code 1)`. File deleted and unstaged              |
-| AC-6  | pass       | `git commit -m "added stuff"` failed: `subject may not be empty [subject-empty]`, `type may not be empty [type-empty]`; `husky - commit-msg script failed (code 1)`         |
-| AC-7  | see commit | The commit `chore(setup): add project scaffold and tooling` passes the hooks without `--no-verify` (it is the commit that contains this file)                               |
-| AC-8  | **FAILED** | `npx prisma migrate status` reports `P1001: Can't reach database server`. See "Open issue" below                                                                            |
-| AC-9  | pass       | `git check-ignore` matches `.env`, `src/generated` and `.claude/`; `.env.example` has the four keys with placeholders only; `.husky/pre-push` = `npm run test:unit`         |
-| AC-10 | pass       | `Test-Path` is True for `AGENTS.md`, the `write-spec` skill, `docs/STANDARDS.md`, the spec template, the M0 milestone file, the prompts file and all eight skeleton folders |
-
-### Open issue (AC-8)
-
-The Neon host answers on ports 5432 and 443, so the network is fine. A direct `pg` login to all three URLs fails with `28P01 password authentication failed for user 'neondb_owner'`. The password stored in `.env` is 17 characters long (it starts with `npg_`), which looks too short for a Neon password, so it was probably truncated or masked when copied. The owner must copy the connection strings again, then AC-8 is re-run. This spec stays `approved` until it passes.
+| AC    | Result     | Evidence                                                                                                                                                                                                                                            |
+| ----- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-1  | pass       | `npm ci` exit 0; only `package-lock.json` exists; `.nvmrc` = `24`; `engines.node` = `>=22`                                                                                                                                                          |
+| AC-2  | pass       | `format:check` "All matched files use Prettier code style!"; `lint` and `typecheck` exit 0 with no output; `npm test`: unit 1 passed, e2e 1 passed                                                                                                  |
+| AC-3  | pass       | `npm run start:dev`, then `GET http://localhost:4000` returned `Hello World!`                                                                                                                                                                       |
+| AC-4  | pass       | `DATABASE_URL` unset in the shell; `npm run openapi:export` exit 0; `openapi.json` is valid JSON (`openapi: 3.0.0`, one path `/api/v1`)                                                                                                             |
+| AC-5  | pass       | Pre-commit failed on `src/bad.ts:1:1 no-console` and `src/bad.ts:1:18 no-explicit-any`; `husky - pre-commit script failed (code 1)`. File deleted and unstaged                                                                                      |
+| AC-6  | pass       | `git commit -m "added stuff"` failed: `subject may not be empty [subject-empty]`, `type may not be empty [type-empty]`; `husky - commit-msg script failed (code 1)`                                                                                 |
+| AC-7  | see commit | The commit `chore(setup): add project scaffold and tooling` passes the hooks without `--no-verify` (it is the commit that contains this file)                                                                                                       |
+| AC-8  | pass       | `npx prisma migrate status` connected to `turaco_dev`; it reports `The current database is not managed by Prisma Migrate` and `No migration found in prisma/migrations`. Exit code 1 is Prisma's expected result before the first migration exists. |
+| AC-9  | pass       | `git check-ignore` matches `.env`, `src/generated` and `.claude/`; `.env.example` has the four keys with placeholders only; `.husky/pre-push` = `npm run test:unit`                                                                                 |
+| AC-10 | pass       | `Test-Path` is True for `AGENTS.md`, the `write-spec` skill, `docs/STANDARDS.md`, the spec template, the M0 milestone file, the prompts file and all eight skeleton folders                                                                         |
 
 ### Configuration fixes and side effects
 

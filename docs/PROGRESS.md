@@ -2,12 +2,12 @@
 
 ## Done
 
-- M0-01 scaffold and tooling: project, tooling and hooks verified (9 of 10 checks pass). Spec `docs/specs/M0-01-scaffold-and-tooling.spec.md`, branch `app-setup`.
+- M0-01 scaffold and tooling: project, tooling, hooks and Neon dev database connection verified. Spec `docs/specs/M0-01-scaffold-and-tooling.spec.md`, branch `app-setup`.
 
 ## Next
 
-- Fix the Neon connection strings in `.env` (password looks truncated), re-run `npx prisma migrate status` (AC-8), then set the M0-01 spec to `implemented`.
-- Then M0-02, M0-03 and M0-04 in the order given in `docs/prompts/README.md` (Prompt A for each).
+- Start M0-02 config and environment validation with Prompt A in `docs/prompts/README.md`.
+- Then M0-03 and M0-04 in the order given there.
 
 ## Decisions and known issues
 
