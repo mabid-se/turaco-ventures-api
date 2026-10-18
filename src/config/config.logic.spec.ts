@@ -1,0 +1,188 @@
+import { ConfigValidationError, DEFAULT_PORT, parseEnv, type AppConfig } from './config.logic.js';
+
+const postgresUrl = (database: string, password = 'secretpass'): string =>
+  `postgresql://owner:${password}@host-pooler.us-east-2.aws.neon.tech/${database}?sslmode=require`;
+
+const validDevelopmentEnv = (): Record<string, string> => ({
+  NODE_ENV: 'development',
+  PORT: '4000',
+  DATABASE_URL: postgresUrl('turaco_dev'),
+  DIRECT_URL: postgresUrl('turaco_dev'),
+  CORS_ORIGINS: 'http://localhost:3000,http://localhost:8000',
+});
+
+function capture(fn: () => unknown): unknown {
+  try {
+    fn();
+    return undefined;
+  } catch (error) {
+    return error;
+  }
+}
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function parseOrFail(env: Record<string, string | undefined>): AppConfig {
+  const error = capture(() => parseEnv(env));
+  if (error !== undefined) {
+    throw new Error(`Expected parseEnv to succeed but it failed: ${messageOf(error)}`);
+  }
+  return parseEnv(env);
+}
+
+describe('parseEnv (pure env validation)', () => {
+  it('validates only the object it is given (no process.env access)', () => {
+    const config = parseEnv(validDevelopmentEnv());
+
+    expect(config.NODE_ENV).toBe('development');
+    expect(config.PORT).toBe(4000);
+    expect(config.DATABASE_URL).toBe(postgresUrl('turaco_dev'));
+    expect(config.CORS_ORIGINS).toEqual(['http://localhost:3000', 'http://localhost:8000']);
+  });
+
+  it('defaults PORT to 4000 when it is missing', () => {
+    const env = validDevelopmentEnv();
+    delete env.PORT;
+
+    expect(parseOrFail(env).PORT).toBe(DEFAULT_PORT);
+  });
+
+  it('rejects an unknown NODE_ENV and lists the allowed values', () => {
+    const error = capture(() => parseEnv({ ...validDevelopmentEnv(), NODE_ENV: 'staging' }));
+
+    expect(error).toBeInstanceOf(ConfigValidationError);
+    expect(messageOf(error)).toContain('- NODE_ENV:');
+    expect(messageOf(error)).toContain('development');
+    expect(messageOf(error)).toContain('production');
+  });
+
+  it('rejects a PORT outside the 1..65535 range', () => {
+    const tooHigh = capture(() => parseEnv({ ...validDevelopmentEnv(), PORT: '70000' }));
+    const notANumber = capture(() => parseEnv({ ...validDevelopmentEnv(), PORT: 'abc' }));
+
+    expect(messageOf(tooHigh)).toContain('- PORT:');
+    expect(messageOf(notANumber)).toContain('- PORT:');
+  });
+
+  it('requires DATABASE_URL, DIRECT_URL and CORS_ORIGINS in development', () => {
+    const error = capture(() => parseEnv({ NODE_ENV: 'development' }));
+    const message = messageOf(error);
+
+    expect(error).toBeInstanceOf(ConfigValidationError);
+    expect(message).toContain('- DATABASE_URL: required');
+    expect(message).toContain('- DIRECT_URL: required');
+    expect(message).toContain('- CORS_ORIGINS: required');
+  });
+
+  it('requires DATABASE_URL, DIRECT_URL and CORS_ORIGINS in production', () => {
+    const error = capture(() => parseEnv({ NODE_ENV: 'production' }));
+    const message = messageOf(error);
+
+    expect(message).toContain('- DATABASE_URL: required');
+    expect(message).toContain('- DIRECT_URL: required');
+    expect(message).toContain('- CORS_ORIGINS: required');
+  });
+
+  it('requires TEST_DATABASE_URL in test and allows the other database variables to be absent', () => {
+    const config = parseEnv({ NODE_ENV: 'test', TEST_DATABASE_URL: postgresUrl('turaco_test') });
+
+    expect(config.NODE_ENV).toBe('test');
+    expect(config.TEST_DATABASE_URL).toBe(postgresUrl('turaco_test'));
+    expect(config.DATABASE_URL).toBeUndefined();
+    expect(config.CORS_ORIGINS).toEqual([]);
+  });
+
+  it('rejects a test environment without TEST_DATABASE_URL', () => {
+    const error = capture(() => parseEnv({ NODE_ENV: 'test' }));
+
+    expect(messageOf(error)).toContain('- TEST_DATABASE_URL: required');
+  });
+
+  it('rejects TEST_DATABASE_URL when the database name does not end with _test', () => {
+    const error = capture(() =>
+      parseEnv({ NODE_ENV: 'test', TEST_DATABASE_URL: postgresUrl('turaco_dev') }),
+    );
+
+    expect(error).toBeInstanceOf(ConfigValidationError);
+    expect(messageOf(error)).toContain('- TEST_DATABASE_URL: database name must end with "_test"');
+  });
+
+  it('rejects a TEST_DATABASE_URL that is not a connection string', () => {
+    const error = capture(() => parseEnv({ NODE_ENV: 'test', TEST_DATABASE_URL: 'not-a-url' }));
+
+    expect(messageOf(error)).toContain('- TEST_DATABASE_URL: must be a valid connection string');
+  });
+
+  it('parses CORS_ORIGINS as a trimmed comma-separated list', () => {
+    const config = parseOrFail({
+      ...validDevelopmentEnv(),
+      CORS_ORIGINS: ' http://localhost:3000 , https://turaco.pk ',
+    });
+
+    expect(config.CORS_ORIGINS).toEqual(['http://localhost:3000', 'https://turaco.pk']);
+  });
+
+  it('rejects CORS_ORIGINS with an empty entry', () => {
+    const error = capture(() =>
+      parseEnv({
+        ...validDevelopmentEnv(),
+        CORS_ORIGINS: 'http://localhost:3000,,https://turaco.pk',
+      }),
+    );
+
+    expect(messageOf(error)).toContain(
+      '- CORS_ORIGINS: must be a comma-separated list of non-empty origins',
+    );
+  });
+
+  it('aggregates every invalid variable into one error that never leaks secret values', () => {
+    const env = {
+      NODE_ENV: 'staging',
+      PORT: '99999',
+      DATABASE_URL: postgresUrl('turaco_dev', 'supersecret'),
+      DIRECT_URL: postgresUrl('turaco_dev', 'supersecret'),
+      CORS_ORIGINS: 'http://localhost:3000,,https://turaco.pk',
+    };
+
+    const error = capture(() => parseEnv(env));
+    const message = messageOf(error);
+
+    expect(error).toBeInstanceOf(ConfigValidationError);
+    expect(message).toContain('Invalid environment configuration:');
+    expect(message).toContain('- NODE_ENV:');
+    expect(message).toContain('- PORT:');
+    expect(message).toContain('- CORS_ORIGINS:');
+    expect(message).not.toContain('supersecret');
+    expect(message).not.toContain('postgresql://');
+    expect(message).not.toContain('neon.tech');
+  });
+
+  it('in openapi-export mode allows the database and CORS variables to be omitted', () => {
+    const config = parseEnv({}, { mode: 'openapi-export' });
+
+    expect(config.NODE_ENV).toBe('development');
+    expect(config.PORT).toBe(DEFAULT_PORT);
+    expect(config.DATABASE_URL).toBeUndefined();
+    expect(config.TEST_DATABASE_URL).toBeUndefined();
+    expect(config.CORS_ORIGINS).toEqual([]);
+  });
+
+  it('in openapi-export mode still rejects invalid values', () => {
+    const error = capture(() => parseEnv({ NODE_ENV: 'nope' }, { mode: 'openapi-export' }));
+
+    expect(error).toBeInstanceOf(ConfigValidationError);
+    expect(messageOf(error)).toContain('- NODE_ENV:');
+  });
+
+  it('exposes the sanitized error through formatIssues-compatible issues', () => {
+    const error = capture(() => parseEnv({ NODE_ENV: 'development' }));
+
+    expect(error).toBeInstanceOf(ConfigValidationError);
+    expect((error as ConfigValidationError).issues).toContainEqual({
+      name: 'DATABASE_URL',
+      reason: 'required',
+    });
+  });
+});

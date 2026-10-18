@@ -1,0 +1,9 @@
+{
+  "*.ts": [
+    "prettier --write",
+    "oxlint -c oxlint.json --deny-warnings",
+    "vitest related --run --passWithNoTests"
+  ],
+  "prisma/schema.prisma": ["prisma format"],
+  "*.{js,mjs,json,md,yml,yaml}": ["prettier --write"]
+}
