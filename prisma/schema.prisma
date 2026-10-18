@@ -1,8 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -10,4 +8,18 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+/// Small key/value store for instance-wide settings. It is the first table in
+/// the database: it proves migrations, seeding and the pg driver adapter work
+/// end to end without pulling in a business feature.
+model SystemSetting {
+  id        String    @id @default(uuid()) @db.Uuid
+  key       String    @unique
+  value     String
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@map("system_setting")
 }
