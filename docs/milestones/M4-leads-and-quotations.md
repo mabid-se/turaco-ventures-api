@@ -1,0 +1,71 @@
+# M4 - Leads and quotations
+
+| Field | Value |
+|---|---|
+| Repo | `turaco-api` |
+| Previous milestone | M3 |
+| Counterpart | `turaco-web` milestone M4 (this repo goes first: build the endpoint and export `openapi.json`) |
+| Standards | `docs/STANDARDS.md` |
+| Also read | `docs/reference/quotation-pricing.md`, `docs/reference/database.md`, `docs/reference/api-conventions.md` |
+
+> Section numbers below refer to `docs/requirements-full.md`; see `docs/milestones/README.md` for the matching files.
+> Every task in this milestone starts with an approved spec (`docs/specs/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
+
+## Suggested spec slices
+
+Suggestions only; split or merge as the work shows. Each line becomes one spec.
+
+- `M4-01-manual-leads-and-filters`
+- `M4-02-pricing-logic`: pure functions, worked example as tests (section 10)
+- `M4-03-quotation-crud-and-preview`
+- `M4-04-quotation-numbering-and-status`: QT numbers in a transaction, expiry
+- `M4-05-quotation-pdf`
+- `M4-06-share-link-and-public-quote`
+- `M4-07-whatsapp-text`: English and Urdu templates
+
+---
+
+**Goal:** Create accurate quotations fast and share them three ways.
+
+**Features covered**
+- Manual lead creation (calls, WhatsApp, walk-ins, social)
+- Lead tracker filters, assignment, activity timeline
+- Quotation creation from a lead; server-side price calculation; price snapshot
+- Quote numbering (`QT-2026-0001`)
+- Quotation statuses and validity dates
+- Branded PDF generation
+- Public share link by secret token
+- WhatsApp highlight text in English and Urdu (template based)
+
+**Endpoints**
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/admin/leads` | Create a lead manually |
+| GET | `/admin/quotations` | List quotations (filters) |
+| POST | `/admin/quotations` | Create from a lead (`leadId` + items) |
+| GET | `/admin/quotations/:id` | Read one |
+| PATCH | `/admin/quotations/:id` | Update items, discount, status, validity |
+| POST | `/admin/quotations/preview` | Calculate totals without saving (for live totals in the UI) |
+| GET | `/admin/quotations/:id/pdf` | Download branded PDF |
+| POST | `/admin/quotations/:id/share-link` | Create or rotate the share token |
+| GET | `/admin/quotations/:id/whatsapp-text?lang=en` or `?lang=ur` | Generated highlights text |
+| GET | `/public/quotes/:token` | Read-only public quote data (no staff-only fields) |
+
+**Business rules**
+- Totals are always calculated on the server (section 10). The client sends choices and quantities, never totals.
+- Items copy the rate, name and quantity at creation time (snapshot).
+- Only `draft` quotations can have their items edited. After `sent`, create a new version instead of silently changing prices.
+- Expired quotations (past `valid_until`) show as `expired` automatically.
+- Share token: long random string, not guessable; staff can rotate it to revoke the old link.
+- The public quote response contains no vendor names, internal notes or cost data.
+- When a lead gets a quotation, move it to `quoted` (if it was `new` or `contacted`).
+
+**WhatsApp text (idea)**
+A template filled with quote data: customer name, destination, dates or days, people, inclusions summary, total, validity, contact number. Urdu text uses a separate template maintained by staff.
+
+**Acceptance criteria**
+- The same inputs always give the same total
+- Changing a hotel rate afterwards does not change an existing quotation
+- PDF opens correctly and contains logo, quote number, items, total, validity and terms
+- A revoked share link returns 404
