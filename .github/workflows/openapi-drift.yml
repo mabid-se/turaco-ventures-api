@@ -1,0 +1,26 @@
+name: openapi-drift
+
+# Fails when `openapi.json` no longer matches the controllers and DTOs, so the
+# frontend never generates a client from a stale contract.
+on:
+  push:
+  pull_request:
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    env:
+      HUSKY: 0
+      # `prisma.config.ts` resolves this value even for `prisma generate`, which
+      # never opens a connection. CI has no `.env`, so a placeholder is enough;
+      # it is not a secret and never reaches a real database.
+      DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run openapi:check

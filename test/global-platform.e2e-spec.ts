@@ -77,7 +77,7 @@ describe('Global platform behavior (e2e)', () => {
 
   it('strips unknown body fields with the global ValidationPipe whitelist', async () => {
     const response = await request(app.getHttpServer())
-      .post('/probe/echo')
+      .post('/api/v1/probe/echo')
       .send({ name: 'Hunza', sneaky: 'should be dropped' })
       .expect(201);
 
@@ -86,7 +86,7 @@ describe('Global platform behavior (e2e)', () => {
 
   it('returns the standard error shape for a DTO validation failure', async () => {
     const response = await request(app.getHttpServer())
-      .post('/probe/echo')
+      .post('/api/v1/probe/echo')
       .send({ name: '' })
       .expect(400);
 
@@ -99,7 +99,7 @@ describe('Global platform behavior (e2e)', () => {
   });
 
   it('normalizes a 404 HttpException to the same shape and keeps the message', async () => {
-    const response = await request(app.getHttpServer()).get('/probe/not-found').expect(404);
+    const response = await request(app.getHttpServer()).get('/api/v1/probe/not-found').expect(404);
 
     expect(response.body).toEqual({
       statusCode: 404,
@@ -109,7 +109,7 @@ describe('Global platform behavior (e2e)', () => {
   });
 
   it('normalizes a 409 HttpException to the same shape', async () => {
-    const response = await request(app.getHttpServer()).get('/probe/conflict').expect(409);
+    const response = await request(app.getHttpServer()).get('/api/v1/probe/conflict').expect(409);
 
     expect(response.body).toEqual({
       statusCode: 409,
@@ -119,7 +119,7 @@ describe('Global platform behavior (e2e)', () => {
   });
 
   it('returns a safe 500 shape for an unhandled error without internals', async () => {
-    const response = await request(app.getHttpServer()).get('/probe/boom').expect(500);
+    const response = await request(app.getHttpServer()).get('/api/v1/probe/boom').expect(500);
 
     expect(response.body).toEqual({
       statusCode: 500,
@@ -135,13 +135,13 @@ describe('Global platform behavior (e2e)', () => {
     const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
 
     await request(app.getHttpServer())
-      .get('/probe/ping')
+      .get('/api/v1/probe/ping')
       .set('x-request-id', 'trace-log-1')
       .expect(200);
 
     const line = log.mock.calls
       .map((call) => String(call[0]))
-      .find((message) => message.includes('/probe/ping'));
+      .find((message) => message.includes('/api/v1/probe/ping'));
 
     expect(line).toBeDefined();
     expect(line).toContain('GET');
@@ -151,7 +151,7 @@ describe('Global platform behavior (e2e)', () => {
   });
 
   it('applies helmet security headers', async () => {
-    const response = await request(app.getHttpServer()).get('/').expect(200);
+    const response = await request(app.getHttpServer()).get('/api/v1').expect(200);
 
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(response.headers['x-frame-options']).toBe('SAMEORIGIN');
@@ -163,13 +163,13 @@ describe('Global platform behavior (e2e)', () => {
     expect(allowedOrigin).toBeDefined();
 
     const allowed = await request(app.getHttpServer())
-      .get('/')
+      .get('/api/v1')
       .set('Origin', allowedOrigin)
       .expect(200);
     expect(allowed.headers['access-control-allow-origin']).toBe(allowedOrigin);
 
     const blocked = await request(app.getHttpServer())
-      .get('/')
+      .get('/api/v1')
       .set('Origin', 'https://not-our-site.example')
       .expect(200);
     expect(blocked.headers['access-control-allow-origin']).toBeUndefined();
@@ -177,10 +177,10 @@ describe('Global platform behavior (e2e)', () => {
 
   it('returns 429 in the standard error shape when 60 requests per minute per IP is exceeded', async () => {
     for (let attempt = 1; attempt <= 60; attempt += 1) {
-      await request(app.getHttpServer()).get('/probe/ping').expect(200);
+      await request(app.getHttpServer()).get('/api/v1/probe/ping').expect(200);
     }
 
-    const response = await request(app.getHttpServer()).get('/probe/ping').expect(429);
+    const response = await request(app.getHttpServer()).get('/api/v1/probe/ping').expect(429);
 
     expect(response.body).toEqual({
       statusCode: 429,
@@ -191,17 +191,17 @@ describe('Global platform behavior (e2e)', () => {
 
   it('echoes a client request id and generates one when it is missing', async () => {
     const echoed = await request(app.getHttpServer())
-      .get('/')
+      .get('/api/v1')
       .set('x-request-id', 'trace-abc-123')
       .expect(200);
     expect(echoed.headers['x-request-id']).toBe('trace-abc-123');
 
-    const generated = await request(app.getHttpServer()).get('/').expect(200);
+    const generated = await request(app.getHttpServer()).get('/api/v1').expect(200);
     expect(generated.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
   });
 
   it('keeps the existing baseline route reachable with the global wiring', async () => {
-    const response = await request(app.getHttpServer()).get('/').expect(200);
+    const response = await request(app.getHttpServer()).get('/api/v1').expect(200);
 
     expect(response.text).toBe('Hello World!');
   });

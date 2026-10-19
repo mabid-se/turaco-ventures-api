@@ -19,7 +19,9 @@
     "test:unit": "vitest run",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "test:coverage": "vitest run --coverage",
+    "ci:local": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run openapi:check",
     "openapi:export": "nest build && node dist/tools/export-openapi.js",
+    "openapi:check": "npm run openapi:export && git diff --exit-code -- openapi.json",
     "db:migrate:test": "prisma migrate deploy --config prisma.test.config.ts",
     "db:seed": "nest build && node dist/prisma/seed.js",
     "prepare": "husky"

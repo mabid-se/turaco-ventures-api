@@ -14,6 +14,18 @@ export type { AppConfig } from './config.types.js';
 export const DEFAULT_PORT = 4000;
 export const TEST_DATABASE_SUFFIX = '_test';
 
+/**
+ * The export tool sets this before the app module is loaded. An explicit flag
+ * replaces the old `npm_lifecycle_event` heuristic: a script name must never be
+ * able to relax validation in the running app.
+ */
+export const OPENAPI_EXPORT_ENV = 'OPENAPI_EXPORT';
+
+/** Which config rules apply, decided only by the explicit export flag. */
+export function resolveConfigMode(env: EnvSource): ConfigMode {
+  return env[OPENAPI_EXPORT_ENV] === 'true' ? 'openapi-export' : 'runtime';
+}
+
 const nodeEnvSchema = z.enum(NODE_ENV_VALUES);
 const portSchema = z.coerce.number().int().min(1).max(65535);
 const connectionStringSchema = z.string().refine(isPostgresConnectionString);

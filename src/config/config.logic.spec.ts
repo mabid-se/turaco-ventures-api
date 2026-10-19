@@ -1,4 +1,10 @@
-import { ConfigValidationError, DEFAULT_PORT, parseEnv, type AppConfig } from './config.logic.js';
+import {
+  ConfigValidationError,
+  DEFAULT_PORT,
+  parseEnv,
+  resolveConfigMode,
+  type AppConfig,
+} from './config.logic.js';
 
 const postgresUrl = (database: string, password = 'secretpass'): string =>
   `postgresql://owner:${password}@host-pooler.us-east-2.aws.neon.tech/${database}?sslmode=require`;
@@ -184,5 +190,17 @@ describe('parseEnv (pure env validation)', () => {
       name: 'DATABASE_URL',
       reason: 'required',
     });
+  });
+});
+
+describe('resolveConfigMode (explicit OpenAPI export flag)', () => {
+  it('selects openapi-export only when the explicit flag is true', () => {
+    expect(resolveConfigMode({ OPENAPI_EXPORT: 'true' })).toBe('openapi-export');
+    expect(resolveConfigMode({})).toBe('runtime');
+    expect(resolveConfigMode({ OPENAPI_EXPORT: 'false' })).toBe('runtime');
+  });
+
+  it('ignores npm_lifecycle_event so a script name cannot relax validation', () => {
+    expect(resolveConfigMode({ npm_lifecycle_event: 'openapi:export' })).toBe('runtime');
   });
 });
