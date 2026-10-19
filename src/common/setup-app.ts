@@ -4,8 +4,13 @@ import helmet from 'helmet';
 import { AppConfigService } from '../config/app-config.service.js';
 import { HttpExceptionFilter } from './errors/http-exception.filter.js';
 import { requestIdMiddleware } from './http/request-id.middleware.js';
+import { docsRequestLoggingMiddleware } from './logging/docs-request-logging.middleware.js';
 import { RequestLoggingInterceptor } from './logging/request-logging.interceptor.js';
+import { configureSwagger } from './swagger.js';
 import { toFieldErrors } from './validation/validation-errors.js';
+
+/** Every business route lives under this prefix; docs paths stay outside it. */
+export const API_PREFIX = 'api/v1';
 
 /**
  * All cross-cutting HTTP setup lives here instead of `main.ts`, so the HTTP
@@ -14,8 +19,10 @@ import { toFieldErrors } from './validation/validation-errors.js';
 export function configureApp(app: INestApplication): void {
   const config = app.get(AppConfigService);
 
+  app.setGlobalPrefix(API_PREFIX);
   app.use(helmet());
   app.use(requestIdMiddleware);
+  app.use(docsRequestLoggingMiddleware);
   app.enableCors({ origin: config.corsOrigins, credentials: true });
 
   app.useGlobalPipes(
@@ -28,4 +35,8 @@ export function configureApp(app: INestApplication): void {
   );
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalInterceptors(new RequestLoggingInterceptor());
+
+  // Helmet's default CSP works for Swagger UI: it loads its scripts as files
+  // from the same origin, so no relaxation is needed.
+  configureSwagger(app);
 }

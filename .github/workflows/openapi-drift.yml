@@ -1,0 +1,22 @@
+name: openapi-drift
+
+# Fails when `openapi.json` no longer matches the controllers and DTOs, so the
+# frontend never generates a client from a stale contract.
+on:
+  push:
+  pull_request:
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    env:
+      HUSKY: 0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run openapi:check

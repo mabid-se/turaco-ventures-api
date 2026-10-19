@@ -10,13 +10,15 @@
             "description": ""
           }
         },
-        "tags": ["App"]
+        "tags": [
+          "App"
+        ]
       }
     }
   },
   "info": {
     "title": "Turaco API",
-    "description": "",
+    "description": "REST API for Turaco Ventures",
     "version": "1.0",
     "contact": {}
   },
