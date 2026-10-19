@@ -107,6 +107,7 @@ Not applicable: this slice does not add or modify Prisma models, migrations, see
 - **`openapi.json` is excluded from Prettier** (`.prettierignore`). The export writes `JSON.stringify(doc, null, 2)`, so committing that verbatim makes the file byte-stable, which is exactly what the drift check compares. This settles the formatting drift recorded in M0-04.
 - **Swagger routes bypass Nest interceptors**, because `SwaggerModule` registers plain Express handlers. A small `docsRequestLoggingMiddleware` keeps the "one log line per request" rule for `/api/docs` and `/api/docs-json` (assets skipped) and reuses the same pure log formatter.
 - **The docs paths stay outside the `/api/v1` prefix** (`/api/docs`, `/api/docs-json`) as the requirements say, while the generated document includes the prefix in every controller path.
+- **CI provides a placeholder `DIRECT_URL` for `prisma generate`.** Prisma 7 loads `prisma.config.ts`, which resolves `env('DIRECT_URL')` even for `generate`, and `generate` never opens a connection. Without the placeholder the workflow fails before the drift check ever runs (`PrismaConfigEnvError`).
 
 ## Open questions
 

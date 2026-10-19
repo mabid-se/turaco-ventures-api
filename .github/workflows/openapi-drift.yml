@@ -11,6 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUSKY: 0
+      # `prisma.config.ts` resolves this value even for `prisma generate`, which
+      # never opens a connection. CI has no `.env`, so a placeholder is enough;
+      # it is not a secret and never reaches a real database.
+      DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
