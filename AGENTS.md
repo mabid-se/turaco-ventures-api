@@ -29,7 +29,8 @@ The current milestone and next task are in docs/PROGRESS.md. Prompts the owner u
 - Seed: `npx prisma db seed` Browse data: `npx prisma studio`
 - Export OpenAPI spec to openapi.json: `npm run openapi:export`
 - Full local gate before pushing: `npm run ci:local` (lint, format check, typecheck, all tests, OpenAPI drift check)
-  Lint, typecheck and tests must pass before you say a task is done.
+
+Lint, typecheck and tests must pass before you say a task is done.
 
 ## Workflow (mandatory)
 
