@@ -1,1 +1,2 @@
 npm run test:unit
+npm run openapi:check
