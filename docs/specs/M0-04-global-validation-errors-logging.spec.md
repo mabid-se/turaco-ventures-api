@@ -1,0 +1,177 @@
+# M0-04 Global validation, errors and logging
+
+Status: implemented
+Approved: October 20th, 2026
+Repo: api
+Related spec: none
+Tests: first (HTTP e2e + focused unit tests for pure mappers)
+
+## Goal
+
+Add API-wide request validation, consistent error responses, baseline request logging, and security middleware so every endpoint follows one contract before feature modules begin.
+
+## Non-goals
+
+- No Swagger UI or OpenAPI export drift workflow changes (M0-05).
+- No health endpoint or database health checks (M0-06).
+- No auth guards, roles, or permissions (M2).
+- No business feature endpoints (public content, leads, quotations, bookings, expenses, payments).
+- No audit-log persistence (M7); this slice covers runtime request/error logs only.
+
+## Acceptance criteria
+
+- AC-1 Given the Nest app boots in runtime mode, when global pipes are configured, then one `ValidationPipe` is enabled with `whitelist: true` so unexpected request-body fields are stripped before controller methods run.
+- AC-2 Given a request fails DTO validation, when the API responds, then the response uses the section-8 standard error shape (`statusCode`, `message`, `errors[]`) with one or more field-level entries (`field`, `message`) and HTTP 400.
+- AC-3 Given a request throws an `HttpException` (for example 401/403/404/409/429), when the API responds, then a single global exception filter normalizes the response to the same standard error shape and keeps the original HTTP status code.
+- AC-4 Given an unhandled runtime error occurs, when the exception filter handles it, then the API returns HTTP 500 with a safe generic message and no stack trace/internal details in the JSON response.
+- AC-5 Given any request completes, when request logging runs, then one structured log entry includes method, path, status code, request id and latency, and excludes secrets and personal data fields.
+- AC-6 Given the app boots, when security middleware is applied, then `helmet` is enabled globally and baseline security headers are present on normal responses.
+- AC-7 Given runtime CORS settings come from validated config, when an origin is in `CORS_ORIGINS`, then CORS allows it; and when it is not listed, then CORS blocks it.
+- AC-8 Given throttling is configured globally with a default of `60 requests per minute per IP`, when a client exceeds that limit window, then the API returns HTTP 429 and the response body still follows the standard error shape.
+- AC-9 Given this slice is infrastructure-only, when implementation is complete, then no business API routes are added or removed; existing baseline routes continue to work under the app's global configuration.
+- AC-10 Given request correlation is enabled, when a request arrives, then the API uses `x-request-id` (passthrough if provided, UUID if missing), returns it in the response header, and includes it in request/error logs.
+
+## Affected modules
+
+- `src/common/setup-app.ts` (one `configureApp(app)` used by `main.ts` and the tests: helmet, request id, CORS, ValidationPipe, exception filter, request logger).
+- `src/main.ts` (calls `configureApp`, then listens on the validated port).
+- `src/app.module.ts` (`ThrottlerModule.forRoot` with `DEFAULT_THROTTLE` and the global `ThrottlerGuard`).
+- `src/common/errors/error-response.ts` + `error-response.spec.ts` (pure: the single error shape and client-safe messages).
+- `src/common/errors/http-exception.filter.ts` (`@Catch()` filter: one response shape, safe 500s).
+- `src/common/validation/validation-errors.ts` + `.spec.ts` (pure: class-validator errors to `{ field, message }`, dotted nested paths).
+- `src/common/logging/logging.logic.ts` + `.spec.ts` (pure: log entry and one-line format, query string dropped).
+- `src/common/logging/request-logging.interceptor.ts` (writes one request line with the real status code).
+- `src/common/http/request-id.logic.ts` + `.spec.ts` (pure: keep a safe `x-request-id` or generate a UUID).
+- `src/common/http/request-id.middleware.ts` (applies the id and echoes it in the response header).
+- `test/global-platform.e2e-spec.ts` (HTTP assertions for validation, error shape, headers, CORS, throttling and request ids, using a test-only `/probe` controller).
+- `test/setup/e2e.setup.ts` (sets a deterministic `CORS_ORIGINS` before `AppModule` is imported).
+- `docs/PROGRESS.md` (updated at the end).
+
+## API contract
+
+No new endpoint is introduced in this slice.
+
+Global behavior contract changes for all endpoints:
+
+- Validation failures return HTTP 400 with:
+  - `statusCode: 400`
+  - `message: string`
+  - `errors: Array<{ field: string; message: string }>`
+- Other handled HTTP errors (401/403/404/409/429) return the same shape with matching `statusCode`.
+- Unexpected server errors return HTTP 500 with the same shape and no internal details.
+- CORS policy is runtime-configured from `CORS_ORIGINS`.
+- Rate-limited requests return HTTP 429 in the same error shape.
+- Responses include `x-request-id` header (forwarded from request or generated by API).
+
+## Data and transaction behavior
+
+Not applicable: this slice does not add or change Prisma models, migrations, seed data, or database transactions.
+
+## Authorization behavior
+
+Not applicable: this slice introduces no guards, role checks or ownership checks. It only standardizes cross-cutting HTTP behavior that applies before/after controller logic.
+
+## Error behavior
+
+- Error payload shape for all API errors in this slice:
+
+  ```json
+  {
+    "statusCode": 400,
+    "message": "Validation failed",
+    "errors": [{ "field": "phone", "message": "must be a valid phone number" }]
+  }
+  ```
+
+- Validation errors:
+  - HTTP 400.
+  - `message` is generic (`Validation failed`) or a short summary.
+  - `errors` contains one entry per invalid field.
+  - Messages are backend-authored and stable enough for frontend display; frontend does not maintain its own message catalog.
+- Known HTTP exceptions:
+  - Preserve status code (401/403/404/409/429).
+  - Provide a safe message.
+  - Keep `errors` as an empty array when there are no field-level details.
+- Unknown errors:
+  - HTTP 500.
+  - Generic message (for example `Internal server error`).
+  - Never expose stack traces, SQL errors, environment values or connection strings.
+
+## Observability behavior
+
+- M0 uses Nest's built-in logger (no new dependency).
+- Log one entry per request completion with method, route/path, status code, request id and elapsed time in ms.
+- Error logs include status code and safe error message; they do not include stack traces in client responses.
+- Request logs must not include request bodies, auth tokens, cookies, connection strings, or personal contact data.
+- Logging implementation stays dependency-light in M0; a later slice may adopt Pino if operational needs grow.
+- This slice does not write audit-log records to the database (that is a later milestone concern).
+
+## Assumptions
+
+- M0-02 validated config remains the source for `CORS_ORIGINS`.
+- Existing package choices (`@nestjs/throttler`, `helmet`) remain in use; no new logger dependency is required in M0.
+- Test coverage for this slice will mainly be HTTP e2e because behavior is global bootstrap behavior.
+
+## Dependencies
+
+- Depends on M0-02 (config/env validation) for parsed CORS origin list.
+- Uses M0-03 test database guard/setup for safe e2e runs, even though this slice itself is not database-focused.
+- Enables M0-05 and later feature slices by standardizing shared error and security behavior.
+
+## Decisions (owner-confirmed October 20th, 2026)
+
+- Logger for M0-04: keep Nest built-in logger (no new dependency now).
+- Throttling default for M0-04: `60 requests per minute per IP` globally.
+- Request correlation for M0-04: adopt `x-request-id` now (passthrough-or-generate, return in response header, include in logs).
+
+## Decisions made while implementing (October 20th, 2026)
+
+- **`configureApp()` lives in `src/common/setup-app.ts` and `main.ts` calls it.** The HTTP tests boot the same pipeline as production; a bare test app would silently skip the pipe, filter and middleware it is supposed to prove.
+- **`ThrottlerGuard` is a global `APP_GUARD` and the limit lives in `DEFAULT_THROTTLE` in `src/app.module.ts`.** Throttler v6 keys the counter per route and per IP, so one route's traffic cannot exhaust another route's budget. M1 can tighten public forms with `@Throttle`.
+- **The `ValidationPipe` uses a custom `exceptionFactory`.** It hands the filter real field names (`name`, `passengers.0.name`) instead of parsing Nest's default message strings.
+- **`x-request-id` is validated, not just echoed.** Spaces, newlines and markup are rejected and replaced with a UUID, so a caller cannot forge log lines. The id is returned as a header, not added to the error body, so the section-8 shape stays exactly as specified.
+- **Request logs drop the query string** because search terms and share tokens can carry personal data. Logs carry method, path, status, request id and latency only; request bodies and headers are never logged.
+- **429 and 5xx messages always come from the status map.** Throttler and database internals can never reach the client; the detailed stack is logged server-side only.
+- **`test/setup/e2e.setup.ts` sets `CORS_ORIGINS` before `AppModule` is imported.** The config module validates the environment once at import time, so the value must exist before the test file loads.
+- **Helmet runs with its default content security policy.** M0-05 must loosen or scope it for Swagger UI's inline scripts when it adds `/api/docs`.
+
+## Open questions
+
+None.
+
+## Test evidence
+
+Tests were written first and seen failing (`Cannot find module './error-response.js'` and the same for `logging.logic.js`, `request-id.logic.js`, `validation-errors.js`; the HTTP suite failed on `Cannot find module './../src/common/setup-app.js'`, `Test Files 4 failed (4), Tests no tests` and `Test Files 1 failed (1), Tests no tests`). Then the minimum code was added. Final results, October 20th, 2026.
+
+| AC    | Level       | File                                                        | Test name / check                                                                                  | Result |
+| ----- | ----------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------ |
+| AC-1  | HTTP (e2e)  | `test/global-platform.e2e-spec.ts`                          | `strips unknown body fields with the global ValidationPipe whitelist`                              | pass   |
+| AC-2  | HTTP (e2e)  | `test/global-platform.e2e-spec.ts`                          | `returns the standard error shape for a DTO validation failure`                                    | pass   |
+| AC-2  | Unit (pure) | `src/common/validation/validation-errors.spec.ts`           | `maps one constraint to one field entry`, `uses a dotted path for nested fields`                   | pass   |
+| AC-2  | Unit (pure) | `src/common/errors/error-response.spec.ts`                  | `keeps the explicit field errors produced by the validation pipe`                                  | pass   |
+| AC-3  | HTTP (e2e)  | `test/global-platform.e2e-spec.ts`                          | `normalizes a 404 HttpException to the same shape and keeps the message`, `... a 409 ...`          | pass   |
+| AC-3  | Unit (pure) | `src/common/errors/error-response.spec.ts`                  | `keeps a specific http exception message the frontend can display`                                 | pass   |
+| AC-4  | HTTP (e2e)  | `test/global-platform.e2e-spec.ts`                          | `returns a safe 500 shape for an unhandled error without internals`                                | pass   |
+| AC-4  | Unit (pure) | `src/common/errors/error-response.spec.ts`                  | `never echoes internal details for a 500`                                                          | pass   |
+| AC-5  | HTTP (e2e)  | `test/global-platform.e2e-spec.ts`                          | `logs method, path, status code, request id and latency for each request`                          | pass   |
+| AC-5  | Unit (pure) | `src/common/logging/logging.logic.spec.ts`                  | `drops the query string ...`, `builds an entry with ...`, `formats one readable line ...`          | pass   |
+| AC-6  | HTTP (e2e)  | `test/global-platform.e2e-spec.ts`                          | `applies helmet security headers`                                                                  | pass   |
+| AC-7  | HTTP (e2e)  | `test/global-platform.e2e-spec.ts`                          | `allows an origin from config and blocks an origin that is not listed`                             | pass   |
+| AC-8  | HTTP (e2e)  | `test/global-platform.e2e-spec.ts`                          | `returns 429 in the standard error shape when 60 requests per minute per IP is exceeded`           | pass   |
+| AC-8  | Unit (pure) | `src/common/errors/error-response.spec.ts`                  | `never echoes the throttler internal message for a 429`                                            | pass   |
+| AC-9  | HTTP (e2e)  | `test/app.e2e-spec.ts` + `test/global-platform.e2e-spec.ts` | `GET /` still returns `Hello World!` with the global wiring                                        | pass   |
+| AC-10 | HTTP (e2e)  | `test/global-platform.e2e-spec.ts`                          | `echoes a client request id and generates one when it is missing`                                  | pass   |
+| AC-10 | Unit (pure) | `src/common/http/request-id.logic.spec.ts`                  | `keeps a safe id ...`, `rejects newlines and unsafe characters ...`, `rejects ids longer than ...` | pass   |
+
+Full commands, all on October 20th, 2026:
+
+```text
+npx vitest run src/common       Test Files 4 passed (4)   Tests 22 passed (22)
+npm test                        unit: 9 files, 51 passed; e2e: 4 files, 20 passed
+npm run lint                    exit 0
+npm run typecheck               exit 0
+npm run format:check            All matched files use Prettier code style!
+npm run openapi:export          exit 0 (no endpoint change; only the known Prettier `tags` layout drift, restored)
+```
+
+The `pg` deprecation warning from M0-03 still appears in the e2e run; it is unchanged and recorded in `docs/PROGRESS.md`.

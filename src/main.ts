@@ -1,12 +1,14 @@
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+import { configureApp } from './common/setup-app.js';
 import { AppConfigService } from './config/app-config.service.js';
 
 const logger = new Logger('Bootstrap');
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
+  configureApp(app);
   const config = app.get(AppConfigService);
 
   // Only the environment name and port are logged; never the database URLs.
