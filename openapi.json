@@ -1,17 +1,52 @@
 {
   "openapi": "3.0.0",
   "paths": {
-    "/api/v1": {
+    "/api/v1/health": {
       "get": {
-        "operationId": "AppController_getHello",
+        "operationId": "HealthController_check",
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "API and database are healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database is not reachable (standard error shape)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 503
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Service unavailable"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
           }
         },
+        "summary": "Check that the API and its database are healthy",
         "tags": [
-          "App"
+          "Health"
         ]
       }
     }
@@ -25,6 +60,32 @@
   "tags": [],
   "servers": [],
   "components": {
-    "schemas": {}
+    "schemas": {
+      "HealthResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "API status",
+            "example": "ok"
+          },
+          "database": {
+            "type": "string",
+            "description": "Database reachability",
+            "example": "up"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "UTC ISO timestamp of the check",
+            "example": "2026-10-21T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "status",
+          "database",
+          "timestamp"
+        ]
+      }
+    }
   }
 }
