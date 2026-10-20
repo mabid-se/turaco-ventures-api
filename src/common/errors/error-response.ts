@@ -32,6 +32,7 @@ const DEFAULT_MESSAGES: Record<number, string> = {
   409: 'Conflict',
   429: 'Too many requests',
   500: 'Internal server error',
+  503: 'Service unavailable',
 };
 
 /** A short, client-safe message for a status code. */

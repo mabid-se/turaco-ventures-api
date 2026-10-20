@@ -39,13 +39,13 @@ describe('Swagger UI and OpenAPI JSON (e2e)', () => {
 
     expect(response.body.openapi).toBe('3.0.0');
     expect(response.body.info.title).toBe('Turaco API');
-    expect(Object.keys(response.body.paths)).toContain('/api/v1');
+    expect(Object.keys(response.body.paths)).toContain('/api/v1/health');
   });
 
   it('keeps the regular API routes on the /api/v1 prefix', async () => {
-    const response = await request(app.getHttpServer()).get('/api/v1').expect(200);
+    const response = await request(app.getHttpServer()).get('/api/v1/health').expect(200);
 
-    expect(response.text).toBe('Hello World!');
+    expect(response.body.status).toBe('ok');
     expect(response.headers['content-security-policy']).toBeDefined();
   });
 

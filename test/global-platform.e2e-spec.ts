@@ -151,7 +151,7 @@ describe('Global platform behavior (e2e)', () => {
   });
 
   it('applies helmet security headers', async () => {
-    const response = await request(app.getHttpServer()).get('/api/v1').expect(200);
+    const response = await request(app.getHttpServer()).get('/api/v1/health').expect(200);
 
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(response.headers['x-frame-options']).toBe('SAMEORIGIN');
@@ -163,13 +163,13 @@ describe('Global platform behavior (e2e)', () => {
     expect(allowedOrigin).toBeDefined();
 
     const allowed = await request(app.getHttpServer())
-      .get('/api/v1')
+      .get('/api/v1/health')
       .set('Origin', allowedOrigin)
       .expect(200);
     expect(allowed.headers['access-control-allow-origin']).toBe(allowedOrigin);
 
     const blocked = await request(app.getHttpServer())
-      .get('/api/v1')
+      .get('/api/v1/health')
       .set('Origin', 'https://not-our-site.example')
       .expect(200);
     expect(blocked.headers['access-control-allow-origin']).toBeUndefined();
@@ -191,18 +191,19 @@ describe('Global platform behavior (e2e)', () => {
 
   it('echoes a client request id and generates one when it is missing', async () => {
     const echoed = await request(app.getHttpServer())
-      .get('/api/v1')
+      .get('/api/v1/health')
       .set('x-request-id', 'trace-abc-123')
       .expect(200);
     expect(echoed.headers['x-request-id']).toBe('trace-abc-123');
 
-    const generated = await request(app.getHttpServer()).get('/api/v1').expect(200);
+    const generated = await request(app.getHttpServer()).get('/api/v1/health').expect(200);
     expect(generated.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
   });
 
-  it('keeps the existing baseline route reachable with the global wiring', async () => {
-    const response = await request(app.getHttpServer()).get('/api/v1').expect(200);
+  it('no longer serves the scaffold root route once the health endpoint exists', async () => {
+    const response = await request(app.getHttpServer()).get('/api/v1').expect(404);
 
-    expect(response.text).toBe('Hello World!');
+    expect(response.body.statusCode).toBe(404);
+    expect(response.body.errors).toEqual([]);
   });
 });

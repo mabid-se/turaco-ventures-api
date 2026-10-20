@@ -47,6 +47,18 @@ describe('error response shape (pure)', () => {
     expect(body.errors).toEqual([]);
   });
 
+  it('uses the safe service-unavailable message for a 503', () => {
+    const body = normalizeHttpError(503, {
+      message: 'postgresql://app:secret@host/turaco_dev connection refused',
+    });
+
+    expect(body).toEqual({
+      statusCode: 503,
+      message: 'Service unavailable',
+      errors: [],
+    });
+  });
+
   it('never echoes internal details for a 500', () => {
     const body = normalizeHttpError(500, 'postgresql://user:secret@host/db connection refused');
 
