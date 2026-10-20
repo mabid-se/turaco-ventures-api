@@ -1,0 +1,24 @@
+# Keep the build context small and never copy local secrets into an image.
+node_modules
+dist
+coverage
+*.tsbuildinfo
+
+.git
+.github
+.husky
+.agents
+.claude
+
+.env
+.env.*
+!.env.example
+
+# Generated during the image build, after `prisma generate`.
+src/generated
+
+# Not needed to build or run the API.
+docs
+test
+openapi.json
+README.md
