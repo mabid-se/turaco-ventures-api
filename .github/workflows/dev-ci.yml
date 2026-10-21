@@ -16,9 +16,6 @@ permissions:
 
 env:
   HUSKY: 0
-  # `prisma.config.ts` resolves DIRECT_URL even for `prisma generate`, which never
-  # connects. This placeholder is not a secret and never reaches a database.
-  DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
 
 jobs:
   quality:
@@ -40,9 +37,6 @@ jobs:
           --health-retries 20
     env:
       TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/turaco_test
-      # Keep every Prisma command on the same test database. The workflow-level
-      # placeholder must never win if a config fallback happens.
-      DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:5432/turaco_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -50,7 +44,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+        env:
+          # Prisma's config loader needs a URL even when generate never connects.
+          DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
       - run: npx prisma generate
+        env:
+          DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
       - name: Check the test database connection
         run: |
           node --input-type=module -e "import pg from 'pg'; const client = new pg.Client({ connectionString: process.env.TEST_DATABASE_URL }); await client.connect(); const result = await client.query('select current_database() as name'); console.log('Connected to', result.rows[0].name); await client.end();"
@@ -60,7 +59,11 @@ jobs:
       - run: npm run test:unit
       # A fresh test database must migrate from zero before the HTTP tests use it.
       - run: npm run db:migrate:test
+        env:
+          DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:5432/turaco_test
       - run: npm run test:e2e
+        env:
+          DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:5432/turaco_test
       - run: npm run openapi:check
       # Dev-only tooling (`@nestjs/mau` -> `undici`) carries high advisories that
       # never ship in the runtime image. Production dependencies must stay clean.
@@ -86,7 +89,6 @@ jobs:
           --health-retries 20
     env:
       TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/turaco_test
-      DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:5432/turaco_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -98,6 +100,8 @@ jobs:
           npm ci
           npx prisma generate
           npm run db:migrate:test
+        env:
+          DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:5432/turaco_test
       - name: Build the production image
         run: docker build --tag turaco-api:ci .
       - name: Start the image and check /api/v1/health
@@ -151,6 +155,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+        env:
+          DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
       # Migrations run before the new revision receives traffic. The app never
       # runs them itself, so a failed migration stops the deploy.
       - name: Apply migrations to the dev database
