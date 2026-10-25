@@ -45,28 +45,31 @@ Why this matters for you: the frontend must never be trusted. For example, the b
 
 ## 2. Decisions and assumptions
 
-| #   | Decision / assumption                                                                                                                                                                                                                                                                                                                               | Status                              |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| 1   | Separate repo `turaco-api`. No monorepo.                                                                                                                                                                                                                                                                                                            | Decided                             |
-| 2   | NestJS + TypeScript                                                                                                                                                                                                                                                                                                                                 | Decided                             |
-| 3   | REST API documented with OpenAPI (Swagger). The frontend generates its typed client from it.                                                                                                                                                                                                                                                        | Decided                             |
-| 4   | PostgreSQL database. Neon is the suggested free host.                                                                                                                                                                                                                                                                                               | Recommended                         |
-| 5   | ORM: **Prisma** (friendliest for beginners: one schema file, auto migrations, visual Prisma Studio). Drizzle is a valid alternative.                                                                                                                                                                                                                | Recommended                         |
-| 6   | Auth: Better Auth (Email, Google, Facebook). Apple later.                                                                                                                                                                                                                                                                                           | Decided                             |
-| 7   | Payments are offline. The API only records them. No payment gateway.                                                                                                                                                                                                                                                                                | Decided                             |
-| 8   | Vendors (hotels, transporters) never log in. They are address-book records.                                                                                                                                                                                                                                                                         | Decided                             |
-| 9   | Money is stored as whole PKR integers (no decimals).                                                                                                                                                                                                                                                                                                | Assumption                          |
-| 10  | Flat rates now, but rates carry optional valid-from/valid-to dates so seasonal rates need no redesign.                                                                                                                                                                                                                                              | Decided                             |
-| 11  | A quotation stores a **snapshot** of prices when created. Later rate changes do not alter old quotes.                                                                                                                                                                                                                                               | Required                            |
-| 12  | A website quote request is a trip, hotel or transport request with optional travel dates. When it names a listed trip with a price, or chosen hotels or vehicles with a valid rate, the API creates a quick quote (a draft quotation) automatically; staff check it, or build a detailed quote, before sending. The visitor does not see the price. | Decided (owner, October 25th, 2026) |
-| 13  | Roles: super_admin, sales, operations, accounts, customer.                                                                                                                                                                                                                                                                                          | Assumption (section 7)              |
-| 14  | File storage: Supabase Storage or Cloudflare R2 (verify free limits).                                                                                                                                                                                                                                                                               | To verify                           |
-| 15  | Small scale: under 5 staff, under 50 bookings a month in year one.                                                                                                                                                                                                                                                                                  | Decided                             |
-| 16  | npm is the only package manager.                                                                                                                                                                                                                                                                                                                    | Decided                             |
-| 17  | Strict test-driven development; every task starts from an approved spec file written from the owner's template (required sections: Goal, Non-goals, Acceptance criteria, Affected modules, API contract, Data and transaction behavior, Authorization behavior, Error behavior, Observability behavior, Test evidence; extra sections are allowed). | Decided                             |
-| 18  | Git hooks: Husky + lint-staged + Prettier, plus oxlint, whole-project typecheck, related unit tests, Prisma validate and commitlint.                                                                                                                                                                                                                | Decided (additions suggested)       |
-| 19  | Generated human-readable text (PDFs, receipts, WhatsApp text, emails) shows dates as `May 12th, 2026` in Pakistan time; API JSON stays UTC ISO. Urdu text date format to be confirmed.                                                                                                                                                              | Assumption                          |
-| 20  | Backend standards in section 16 marked "suggested" (real test database, thin controllers, pure logic files, size limits) are my proposals for the owner to accept or change.                                                                                                                                                                        | Proposed                            |
+| #   | Decision / assumption                                                                                                                                                                                                                                                                                                                                                                | Status                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| 1   | Separate repo `turaco-api`. No monorepo.                                                                                                                                                                                                                                                                                                                                             | Decided                                    |
+| 2   | NestJS + TypeScript                                                                                                                                                                                                                                                                                                                                                                  | Decided                                    |
+| 3   | REST API documented with OpenAPI (Swagger). The frontend generates its typed client from it.                                                                                                                                                                                                                                                                                         | Decided                                    |
+| 4   | PostgreSQL database. Neon is the suggested free host.                                                                                                                                                                                                                                                                                                                                | Recommended                                |
+| 5   | ORM: **Prisma** (friendliest for beginners: one schema file, auto migrations, visual Prisma Studio). Drizzle is a valid alternative.                                                                                                                                                                                                                                                 | Recommended                                |
+| 6   | Auth: Better Auth (Email, Google, Facebook). Apple later.                                                                                                                                                                                                                                                                                                                            | Decided                                    |
+| 7   | Payments are offline. The API only records them. No payment gateway.                                                                                                                                                                                                                                                                                                                 | Decided                                    |
+| 8   | Vendors (hotels, transporters) never log in. They are address-book records.                                                                                                                                                                                                                                                                                                          | Decided                                    |
+| 9   | Money is stored as whole PKR integers (no decimals).                                                                                                                                                                                                                                                                                                                                 | Assumption                                 |
+| 10  | Flat rates now, but rates carry optional valid-from/valid-to dates so seasonal rates need no redesign.                                                                                                                                                                                                                                                                               | Decided                                    |
+| 11  | A quotation stores a **snapshot** of prices when created. Later rate changes do not alter old quotes.                                                                                                                                                                                                                                                                                | Required                                   |
+| 12  | A website quote request is a trip, hotel or transport request with optional travel dates. When it names a listed trip with a price, or chosen hotels or vehicles with a valid rate, the API creates a quick quote (a draft quotation) automatically; staff check it, or build a detailed quote, before sending. The visitor does not see the price.                                  | Decided (owner, October 25th, 2026)        |
+| 13  | Roles: super_admin, sales, operations, accounts, customer.                                                                                                                                                                                                                                                                                                                           | Assumption (section 7)                     |
+| 14  | File storage: Supabase Storage or Cloudflare R2 (verify free limits).                                                                                                                                                                                                                                                                                                                | To verify                                  |
+| 15  | Small scale: under 5 staff, under 50 bookings a month in year one.                                                                                                                                                                                                                                                                                                                   | Decided                                    |
+| 16  | npm is the only package manager.                                                                                                                                                                                                                                                                                                                                                     | Decided                                    |
+| 17  | Strict test-driven development; every task starts from an approved spec file written from the owner's template (required sections: Goal, Non-goals, Acceptance criteria, Affected modules, API contract, Data and transaction behavior, Authorization behavior, Error behavior, Observability behavior, Test evidence; extra sections are allowed).                                  | Decided                                    |
+| 18  | Git hooks: Husky + lint-staged + Prettier, plus oxlint, whole-project typecheck, related unit tests, Prisma validate and commitlint.                                                                                                                                                                                                                                                 | Decided (additions suggested)              |
+| 19  | Generated human-readable text (PDFs, receipts, WhatsApp text, emails) shows dates as `May 12th, 2026` in Pakistan time; API JSON stays UTC ISO. Urdu text date format to be confirmed.                                                                                                                                                                                               | Assumption                                 |
+| 20  | Backend standards in section 16 marked "suggested" (real test database, thin controllers, pure logic files, size limits) are my proposals for the owner to accept or change.                                                                                                                                                                                                         | Proposed                                   |
+| 21  | A website quote request that repeats an open one (same phone, same trip or destination, hotel or vehicle, same start date) is refused with 409 and saves nothing; a submission key makes retries safe. Owner, October 25th, 2026.                                                                                                                                                    | Decided                                    |
+| 22  | Public content follows the approved M1 mockups: hotel and vehicle images, trip price visibility, featured destinations and trips, short destination summary, trip start city, schedule label and highlights, itinerary meals, night stop and travel time, vehicle description and features, list filters, and `start_city` and `destination_id` on leads. Owner, October 25th, 2026. | Decided                                    |
+| 23  | Customer reviews (owner, October 25th, 2026): logged-in customers post a rating (1 to 5) and text, optionally about a trip; staff publish or reject each review before it shows on the site. Built in M5.                                                                                                                                                                            | Decided (details in the M5 open questions) |
 
 ---
 
@@ -235,47 +238,50 @@ Think of each table as a spreadsheet. Each row has a unique `id`. Columns named 
 
 ### 6.2 Content (what the company sells)
 
-| Table               | What it stores                             | Key columns                                                                                                                 |
-| ------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `destination`       | A place (Hunza, Swat, Murree...)           | name, slug, region, description, best_season, travel_tips, latitude, longitude, is_published                                |
-| `destination_image` | Photos of a destination                    | destination_id, url, sort_order                                                                                             |
-| `attraction`        | Things to see in a destination             | destination_id, name, description, image_url                                                                                |
-| `trip`              | A sellable package                         | title, slug, categories (one or more), type (scheduled/flexible/both), duration_days, base_price, description, is_published |
-| `trip_destination`  | Links trips to destinations (many-to-many) | trip_id, destination_id                                                                                                     |
-| `trip_day`          | One day of the itinerary                   | trip_id, day_number, title, details                                                                                         |
-| `trip_inclusion`    | Inclusion or exclusion lines               | trip_id, text, kind (included/excluded)                                                                                     |
-| `trip_image`        | Photos of a trip                           | trip_id, url, sort_order                                                                                                    |
-| `departure`         | A scheduled date for a trip                | trip_id, start_date, seats_total, seats_taken, price_override, status                                                       |
+| Table               | What it stores                             | Key columns                                                                                                                                                                                                                                                                              |
+| ------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `destination`       | A place (Hunza, Swat, Murree...)           | name, slug, region (gilgit_baltistan, khyber_pakhtunkhwa, azad_kashmir, punjab), summary (short text for cards), description, best_season, travel_tips, latitude, longitude, is_featured, is_published                                                                                   |
+| `destination_image` | Photos of a destination                    | destination_id, url, sort_order                                                                                                                                                                                                                                                          |
+| `attraction`        | Things to see in a destination             | destination_id, name, description, image_url                                                                                                                                                                                                                                             |
+| `trip`              | A sellable package                         | title, slug, categories (one or more), type (scheduled/flexible/both), duration_days, start_city (for example Islamabad), schedule_label (nullable, for example "Every Thursday"), highlights (list of short lines), base_price, is_price_public, description, is_featured, is_published |
+| `trip_destination`  | Links trips to destinations (many-to-many) | trip_id, destination_id                                                                                                                                                                                                                                                                  |
+| `trip_day`          | One day of the itinerary                   | trip_id, day_number, title, details, meals (any of breakfast, lunch, dinner), overnight_place (nullable), travel_time (nullable, for example "About 7 hours on the road")                                                                                                                |
+| `trip_inclusion`    | Inclusion or exclusion lines               | trip_id, text, kind (included/excluded)                                                                                                                                                                                                                                                  |
+| `trip_image`        | Photos of a trip                           | trip_id, url, sort_order                                                                                                                                                                                                                                                                 |
+| `departure`         | A scheduled date for a trip                | trip_id, start_date, seats_total, seats_taken, price_override, status                                                                                                                                                                                                                    |
 
 Trip categories (owner, October 24th, 2026): `students` (school, college and university), `families`, `honeymoon`, `friends_and_solo`, `corporate`, `visitors_from_abroad` (overseas Pakistanis and international guests) and `custom`. A trip has one or more of them in `categories` (the weekly Naran trip suits friends, families and visitors from abroad); `custom` is for leads only, never for a listed trip. A lead has one optional `category`. The `/public/trips` category filter returns the trips whose list contains the value.
 
 ### 6.3 Vendors, hotels, vehicles and rates
 
-| Table             | What it stores                                      | Key columns                                                                                                                                      |
-| ----------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `vendor`          | Outside hotels and transporters (address book only) | name, type, contact_person, phone, city, notes                                                                                                   |
-| `hotel`           | A hotel we can offer                                | name, destination_id, vendor_id, address, star_rating, amenities, is_published, is_price_public                                                  |
-| `hotel_room_type` | Room types of a hotel                               | hotel_id, name (Deluxe, Family...), capacity                                                                                                     |
-| `hotel_rate`      | Price per room per night                            | room_type_id, price_per_night, valid_from (nullable), valid_to (nullable), season_label (nullable)                                               |
-| `vehicle`         | A vehicle type we can book                          | name, type (car, van, jeep, coaster, bus; `van` is a Hiace, `jeep` is a 4x4 such as a Prado), capacity, vendor_id, is_published, is_price_public |
-| `vehicle_rate`    | Price per day                                       | vehicle_id, price_per_day, valid_from (nullable), valid_to (nullable), season_label (nullable)                                                   |
+| Table             | What it stores                                      | Key columns                                                                                                                                                                                                                      |
+| ----------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vendor`          | Outside hotels and transporters (address book only) | name, type, contact_person, phone, city, notes                                                                                                                                                                                   |
+| `hotel`           | A hotel we can offer                                | name, destination_id, vendor_id, address, star_rating, amenities, is_published, is_price_public                                                                                                                                  |
+| `hotel_image`     | Photos of a hotel                                   | hotel_id, url, sort_order                                                                                                                                                                                                        |
+| `hotel_room_type` | Room types of a hotel                               | hotel_id, name (Deluxe, Family...), capacity                                                                                                                                                                                     |
+| `hotel_rate`      | Price per room per night                            | room_type_id, price_per_night, valid_from (nullable), valid_to (nullable), season_label (nullable)                                                                                                                               |
+| `vehicle`         | A vehicle type we can book                          | name, type (car, van, jeep, coaster, bus; `van` is a Hiace, `jeep` is a 4x4 such as a Prado), capacity, description, features (list, for example "Driver included", "Air-conditioned"), vendor_id, is_published, is_price_public |
+| `vehicle_image`   | Photos of a vehicle                                 | vehicle_id, url, sort_order                                                                                                                                                                                                      |
+| `vehicle_rate`    | Price per day                                       | vehicle_id, price_per_day, valid_from (nullable), valid_to (nullable), season_label (nullable)                                                                                                                                   |
 
 Seasonal pricing later: add another row with dates and a season label. Today you keep one row with empty dates, meaning "always valid".
 
 ### 6.4 Leads, quotations, bookings
 
-| Table             | What it stores                                          | Key columns                                                                                                                                                                                                                                                                                                                                                                                           |
-| ----------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lead`            | An enquiry                                              | name, phone, preferred_contact (whatsapp, call), email, city, request_type (trip, hotel, transport, general), trip_id (nullable), departure_id (nullable), destination_text, travel_start_date (nullable), travel_end_date (nullable), days, adults, children, category (nullable), source (website, whatsapp, call, walk_in, facebook, instagram), status, assigned_to_id, user_id (nullable), notes |
-| `lead_item`       | A hotel or vehicle the visitor chose in a quote request | lead_id, kind (hotel, vehicle), hotel_id, room_type_id and rooms, or vehicle_id and vehicles                                                                                                                                                                                                                                                                                                          |
-| `lead_note`       | Timeline notes on a lead                                | lead_id, author_id, text                                                                                                                                                                                                                                                                                                                                                                              |
-| `quotation`       | A priced offer                                          | number (QT-2026-0001), lead_id, user_id (nullable), type (trip, hotel, transport), level (quick, detailed), status, valid_until, subtotal, discount, total, share_token, notes                                                                                                                                                                                                                        |
-| `quotation_item`  | One line of a quotation                                 | quotation_id, kind (hotel, vehicle, trip, extra), description, quantity, unit_price, line_total, plus references to the source hotel/rate or vehicle/rate                                                                                                                                                                                                                                             |
-| `booking_request` | A customer asking to book                               | user_id, trip_id / hotel_id / vehicle_id (one of them), travel_start_date, travel_end_date (nullable), people, notes, status, quotation_id (nullable)                                                                                                                                                                                                                                                 |
+| Table             | What it stores                                          | Key columns                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lead`            | An enquiry                                              | name, phone (E.164), preferred_contact (whatsapp, call), email, city, request_type (trip, hotel, transport, general), trip_id (nullable), departure_id (nullable), destination_id (nullable), destination_text, start_city (nullable; where a trip starts or a transport pickup), travel_start_date (nullable), travel_end_date (nullable), days, adults, children, category (nullable), source (website, whatsapp, call, walk_in, facebook, instagram), status, assigned_to_id, user_id (nullable), notes, submission_key (nullable, unique) |
+| `lead_item`       | A hotel or vehicle the visitor chose in a quote request | lead_id, kind (hotel, vehicle), hotel_id, room_type_id and rooms, or vehicle_id and vehicles (room type, rooms and vehicles may be empty on a trip request; staff choose them)                                                                                                                                                                                                                                                                                                                                                                |
+| `lead_note`       | Timeline notes on a lead                                | lead_id, author_id (empty for system notes), text                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `quotation`       | A priced offer                                          | number (QT-2026-0001), lead_id, user_id (nullable), type (trip, hotel, transport), level (quick, detailed), status, valid_until, subtotal, discount, total, share_token, notes                                                                                                                                                                                                                                                                                                                                                                |
+| `quotation_item`  | One line of a quotation                                 | quotation_id, kind (hotel, vehicle, trip, extra), description, quantity, unit_price, line_total, plus references to the source hotel/rate or vehicle/rate                                                                                                                                                                                                                                                                                                                                                                                     |
+| `booking_request` | A customer asking to book                               | user_id, trip_id / hotel_id / vehicle_id (one of them), travel_start_date, travel_end_date (nullable), people, notes, status, quotation_id (nullable)                                                                                                                                                                                                                                                                                                                                                                                         |
+| `review`          | A customer's review of a trip or of Turaco Ventures     | user_id, trip_id (nullable), trip_run_id (nullable; set when the customer travelled on that run), rating (1 to 5), text, travel_month (nullable), status, rejection_reason (nullable), is_featured, moderated_by_id (nullable), published_at (nullable)                                                                                                                                                                                                                                                                                       |
 
 Statuses:
 
-- Lead: `new`, `contacted`, `quoted`, `negotiating`, `won`, `lost`
+- Lead: `new`, `contacted`, `quoted`, `negotiating`, `won`, `lost` (`new` to `negotiating` count as open for the duplicate check on website quote requests; index `lead (phone, status)`)
 - Lead preferred contact: `whatsapp` (default), `call`
 - Lead request type: `trip`, `hotel`, `transport` (quote requests) and `general` (contact form and other enquiries)
 - Quotation type: `trip`, `hotel`, `transport` (copied from the lead; staff can change it)
@@ -291,6 +297,7 @@ A lead can have several quotations (for example a quick trip quote, then a detai
 
 - Quotation: `draft`, `sent`, `accepted`, `rejected`, `expired`
 - Booking request: `pending`, `confirmed`, `cancelled`
+- Review: `pending`, `published`, `rejected`
 
 ### 6.5 Running trips and money
 
@@ -312,11 +319,12 @@ lead --< quotation --< quotation_item
   |           +--> trip_run --< expense
   |                    |
 user --< booking_request         +--< payment
-trip --< trip_day, trip_inclusion, departure
-destination --< attraction, hotel --< hotel_room_type --< hotel_rate
-vehicle --< vehicle_rate
+trip --< trip_day, trip_inclusion, trip_image, departure
+destination --< destination_image, attraction, hotel --< hotel_image, hotel_room_type --< hotel_rate
+vehicle --< vehicle_image, vehicle_rate
 vendor --< hotel, vehicle
 lead --< lead_item (chosen hotels and vehicles), lead_note
+user --< review (optional trip and trip_run)
 ```
 
 The links between lead, quotation, booking and trip_run are **optional** (nullable) on purpose. Today each module works on its own. Later you connect them without changing the tables.
@@ -327,19 +335,20 @@ The links between lead, quotation, booking and trip_run are **optional** (nullab
 
 Legend: C = create, R = read, U = update, D = archive/delete, - = no access.
 
-| Feature                               | super_admin | sales | operations                   | accounts | customer      |
-| ------------------------------------- | ----------- | ----- | ---------------------------- | -------- | ------------- |
-| Staff and roles                       | CRUD        | -     | -                            | -        | -             |
-| Destinations, trips, hotels, vehicles | CRUD        | R     | CRUD                         | R        | -             |
-| Vendors and rates                     | CRUD        | R     | CRUD                         | R        | -             |
-| Leads                                 | CRUD        | CRUD  | R                            | R        | -             |
-| Quotations                            | CRUD        | CRUD  | R                            | R        | R (own only)  |
-| Booking requests                      | CRUD        | CRU   | CRU                          | R        | CR (own only) |
-| Trip runs                             | CRUD        | R     | CRUD                         | R        | -             |
-| Expenses                              | CRUD        | -     | CRU (own entries; no delete) | CRUD     | -             |
-| Payments                              | CRUD        | R     | R                            | CRUD     | R (own only)  |
-| Reports                               | R           | -     | R (trip level)               | R        | -             |
-| Audit log                             | R           | -     | -                            | -        | -             |
+| Feature                               | super_admin     | sales         | operations                   | accounts | customer                            |
+| ------------------------------------- | --------------- | ------------- | ---------------------------- | -------- | ----------------------------------- |
+| Staff and roles                       | CRUD            | -             | -                            | -        | -                                   |
+| Destinations, trips, hotels, vehicles | CRUD            | R             | CRUD                         | R        | -                                   |
+| Vendors and rates                     | CRUD            | R             | CRUD                         | R        | -                                   |
+| Leads                                 | CRUD            | CRUD          | R                            | R        | -                                   |
+| Quotations                            | CRUD            | CRUD          | R                            | R        | R (own only)                        |
+| Booking requests                      | CRUD            | CRU           | CRU                          | R        | CR (own only)                       |
+| Reviews                               | CRUD (moderate) | RU (moderate) | R                            | -        | CR (own); U and D own while pending |
+| Trip runs                             | CRUD            | R             | CRUD                         | R        | -                                   |
+| Expenses                              | CRUD            | -             | CRU (own entries; no delete) | CRUD     | -                                   |
+| Payments                              | CRUD            | R             | R                            | CRUD     | R (own only)                        |
+| Reports                               | R               | -             | R (trip level)               | R        | -                                   |
+| Audit log                             | R               | -             | -                            | -        | -                                   |
 
 This is an assumption. Keep the rules in ONE file (`permissions.ts`) so changing them later is easy.
 
@@ -457,22 +466,25 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 
 | Method | Path                         | Purpose                                                                                   |
 | ------ | ---------------------------- | ----------------------------------------------------------------------------------------- |
-| GET    | `/public/destinations`       | List published destinations (search, region filter)                                       |
+| GET    | `/public/destinations`       | List published destinations (search, region and featured filters)                         |
 | GET    | `/public/destinations/:slug` | One destination with images, attractions, linked hotels                                   |
-| GET    | `/public/trips`              | List published trips (category, type filters)                                             |
-| GET    | `/public/trips/:slug`        | One trip with itinerary, inclusions, departures                                           |
-| GET    | `/public/hotels`             | List published hotels (prices only if `is_price_public`)                                  |
-| GET    | `/public/vehicles`           | List published vehicles (prices only if `is_price_public`)                                |
+| GET    | `/public/trips`              | List published trips (category, type, destination and featured filters)                   |
+| GET    | `/public/trips/:slug`        | One trip with images, itinerary, inclusions, departures                                   |
+| GET    | `/public/hotels`             | List published hotels with images (destination filter; prices only if `is_price_public`)  |
+| GET    | `/public/vehicles`           | List published vehicles with images (type filter; prices only if `is_price_public`)       |
 | POST   | `/public/quote-requests`     | Create a lead (trip, hotel or transport request) and, when the rules allow, a quick quote |
 | POST   | `/public/contact`            | Create a lead from the contact form                                                       |
 
 **Business rules**
 
 - Only rows with `is_published = true` and not archived are returned.
+- Prices: a trip returns its base price and departure price overrides only when its `is_price_public` is true; a hotel returns its lowest current room rate and a vehicle its current day rate as the "From" price only when its `is_price_public` is true. Otherwise the price is `null` and the website shows "Price on request".
+- Enum values (trip categories, trip type, vehicle type, region, request type, preferred contact) are published in the OpenAPI document; the website uses these exact values in filters and links.
+- "Featured" lists for the landing page use `is_featured` on destinations and trips, ordered by `sort_order` then name.
 - Every quote request has a `request_type`: `trip` (default), `hotel` or `transport`. It needs name, phone and adults; children, email, city, preferred contact, category and notes are optional. Reject children or adults below 0.
-- Trip request: a destination or a `trip_id` (with an optional `departure_id`), and days or both travel dates. The travel start date is optional (the visitor may not have decided).
+- Trip request: a destination (`destination_id` from the published list, or free `destination_text`) or a `trip_id` (with an optional `departure_id`), and days or both travel dates. The travel start date is optional (the visitor may not have decided). It may also send `start_city` (where the group starts) and a chosen hotel or vehicle without a room type, number of rooms or number of vehicles; staff choose them.
 - Hotel request: at least one chosen hotel (hotel, room type, number of rooms), a check-in date (`travel_start_date`) and a check-out date (`travel_end_date`).
-- Transport request: at least one chosen vehicle (vehicle, number of vehicles), a start date, and days or an end date.
+- Transport request: at least one chosen vehicle (vehicle, number of vehicles), a start date, and days or an end date. The pickup city is saved in `start_city`.
 - Travel dates: the start date cannot be in the past (Asia/Karachi) and the end date cannot be before it. When both dates are sent, `days` is calculated from them (hotel requests count nights).
 - Chosen hotels and vehicles are saved as `lead_item` rows; only published items are accepted. The contact form creates a lead with `request_type = general`.
 - A contact message needs: name, phone. Email, city, preferred contact and the message (saved as `notes`) are optional.
@@ -481,11 +493,16 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 - Quick quote: after saving the lead, create one `quotation` with `level = quick`, `status = draft` and `type` = the request type, priced with section 10: a trip line for a listed trip (travellers x the departure's price override, else the trip's base price), hotel lines for chosen hotels (rooms x nights) and vehicle lines for chosen vehicles (vehicles x days). If a line has no valid price or rate, or the trip request has no `trip_id` (a custom trip), create no quick quote; staff build a detailed one. The response never includes the price.
 - If the visitor is logged in, link the lead to their `user_id`.
 - Limit to a small number of submissions per IP per hour.
+- Phone is saved in one standard form (E.164, for example `+923001234567`), built from the country code and the number the form sends, so the same number always matches.
+- Duplicate requests (owner, October 25th, 2026): refuse a quote request with 409 (standard error shape; on this endpoint 409 only means a duplicate) when an open website lead (`new`, `contacted`, `quoted` or `negotiating`) has the same phone and request type and: for a trip, the same `trip_id` (or, without a trip, the same `destination_id`, else the same destination text ignoring case and extra spaces) and the same travel start date, or no start date on both; for a hotel, a chosen hotel in common and the same check-in date; for transport, a chosen vehicle in common and the same start date. Nothing new is saved (no lead, no quick quote); the open lead gets a system `lead_note` "The customer sent the same request again on <date>". The message only repeats what the visitor sent and never returns details of the earlier lead. `won` and `lost` leads do not block; contact messages (`general`) and leads staff create are not checked. The check and the insert run in one transaction, locked per phone number, so two identical requests sent at the same moment create one lead.
+- Retries: the form sends a `submission_key` (a UUID made once per form fill). A request with a key that is already saved returns the first response (201, the same lead) instead of a new lead or a 409.
 
 **Acceptance criteria**
 
 - Public endpoints work without login and never return unpublished or archived data
 - A quote request creates exactly one lead (and one quick quote when the rules above allow it)
+- A repeat of an open request (same phone, item and start date) gets 409 and creates nothing; a retry with the same submission key gets the first response
+- List filters return only matching published items, and no price is returned when `is_price_public` is false
 - Bots without a valid Turnstile token get 400
 
 ---
@@ -538,11 +555,11 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 
 **Features covered**
 
-- CRUD for destinations (+ images, attractions), trips (+ days, inclusions, images, departures), hotels (+ room types and rates), vehicles (+ rates), vendors
+- CRUD for destinations (+ images, attractions), trips (+ days, inclusions, images, departures), hotels (+ images, room types and rates), vehicles (+ images, rates), vendors
 - Publish/unpublish and archive
 - Image upload via presigned URLs
 - Slug generation and uniqueness
-- Public price visibility flags
+- Public price visibility flags (trips, hotels, vehicles) and featured flags (destinations, trips)
 
 **Endpoints (pattern repeated per resource)**
 
@@ -640,7 +657,7 @@ A template filled with quote data: customer name, destination, dates or days, pe
 
 ### M5 - Customer area
 
-**Goal:** Customers see only their own information and can request bookings.
+**Goal:** Customers see only their own information, can request bookings and can review their trips.
 
 **Features covered**
 
@@ -648,32 +665,52 @@ A template filled with quote data: customer name, destination, dates or days, pe
 - Booking request lifecycle (pending, confirmed, cancelled)
 - Link a customer's earlier leads and quotations to their account when the phone or email matches (staff confirm the match)
 - Staff booking-request endpoints
+- Customer reviews: customers post a rating and text, optionally about a trip; staff publish, reject or feature them; published reviews are public
 
 **Endpoints**
 
-| Method | Path                              | Who                            | Purpose                                   |
-| ------ | --------------------------------- | ------------------------------ | ----------------------------------------- |
-| GET    | `/me/quotes`                      | customer                       | Own quotations                            |
-| GET    | `/me/quotes/:id`                  | customer                       | One own quotation                         |
-| GET    | `/me/itineraries`                 | customer                       | Day-by-day plan for own confirmed trips   |
-| GET    | `/me/payments`                    | customer                       | Own payment history                       |
-| GET    | `/me/payments/:id/receipt`        | customer                       | Download own receipt PDF                  |
-| POST   | `/me/booking-requests`            | customer                       | Create a request (trip, hotel or vehicle) |
-| GET    | `/me/booking-requests`            | customer                       | List own requests                         |
-| PATCH  | `/me/booking-requests/:id/cancel` | customer                       | Cancel while pending                      |
-| GET    | `/admin/booking-requests`         | staff                          | List all                                  |
-| PATCH  | `/admin/booking-requests/:id`     | sales, operations, super_admin | Confirm, cancel, link to quotation        |
+| Method | Path                              | Who                            | Purpose                                                                                      |
+| ------ | --------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------- |
+| GET    | `/me/quotes`                      | customer                       | Own quotations                                                                               |
+| GET    | `/me/quotes/:id`                  | customer                       | One own quotation                                                                            |
+| GET    | `/me/itineraries`                 | customer                       | Day-by-day plan for own confirmed trips                                                      |
+| GET    | `/me/payments`                    | customer                       | Own payment history                                                                          |
+| GET    | `/me/payments/:id/receipt`        | customer                       | Download own receipt PDF                                                                     |
+| POST   | `/me/booking-requests`            | customer                       | Create a request (trip, hotel or vehicle)                                                    |
+| GET    | `/me/booking-requests`            | customer                       | List own requests                                                                            |
+| PATCH  | `/me/booking-requests/:id/cancel` | customer                       | Cancel while pending                                                                         |
+| GET    | `/admin/booking-requests`         | staff                          | List all                                                                                     |
+| PATCH  | `/admin/booking-requests/:id`     | sales, operations, super_admin | Confirm, cancel, link to quotation                                                           |
+| POST   | `/me/reviews`                     | customer                       | Post a review (it starts as `pending`)                                                       |
+| GET    | `/me/reviews`                     | customer                       | Own reviews with their status                                                                |
+| PATCH  | `/me/reviews/:id`                 | customer                       | Edit while pending                                                                           |
+| DELETE | `/me/reviews/:id`                 | customer                       | Delete while pending                                                                         |
+| GET    | `/public/reviews`                 | public                         | Published reviews (trip and featured filters, newest first) and the average rating of a trip |
+| GET    | `/admin/reviews`                  | super_admin, sales, operations | List with a status filter                                                                    |
+| PATCH  | `/admin/reviews/:id`              | super_admin, sales             | Publish, reject (with a reason) or feature on the landing page                               |
 
 **Business rules**
 
 - Every `/me/*` query is filtered by the logged-in user's id. Never accept a `userId` from the client.
 - A customer may only cancel their own `pending` requests.
 - A booking request must reference exactly one of trip, hotel or vehicle.
+- Reviews: a rating from 1 to 5 and a text of 20 to 1,000 characters; the trip is optional and must be published. One review per customer per trip, and one general review without a trip.
+- New and edited reviews are `pending`; only `published` reviews are returned publicly. A customer can edit or delete a review only while it is pending. Staff give a reason when they reject one; the customer sees it.
+- When the customer has a completed trip run for that trip linked to their account, `trip_run_id` is set and the review shows a "Travelled with us" badge.
+- Public reviews show the first name, the initial of the last name and the city; never the email or phone.
+- Limit review posts per customer (for example 5 a day).
 
 **Acceptance criteria**
 
 - With two test customers, neither can read the other's data (try changing ids in URLs)
 - Staff see a new booking request immediately
+- A new review is not public until staff publish it
+- A customer cannot edit or delete another customer's review, or their own once it is published
+  **Open questions (reviews)**
+
+- Can guests post reviews (for example after a phone check), or only logged-in customers? Assumed: customers only.
+- Can any customer review, or only those with a completed trip? Assumed: any customer, with a "Travelled with us" badge for travellers.
+- Photos with reviews, and public staff replies? Assumed: later.
 
 ---
 

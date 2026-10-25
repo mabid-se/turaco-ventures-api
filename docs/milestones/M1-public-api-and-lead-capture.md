@@ -38,22 +38,25 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 | Method | Path                         | Purpose                                                                                   |
 | ------ | ---------------------------- | ----------------------------------------------------------------------------------------- |
-| GET    | `/public/destinations`       | List published destinations (search, region filter)                                       |
+| GET    | `/public/destinations`       | List published destinations (search, region and featured filters)                         |
 | GET    | `/public/destinations/:slug` | One destination with images, attractions, linked hotels                                   |
-| GET    | `/public/trips`              | List published trips (category, type filters)                                             |
-| GET    | `/public/trips/:slug`        | One trip with itinerary, inclusions, departures                                           |
-| GET    | `/public/hotels`             | List published hotels (prices only if `is_price_public`)                                  |
-| GET    | `/public/vehicles`           | List published vehicles (prices only if `is_price_public`)                                |
+| GET    | `/public/trips`              | List published trips (category, type, destination and featured filters)                   |
+| GET    | `/public/trips/:slug`        | One trip with images, itinerary, inclusions, departures                                   |
+| GET    | `/public/hotels`             | List published hotels with images (destination filter; prices only if `is_price_public`)  |
+| GET    | `/public/vehicles`           | List published vehicles with images (type filter; prices only if `is_price_public`)       |
 | POST   | `/public/quote-requests`     | Create a lead (trip, hotel or transport request) and, when the rules allow, a quick quote |
 | POST   | `/public/contact`            | Create a lead from the contact form                                                       |
 
 **Business rules**
 
 - Only rows with `is_published = true` and not archived are returned.
+- Prices: a trip returns its base price and departure price overrides only when its `is_price_public` is true; a hotel returns its lowest current room rate and a vehicle its current day rate as the "From" price only when its `is_price_public` is true. Otherwise the price is `null` and the website shows "Price on request".
+- Enum values (trip categories, trip type, vehicle type, region, request type, preferred contact) are published in the OpenAPI document; the website uses these exact values in filters and links.
+- "Featured" lists for the landing page use `is_featured` on destinations and trips, ordered by `sort_order` then name.
 - Every quote request has a `request_type`: `trip` (default), `hotel` or `transport`. It needs name, phone and adults; children, email, city, preferred contact, category and notes are optional. Reject children or adults below 0.
-- Trip request: a destination or a `trip_id` (with an optional `departure_id`), and days or both travel dates. The travel start date is optional (the visitor may not have decided).
+- Trip request: a destination (`destination_id` from the published list, or free `destination_text`) or a `trip_id` (with an optional `departure_id`), and days or both travel dates. The travel start date is optional (the visitor may not have decided). It may also send `start_city` (where the group starts) and a chosen hotel or vehicle without a room type, number of rooms or number of vehicles; staff choose them.
 - Hotel request: at least one chosen hotel (hotel, room type, number of rooms), a check-in date (`travel_start_date`) and a check-out date (`travel_end_date`).
-- Transport request: at least one chosen vehicle (vehicle, number of vehicles), a start date, and days or an end date.
+- Transport request: at least one chosen vehicle (vehicle, number of vehicles), a start date, and days or an end date. The pickup city is saved in `start_city`.
 - Travel dates: the start date cannot be in the past (Asia/Karachi) and the end date cannot be before it. When both dates are sent, `days` is calculated from them (hotel requests count nights).
 - Chosen hotels and vehicles are saved as `lead_item` rows; only published items are accepted. The contact form creates a lead with `request_type = general`.
 - A contact message needs: name, phone. Email, city, preferred contact and the message (saved as `notes`) are optional.
@@ -63,7 +66,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - If the visitor is logged in, link the lead to their `user_id`.
 - Limit to a small number of submissions per IP per hour.
 - Phone is saved in one standard form (E.164, for example `+923001234567`), built from the country code and the number the form sends, so the same number always matches.
-- Duplicate requests (owner, October 25th, 2026): refuse a quote request with 409 (standard error shape; on this endpoint 409 only means a duplicate) when an open website lead (`new`, `contacted`, `quoted` or `negotiating`) has the same phone and request type and: for a trip, the same `trip_id` (or, without a trip, the same destination text, ignoring case and extra spaces) and the same travel start date, or no start date on both; for a hotel, a chosen hotel in common and the same check-in date; for transport, a chosen vehicle in common and the same start date. Nothing new is saved (no lead, no quick quote); the open lead gets a system `lead_note` "The customer sent the same request again on <date>". The message only repeats what the visitor sent and never returns details of the earlier lead. `won` and `lost` leads do not block; contact messages (`general`) and leads staff create are not checked. The check and the insert run in one transaction, locked per phone number, so two identical requests sent at the same moment create one lead.
+- Duplicate requests (owner, October 25th, 2026): refuse a quote request with 409 (standard error shape; on this endpoint 409 only means a duplicate) when an open website lead (`new`, `contacted`, `quoted` or `negotiating`) has the same phone and request type and: for a trip, the same `trip_id` (or, without a trip, the same `destination_id`, else the same destination text ignoring case and extra spaces) and the same travel start date, or no start date on both; for a hotel, a chosen hotel in common and the same check-in date; for transport, a chosen vehicle in common and the same start date. Nothing new is saved (no lead, no quick quote); the open lead gets a system `lead_note` "The customer sent the same request again on <date>". The message only repeats what the visitor sent and never returns details of the earlier lead. `won` and `lost` leads do not block; contact messages (`general`) and leads staff create are not checked. The check and the insert run in one transaction, locked per phone number, so two identical requests sent at the same moment create one lead.
 - Retries: the form sends a `submission_key` (a UUID made once per form fill). A request with a key that is already saved returns the first response (201, the same lead) instead of a new lead or a 409.
 
 **Acceptance criteria**
@@ -71,4 +74,5 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Public endpoints work without login and never return unpublished or archived data
 - A quote request creates exactly one lead (and one quick quote when the rules above allow it)
 - A repeat of an open request (same phone, item and start date) gets 409 and creates nothing; a retry with the same submission key gets the first response
+- List filters return only matching published items, and no price is returned when `is_price_public` is false
 - Bots without a valid Turnstile token get 400

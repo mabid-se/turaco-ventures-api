@@ -1,12 +1,12 @@
 # M3 - Content management
 
-| Field | Value |
-|---|---|
-| Repo | `turaco-api` |
-| Previous milestone | M2 |
-| Counterpart | `turaco-web` milestone M3 (this repo goes first: build the endpoint and export `openapi.json`) |
-| Standards | `docs/STANDARDS.md` |
-| Also read | `docs/reference/database.md`, `docs/reference/api-conventions.md`, `docs/reference/roles-and-permissions.md` |
+| Field              | Value                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Repo               | `turaco-api`                                                                                                 |
+| Previous milestone | M2                                                                                                           |
+| Counterpart        | `turaco-web` milestone M3 (this repo goes first: build the endpoint and export `openapi.json`)               |
+| Standards          | `docs/STANDARDS.md`                                                                                          |
+| Also read          | `docs/reference/database.md`, `docs/reference/api-conventions.md`, `docs/reference/roles-and-permissions.md` |
 
 > Section numbers below refer to `docs/requirements-full.md`; see `docs/milestones/README.md` for the matching files.
 > Every task in this milestone starts with an approved spec (`docs/specs/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
@@ -28,38 +28,40 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 **Goal:** Staff maintain all website content and rate cards without developer help.
 
 **Features covered**
-- CRUD for destinations (+ images, attractions), trips (+ days, inclusions, images, departures), hotels (+ room types and rates), vehicles (+ rates), vendors
+
+- CRUD for destinations (+ images, attractions), trips (+ days, inclusions, images, departures), hotels (+ images, room types and rates), vehicles (+ images, rates), vendors
 - Publish/unpublish and archive
 - Image upload via presigned URLs
 - Slug generation and uniqueness
-- Public price visibility flags
+- Public price visibility flags (trips, hotels, vehicles) and featured flags (destinations, trips)
 
 **Endpoints (pattern repeated per resource)**
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/admin/{resource}` | List with filters and pagination |
-| POST | `/admin/{resource}` | Create |
-| GET | `/admin/{resource}/:id` | Read one |
-| PATCH | `/admin/{resource}/:id` | Update |
-| DELETE | `/admin/{resource}/:id` | Archive (soft delete) |
+| Method | Path                    | Purpose                          |
+| ------ | ----------------------- | -------------------------------- |
+| GET    | `/admin/{resource}`     | List with filters and pagination |
+| POST   | `/admin/{resource}`     | Create                           |
+| GET    | `/admin/{resource}/:id` | Read one                         |
+| PATCH  | `/admin/{resource}/:id` | Update                           |
+| DELETE | `/admin/{resource}/:id` | Archive (soft delete)            |
 
 Resources: `destinations`, `trips`, `hotels`, `vehicles`, `vendors`.
 
 Extra endpoints:
 
-| Method | Path | Purpose |
-|---|---|---|
-| PUT | `/admin/trips/:id/days` | Replace the itinerary (ordered list) |
-| PUT | `/admin/trips/:id/inclusions` | Replace inclusions and exclusions |
-| POST | `/admin/trips/:id/departures` | Add a departure |
-| PATCH | `/admin/departures/:id` | Update seats, price, status |
-| POST | `/admin/hotels/:id/room-types` | Add a room type |
-| POST | `/admin/room-types/:id/rates` | Add a rate (dates optional) |
-| POST | `/admin/vehicles/:id/rates` | Add a rate (dates optional) |
-| POST | `/admin/uploads/presign` | Get a temporary upload URL for an image |
+| Method | Path                           | Purpose                                 |
+| ------ | ------------------------------ | --------------------------------------- |
+| PUT    | `/admin/trips/:id/days`        | Replace the itinerary (ordered list)    |
+| PUT    | `/admin/trips/:id/inclusions`  | Replace inclusions and exclusions       |
+| POST   | `/admin/trips/:id/departures`  | Add a departure                         |
+| PATCH  | `/admin/departures/:id`        | Update seats, price, status             |
+| POST   | `/admin/hotels/:id/room-types` | Add a room type                         |
+| POST   | `/admin/room-types/:id/rates`  | Add a rate (dates optional)             |
+| POST   | `/admin/vehicles/:id/rates`    | Add a rate (dates optional)             |
+| POST   | `/admin/uploads/presign`       | Get a temporary upload URL for an image |
 
 **Business rules**
+
 - Slugs are lowercase, unique, generated from the title; changing a title does not silently break old links (keep the old slug unless staff edits it).
 - A hotel or vehicle can have only one "always valid" rate (no dates). Date ranges for the same item must not overlap.
 - Archived items stay in old quotations but disappear from public lists and new quotations.
@@ -67,6 +69,7 @@ Extra endpoints:
 - Upload only JPEG, PNG or WebP, with a size limit (for example 5 MB).
 
 **Acceptance criteria**
+
 - An operations user can create and publish a full trip (5-day itinerary, inclusions, 2 departures) using only the API
 - Overlapping rate dates are rejected with a clear message
 - A sales user can read but not change these resources
