@@ -4,18 +4,19 @@
 
 Legend: C = create, R = read, U = update, D = archive/delete, - = no access.
 
-| Feature | super_admin | sales | operations | accounts | customer |
-|---|---|---|---|---|---|
-| Staff and roles | CRUD | - | - | - | - |
-| Destinations, trips, hotels, vehicles | CRUD | R | CRUD | R | - |
-| Vendors and rates | CRUD | R | CRUD | R | - |
-| Leads | CRUD | CRUD | R | R | - |
-| Quotations | CRUD | CRUD | R | R | R (own only) |
-| Booking requests | CRUD | CRU | CRU | R | CR (own only) |
-| Trip runs | CRUD | R | CRUD | R | - |
-| Expenses | CRUD | - | CRU (own entries; no delete) | CRUD | - |
-| Payments | CRUD | R | R | CRUD | R (own only) |
-| Reports | R | - | R (trip level) | R | - |
-| Audit log | R | - | - | - | - |
+| Feature                               | super_admin     | sales         | operations                   | accounts | customer                            |
+| ------------------------------------- | --------------- | ------------- | ---------------------------- | -------- | ----------------------------------- |
+| Staff and roles                       | CRUD            | -             | -                            | -        | -                                   |
+| Destinations, trips, hotels, vehicles | CRUD            | R             | CRUD                         | R        | -                                   |
+| Vendors and rates                     | CRUD            | R             | CRUD                         | R        | -                                   |
+| Leads                                 | CRUD            | CRUD          | R                            | R        | -                                   |
+| Quotations                            | CRUD            | CRUD          | R                            | R        | R (own only)                        |
+| Booking requests                      | CRUD            | CRU           | CRU                          | R        | CR (own only)                       |
+| Reviews                               | CRUD (moderate) | RU (moderate) | R                            | -        | CR (own); U and D own while pending |
+| Trip runs                             | CRUD            | R             | CRUD                         | R        | -                                   |
+| Expenses                              | CRUD            | -             | CRU (own entries; no delete) | CRUD     | -                                   |
+| Payments                              | CRUD            | R             | R                            | CRUD     | R (own only)                        |
+| Reports                               | R               | -             | R (trip level)               | R        | -                                   |
+| Audit log                             | R               | -             | -                            | -        | -                                   |
 
 This is an assumption. Keep the rules in ONE file (`permissions.ts`) so changing them later is easy.

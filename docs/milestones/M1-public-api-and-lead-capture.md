@@ -1,12 +1,12 @@
 # M1 - Public API and lead capture (GO-LIVE #1)
 
-| Field | Value |
-|---|---|
-| Repo | `turaco-api` |
-| Previous milestone | M0 |
-| Counterpart | `turaco-web` milestone M1 (this repo goes first: build the endpoint and export `openapi.json`) |
-| Standards | `docs/STANDARDS.md` |
-| Also read | `docs/reference/database.md`, `docs/reference/api-conventions.md`, `docs/reference/quotation-pricing.md` |
+| Field              | Value                                                                                                    |
+| ------------------ | -------------------------------------------------------------------------------------------------------- |
+| Repo               | `turaco-api`                                                                                             |
+| Previous milestone | M0                                                                                                       |
+| Counterpart        | `turaco-web` milestone M1 (this repo goes first: build the endpoint and export `openapi.json`)           |
+| Standards          | `docs/STANDARDS.md`                                                                                      |
+| Also read          | `docs/reference/database.md`, `docs/reference/api-conventions.md`, `docs/reference/quotation-pricing.md` |
 
 > Section numbers below refer to `docs/requirements-full.md`; see `docs/milestones/README.md` for the matching files.
 > Every task in this milestone starts with an approved spec (`docs/specs/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
@@ -18,8 +18,8 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M1-01-public-destinations`
 - `M1-02-public-trips`
 - `M1-03-public-hotels-and-vehicles`: prices only when public
-- `M1-04-quote-request-and-contact`: lead creation, Turnstile, honeypot, throttling
-- `M1-05-auto-draft-quotation`: needs the pricing logic from M4-02 (or a minimal version)
+- `M1-04-quote-request-and-contact`: lead creation, Turnstile, honeypot, throttling, duplicate check, submission key
+- `M1-05-quick-quotes`: trip, hotel and transport quick quotes; needs the pricing logic from M4-02 (or a minimal version)
 - `M1-06-seed-starter-content`
 
 ---
@@ -27,34 +27,52 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 **Goal:** Serve the public website and save quote requests.
 
 **Features covered**
+
 - Read-only public endpoints for destinations, trips, hotels, vehicles
 - Contact form and quote request form saved as leads
-- Optional auto-draft quotation when the visitor selected hotels/vehicles
+- Quick quotes: a draft quotation made automatically from a trip, hotel or transport request (rules below)
 - Spam protection (Turnstile token check, honeypot field, rate limit per IP)
 - Seed script with starter content (until M3 admin panels exist)
 
 **Endpoints**
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/public/destinations` | List published destinations (search, region filter) |
-| GET | `/public/destinations/:slug` | One destination with images, attractions, linked hotels |
-| GET | `/public/trips` | List published trips (category, type filters) |
-| GET | `/public/trips/:slug` | One trip with itinerary, inclusions, departures |
-| GET | `/public/hotels` | List published hotels (prices only if `is_price_public`) |
-| GET | `/public/vehicles` | List published vehicles (prices only if `is_price_public`) |
-| POST | `/public/quote-requests` | Create a lead (+ optional draft quotation) |
-| POST | `/public/contact` | Create a lead from the contact form |
+| Method | Path                         | Purpose                                                                                   |
+| ------ | ---------------------------- | ----------------------------------------------------------------------------------------- |
+| GET    | `/public/destinations`       | List published destinations (search, region and featured filters)                         |
+| GET    | `/public/destinations/:slug` | One destination with images, attractions, linked hotels                                   |
+| GET    | `/public/trips`              | List published trips (category, type, destination and featured filters)                   |
+| GET    | `/public/trips/:slug`        | One trip with images, itinerary, inclusions, departures                                   |
+| GET    | `/public/hotels`             | List published hotels with images (destination filter; prices only if `is_price_public`)  |
+| GET    | `/public/vehicles`           | List published vehicles with images (type filter; prices only if `is_price_public`)       |
+| POST   | `/public/quote-requests`     | Create a lead (trip, hotel or transport request) and, when the rules allow, a quick quote |
+| POST   | `/public/contact`            | Create a lead from the contact form                                                       |
 
 **Business rules**
+
 - Only rows with `is_published = true` and not archived are returned.
-- A quote request needs: name, phone, destination, days, adults. Children, email, city, notes are optional. Reject children or adults below 0.
+- Prices: a trip returns its base price and departure price overrides only when its `is_price_public` is true; a hotel returns its lowest current room rate and a vehicle its current day rate as the "From" price only when its `is_price_public` is true. Otherwise the price is `null` and the website shows "Price on request".
+- Enum values (trip categories, trip type, vehicle type, region, request type, preferred contact) are published in the OpenAPI document; the website uses these exact values in filters and links.
+- "Featured" lists for the landing page use `is_featured` on destinations and trips, ordered by `sort_order` then name.
+- Every quote request has a `request_type`: `trip` (default), `hotel` or `transport`. It needs name, phone and adults; children, email, city, preferred contact, category and notes are optional. Reject children or adults below 0.
+- Trip request: a destination (`destination_id` from the published list, or free `destination_text`) or a `trip_id` (with an optional `departure_id`), and days or both travel dates. The travel start date is optional (the visitor may not have decided). It may also send `start_city` (where the group starts) and a chosen hotel or vehicle without a room type, number of rooms or number of vehicles; staff choose them.
+- Hotel request: at least one chosen hotel (hotel, room type, number of rooms), a check-in date (`travel_start_date`) and a check-out date (`travel_end_date`).
+- Transport request: at least one chosen vehicle (vehicle, number of vehicles), a start date, and days or an end date. The pickup city is saved in `start_city`.
+- Travel dates: the start date cannot be in the past (Asia/Karachi) and the end date cannot be before it. When both dates are sent, `days` is calculated from them (hotel requests count nights).
+- Chosen hotels and vehicles are saved as `lead_item` rows; only published items are accepted. The contact form creates a lead with `request_type = general`.
+- A contact message needs: name, phone. Email, city, preferred contact and the message (saved as `notes`) are optional.
+- Preferred contact is `whatsapp` or `call`; when it is missing the lead gets `whatsapp`.
 - The lead is created with `source = website` and `status = new`.
-- If the request includes hotel/vehicle choices, create a `quotation` with `is_auto_generated = true` and `status = draft` using the price rules in section 10. The response never includes the price.
+- Quick quote: after saving the lead, create one `quotation` with `level = quick`, `status = draft` and `type` = the request type, priced with section 10: a trip line for a listed trip (travellers x the departure's price override, else the trip's base price), hotel lines for chosen hotels (rooms x nights) and vehicle lines for chosen vehicles (vehicles x days). If a line has no valid price or rate, or the trip request has no `trip_id` (a custom trip), create no quick quote; staff build a detailed one. The response never includes the price.
 - If the visitor is logged in, link the lead to their `user_id`.
 - Limit to a small number of submissions per IP per hour.
+- Phone is saved in one standard form (E.164, for example `+923001234567`), built from the country code and the number the form sends, so the same number always matches.
+- Duplicate requests (owner, October 25th, 2026): refuse a quote request with 409 (standard error shape; on this endpoint 409 only means a duplicate) when an open website lead (`new`, `contacted`, `quoted` or `negotiating`) has the same phone and request type and: for a trip, the same `trip_id` (or, without a trip, the same `destination_id`, else the same destination text ignoring case and extra spaces) and the same travel start date, or no start date on both; for a hotel, a chosen hotel in common and the same check-in date; for transport, a chosen vehicle in common and the same start date. Nothing new is saved (no lead, no quick quote); the open lead gets a system `lead_note` "The customer sent the same request again on <date>". The message only repeats what the visitor sent and never returns details of the earlier lead. `won` and `lost` leads do not block; contact messages (`general`) and leads staff create are not checked. The check and the insert run in one transaction, locked per phone number, so two identical requests sent at the same moment create one lead.
+- Retries: the form sends a `submission_key` (a UUID made once per form fill). A request with a key that is already saved returns the first response (201, the same lead) instead of a new lead or a 409.
 
 **Acceptance criteria**
+
 - Public endpoints work without login and never return unpublished or archived data
-- A quote request creates exactly one lead (and one draft quotation when services were selected)
+- A quote request creates exactly one lead (and one quick quote when the rules above allow it)
+- A repeat of an open request (same phone, item and start date) gets 409 and creates nothing; a retry with the same submission key gets the first response
+- List filters return only matching published items, and no price is returned when `is_price_public` is false
 - Bots without a valid Turnstile token get 400

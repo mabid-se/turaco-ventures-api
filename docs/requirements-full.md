@@ -45,52 +45,55 @@ Why this matters for you: the frontend must never be trusted. For example, the b
 
 ## 2. Decisions and assumptions
 
-| # | Decision / assumption | Status |
-|---|---|---|
-| 1 | Separate repo `turaco-api`. No monorepo. | Decided |
-| 2 | NestJS + TypeScript | Decided |
-| 3 | REST API documented with OpenAPI (Swagger). The frontend generates its typed client from it. | Decided |
-| 4 | PostgreSQL database. Neon is the suggested free host. | Recommended |
-| 5 | ORM: **Prisma** (friendliest for beginners: one schema file, auto migrations, visual Prisma Studio). Drizzle is a valid alternative. | Recommended |
-| 6 | Auth: Better Auth (Email, Google, Facebook). Apple later. | Decided |
-| 7 | Payments are offline. The API only records them. No payment gateway. | Decided |
-| 8 | Vendors (hotels, transporters) never log in. They are address-book records. | Decided |
-| 9 | Money is stored as whole PKR integers (no decimals). | Assumption |
-| 10 | Flat rates now, but rates carry optional valid-from/valid-to dates so seasonal rates need no redesign. | Decided |
-| 11 | A quotation stores a **snapshot** of prices when created. Later rate changes do not alter old quotes. | Required |
-| 12 | The public quote form can optionally include chosen hotels/vehicles; then the API creates a draft quotation automatically. The visitor does not see the price. | Assumption |
-| 13 | Roles: super_admin, sales, operations, accounts, customer. | Assumption (section 7) |
-| 14 | File storage: Supabase Storage or Cloudflare R2 (verify free limits). | To verify |
-| 15 | Small scale: under 5 staff, under 50 bookings a month in year one. | Decided |
-| 16 | npm is the only package manager. | Decided |
-| 17 | Strict test-driven development; every task starts from an approved spec file written from the owner's template (required sections: Goal, Non-goals, Acceptance criteria, Affected modules, API contract, Data and transaction behavior, Authorization behavior, Error behavior, Observability behavior, Test evidence; extra sections are allowed). | Decided |
-| 18 | Git hooks: Husky + lint-staged + Prettier, plus oxlint, whole-project typecheck, related unit tests, Prisma validate and commitlint. | Decided (additions suggested) |
-| 19 | Generated human-readable text (PDFs, receipts, WhatsApp text, emails) shows dates as `May 12th, 2026` in Pakistan time; API JSON stays UTC ISO. Urdu text date format to be confirmed. | Assumption |
-| 20 | Backend standards in section 16 marked "suggested" (real test database, thin controllers, pure logic files, size limits) are my proposals for the owner to accept or change. | Proposed |
+| #   | Decision / assumption                                                                                                                                                                                                                                                                                                                                                                | Status                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| 1   | Separate repo `turaco-api`. No monorepo.                                                                                                                                                                                                                                                                                                                                             | Decided                                    |
+| 2   | NestJS + TypeScript                                                                                                                                                                                                                                                                                                                                                                  | Decided                                    |
+| 3   | REST API documented with OpenAPI (Swagger). The frontend generates its typed client from it.                                                                                                                                                                                                                                                                                         | Decided                                    |
+| 4   | PostgreSQL database. Neon is the suggested free host.                                                                                                                                                                                                                                                                                                                                | Recommended                                |
+| 5   | ORM: **Prisma** (friendliest for beginners: one schema file, auto migrations, visual Prisma Studio). Drizzle is a valid alternative.                                                                                                                                                                                                                                                 | Recommended                                |
+| 6   | Auth: Better Auth (Email, Google, Facebook). Apple later.                                                                                                                                                                                                                                                                                                                            | Decided                                    |
+| 7   | Payments are offline. The API only records them. No payment gateway.                                                                                                                                                                                                                                                                                                                 | Decided                                    |
+| 8   | Vendors (hotels, transporters) never log in. They are address-book records.                                                                                                                                                                                                                                                                                                          | Decided                                    |
+| 9   | Money is stored as whole PKR integers (no decimals).                                                                                                                                                                                                                                                                                                                                 | Assumption                                 |
+| 10  | Flat rates now, but rates carry optional valid-from/valid-to dates so seasonal rates need no redesign.                                                                                                                                                                                                                                                                               | Decided                                    |
+| 11  | A quotation stores a **snapshot** of prices when created. Later rate changes do not alter old quotes.                                                                                                                                                                                                                                                                                | Required                                   |
+| 12  | A website quote request is a trip, hotel or transport request with optional travel dates. When it names a listed trip with a price, or chosen hotels or vehicles with a valid rate, the API creates a quick quote (a draft quotation) automatically; staff check it, or build a detailed quote, before sending. The visitor does not see the price.                                  | Decided (owner, October 25th, 2026)        |
+| 13  | Roles: super_admin, sales, operations, accounts, customer.                                                                                                                                                                                                                                                                                                                           | Assumption (section 7)                     |
+| 14  | File storage: Supabase Storage or Cloudflare R2 (verify free limits).                                                                                                                                                                                                                                                                                                                | To verify                                  |
+| 15  | Small scale: under 5 staff, under 50 bookings a month in year one.                                                                                                                                                                                                                                                                                                                   | Decided                                    |
+| 16  | npm is the only package manager.                                                                                                                                                                                                                                                                                                                                                     | Decided                                    |
+| 17  | Strict test-driven development; every task starts from an approved spec file written from the owner's template (required sections: Goal, Non-goals, Acceptance criteria, Affected modules, API contract, Data and transaction behavior, Authorization behavior, Error behavior, Observability behavior, Test evidence; extra sections are allowed).                                  | Decided                                    |
+| 18  | Git hooks: Husky + lint-staged + Prettier, plus oxlint, whole-project typecheck, related unit tests, Prisma validate and commitlint.                                                                                                                                                                                                                                                 | Decided (additions suggested)              |
+| 19  | Generated human-readable text (PDFs, receipts, WhatsApp text, emails) shows dates as `May 12th, 2026` in Pakistan time; API JSON stays UTC ISO. Urdu text date format to be confirmed.                                                                                                                                                                                               | Assumption                                 |
+| 20  | Backend standards in section 16 marked "suggested" (real test database, thin controllers, pure logic files, size limits) are my proposals for the owner to accept or change.                                                                                                                                                                                                         | Proposed                                   |
+| 21  | A website quote request that repeats an open one (same phone, same trip or destination, hotel or vehicle, same start date) is refused with 409 and saves nothing; a submission key makes retries safe. Owner, October 25th, 2026.                                                                                                                                                    | Decided                                    |
+| 22  | Public content follows the approved M1 mockups: hotel and vehicle images, trip price visibility, featured destinations and trips, short destination summary, trip start city, schedule label and highlights, itinerary meals, night stop and travel time, vehicle description and features, list filters, and `start_city` and `destination_id` on leads. Owner, October 25th, 2026. | Decided                                    |
+| 23  | Customer reviews (owner, October 25th, 2026): logged-in customers post a rating (1 to 5) and text, optionally about a trip; staff publish or reject each review before it shows on the site. Built in M5.                                                                                                                                                                            | Decided (details in the M5 open questions) |
 
 ---
 
 ## 3. Tech stack (backend)
 
-| Area | Choice | Why |
-|---|---|---|
-| Package manager | **npm** | Commit `package-lock.json`; CI uses `npm ci`; pin Node in `.nvmrc` and `engines`; no pnpm or yarn files |
-| Framework | NestJS (TypeScript strict) | Clear structure; same TypeScript you already know |
-| Database | PostgreSQL | Data is linked (leads -> quotes -> trips -> expenses); relational fits |
-| ORM | Prisma | Schema file + migrations + Studio |
-| Validation | class-validator + class-transformer (or Zod) | Reject bad input at the door |
-| API docs | @nestjs/swagger | Auto-generates the OpenAPI spec the frontend uses |
-| Auth | Better Auth (NestJS integration) | Sessions, social login |
-| Testing | Vitest + Supertest (Nest 12's default) against a real test database | Strict TDD (section 16.2). Verified: Nest 12 scaffolds Vitest, and dependency injection works under it |
-| PDF | PDFKit or Puppeteer/React-PDF based renderer | Quote PDF and payment receipt PDF |
-| File upload | Presigned URLs to object storage | Browser uploads directly; API stays light |
-| Email | Resend (free tier) or SMTP | Verification, reset password; later notifications |
-| Rate limiting | @nestjs/throttler | Protects public forms |
-| Spam protection | Cloudflare Turnstile verification | On public forms |
-| Logging | Pino or Nest logger | Find problems fast |
-| Lint and format | oxlint (Nest 12's default linter, zero warnings) + Prettier | Rules in section 16.5. oxlint reads `oxlint.json`; the size, complexity and ternary rules were verified to trigger |
-| Git hooks | Husky + lint-staged (+ commitlint) | Section 16.3 |
-| Hosting | To be verified (see section 14) | Free-tier terms matter |
+| Area            | Choice                                                              | Why                                                                                                                |
+| --------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Package manager | **npm**                                                             | Commit `package-lock.json`; CI uses `npm ci`; pin Node in `.nvmrc` and `engines`; no pnpm or yarn files            |
+| Framework       | NestJS (TypeScript strict)                                          | Clear structure; same TypeScript you already know                                                                  |
+| Database        | PostgreSQL                                                          | Data is linked (leads -> quotes -> trips -> expenses); relational fits                                             |
+| ORM             | Prisma                                                              | Schema file + migrations + Studio                                                                                  |
+| Validation      | class-validator + class-transformer (or Zod)                        | Reject bad input at the door                                                                                       |
+| API docs        | @nestjs/swagger                                                     | Auto-generates the OpenAPI spec the frontend uses                                                                  |
+| Auth            | Better Auth (NestJS integration)                                    | Sessions, social login                                                                                             |
+| Testing         | Vitest + Supertest (Nest 12's default) against a real test database | Strict TDD (section 16.2). Verified: Nest 12 scaffolds Vitest, and dependency injection works under it             |
+| PDF             | PDFKit or Puppeteer/React-PDF based renderer                        | Quote PDF and payment receipt PDF                                                                                  |
+| File upload     | Presigned URLs to object storage                                    | Browser uploads directly; API stays light                                                                          |
+| Email           | Resend (free tier) or SMTP                                          | Verification, reset password; later notifications                                                                  |
+| Rate limiting   | @nestjs/throttler                                                   | Protects public forms                                                                                              |
+| Spam protection | Cloudflare Turnstile verification                                   | On public forms                                                                                                    |
+| Logging         | Pino or Nest logger                                                 | Find problems fast                                                                                                 |
+| Lint and format | oxlint (Nest 12's default linter, zero warnings) + Prettier         | Rules in section 16.5. oxlint reads `oxlint.json`; the size, complexity and ternary rules were verified to trigger |
+| Git hooks       | Husky + lint-staged (+ commitlint)                                  | Section 16.3                                                                                                       |
+| Hosting         | To be verified (see section 14)                                     | Free-tier terms matter                                                                                             |
 
 **Notes from a verified Nest 12 scaffold (October 2026)**
 
@@ -105,23 +108,23 @@ Why this matters for you: the frontend must never be trusted. For example, the b
 
 You will meet these words constantly.
 
-| Word | Plain-English meaning | Example in this project |
-|---|---|---|
-| **Endpoint** | A URL the frontend can call, with a method (GET read, POST create, PATCH update, DELETE remove) | `GET /api/v1/public/trips` |
-| **Controller** | The file that receives requests for one feature and hands them to a service | `TripsController` |
-| **Service** | The file that holds the real logic and talks to the database | `TripsService` |
-| **Module** | A folder-level bundle: controller + service + related files for one feature | `TripsModule` |
-| **DTO** (data transfer object) | A class describing what a request body must look like, with validation rules | `CreateLeadDto` |
-| **Guard** | A gatekeeper that runs before a controller (is the user logged in? has the right role?) | `RolesGuard` |
-| **Pipe** | Converts or validates incoming data (for example turns "5" into the number 5) | `ValidationPipe` |
-| **Prisma schema** | One file listing all tables and how they link | `schema.prisma` |
-| **Migration** | A saved database change (add table, add column) that can be applied anywhere | `prisma migrate dev` |
-| **Seed** | A script that fills the database with starting data | Roles, categories, demo trips |
-| **Foreign key** | A column pointing to a row in another table | `quotation.lead_id` points to `lead.id` |
-| **Soft delete** | Marking a row as deleted instead of removing it, so history stays | `deleted_at` column |
-| **Environment variable** | A secret or setting kept outside the code | `DATABASE_URL` |
-| **JWT/session** | Proof that a user is logged in, sent with each request | Cookie from Better Auth |
-| **Idempotent** | Doing it twice gives the same result as once | Safe retries on a payment save |
+| Word                           | Plain-English meaning                                                                           | Example in this project                 |
+| ------------------------------ | ----------------------------------------------------------------------------------------------- | --------------------------------------- |
+| **Endpoint**                   | A URL the frontend can call, with a method (GET read, POST create, PATCH update, DELETE remove) | `GET /api/v1/public/trips`              |
+| **Controller**                 | The file that receives requests for one feature and hands them to a service                     | `TripsController`                       |
+| **Service**                    | The file that holds the real logic and talks to the database                                    | `TripsService`                          |
+| **Module**                     | A folder-level bundle: controller + service + related files for one feature                     | `TripsModule`                           |
+| **DTO** (data transfer object) | A class describing what a request body must look like, with validation rules                    | `CreateLeadDto`                         |
+| **Guard**                      | A gatekeeper that runs before a controller (is the user logged in? has the right role?)         | `RolesGuard`                            |
+| **Pipe**                       | Converts or validates incoming data (for example turns "5" into the number 5)                   | `ValidationPipe`                        |
+| **Prisma schema**              | One file listing all tables and how they link                                                   | `schema.prisma`                         |
+| **Migration**                  | A saved database change (add table, add column) that can be applied anywhere                    | `prisma migrate dev`                    |
+| **Seed**                       | A script that fills the database with starting data                                             | Roles, categories, demo trips           |
+| **Foreign key**                | A column pointing to a row in another table                                                     | `quotation.lead_id` points to `lead.id` |
+| **Soft delete**                | Marking a row as deleted instead of removing it, so history stays                               | `deleted_at` column                     |
+| **Environment variable**       | A secret or setting kept outside the code                                                       | `DATABASE_URL`                          |
+| **JWT/session**                | Proof that a user is logged in, sent with each request                                          | Cookie from Better Auth                 |
+| **Idempotent**                 | Doing it twice gives the same result as once                                                    | Safe retries on a payment save          |
 
 ### 4.1 What happens when the frontend calls the API
 
@@ -227,65 +230,84 @@ Think of each table as a spreadsheet. Each row has a unique `id`. Columns named 
 
 ### 6.1 People and access
 
-| Table | What it stores | Key columns |
-|---|---|---|
-| `user` | Everyone who can log in (managed with Better Auth) | name, email, phone, role, is_active |
-| `account` / `session` | Login method and session data (created by Better Auth) | provider (email, google, facebook) |
-| `staff_invite` | Pending invitations for staff | email, role, token, expires_at |
+| Table                 | What it stores                                         | Key columns                         |
+| --------------------- | ------------------------------------------------------ | ----------------------------------- |
+| `user`                | Everyone who can log in (managed with Better Auth)     | name, email, phone, role, is_active |
+| `account` / `session` | Login method and session data (created by Better Auth) | provider (email, google, facebook)  |
+| `staff_invite`        | Pending invitations for staff                          | email, role, token, expires_at      |
 
 ### 6.2 Content (what the company sells)
 
-| Table | What it stores | Key columns |
-|---|---|---|
-| `destination` | A place (Hunza, Swat, Murree...) | name, slug, region, description, best_season, travel_tips, latitude, longitude, is_published |
-| `destination_image` | Photos of a destination | destination_id, url, sort_order |
-| `attraction` | Things to see in a destination | destination_id, name, description, image_url |
-| `trip` | A sellable package | title, slug, category, type (scheduled/flexible/both), duration_days, base_price, description, is_published |
-| `trip_destination` | Links trips to destinations (many-to-many) | trip_id, destination_id |
-| `trip_day` | One day of the itinerary | trip_id, day_number, title, details |
-| `trip_inclusion` | Inclusion or exclusion lines | trip_id, text, kind (included/excluded) |
-| `trip_image` | Photos of a trip | trip_id, url, sort_order |
-| `departure` | A scheduled date for a trip | trip_id, start_date, seats_total, seats_taken, price_override, status |
+| Table               | What it stores                             | Key columns                                                                                                                                                                                                                                                                              |
+| ------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `destination`       | A place (Hunza, Swat, Murree...)           | name, slug, region (gilgit_baltistan, khyber_pakhtunkhwa, azad_kashmir, punjab), summary (short text for cards), description, best_season, travel_tips, latitude, longitude, is_featured, is_published                                                                                   |
+| `destination_image` | Photos of a destination                    | destination_id, url, sort_order                                                                                                                                                                                                                                                          |
+| `attraction`        | Things to see in a destination             | destination_id, name, description, image_url                                                                                                                                                                                                                                             |
+| `trip`              | A sellable package                         | title, slug, categories (one or more), type (scheduled/flexible/both), duration_days, start_city (for example Islamabad), schedule_label (nullable, for example "Every Thursday"), highlights (list of short lines), base_price, is_price_public, description, is_featured, is_published |
+| `trip_destination`  | Links trips to destinations (many-to-many) | trip_id, destination_id                                                                                                                                                                                                                                                                  |
+| `trip_day`          | One day of the itinerary                   | trip_id, day_number, title, details, meals (any of breakfast, lunch, dinner), overnight_place (nullable), travel_time (nullable, for example "About 7 hours on the road")                                                                                                                |
+| `trip_inclusion`    | Inclusion or exclusion lines               | trip_id, text, kind (included/excluded)                                                                                                                                                                                                                                                  |
+| `trip_image`        | Photos of a trip                           | trip_id, url, sort_order                                                                                                                                                                                                                                                                 |
+| `departure`         | A scheduled date for a trip                | trip_id, start_date, seats_total, seats_taken, price_override, status                                                                                                                                                                                                                    |
 
-`category` values: `family`, `honeymoon`, `school`, `college`, `university`, `corporate`, `other`. This single field answers "is it a family trip, college or corporate?".
+Trip categories (owner, October 24th, 2026): `students` (school, college and university), `families`, `honeymoon`, `friends_and_solo`, `corporate`, `visitors_from_abroad` (overseas Pakistanis and international guests) and `custom`. A trip has one or more of them in `categories` (the weekly Naran trip suits friends, families and visitors from abroad); `custom` is for leads only, never for a listed trip. A lead has one optional `category`. The `/public/trips` category filter returns the trips whose list contains the value.
 
 ### 6.3 Vendors, hotels, vehicles and rates
 
-| Table | What it stores | Key columns |
-|---|---|---|
-| `vendor` | Outside hotels and transporters (address book only) | name, type, contact_person, phone, city, notes |
-| `hotel` | A hotel we can offer | name, destination_id, vendor_id, address, star_rating, amenities, is_published, is_price_public |
-| `hotel_room_type` | Room types of a hotel | hotel_id, name (Deluxe, Family...), capacity |
-| `hotel_rate` | Price per room per night | room_type_id, price_per_night, valid_from (nullable), valid_to (nullable), season_label (nullable) |
-| `vehicle` | A vehicle type we can book | name, type (car, van, coaster, bus), capacity, vendor_id, is_published, is_price_public |
-| `vehicle_rate` | Price per day | vehicle_id, price_per_day, valid_from (nullable), valid_to (nullable), season_label (nullable) |
+| Table             | What it stores                                      | Key columns                                                                                                                                                                                                                      |
+| ----------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vendor`          | Outside hotels and transporters (address book only) | name, type, contact_person, phone, city, notes                                                                                                                                                                                   |
+| `hotel`           | A hotel we can offer                                | name, destination_id, vendor_id, address, star_rating, amenities, is_published, is_price_public                                                                                                                                  |
+| `hotel_image`     | Photos of a hotel                                   | hotel_id, url, sort_order                                                                                                                                                                                                        |
+| `hotel_room_type` | Room types of a hotel                               | hotel_id, name (Deluxe, Family...), capacity                                                                                                                                                                                     |
+| `hotel_rate`      | Price per room per night                            | room_type_id, price_per_night, valid_from (nullable), valid_to (nullable), season_label (nullable)                                                                                                                               |
+| `vehicle`         | A vehicle type we can book                          | name, type (car, van, jeep, coaster, bus; `van` is a Hiace, `jeep` is a 4x4 such as a Prado), capacity, description, features (list, for example "Driver included", "Air-conditioned"), vendor_id, is_published, is_price_public |
+| `vehicle_image`   | Photos of a vehicle                                 | vehicle_id, url, sort_order                                                                                                                                                                                                      |
+| `vehicle_rate`    | Price per day                                       | vehicle_id, price_per_day, valid_from (nullable), valid_to (nullable), season_label (nullable)                                                                                                                                   |
 
 Seasonal pricing later: add another row with dates and a season label. Today you keep one row with empty dates, meaning "always valid".
 
 ### 6.4 Leads, quotations, bookings
 
-| Table | What it stores | Key columns |
-|---|---|---|
-| `lead` | An enquiry | name, phone, email, city, destination_text, days, adults, children, category, source (website, whatsapp, call, walk_in, facebook, instagram), status, assigned_to_id, user_id (nullable), notes |
-| `lead_note` | Timeline notes on a lead | lead_id, author_id, text |
-| `quotation` | A priced offer | number (QT-2026-0001), lead_id, user_id (nullable), status, valid_until, subtotal, discount, total, share_token, is_auto_generated, notes |
-| `quotation_item` | One line of a quotation | quotation_id, kind (hotel, vehicle, trip, extra), description, quantity, unit_price, line_total, plus references to the source hotel/rate or vehicle/rate |
-| `booking_request` | A customer asking to book | user_id, trip_id / hotel_id / vehicle_id (one of them), dates, people, notes, status, quotation_id (nullable) |
+| Table             | What it stores                                          | Key columns                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lead`            | An enquiry                                              | name, phone (E.164), preferred_contact (whatsapp, call), email, city, request_type (trip, hotel, transport, general), trip_id (nullable), departure_id (nullable), destination_id (nullable), destination_text, start_city (nullable; where a trip starts or a transport pickup), travel_start_date (nullable), travel_end_date (nullable), days, adults, children, category (nullable), source (website, whatsapp, call, walk_in, facebook, instagram), status, assigned_to_id, user_id (nullable), notes, submission_key (nullable, unique) |
+| `lead_item`       | A hotel or vehicle the visitor chose in a quote request | lead_id, kind (hotel, vehicle), hotel_id, room_type_id and rooms, or vehicle_id and vehicles (room type, rooms and vehicles may be empty on a trip request; staff choose them)                                                                                                                                                                                                                                                                                                                                                                |
+| `lead_note`       | Timeline notes on a lead                                | lead_id, author_id (empty for system notes), text                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `quotation`       | A priced offer                                          | number (QT-2026-0001), lead_id, user_id (nullable), type (trip, hotel, transport), level (quick, detailed), status, valid_until, subtotal, discount, total, share_token, notes                                                                                                                                                                                                                                                                                                                                                                |
+| `quotation_item`  | One line of a quotation                                 | quotation_id, kind (hotel, vehicle, trip, extra), description, quantity, unit_price, line_total, plus references to the source hotel/rate or vehicle/rate                                                                                                                                                                                                                                                                                                                                                                                     |
+| `booking_request` | A customer asking to book                               | user_id, trip_id / hotel_id / vehicle_id (one of them), travel_start_date, travel_end_date (nullable), people, notes, status, quotation_id (nullable)                                                                                                                                                                                                                                                                                                                                                                                         |
+| `review`          | A customer's review of a trip or of Turaco Ventures     | user_id, trip_id (nullable), trip_run_id (nullable; set when the customer travelled on that run), rating (1 to 5), text, travel_month (nullable), status, rejection_reason (nullable), is_featured, moderated_by_id (nullable), published_at (nullable)                                                                                                                                                                                                                                                                                       |
 
 Statuses:
-- Lead: `new`, `contacted`, `quoted`, `negotiating`, `won`, `lost`
+
+- Lead: `new`, `contacted`, `quoted`, `negotiating`, `won`, `lost` (`new` to `negotiating` count as open for the duplicate check on website quote requests; index `lead (phone, status)`)
+- Lead preferred contact: `whatsapp` (default), `call`
+- Lead request type: `trip`, `hotel`, `transport` (quote requests) and `general` (contact form and other enquiries)
+- Quotation type: `trip`, `hotel`, `transport` (copied from the lead; staff can change it)
+- Quotation level: `quick` (made automatically from a website request, priced from the published trip prices and rates) or `detailed` (built by a team member, any lines)
+
+Quote types (owner, October 25th, 2026): there are three kinds of quote.
+
+1. **Trip quote.** A _quick quote_ is made automatically when a visitor requests a listed trip; a _detailed quote_ is built by a team member (custom trips, group changes, extra hotels, transport or activities).
+2. **Hotel quote.** Rooms in one or more hotels for given dates (room type x rooms x nights). Quick when made from a website request; staff check it before sending.
+3. **Transport quote.** One or more vehicles for given dates (vehicles x days). Quick when made from a website request; staff check it before sending.
+
+A lead can have several quotations (for example a quick trip quote, then a detailed one); staff send the one they want and the others stay as history.
+
 - Quotation: `draft`, `sent`, `accepted`, `rejected`, `expired`
 - Booking request: `pending`, `confirmed`, `cancelled`
+- Review: `pending`, `published`, `rejected`
 
 ### 6.5 Running trips and money
 
-| Table | What it stores | Key columns |
-|---|---|---|
-| `trip_run` | A trip that is actually happening | title, start_date, end_date, status (planned, ongoing, completed, cancelled), customer_name, people_count, trip_id (nullable), departure_id (nullable), quotation_id (nullable), user_id (nullable) |
-| `expense` | One spending | trip_run_id, amount, category, payment_method (cash, transaction), spent_at, note, receipt_url (nullable), added_by_id |
-| `expense_category` | Allowed categories (editable list) | name, is_active |
-| `payment` | Money received from a customer (offline) | trip_run_id (or quotation_id), amount, method (cash, bank_transfer, mobile_wallet, cheque, other), paid_at, reference, note, received_by_id, receipt_number |
-| `audit_log` | Who changed what and when | actor_id, entity, entity_id, action, before/after (JSON) |
+| Table              | What it stores                           | Key columns                                                                                                                                                                                         |
+| ------------------ | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `trip_run`         | A trip that is actually happening        | title, start_date, end_date, status (planned, ongoing, completed, cancelled), customer_name, people_count, trip_id (nullable), departure_id (nullable), quotation_id (nullable), user_id (nullable) |
+| `expense`          | One spending                             | trip_run_id, amount, category, payment_method (cash, transaction), spent_at, note, receipt_url (nullable), added_by_id                                                                              |
+| `expense_category` | Allowed categories (editable list)       | name, is_active                                                                                                                                                                                     |
+| `payment`          | Money received from a customer (offline) | trip_run_id (or quotation_id), amount, method (cash, bank_transfer, mobile_wallet, cheque, other), paid_at, reference, note, received_by_id, receipt_number                                         |
+| `audit_log`        | Who changed what and when                | actor_id, entity, entity_id, action, before/after (JSON)                                                                                                                                            |
 
 Default expense categories: accommodation, fuel, meals, toll, parking, entry_tickets, activities, vehicle_rent, tips, miscellaneous.
 
@@ -297,10 +319,12 @@ lead --< quotation --< quotation_item
   |           +--> trip_run --< expense
   |                    |
 user --< booking_request         +--< payment
-trip --< trip_day, trip_inclusion, departure
-destination --< attraction, hotel --< hotel_room_type --< hotel_rate
-vehicle --< vehicle_rate
+trip --< trip_day, trip_inclusion, trip_image, departure
+destination --< destination_image, attraction, hotel --< hotel_image, hotel_room_type --< hotel_rate
+vehicle --< vehicle_image, vehicle_rate
 vendor --< hotel, vehicle
+lead --< lead_item (chosen hotels and vehicles), lead_note
+user --< review (optional trip and trip_run)
 ```
 
 The links between lead, quotation, booking and trip_run are **optional** (nullable) on purpose. Today each module works on its own. Later you connect them without changing the tables.
@@ -311,19 +335,20 @@ The links between lead, quotation, booking and trip_run are **optional** (nullab
 
 Legend: C = create, R = read, U = update, D = archive/delete, - = no access.
 
-| Feature | super_admin | sales | operations | accounts | customer |
-|---|---|---|---|---|---|
-| Staff and roles | CRUD | - | - | - | - |
-| Destinations, trips, hotels, vehicles | CRUD | R | CRUD | R | - |
-| Vendors and rates | CRUD | R | CRUD | R | - |
-| Leads | CRUD | CRUD | R | R | - |
-| Quotations | CRUD | CRUD | R | R | R (own only) |
-| Booking requests | CRUD | CRU | CRU | R | CR (own only) |
-| Trip runs | CRUD | R | CRUD | R | - |
-| Expenses | CRUD | - | CRU (own entries; no delete) | CRUD | - |
-| Payments | CRUD | R | R | CRUD | R (own only) |
-| Reports | R | - | R (trip level) | R | - |
-| Audit log | R | - | - | - | - |
+| Feature                               | super_admin     | sales         | operations                   | accounts | customer                            |
+| ------------------------------------- | --------------- | ------------- | ---------------------------- | -------- | ----------------------------------- |
+| Staff and roles                       | CRUD            | -             | -                            | -        | -                                   |
+| Destinations, trips, hotels, vehicles | CRUD            | R             | CRUD                         | R        | -                                   |
+| Vendors and rates                     | CRUD            | R             | CRUD                         | R        | -                                   |
+| Leads                                 | CRUD            | CRUD          | R                            | R        | -                                   |
+| Quotations                            | CRUD            | CRUD          | R                            | R        | R (own only)                        |
+| Booking requests                      | CRUD            | CRU           | CRU                          | R        | CR (own only)                       |
+| Reviews                               | CRUD (moderate) | RU (moderate) | R                            | -        | CR (own); U and D own while pending |
+| Trip runs                             | CRUD            | R             | CRUD                         | R        | -                                   |
+| Expenses                              | CRUD            | -             | CRU (own entries; no delete) | CRUD     | -                                   |
+| Payments                              | CRUD            | R             | R                            | CRUD     | R (own only)                        |
+| Reports                               | R               | -             | R (trip level)               | R        | -                                   |
+| Audit log                             | R               | -             | -                            | -        | -                                   |
 
 This is an assumption. Keep the rules in ONE file (`permissions.ts`) so changing them later is easy.
 
@@ -354,39 +379,39 @@ This is an assumption. Keep the rules in ONE file (`permissions.ts`) so changing
 
 **Rule: the API leads, the web follows, one slice at a time.** For every feature, the API slice is specified, built with tests and exported to `openapi.json` first. Only then does the web slice start, using the generated client. Work in vertical slices (for example "destinations API", then "destinations admin page", then the next resource), not "all the API of the milestone, then all the web of the milestone". A contract mistake then shows up after one small slice, not after eight.
 
-| Milestone | First | Then | Notes |
-|---|---|---|---|
-| M0 | Both, mostly in parallel | Web API-client slice waits | Web format helpers, design system and mockups need no API. The web `M0-03` (API client) waits for API `M0-05` (OpenAPI export) and `M0-06` (health endpoint) |
-| M1 | API: public endpoints and lead form | Web: public pages and quote form | Web mockups for M1 are done in M0, so web UI work can start with static data only if the owner wants a preview; real wiring waits for the API |
-| M2 | API: Better Auth, roles, staff, leads inbox endpoints | Web: login, guards, admin shell, leads inbox | Auth is the riskiest cross-repo piece; test it end to end before anything else |
-| M3 | API: one resource at a time | Web: that resource's admin page | Loop per resource: destinations, trips, hotels, vehicles, vendors and rates |
-| M4 | API: pricing logic, quotations, PDF, share link, WhatsApp text | Web: quotation builder, share page | The pricing worked example is the first API test; the web only displays what the preview endpoint returns |
-| M5 | API: `/me` endpoints and booking requests | Web: customer account | Ownership tests on the API come first |
-| M6 | API: trip runs, expenses, payments, receipts, reports | Web: mobile-first expense entry, ledger, reports | |
-| M7 | Both, in parallel | | Performance, accessibility, error tracking, QA; security checks on the API |
+| Milestone | First                                                          | Then                                             | Notes                                                                                                                                                        |
+| --------- | -------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| M0        | Both, mostly in parallel                                       | Web API-client slice waits                       | Web format helpers, design system and mockups need no API. The web `M0-03` (API client) waits for API `M0-05` (OpenAPI export) and `M0-06` (health endpoint) |
+| M1        | API: public endpoints and lead form                            | Web: public pages and quote form                 | Web mockups for M1 are done in M0, so web UI work can start with static data only if the owner wants a preview; real wiring waits for the API                |
+| M2        | API: Better Auth, roles, staff, leads inbox endpoints          | Web: login, guards, admin shell, leads inbox     | Auth is the riskiest cross-repo piece; test it end to end before anything else                                                                               |
+| M3        | API: one resource at a time                                    | Web: that resource's admin page                  | Loop per resource: destinations, trips, hotels, vehicles, vendors and rates                                                                                  |
+| M4        | API: pricing logic, quotations, PDF, share link, WhatsApp text | Web: quotation builder, share page               | The pricing worked example is the first API test; the web only displays what the preview endpoint returns                                                    |
+| M5        | API: `/me` endpoints and booking requests                      | Web: customer account                            | Ownership tests on the API come first                                                                                                                        |
+| M6        | API: trip runs, expenses, payments, receipts, reports          | Web: mobile-first expense entry, ledger, reports |                                                                                                                                                              |
+| M7        | Both, in parallel                                              |                                                  | Performance, accessibility, error tracking, QA; security checks on the API                                                                                   |
 
 **Exceptions where the web may go first:** HTML mockups and the design system (they are reference files, not code), pure UI components that need no data (shared components, layouts), and static content pages.
 
 **Hand-over between the repos (3 commands):**
+
 1. API repo: `npm run openapi:export`, commit `openapi.json`.
 2. Web repo: `npm run api:sync` (copies `../turaco-api/openapi.json` to `openapi/openapi.json`) and `npm run api:generate` (writes `src/lib/api/generated`).
 3. Web repo: commit both files with the feature.
 
 The web repo keeps its own committed copy of `openapi.json`, so it builds without the API repo and agents never need access to the other repo. Specs record the link: the web spec lists the API spec under "Related spec" and "API contract".
 
-
 Backend milestones match the frontend milestones, so both sides finish a slice together.
 
-| Milestone | Name | Outcome |
-|---|---|---|
-| M0 | Foundations | Project, database, docs page, deployment |
-| M1 | Public API and lead capture | **Go-live #1.** Public content endpoints and quote form |
-| M2 | Auth, roles and staff | Login, roles, staff management, leads inbox |
-| M3 | Content management | Staff CRUD for destinations, trips, hotels, vehicles, vendors, uploads |
-| M4 | Leads and quotations | Lead tracker, price calculation, quote PDF, share link, WhatsApp text |
-| M5 | Customer area | Customer endpoints, booking requests |
-| M6 | Trip operations and finance | Trip runs, expenses, payments, receipts, reports |
-| M7 | Hardening | Audit log, backups, tests, monitoring, docs |
+| Milestone | Name                        | Outcome                                                                |
+| --------- | --------------------------- | ---------------------------------------------------------------------- |
+| M0        | Foundations                 | Project, database, docs page, deployment                               |
+| M1        | Public API and lead capture | **Go-live #1.** Public content endpoints and quote form                |
+| M2        | Auth, roles and staff       | Login, roles, staff management, leads inbox                            |
+| M3        | Content management          | Staff CRUD for destinations, trips, hotels, vehicles, vendors, uploads |
+| M4        | Leads and quotations        | Lead tracker, price calculation, quote PDF, share link, WhatsApp text  |
+| M5        | Customer area               | Customer endpoints, booking requests                                   |
+| M6        | Trip operations and finance | Trip runs, expenses, payments, receipts, reports                       |
+| M7        | Hardening                   | Audit log, backups, tests, monitoring, docs                            |
 
 ---
 
@@ -395,6 +420,7 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 **Goal:** A running, deployed, documented empty API connected to a database.
 
 **Features covered**
+
 - NestJS project (TypeScript strict) set up with **npm** (`package-lock.json`, `.nvmrc`, `engines`), config module and environment validation (app refuses to start if `DATABASE_URL` is missing)
 - Quality tooling: oxlint with the limits from section 16.5, Prettier, Vitest + Supertest with a protected test database, Husky, lint-staged, commitlint (section 16.3)
 - `docs/STANDARDS.md`, `docs/specs/_TEMPLATE.spec.md`, `AGENTS.md` and the first four skills (section 15)
@@ -407,12 +433,14 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 - `.env.example` documenting every setting
 
 **Beginner steps**
+
 1. `nest new turaco-api`; add Prisma (`npx prisma init`).
 2. Create a Neon project; paste its connection string into `.env`.
 3. Add a first tiny model, migrate, and confirm it appears in Prisma Studio.
 4. Add `/health`; deploy; open the live health URL.
 
 **Acceptance criteria**
+
 - Live health URL returns OK
 - Swagger page loads in production
 - A migration can be applied to a fresh database with one command
@@ -427,36 +455,54 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 **Goal:** Serve the public website and save quote requests.
 
 **Features covered**
+
 - Read-only public endpoints for destinations, trips, hotels, vehicles
 - Contact form and quote request form saved as leads
-- Optional auto-draft quotation when the visitor selected hotels/vehicles
+- Quick quotes: a draft quotation made automatically from a trip, hotel or transport request (rules below)
 - Spam protection (Turnstile token check, honeypot field, rate limit per IP)
 - Seed script with starter content (until M3 admin panels exist)
 
 **Endpoints**
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/public/destinations` | List published destinations (search, region filter) |
-| GET | `/public/destinations/:slug` | One destination with images, attractions, linked hotels |
-| GET | `/public/trips` | List published trips (category, type filters) |
-| GET | `/public/trips/:slug` | One trip with itinerary, inclusions, departures |
-| GET | `/public/hotels` | List published hotels (prices only if `is_price_public`) |
-| GET | `/public/vehicles` | List published vehicles (prices only if `is_price_public`) |
-| POST | `/public/quote-requests` | Create a lead (+ optional draft quotation) |
-| POST | `/public/contact` | Create a lead from the contact form |
+| Method | Path                         | Purpose                                                                                   |
+| ------ | ---------------------------- | ----------------------------------------------------------------------------------------- |
+| GET    | `/public/destinations`       | List published destinations (search, region and featured filters)                         |
+| GET    | `/public/destinations/:slug` | One destination with images, attractions, linked hotels                                   |
+| GET    | `/public/trips`              | List published trips (category, type, destination and featured filters)                   |
+| GET    | `/public/trips/:slug`        | One trip with images, itinerary, inclusions, departures                                   |
+| GET    | `/public/hotels`             | List published hotels with images (destination filter; prices only if `is_price_public`)  |
+| GET    | `/public/vehicles`           | List published vehicles with images (type filter; prices only if `is_price_public`)       |
+| POST   | `/public/quote-requests`     | Create a lead (trip, hotel or transport request) and, when the rules allow, a quick quote |
+| POST   | `/public/contact`            | Create a lead from the contact form                                                       |
 
 **Business rules**
+
 - Only rows with `is_published = true` and not archived are returned.
-- A quote request needs: name, phone, destination, days, adults. Children, email, city, notes are optional. Reject children or adults below 0.
+- Prices: a trip returns its base price and departure price overrides only when its `is_price_public` is true; a hotel returns its lowest current room rate and a vehicle its current day rate as the "From" price only when its `is_price_public` is true. Otherwise the price is `null` and the website shows "Price on request".
+- Enum values (trip categories, trip type, vehicle type, region, request type, preferred contact) are published in the OpenAPI document; the website uses these exact values in filters and links.
+- "Featured" lists for the landing page use `is_featured` on destinations and trips, ordered by `sort_order` then name.
+- Every quote request has a `request_type`: `trip` (default), `hotel` or `transport`. It needs name, phone and adults; children, email, city, preferred contact, category and notes are optional. Reject children or adults below 0.
+- Trip request: a destination (`destination_id` from the published list, or free `destination_text`) or a `trip_id` (with an optional `departure_id`), and days or both travel dates. The travel start date is optional (the visitor may not have decided). It may also send `start_city` (where the group starts) and a chosen hotel or vehicle without a room type, number of rooms or number of vehicles; staff choose them.
+- Hotel request: at least one chosen hotel (hotel, room type, number of rooms), a check-in date (`travel_start_date`) and a check-out date (`travel_end_date`).
+- Transport request: at least one chosen vehicle (vehicle, number of vehicles), a start date, and days or an end date. The pickup city is saved in `start_city`.
+- Travel dates: the start date cannot be in the past (Asia/Karachi) and the end date cannot be before it. When both dates are sent, `days` is calculated from them (hotel requests count nights).
+- Chosen hotels and vehicles are saved as `lead_item` rows; only published items are accepted. The contact form creates a lead with `request_type = general`.
+- A contact message needs: name, phone. Email, city, preferred contact and the message (saved as `notes`) are optional.
+- Preferred contact is `whatsapp` or `call`; when it is missing the lead gets `whatsapp`.
 - The lead is created with `source = website` and `status = new`.
-- If the request includes hotel/vehicle choices, create a `quotation` with `is_auto_generated = true` and `status = draft` using the price rules in section 10. The response never includes the price.
+- Quick quote: after saving the lead, create one `quotation` with `level = quick`, `status = draft` and `type` = the request type, priced with section 10: a trip line for a listed trip (travellers x the departure's price override, else the trip's base price), hotel lines for chosen hotels (rooms x nights) and vehicle lines for chosen vehicles (vehicles x days). If a line has no valid price or rate, or the trip request has no `trip_id` (a custom trip), create no quick quote; staff build a detailed one. The response never includes the price.
 - If the visitor is logged in, link the lead to their `user_id`.
 - Limit to a small number of submissions per IP per hour.
+- Phone is saved in one standard form (E.164, for example `+923001234567`), built from the country code and the number the form sends, so the same number always matches.
+- Duplicate requests (owner, October 25th, 2026): refuse a quote request with 409 (standard error shape; on this endpoint 409 only means a duplicate) when an open website lead (`new`, `contacted`, `quoted` or `negotiating`) has the same phone and request type and: for a trip, the same `trip_id` (or, without a trip, the same `destination_id`, else the same destination text ignoring case and extra spaces) and the same travel start date, or no start date on both; for a hotel, a chosen hotel in common and the same check-in date; for transport, a chosen vehicle in common and the same start date. Nothing new is saved (no lead, no quick quote); the open lead gets a system `lead_note` "The customer sent the same request again on <date>". The message only repeats what the visitor sent and never returns details of the earlier lead. `won` and `lost` leads do not block; contact messages (`general`) and leads staff create are not checked. The check and the insert run in one transaction, locked per phone number, so two identical requests sent at the same moment create one lead.
+- Retries: the form sends a `submission_key` (a UUID made once per form fill). A request with a key that is already saved returns the first response (201, the same lead) instead of a new lead or a 409.
 
 **Acceptance criteria**
+
 - Public endpoints work without login and never return unpublished or archived data
-- A quote request creates exactly one lead (and one draft quotation when services were selected)
+- A quote request creates exactly one lead (and one quick quote when the rules above allow it)
+- A repeat of an open request (same phone, item and start date) gets 409 and creates nothing; a retry with the same submission key gets the first response
+- List filters return only matching published items, and no price is returned when `is_price_public` is false
 - Bots without a valid Turnstile token get 400
 
 ---
@@ -466,6 +512,7 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 **Goal:** Secure login, role checks, staff management and a leads inbox for staff.
 
 **Features covered**
+
 - Better Auth: email + password, Google, Facebook; email verification and password reset
 - `role` on users; `RolesGuard` and `@Roles()` decorator; permissions file (section 7)
 - Staff invitations: super admin invites by email with a role; invite expires
@@ -475,24 +522,26 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 
 **Endpoints** (Better Auth also exposes its own `/api/auth/*` routes for login, logout and OAuth callbacks.)
 
-| Method | Path | Who | Purpose |
-|---|---|---|---|
-| GET | `/me` | any logged-in | Current user and role |
-| PATCH | `/me` | any logged-in | Update name, phone |
-| GET | `/admin/staff` | super_admin | List staff |
-| POST | `/admin/staff/invites` | super_admin | Invite staff by email and role |
-| PATCH | `/admin/staff/:id` | super_admin | Change role or deactivate |
-| GET | `/admin/leads` | staff (see matrix) | List leads (filters, search, pagination) |
-| GET | `/admin/leads/:id` | staff | Lead detail with notes |
-| PATCH | `/admin/leads/:id` | sales, super_admin | Change status, assignee |
-| POST | `/admin/leads/:id/notes` | sales, super_admin | Add a note |
+| Method | Path                     | Who                | Purpose                                  |
+| ------ | ------------------------ | ------------------ | ---------------------------------------- |
+| GET    | `/me`                    | any logged-in      | Current user and role                    |
+| PATCH  | `/me`                    | any logged-in      | Update name, phone                       |
+| GET    | `/admin/staff`           | super_admin        | List staff                               |
+| POST   | `/admin/staff/invites`   | super_admin        | Invite staff by email and role           |
+| PATCH  | `/admin/staff/:id`       | super_admin        | Change role or deactivate                |
+| GET    | `/admin/leads`           | staff (see matrix) | List leads (filters, search, pagination) |
+| GET    | `/admin/leads/:id`       | staff              | Lead detail with notes                   |
+| PATCH  | `/admin/leads/:id`       | sales, super_admin | Change status, assignee                  |
+| POST   | `/admin/leads/:id/notes` | sales, super_admin | Add a note                               |
 
 **Business rules**
+
 - New sign-ups are `customer` by default. Only an accepted staff invite grants a staff role.
 - The very first super admin is created by a seed script using an environment variable (never through the public sign-up).
 - Deactivated users are rejected on every request.
 
 **Acceptance criteria**
+
 - A customer calling any `/admin/*` endpoint gets 403
 - A sales user cannot change staff roles
 - Google and Facebook login create a `customer` user
@@ -505,38 +554,40 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 **Goal:** Staff maintain all website content and rate cards without developer help.
 
 **Features covered**
-- CRUD for destinations (+ images, attractions), trips (+ days, inclusions, images, departures), hotels (+ room types and rates), vehicles (+ rates), vendors
+
+- CRUD for destinations (+ images, attractions), trips (+ days, inclusions, images, departures), hotels (+ images, room types and rates), vehicles (+ images, rates), vendors
 - Publish/unpublish and archive
 - Image upload via presigned URLs
 - Slug generation and uniqueness
-- Public price visibility flags
+- Public price visibility flags (trips, hotels, vehicles) and featured flags (destinations, trips)
 
 **Endpoints (pattern repeated per resource)**
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/admin/{resource}` | List with filters and pagination |
-| POST | `/admin/{resource}` | Create |
-| GET | `/admin/{resource}/:id` | Read one |
-| PATCH | `/admin/{resource}/:id` | Update |
-| DELETE | `/admin/{resource}/:id` | Archive (soft delete) |
+| Method | Path                    | Purpose                          |
+| ------ | ----------------------- | -------------------------------- |
+| GET    | `/admin/{resource}`     | List with filters and pagination |
+| POST   | `/admin/{resource}`     | Create                           |
+| GET    | `/admin/{resource}/:id` | Read one                         |
+| PATCH  | `/admin/{resource}/:id` | Update                           |
+| DELETE | `/admin/{resource}/:id` | Archive (soft delete)            |
 
 Resources: `destinations`, `trips`, `hotels`, `vehicles`, `vendors`.
 
 Extra endpoints:
 
-| Method | Path | Purpose |
-|---|---|---|
-| PUT | `/admin/trips/:id/days` | Replace the itinerary (ordered list) |
-| PUT | `/admin/trips/:id/inclusions` | Replace inclusions and exclusions |
-| POST | `/admin/trips/:id/departures` | Add a departure |
-| PATCH | `/admin/departures/:id` | Update seats, price, status |
-| POST | `/admin/hotels/:id/room-types` | Add a room type |
-| POST | `/admin/room-types/:id/rates` | Add a rate (dates optional) |
-| POST | `/admin/vehicles/:id/rates` | Add a rate (dates optional) |
-| POST | `/admin/uploads/presign` | Get a temporary upload URL for an image |
+| Method | Path                           | Purpose                                 |
+| ------ | ------------------------------ | --------------------------------------- |
+| PUT    | `/admin/trips/:id/days`        | Replace the itinerary (ordered list)    |
+| PUT    | `/admin/trips/:id/inclusions`  | Replace inclusions and exclusions       |
+| POST   | `/admin/trips/:id/departures`  | Add a departure                         |
+| PATCH  | `/admin/departures/:id`        | Update seats, price, status             |
+| POST   | `/admin/hotels/:id/room-types` | Add a room type                         |
+| POST   | `/admin/room-types/:id/rates`  | Add a rate (dates optional)             |
+| POST   | `/admin/vehicles/:id/rates`    | Add a rate (dates optional)             |
+| POST   | `/admin/uploads/presign`       | Get a temporary upload URL for an image |
 
 **Business rules**
+
 - Slugs are lowercase, unique, generated from the title; changing a title does not silently break old links (keep the old slug unless staff edits it).
 - A hotel or vehicle can have only one "always valid" rate (no dates). Date ranges for the same item must not overlap.
 - Archived items stay in old quotations but disappear from public lists and new quotations.
@@ -544,6 +595,7 @@ Extra endpoints:
 - Upload only JPEG, PNG or WebP, with a size limit (for example 5 MB).
 
 **Acceptance criteria**
+
 - An operations user can create and publish a full trip (5-day itinerary, inclusions, 2 departures) using only the API
 - Overlapping rate dates are rejected with a clear message
 - A sales user can read but not change these resources
@@ -555,6 +607,7 @@ Extra endpoints:
 **Goal:** Create accurate quotations fast and share them three ways.
 
 **Features covered**
+
 - Manual lead creation (calls, WhatsApp, walk-ins, social)
 - Lead tracker filters, assignment, activity timeline
 - Quotation creation from a lead; server-side price calculation; price snapshot
@@ -566,32 +619,35 @@ Extra endpoints:
 
 **Endpoints**
 
-| Method | Path | Purpose |
-|---|---|---|
-| POST | `/admin/leads` | Create a lead manually |
-| GET | `/admin/quotations` | List quotations (filters) |
-| POST | `/admin/quotations` | Create from a lead (`leadId` + items) |
-| GET | `/admin/quotations/:id` | Read one |
-| PATCH | `/admin/quotations/:id` | Update items, discount, status, validity |
-| POST | `/admin/quotations/preview` | Calculate totals without saving (for live totals in the UI) |
-| GET | `/admin/quotations/:id/pdf` | Download branded PDF |
-| POST | `/admin/quotations/:id/share-link` | Create or rotate the share token |
-| GET | `/admin/quotations/:id/whatsapp-text?lang=en` or `?lang=ur` | Generated highlights text |
-| GET | `/public/quotes/:token` | Read-only public quote data (no staff-only fields) |
+| Method | Path                                                        | Purpose                                                                                   |
+| ------ | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| POST   | `/admin/leads`                                              | Create a lead manually                                                                    |
+| GET    | `/admin/quotations`                                         | List quotations (filters)                                                                 |
+| POST   | `/admin/quotations`                                         | Create from a lead (`leadId`, `type` and items); staff-made quotes are `level = detailed` |
+| GET    | `/admin/quotations/:id`                                     | Read one                                                                                  |
+| PATCH  | `/admin/quotations/:id`                                     | Update items, discount, status, validity                                                  |
+| POST   | `/admin/quotations/preview`                                 | Calculate totals without saving (for live totals in the UI)                               |
+| GET    | `/admin/quotations/:id/pdf`                                 | Download branded PDF                                                                      |
+| POST   | `/admin/quotations/:id/share-link`                          | Create or rotate the share token                                                          |
+| GET    | `/admin/quotations/:id/whatsapp-text?lang=en` or `?lang=ur` | Generated highlights text                                                                 |
+| GET    | `/public/quotes/:token`                                     | Read-only public quote data (no staff-only fields)                                        |
 
 **Business rules**
+
 - Totals are always calculated on the server (section 10). The client sends choices and quantities, never totals.
 - Items copy the rate, name and quantity at creation time (snapshot).
 - Only `draft` quotations can have their items edited. After `sent`, create a new version instead of silently changing prices.
 - Expired quotations (past `valid_until`) show as `expired` automatically.
 - Share token: long random string, not guessable; staff can rotate it to revoke the old link.
 - The public quote response contains no vendor names, internal notes or cost data.
-- When a lead gets a quotation, move it to `quoted` (if it was `new` or `contacted`).
+- When a lead gets a quotation, move it to `quoted` (if it was `new` or `contacted`). A quick quote made by the website does not move the lead; sending it does.
+- Quote types are `trip`, `hotel` and `transport`; levels are `quick` (automatic, from the website) and `detailed` (staff). A lead can have several quotations; a detailed quote can start as a copy of the quick one.
 
 **WhatsApp text (idea)**
 A template filled with quote data: customer name, destination, dates or days, people, inclusions summary, total, validity, contact number. Urdu text uses a separate template maintained by staff.
 
 **Acceptance criteria**
+
 - The same inputs always give the same total
 - Changing a hotel rate afterwards does not change an existing quotation
 - PDF opens correctly and contains logo, quote number, items, total, validity and terms
@@ -601,37 +657,60 @@ A template filled with quote data: customer name, destination, dates or days, pe
 
 ### M5 - Customer area
 
-**Goal:** Customers see only their own information and can request bookings.
+**Goal:** Customers see only their own information, can request bookings and can review their trips.
 
 **Features covered**
+
 - Customer endpoints for quotes, itineraries, payments and booking requests
 - Booking request lifecycle (pending, confirmed, cancelled)
 - Link a customer's earlier leads and quotations to their account when the phone or email matches (staff confirm the match)
 - Staff booking-request endpoints
+- Customer reviews: customers post a rating and text, optionally about a trip; staff publish, reject or feature them; published reviews are public
 
 **Endpoints**
 
-| Method | Path | Who | Purpose |
-|---|---|---|---|
-| GET | `/me/quotes` | customer | Own quotations |
-| GET | `/me/quotes/:id` | customer | One own quotation |
-| GET | `/me/itineraries` | customer | Day-by-day plan for own confirmed trips |
-| GET | `/me/payments` | customer | Own payment history |
-| GET | `/me/payments/:id/receipt` | customer | Download own receipt PDF |
-| POST | `/me/booking-requests` | customer | Create a request (trip, hotel or vehicle) |
-| GET | `/me/booking-requests` | customer | List own requests |
-| PATCH | `/me/booking-requests/:id/cancel` | customer | Cancel while pending |
-| GET | `/admin/booking-requests` | staff | List all |
-| PATCH | `/admin/booking-requests/:id` | sales, operations, super_admin | Confirm, cancel, link to quotation |
+| Method | Path                              | Who                            | Purpose                                                                                      |
+| ------ | --------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------- |
+| GET    | `/me/quotes`                      | customer                       | Own quotations                                                                               |
+| GET    | `/me/quotes/:id`                  | customer                       | One own quotation                                                                            |
+| GET    | `/me/itineraries`                 | customer                       | Day-by-day plan for own confirmed trips                                                      |
+| GET    | `/me/payments`                    | customer                       | Own payment history                                                                          |
+| GET    | `/me/payments/:id/receipt`        | customer                       | Download own receipt PDF                                                                     |
+| POST   | `/me/booking-requests`            | customer                       | Create a request (trip, hotel or vehicle)                                                    |
+| GET    | `/me/booking-requests`            | customer                       | List own requests                                                                            |
+| PATCH  | `/me/booking-requests/:id/cancel` | customer                       | Cancel while pending                                                                         |
+| GET    | `/admin/booking-requests`         | staff                          | List all                                                                                     |
+| PATCH  | `/admin/booking-requests/:id`     | sales, operations, super_admin | Confirm, cancel, link to quotation                                                           |
+| POST   | `/me/reviews`                     | customer                       | Post a review (it starts as `pending`)                                                       |
+| GET    | `/me/reviews`                     | customer                       | Own reviews with their status                                                                |
+| PATCH  | `/me/reviews/:id`                 | customer                       | Edit while pending                                                                           |
+| DELETE | `/me/reviews/:id`                 | customer                       | Delete while pending                                                                         |
+| GET    | `/public/reviews`                 | public                         | Published reviews (trip and featured filters, newest first) and the average rating of a trip |
+| GET    | `/admin/reviews`                  | super_admin, sales, operations | List with a status filter                                                                    |
+| PATCH  | `/admin/reviews/:id`              | super_admin, sales             | Publish, reject (with a reason) or feature on the landing page                               |
 
 **Business rules**
+
 - Every `/me/*` query is filtered by the logged-in user's id. Never accept a `userId` from the client.
 - A customer may only cancel their own `pending` requests.
 - A booking request must reference exactly one of trip, hotel or vehicle.
+- Reviews: a rating from 1 to 5 and a text of 20 to 1,000 characters; the trip is optional and must be published. One review per customer per trip, and one general review without a trip.
+- New and edited reviews are `pending`; only `published` reviews are returned publicly. A customer can edit or delete a review only while it is pending. Staff give a reason when they reject one; the customer sees it.
+- When the customer has a completed trip run for that trip linked to their account, `trip_run_id` is set and the review shows a "Travelled with us" badge.
+- Public reviews show the first name, the initial of the last name and the city; never the email or phone.
+- Limit review posts per customer (for example 5 a day).
 
 **Acceptance criteria**
+
 - With two test customers, neither can read the other's data (try changing ids in URLs)
 - Staff see a new booking request immediately
+- A new review is not public until staff publish it
+- A customer cannot edit or delete another customer's review, or their own once it is published
+  **Open questions (reviews)**
+
+- Can guests post reviews (for example after a phone check), or only logged-in customers? Assumed: customers only.
+- Can any customer review, or only those with a completed trip? Assumed: any customer, with a "Travelled with us" badge for travellers.
+- Photos with reviews, and public staff replies? Assumed: later.
 
 ---
 
@@ -640,6 +719,7 @@ A template filled with quote data: customer name, destination, dates or days, pe
 **Goal:** Know what each trip costs, what was received and what was earned.
 
 **Features covered**
+
 - Trip runs (create from scratch, a quotation or a departure)
 - Expense entry with optional receipt photo
 - Customer payments ledger with PDF receipts
@@ -647,22 +727,23 @@ A template filled with quote data: customer name, destination, dates or days, pe
 
 **Endpoints**
 
-| Method | Path | Who | Purpose |
-|---|---|---|---|
-| GET/POST | `/admin/trip-runs` | operations, accounts, super_admin | List / create |
-| GET/PATCH | `/admin/trip-runs/:id` | same | Read / update (status, dates) |
-| GET | `/admin/trip-runs/:id/expenses` | operations, accounts, super_admin | List expenses (filters) |
-| POST | `/admin/trip-runs/:id/expenses` | operations, accounts, super_admin | Add expense |
-| PATCH | `/admin/expenses/:id` | author (operations) within edit window, accounts, super_admin | Edit |
-| DELETE | `/admin/expenses/:id` | accounts, super_admin | Archive |
-| GET | `/admin/trip-runs/:id/payments` | accounts, super_admin, sales (read) | List payments |
-| POST | `/admin/trip-runs/:id/payments` | accounts, super_admin | Record a payment |
-| GET | `/admin/payments/:id/receipt` | accounts, super_admin | Receipt PDF |
-| GET | `/admin/trip-runs/:id/summary` | operations, accounts, super_admin | Totals: received, spent by category, profit/loss |
-| GET | `/admin/reports/trip-runs?from=&to=` | accounts, super_admin | Range report |
-| GET | `/admin/reports/trip-runs.csv?from=&to=` | accounts, super_admin | CSV export |
+| Method    | Path                                     | Who                                                           | Purpose                                          |
+| --------- | ---------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------ |
+| GET/POST  | `/admin/trip-runs`                       | operations, accounts, super_admin                             | List / create                                    |
+| GET/PATCH | `/admin/trip-runs/:id`                   | same                                                          | Read / update (status, dates)                    |
+| GET       | `/admin/trip-runs/:id/expenses`          | operations, accounts, super_admin                             | List expenses (filters)                          |
+| POST      | `/admin/trip-runs/:id/expenses`          | operations, accounts, super_admin                             | Add expense                                      |
+| PATCH     | `/admin/expenses/:id`                    | author (operations) within edit window, accounts, super_admin | Edit                                             |
+| DELETE    | `/admin/expenses/:id`                    | accounts, super_admin                                         | Archive                                          |
+| GET       | `/admin/trip-runs/:id/payments`          | accounts, super_admin, sales (read)                           | List payments                                    |
+| POST      | `/admin/trip-runs/:id/payments`          | accounts, super_admin                                         | Record a payment                                 |
+| GET       | `/admin/payments/:id/receipt`            | accounts, super_admin                                         | Receipt PDF                                      |
+| GET       | `/admin/trip-runs/:id/summary`           | operations, accounts, super_admin                             | Totals: received, spent by category, profit/loss |
+| GET       | `/admin/reports/trip-runs?from=&to=`     | accounts, super_admin                                         | Range report                                     |
+| GET       | `/admin/reports/trip-runs.csv?from=&to=` | accounts, super_admin                                         | CSV export                                       |
 
 **Business rules**
+
 - Expense: amount greater than 0; category must be active; `spent_at` defaults to now; payment method is `cash` or `transaction`.
 - Payment: amount greater than 0; each gets a sequential receipt number (`RC-2026-0001`); the receipt PDF is generated from the saved record.
 - Payments and expenses are never hard deleted. Corrections are edits with an audit entry, or a reversing entry.
@@ -671,6 +752,7 @@ A template filled with quote data: customer name, destination, dates or days, pe
 - Receipt photos are uploaded straight to storage; the API stores only the URL.
 
 **Acceptance criteria**
+
 - Summary numbers equal the sums of the underlying rows (add a test)
 - Recording a payment returns a valid receipt number and PDF
 - An operations user cannot read or change payments
@@ -680,6 +762,7 @@ A template filled with quote data: customer name, destination, dates or days, pe
 ### M7 - Hardening
 
 **Features covered**
+
 - Audit log for sensitive actions (role changes, payments, expense edits and deletes, quotation status changes)
 - Automated database backups and a documented restore test
 - Review tests against the coverage floors and the list of critical flows (section 16.2); fill any gap in money rules, permissions and concurrency
@@ -689,6 +772,7 @@ A template filled with quote data: customer name, destination, dates or days, pe
 - Notification module scaffold (email now, WhatsApp automation later)
 
 **Acceptance criteria**
+
 - Restore from a backup into a fresh database succeeds
 - Core flows pass automated HTTP tests in CI: quote request, login, quotation creation, expense add, payment record
 - Every endpoint has an allowed and a forbidden test per role
@@ -701,24 +785,29 @@ A template filled with quote data: customer name, destination, dates or days, pe
 This is the most important rule in the system, so here it is step by step.
 
 **Inputs for each line**
+
+- Trip line: trip, optional departure, number of travellers
 - Hotel line: hotel, room type, number of rooms, number of nights
 - Vehicle line: vehicle, number of days (and optionally number of vehicles)
 - Extra line: description, quantity, unit price (entered by staff)
 
 **Steps**
-1. For every hotel or vehicle line, the server looks up the valid rate on the quotation date (a rate with no dates is always valid; a rate with dates is used only if the date falls inside the range).
-2. `line_total = quantity x unit_price` where for hotels `quantity = rooms x nights`, for vehicles `quantity = vehicles x days`.
+
+1. For every hotel or vehicle line, the server looks up the rate valid on the travel start date, or on the quotation date when there is no travel date (a rate with no dates is always valid; a rate with dates is used only if the date falls inside the range). For a trip line the unit price is the departure's `price_override`, else the trip's `base_price`.
+2. `line_total = quantity x unit_price` where for trips `quantity = travellers` (adults plus children; staff can set a different child price in a detailed quote), for hotels `quantity = rooms x nights`, for vehicles `quantity = vehicles x days`.
 3. `subtotal = sum of all line_total`.
 4. `total = subtotal - discount` (discount is a whole-rupee amount; it cannot exceed the subtotal).
 5. Save every line with its own copy of the name and unit price. This is the snapshot.
 
 **Worked example**
+
 - Hotel: 3 rooms x 4 nights x PKR 8,000 = PKR 96,000
 - Coaster: 1 vehicle x 5 days x PKR 30,000 = PKR 150,000
 - Extra (guide): 1 x PKR 10,000 = PKR 10,000
 - Subtotal = PKR 256,000. Discount PKR 6,000. **Total = PKR 250,000.**
 
 **Rules**
+
 - Staff may override a unit price on a quote line; the override applies to that quotation only.
 - Money is whole rupees. If you ever add percentage rules (for example service charge), round to the nearest rupee at the line level.
 - Never trust a total sent from the browser.
@@ -810,16 +899,16 @@ This guide explains how to build this project with AI agents (GitHub Copilot age
 
 ### 15.2 What to add to the repo (works in both Copilot and Antigravity)
 
-| Purpose | File or folder | Copilot (VS Code) | Antigravity |
-|---|---|---|---|
-| Always-on project rules (the one file to maintain) | `AGENTS.md` in the repo root | Yes, in agent mode (verify the AGENTS.md setting is enabled) | Yes |
-| Copilot-only short rules (optional) | `.github/copilot-instructions.md` | Yes | No |
-| Rules for certain files only (optional) | `.github/instructions/*.instructions.md` with an `applyTo` pattern | Yes | No (use `.agents/rules/`) |
-| **Skills** (recipes loaded on demand) | `.agents/skills/<skill-name>/SKILL.md` | Yes | Yes |
-| Slash-command workflows (optional) | `.agents/workflows/*.md` (Antigravity) or `.github/prompts/*.prompt.md` (VS Code) | Prompt files only | Workflows |
-| Progress memory | `docs/PROGRESS.md` | Read by the agent when told to | Same |
-| Full engineering standards | `docs/STANDARDS.md` (section 16) | Read when a task needs detail | Same |
-| Task specs | `docs/specs/<id>.spec.md` and `_TEMPLATE.spec.md` (section 17) | Attached per task | Same |
+| Purpose                                            | File or folder                                                                    | Copilot (VS Code)                                            | Antigravity               |
+| -------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------- |
+| Always-on project rules (the one file to maintain) | `AGENTS.md` in the repo root                                                      | Yes, in agent mode (verify the AGENTS.md setting is enabled) | Yes                       |
+| Copilot-only short rules (optional)                | `.github/copilot-instructions.md`                                                 | Yes                                                          | No                        |
+| Rules for certain files only (optional)            | `.github/instructions/*.instructions.md` with an `applyTo` pattern                | Yes                                                          | No (use `.agents/rules/`) |
+| **Skills** (recipes loaded on demand)              | `.agents/skills/<skill-name>/SKILL.md`                                            | Yes                                                          | Yes                       |
+| Slash-command workflows (optional)                 | `.agents/workflows/*.md` (Antigravity) or `.github/prompts/*.prompt.md` (VS Code) | Prompt files only                                            | Workflows                 |
+| Progress memory                                    | `docs/PROGRESS.md`                                                                | Read by the agent when told to                               | Same                      |
+| Full engineering standards                         | `docs/STANDARDS.md` (section 16)                                                  | Read when a task needs detail                                | Same                      |
+| Task specs                                         | `docs/specs/<id>.spec.md` and `_TEMPLATE.spec.md` (section 17)                    | Attached per task                                            | Same                      |
 
 Recommended minimum: **`AGENTS.md` + `.agents/skills/` + `docs/` folder.** Add the rest only if you need them. Do not duplicate the same rules in several files; the copies drift apart and the agent gets conflicting instructions.
 
@@ -906,6 +995,7 @@ Read docs/specs/<file>. Change: <one thing>. Update the spec first, then the tes
 ```
 
 **When the agent goes wrong**
+
 - Do not argue in a long thread. Revert to the last commit, tighten the spec or prompt, and start a fresh chat.
 - If the same mistake happens twice, add one line to AGENTS.md, STANDARDS.md or the relevant skill.
 - If a hook fails, the agent fixes the cause. It never uses `--no-verify`.
@@ -1017,20 +1107,20 @@ class-validator DTOs, @nestjs/swagger, @nestjs/throttler, Vitest + Supertest.
 
 Start with the first four in the list. Add the others when you reach the milestone that needs them. Each skill is a folder `.agents/skills/<name>/SKILL.md`.
 
-| # | Skill name | Use it when | What it contains | Needed from |
-|---|---|---|---|---|
-| 1 | `write-spec` | Starting any task | Fills `docs/specs/_TEMPLATE.spec.md`: every required section (what each means for the API repo), optional extras, metadata lines, numbered Given / When / Then criteria, test plan under Test evidence; asks questions instead of guessing | M0 |
-| 2 | `tdd-cycle` | Any task that changes behavior | Red, green, refactor; test levels for the API; test database rules (example below) | M0 |
-| 3 | `new-nest-feature-module` | Starting any feature | Module layout, DTO and guard patterns, tests first (example below) | M0 |
-| 4 | `prisma-migration` | Changing the database | Safe workflow: edit schema, name the migration, review SQL, seed, never edit applied migrations, local-only destructive commands | M0 |
-| 5 | `openapi-docs` | Adding or changing any endpoint | Required Swagger decorators, response DTOs, export `openapi.json`, tell the frontend to regenerate | M0 |
-| 6 | `public-endpoint-hardening` | Building anything under `/public` | Throttling, Turnstile check, honeypot, published-only filtering, no price leaks | M1 |
-| 7 | `rbac-permissions` | Adding a route that needs a role | `@Roles`, `permissions.ts` update, a test per role | M2 |
-| 8 | `file-upload-presign` | Image or receipt uploads | Presigned URL flow, type and size limits, storing only the URL | M3 |
-| 9 | `money-calculation` | Quotation totals, payments, summaries | Integer PKR rules, rate lookup by date, snapshot rule, test template with the worked example from section 10 | M4 |
-| 10 | `pdf-documents` | Quote or receipt PDFs | Template structure, branding, numbering (`QT-`, `RC-`), `May 12th, 2026` dates, testing the output | M4, M6 |
-| 11 | `audit-logging` | Sensitive actions | What to log, how to write entries, how to test | M7 |
-| 12 | `api-tests` | Writing HTTP tests | Supertest patterns, sign-in helper per role, factories, database reset | M2 onward |
+| #   | Skill name                  | Use it when                           | What it contains                                                                                                                                                                                                                           | Needed from |
+| --- | --------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| 1   | `write-spec`                | Starting any task                     | Fills `docs/specs/_TEMPLATE.spec.md`: every required section (what each means for the API repo), optional extras, metadata lines, numbered Given / When / Then criteria, test plan under Test evidence; asks questions instead of guessing | M0          |
+| 2   | `tdd-cycle`                 | Any task that changes behavior        | Red, green, refactor; test levels for the API; test database rules (example below)                                                                                                                                                         | M0          |
+| 3   | `new-nest-feature-module`   | Starting any feature                  | Module layout, DTO and guard patterns, tests first (example below)                                                                                                                                                                         | M0          |
+| 4   | `prisma-migration`          | Changing the database                 | Safe workflow: edit schema, name the migration, review SQL, seed, never edit applied migrations, local-only destructive commands                                                                                                           | M0          |
+| 5   | `openapi-docs`              | Adding or changing any endpoint       | Required Swagger decorators, response DTOs, export `openapi.json`, tell the frontend to regenerate                                                                                                                                         | M0          |
+| 6   | `public-endpoint-hardening` | Building anything under `/public`     | Throttling, Turnstile check, honeypot, published-only filtering, no price leaks                                                                                                                                                            | M1          |
+| 7   | `rbac-permissions`          | Adding a route that needs a role      | `@Roles`, `permissions.ts` update, a test per role                                                                                                                                                                                         | M2          |
+| 8   | `file-upload-presign`       | Image or receipt uploads              | Presigned URL flow, type and size limits, storing only the URL                                                                                                                                                                             | M3          |
+| 9   | `money-calculation`         | Quotation totals, payments, summaries | Integer PKR rules, rate lookup by date, snapshot rule, test template with the worked example from section 10                                                                                                                               | M4          |
+| 10  | `pdf-documents`             | Quote or receipt PDFs                 | Template structure, branding, numbering (`QT-`, `RC-`), `May 12th, 2026` dates, testing the output                                                                                                                                         | M4, M6      |
+| 11  | `audit-logging`             | Sensitive actions                     | What to log, how to write entries, how to test                                                                                                                                                                                             | M7          |
+| 12  | `api-tests`                 | Writing HTTP tests                    | Supertest patterns, sign-in helper per role, factories, database reset                                                                                                                                                                     | M2 onward   |
 
 **Skill file format**
 
@@ -1197,31 +1287,31 @@ Copy this section to `docs/STANDARDS.md` in the repo. `AGENTS.md` holds the shor
 - Add dependencies only with the owner's approval, and say why in the spec.
 - Scripts every repo must have:
 
-| Script | Command (idea) | Used by |
-|---|---|---|
-| `start:dev` | `nest start --watch` | developer |
-| `build` / `start:prod` | `nest build` / `node dist/main` | CI, hosting |
-| `lint` | `oxlint -c oxlint.json src/ test/ --deny-warnings` | hook, CI |
-| `format` / `format:check` | `prettier --write .` / `prettier --check .` | hook, CI |
-| `typecheck` | `tsc --noEmit` | hook, CI |
-| `test:unit` | `vitest run` (files named `*.spec.ts`; pure logic, no database) | hook (related), pre-push, CI |
-| `test:e2e` | `vitest run --config ./vitest.config.e2e.ts` (files named `*.e2e-spec.ts`; HTTP tests, test database) | CI, slice end |
-| `test` | runs both | CI, slice end |
-| `test:coverage` | `vitest run --coverage` | CI |
-| `openapi:export` | writes `openapi.json` | after endpoint changes, CI check |
-| `db:migrate:test` | `prisma migrate deploy` against the test database | test setup |
-| `prepare` | `husky` | installs git hooks on `npm install` |
+| Script                    | Command (idea)                                                                                        | Used by                             |
+| ------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `start:dev`               | `nest start --watch`                                                                                  | developer                           |
+| `build` / `start:prod`    | `nest build` / `node dist/main`                                                                       | CI, hosting                         |
+| `lint`                    | `oxlint -c oxlint.json src/ test/ --deny-warnings`                                                    | hook, CI                            |
+| `format` / `format:check` | `prettier --write .` / `prettier --check .`                                                           | hook, CI                            |
+| `typecheck`               | `tsc --noEmit`                                                                                        | hook, CI                            |
+| `test:unit`               | `vitest run` (files named `*.spec.ts`; pure logic, no database)                                       | hook (related), pre-push, CI        |
+| `test:e2e`                | `vitest run --config ./vitest.config.e2e.ts` (files named `*.e2e-spec.ts`; HTTP tests, test database) | CI, slice end                       |
+| `test`                    | runs both                                                                                             | CI, slice end                       |
+| `test:coverage`           | `vitest run --coverage`                                                                               | CI                                  |
+| `openapi:export`          | writes `openapi.json`                                                                                 | after endpoint changes, CI check    |
+| `db:migrate:test`         | `prisma migrate deploy` against the test database                                                     | test setup                          |
+| `prepare`                 | `husky`                                                                                               | installs git hooks on `npm install` |
 
 ### 16.2 Strict test-driven development
 
 **The rule:** no production code exists unless a failing test demanded it. Every task follows red, green, refactor (skill `tdd-cycle`), and every task starts from an approved spec (section 17).
 
-| Level | Tool | What it covers | Database | Mocks allowed |
-|---|---|---|---|---|
-| Unit | Vitest | `*.logic.ts` (pricing, rate selection, summaries, formatting) | none | none |
-| HTTP (e2e) | Vitest + Supertest | Endpoints through the real Nest app: validation, guards, roles, services, Prisma | real test database | external services (storage, email, Turnstile) and time |
-| Permissions | Vitest + Supertest | One allowed and one forbidden case per role per endpoint | real test database | same |
-| Migrations | CI | A fresh database migrates from zero with `prisma migrate deploy` and the HTTP tests then pass | fresh database | n/a |
+| Level       | Tool               | What it covers                                                                                | Database           | Mocks allowed                                          |
+| ----------- | ------------------ | --------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------ |
+| Unit        | Vitest             | `*.logic.ts` (pricing, rate selection, summaries, formatting)                                 | none               | none                                                   |
+| HTTP (e2e)  | Vitest + Supertest | Endpoints through the real Nest app: validation, guards, roles, services, Prisma              | real test database | external services (storage, email, Turnstile) and time |
+| Permissions | Vitest + Supertest | One allowed and one forbidden case per role per endpoint                                      | real test database | same                                                   |
+| Migrations  | CI                 | A fresh database migrates from zero with `prisma migrate deploy` and the HTTP tests then pass | fresh database     | n/a                                                    |
 
 Rules:
 
@@ -1243,11 +1333,11 @@ Rules:
 
 Same base as the frontend, adapted to the backend.
 
-| Hook | What runs | Why |
-|---|---|---|
-| `pre-commit` | `lint-staged` (Prettier, oxlint, related unit tests, Prisma format and validate when the schema is staged), then `npm run typecheck` | Fast feedback; typecheck needs the whole project |
-| `commit-msg` | `commitlint` with the conventional config | Readable history (`feat(leads): add create endpoint`) |
-| `pre-push` | `npm run test:unit` | Catches logic bugs before CI. HTTP tests need the test database, so CI runs them |
+| Hook         | What runs                                                                                                                            | Why                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `pre-commit` | `lint-staged` (Prettier, oxlint, related unit tests, Prisma format and validate when the schema is staged), then `npm run typecheck` | Fast feedback; typecheck needs the whole project                                 |
+| `commit-msg` | `commitlint` with the conventional config                                                                                            | Readable history (`feat(leads): add create endpoint`)                            |
+| `pre-push`   | `npm run test:unit`                                                                                                                  | Catches logic bugs before CI. HTTP tests need the test database, so CI runs them |
 
 ```
 # .husky/pre-commit
@@ -1291,12 +1381,12 @@ Rules:
 
 ### 16.5 Layering and size limits **(suggested)**
 
-| Layer | File | Contains | Must not contain |
-|---|---|---|---|
-| Controller | `<feature>.controller.ts` | Routes, DTO validation, `@Roles`, Swagger decorators, one service call | Business rules, Prisma |
-| Service | `<feature>.service.ts` | Orchestration: load data with Prisma, call logic, save, map to response DTOs | Long calculations (move to logic) |
-| Logic | `<feature>.logic.ts` | Pure functions: pricing, rate selection, status transitions, summaries | Nest, Prisma, I/O, dates from the system clock (pass the date in) |
-| DTOs | `dto/*.ts` | Request and response shapes, validation, Swagger metadata | Logic |
+| Layer      | File                      | Contains                                                                     | Must not contain                                                  |
+| ---------- | ------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Controller | `<feature>.controller.ts` | Routes, DTO validation, `@Roles`, Swagger decorators, one service call       | Business rules, Prisma                                            |
+| Service    | `<feature>.service.ts`    | Orchestration: load data with Prisma, call logic, save, map to response DTOs | Long calculations (move to logic)                                 |
+| Logic      | `<feature>.logic.ts`      | Pure functions: pricing, rate selection, status transitions, summaries       | Nest, Prisma, I/O, dates from the system clock (pass the date in) |
+| DTOs       | `dto/*.ts`                | Request and response shapes, validation, Swagger metadata                    | Logic                                                             |
 
 This mirrors the frontend's UI and logic split: the rules that matter (money, statuses) sit in pure functions that are fast to test and easy for an agent to get right.
 
@@ -1306,14 +1396,7 @@ Size limits (oxlint, adjustable): controller 150 lines, service 300, any other f
 // oxlint.json (verified: each rule fires on a deliberately bad file)
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "unicorn",
-    "oxc",
-    "import",
-    "node",
-    "vitest"
-  ],
+  "plugins": ["typescript", "unicorn", "oxc", "import", "node", "vitest"],
   "env": {
     "node": true
   },
@@ -1355,9 +1438,7 @@ Size limits (oxlint, adjustable): controller 150 lines, service 300, any other f
   },
   "overrides": [
     {
-      "files": [
-        "**/*.controller.ts"
-      ],
+      "files": ["**/*.controller.ts"],
       "rules": {
         "max-lines": [
           "error",
@@ -1370,9 +1451,7 @@ Size limits (oxlint, adjustable): controller 150 lines, service 300, any other f
       }
     },
     {
-      "files": [
-        "**/*.service.ts"
-      ],
+      "files": ["**/*.service.ts"],
       "rules": {
         "max-lines": [
           "error",
@@ -1385,11 +1464,7 @@ Size limits (oxlint, adjustable): controller 150 lines, service 300, any other f
       }
     },
     {
-      "files": [
-        "**/*.spec.ts",
-        "**/*.e2e-spec.ts",
-        "test/**"
-      ],
+      "files": ["**/*.spec.ts", "**/*.e2e-spec.ts", "test/**"],
       "rules": {
         "max-lines-per-function": "off",
         "max-lines": "off",
@@ -1397,20 +1472,14 @@ Size limits (oxlint, adjustable): controller 150 lines, service 300, any other f
       }
     },
     {
-      "files": [
-        "**/*.logic.ts"
-      ],
+      "files": ["**/*.logic.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "@nestjs/*",
-                  "@prisma/*",
-                  "**/prisma/*"
-                ],
+                "group": ["@nestjs/*", "@prisma/*", "**/prisma/*"],
                 "message": "Logic files must stay pure."
               }
             ]
@@ -1497,17 +1566,17 @@ Note: `typescript/no-floating-promises` needs type-aware linting in oxlint; if i
 
 **What each required section means in this repo**
 
-| Required section | What goes in (API repo) |
-|---|---|
-| Goal | One or two sentences: what the slice delivers and for whom |
-| Non-goals | What this slice deliberately does not build; related endpoints left for later |
-| Acceptance criteria | Numbered `AC-n`, Given / When / Then, each testable |
-| Affected modules | Nest modules and files, Prisma models, shared helpers touched |
-| API contract | Method and path, request DTO, response DTO, status codes, pagination and filters, Swagger and `openapi.json` changes |
+| Required section              | What goes in (API repo)                                                                                                                        |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Goal                          | One or two sentences: what the slice delivers and for whom                                                                                     |
+| Non-goals                     | What this slice deliberately does not build; related endpoints left for later                                                                  |
+| Acceptance criteria           | Numbered `AC-n`, Given / When / Then, each testable                                                                                            |
+| Affected modules              | Nest modules and files, Prisma models, shared helpers touched                                                                                  |
+| API contract                  | Method and path, request DTO, response DTO, status codes, pagination and filters, Swagger and `openapi.json` changes                           |
 | Data and transaction behavior | Tables and fields touched, migration name, transaction boundaries, sequence numbers, soft delete, idempotency and concurrency rules, seed data |
-| Authorization behavior | Allowed and forbidden roles per endpoint, ownership checks for `/me` routes, public access rules, what is hidden from guests |
-| Error behavior | Error cases with status codes and the standard error shape, validation messages, conflicts, rate limiting |
-| Observability behavior | What is logged and at which level (no personal data or secrets), audit log entries, health and monitoring hooks |
-| Test evidence | Planned tests mapped to acceptance criteria and roles, then the red and green results (see above) |
+| Authorization behavior        | Allowed and forbidden roles per endpoint, ownership checks for `/me` routes, public access rules, what is hidden from guests                   |
+| Error behavior                | Error cases with status codes and the standard error shape, validation messages, conflicts, rate limiting                                      |
+| Observability behavior        | What is logged and at which level (no personal data or secrets), audit log entries, health and monitoring hooks                                |
+| Test evidence                 | Planned tests mapped to acceptance criteria and roles, then the red and green results (see above)                                              |
 
 Suggested extra sections for API specs: `Open questions`, `Assumptions`, `Edge cases`, `Migration and rollout notes`, `Dependencies`.
