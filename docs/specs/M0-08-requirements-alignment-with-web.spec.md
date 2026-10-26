@@ -1,6 +1,6 @@
 # M0-08 Requirements alignment with the web mockups
 
-Status: draft
+Status: approved
 Repo: api
 Related spec: web `M0-11-m1-mockups` (approved M1 mockups)
 Tests: n/a (documentation only; no code, schema or endpoint changes in this slice)
