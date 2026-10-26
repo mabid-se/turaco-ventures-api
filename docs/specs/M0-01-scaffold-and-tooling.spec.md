@@ -1,7 +1,7 @@
 # M0-01 Scaffold and tooling
 
-Status: implemented
-Approved: October 19th, 2026
+Status: approved
+Approved: October 27th, 2026
 Repo: api
 Related spec: none (web counterpart: its own M0-01 scaffold spec)
 Plan: docs/specs/M0-01-scaffold-and-tooling.plan.md
@@ -77,26 +77,22 @@ Not applicable: no logging yet (M0-04). Rule: secrets (`.env`, connection string
 
 ## Test evidence
 
-Tests: n/a (configuration, dependency changes and generated code). The checks below are the verification, run on October 19th, 2026 (Node 24.13.1, npm 11.8.0). Connection strings are never shown.
+Tests: n/a (configuration, dependency changes and generated code). Prompt 1 verification was re-run on October 27th, 2026 (Node 24.13.1, npm 11.8.0). Connection strings are never shown.
 
-| AC    | Result     | Evidence                                                                                                                                                                                                                                            |
-| ----- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AC-1  | pass       | `npm ci` exit 0; only `package-lock.json` exists; `.nvmrc` = `24`; `engines.node` = `>=22`                                                                                                                                                          |
-| AC-2  | pass       | `format:check` "All matched files use Prettier code style!"; `lint` and `typecheck` exit 0 with no output; `npm test`: unit 1 passed, e2e 1 passed                                                                                                  |
-| AC-3  | pass       | `npm run start:dev`, then `GET http://localhost:4000` returned `Hello World!`                                                                                                                                                                       |
-| AC-4  | pass       | `DATABASE_URL` unset in the shell; `npm run openapi:export` exit 0; `openapi.json` is valid JSON (`openapi: 3.0.0`, one path `/api/v1`)                                                                                                             |
-| AC-5  | pass       | Pre-commit failed on `src/bad.ts:1:1 no-console` and `src/bad.ts:1:18 no-explicit-any`; `husky - pre-commit script failed (code 1)`. File deleted and unstaged                                                                                      |
-| AC-6  | pass       | `git commit -m "added stuff"` failed: `subject may not be empty [subject-empty]`, `type may not be empty [type-empty]`; `husky - commit-msg script failed (code 1)`                                                                                 |
-| AC-7  | see commit | The commit `chore(setup): add project scaffold and tooling` passes the hooks without `--no-verify` (it is the commit that contains this file)                                                                                                       |
-| AC-8  | pass       | `npx prisma migrate status` connected to `turaco_dev`; it reports `The current database is not managed by Prisma Migrate` and `No migration found in prisma/migrations`. Exit code 1 is Prisma's expected result before the first migration exists. |
-| AC-9  | pass       | `git check-ignore` matches `.env`, `src/generated` and `.claude/`; `.env.example` has the four keys with placeholders only; `.husky/pre-push` = `npm run test:unit`                                                                                 |
-| AC-10 | pass       | `Test-Path` is True for `AGENTS.md`, the `write-spec` skill, `docs/STANDARDS.md`, the spec template, the M0 milestone file, the prompts file and all eight skeleton folders                                                                         |
+| AC    | Result      | Evidence                                                                                                                                                                                                                                                                                             |
+| ----- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-1  | pass        | `npm ci` exit 0 (with the known Nest `EBADENGINE` warning), only `package-lock.json` exists, `.nvmrc` = `24`, `engines.node` = `>=22`.                                                                                                                                                               |
+| AC-2  | pass        | `npm run format` and `npm run format:check` pass (`All matched files use Prettier code style!`), `npm run lint` pass, `npm run typecheck` pass, `npm test` pass (`56` unit tests and `31` e2e tests).                                                                                                |
+| AC-3  | fail        | `npm run start:dev` starts, but `GET http://localhost:4000` now returns `Cannot GET /` (the scaffold route was removed in M0-06). Supplemental check: `GET /api/v1/health` returns `200` with `{ status: "ok", database: "up", timestamp }`.                                                         |
+| AC-4  | pass        | `npm run openapi:export` exits 0. `openapi.json` parses with `openapi=3.0.0`, one path, and `hasHealth=true`.                                                                                                                                                                                        |
+| AC-5  | pass        | With `src/bad.ts` = `console.log(1 as any)`, `git commit -m "feat: bad"` fails in pre-commit on `no-console` and `no-explicit-any`; `husky - pre-commit script failed (code 1)`. File removed and `git reset` run.                                                                                   |
+| AC-6  | pass        | `git commit --allow-empty -m "added stuff"` fails in commit-msg with `subject may not be empty` and `type may not be empty`; `husky - commit-msg script failed (code 1)`.                                                                                                                            |
+| AC-7  | pass        | This Prompt 1 update is committed with a Conventional Commit message and hooks enabled (no `--no-verify`).                                                                                                                                                                                           |
+| AC-8  | fail        | `npx prisma migrate status` fails twice with `P1001: Can't reach database server ...:5432`.                                                                                                                                                                                                          |
+| AC-9  | pass (diff) | `git check-ignore -v` matches `.env`, `src/generated` and `.claude`; `.env.example` contains `NODE_ENV`, `PORT`, `CORS_ORIGINS`, `DATABASE_URL`, `DIRECT_URL`, `TEST_DATABASE_URL` placeholders. `.husky/pre-push` now runs `npm run test:unit` and `npm run openapi:check` (tightened after M0-01). |
+| AC-10 | pass        | `Test-Path` returns True for `AGENTS.md`, `.agents/skills/write-spec/SKILL.md`, `docs/STANDARDS.md`, the spec template, the M0 milestone file, prompts file, and the folder skeleton listed in the setup guide.                                                                                      |
 
 ### Configuration fixes and side effects
 
-1. Added `.gitattributes` (`* text=auto eol=lf`) and `.claude/` to `.gitignore` (owner decisions).
-2. Scaffold generated in a temp folder and copied without `node_modules`; `package.json` scripts and `engines` replaced as in the guide.
-3. `npx prisma init` also created `prisma7.config.ts`, `.windsurf/` and `skills-lock.json` (it installs Prisma agent skills). These were deleted; `prisma.config.ts` was written by hand as in the guide. It left the existing `.env` unchanged.
-4. `npm audit` reports 5 issues (2 low, 1 moderate, 2 high), all dev-only through `@nestjs/mau` from the Nest scaffold. `npm audit --omit=dev` reports 0. Not fixed here (CI audit policy belongs to M0-07).
-5. `npm` warns `EBADENGINE`: Nest CLI's Angular packages want Node `^22.22.3 || ^24.15.0`; this machine has 24.13.1. Everything works, but updating Node is recommended.
-6. Vitest prints a notice about `vite-tsconfig-paths` (harmless, from the scaffold).
+1. No configuration files were changed in this re-run.
+2. Failing checks are listed above (AC-3 and AC-8).
