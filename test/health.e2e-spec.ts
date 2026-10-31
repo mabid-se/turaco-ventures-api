@@ -1,10 +1,10 @@
-import { Logger } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import type { PrismaClient } from './../src/generated/prisma/client.js';
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/common/setup-app.js';
+import type { PrismaClient } from './../src/generated/prisma/client.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
 import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 

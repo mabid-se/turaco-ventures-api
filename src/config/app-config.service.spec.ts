@@ -2,7 +2,41 @@ import { ConfigService } from '@nestjs/config';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { AppConfigService } from './app-config.service.js';
 
+/**
+ * `ConfigService.get` falls back to `process.env` for keys missing from its
+ * internal config. CI exports DIRECT_URL and TEST_DATABASE_URL for Prisma and
+ * the HTTP tests, so those values would leak into these unit tests. Removing
+ * them keeps the assertions about "undefined when not configured" honest.
+ */
+const AMBIENT_CONFIG_KEYS = [
+  'DATABASE_URL',
+  'DIRECT_URL',
+  'TEST_DATABASE_URL',
+  'CORS_ORIGINS',
+] as const;
+
 describe('AppConfigService', () => {
+  const savedEnv = new Map<string, string | undefined>();
+
+  beforeEach(() => {
+    for (const key of AMBIENT_CONFIG_KEYS) {
+      savedEnv.set(key, process.env[key]);
+      delete process.env[key];
+    }
+  });
+
+  afterEach(() => {
+    for (const key of AMBIENT_CONFIG_KEYS) {
+      const value = savedEnv.get(key);
+      if (value === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = value;
+      }
+    }
+    savedEnv.clear();
+  });
+
   async function build(values: Record<string, unknown>): Promise<AppConfigService> {
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
