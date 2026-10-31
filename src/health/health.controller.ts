@@ -5,7 +5,9 @@ import {
   ApiServiceUnavailableResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import { HealthResponseDto } from './dto/health-response.dto.js';
+import { LivenessResponseDto } from './dto/liveness-response.dto.js';
 import { HealthService } from './health.service.js';
 
 @ApiTags('Health')
@@ -29,5 +31,15 @@ export class HealthController {
   })
   check(): Promise<HealthResponseDto> {
     return this.healthService.check();
+  }
+
+  @Get('live')
+  @SkipThrottle()
+  @ApiOperation({
+    summary: 'Check that the API process is up (no database query; for uptime pings)',
+  })
+  @ApiOkResponse({ description: 'API process is up', type: LivenessResponseDto })
+  live(): LivenessResponseDto {
+    return this.healthService.live();
   }
 }

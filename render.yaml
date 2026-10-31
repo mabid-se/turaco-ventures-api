@@ -1,0 +1,41 @@
+# Render Blueprint for the API. Create it once: Render dashboard -> New ->
+# Blueprint -> pick this repo. Render asks for every `sync: false` value.
+# Full steps: docs/reference/deployment-runbook.md.
+services:
+  - type: web
+    name: turaco-api
+    runtime: node
+    # Closest Render region to Pakistan. Cannot be changed after creation.
+    region: singapore
+    # Free now; switch to an always-on paid plan when the business earns.
+    plan: free
+    branch: main
+    # Deploy only after the GitHub `ci` workflow passes on main.
+    autoDeployTrigger: checksPass
+    # --include=dev: the Nest and Prisma CLIs are dev dependencies and
+    # NODE_ENV=production would otherwise skip them. Migrations run last, so a
+    # failed migration fails the deploy and the previous version keeps serving.
+    buildCommand: >-
+      npm ci --include=dev &&
+      npx prisma generate &&
+      npm run build &&
+      npx prisma migrate deploy
+    startCommand: node dist/main.js
+    # Liveness only (no database query), so health checks never keep Neon awake.
+    healthCheckPath: /api/v1/health/live
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HUSKY
+        value: '0'
+      - key: NODE_VERSION
+        value: '24'
+      # Comma-separated web origins, for example https://turacoventures.vercel.app
+      - key: CORS_ORIGINS
+        sync: false
+      # Neon pooled connection string (the running app).
+      - key: DATABASE_URL
+        sync: false
+      # Neon direct connection string (migrations).
+      - key: DIRECT_URL
+        sync: false

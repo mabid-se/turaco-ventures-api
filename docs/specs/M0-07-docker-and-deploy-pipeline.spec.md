@@ -95,6 +95,32 @@ Not applicable: no route authorization logic changes in this slice.
 - **CI audits only production dependencies (`npm audit --omit=dev --audit-level=high`).**
   - Reason: the only high advisories today come from the dev-only `@nestjs/mau` → `undici` chain, which is never installed in the runtime image; production dependencies report zero vulnerabilities. Revisit when `@nestjs/mau` is updated or removed.
 
+## Revision 1: host moved to Render (owner, November 1st, 2026)
+
+Status of this revision: approved (owner, November 1st, 2026). Requirements are unchanged; only the host and pipelines change.
+
+**Why.** Google Cloud Run was not free in practice (billing account, image registry and Secret Manager charges) and the one-time setup was long. Oracle Cloud's always-free VM could not be created (capacity) and would have needed server upkeep (OS updates, reverse proxy, TLS, firewall, process manager). Render builds the API straight from GitHub with no Docker, cloud console or service-account keys. The web app goes to Vercel (web M0-08).
+
+**Decisions**
+
+- Host: Render web service, Node runtime, region Singapore, plan `free` now; switch to a paid always-on plan once the business earns (no code change). Config lives in `render.yaml`.
+- One environment: production (`main`). Local development replaces the dev service; there is no `dev` branch.
+- Render deploys `main` only after the GitHub checks pass (`autoDeployTrigger: checksPass`). Migrations run in the Render build command (`prisma migrate deploy`), so a failed migration fails the deploy and the previous version keeps serving.
+- One workflow, `.github/workflows/ci.yml`, keeps the quality gates (lint, format check, typecheck, unit tests, migration from an empty database, HTTP tests, OpenAPI drift check, production-dependency audit). `dev-ci.yml` and `prod-deploy.yml` (Docker smoke test, Cloud Run deploys) are removed. The `Dockerfile` stays as a portable fallback but is no longer built in CI.
+- New public liveness endpoint `GET /api/v1/health/live`: answers `{ status: "ok" }` without touching the database and is not throttled. Render's health check and the free uptime ping use it, so they keep the API awake without keeping Neon awake (Neon's free plan has a monthly compute limit, and a database probe every few seconds would use it up). `GET /api/v1/health` (with the database probe) is unchanged.
+
+**Acceptance criteria (revision 1)**
+
+- R1-AC-1 Given the API is running, when `GET /api/v1/health/live` is called, then it returns 200 with exactly `{ status: "ok" }`.
+- R1-AC-2 Given the database is unreachable, when `GET /api/v1/health/live` is called, then it still returns 200 (no database query).
+- R1-AC-3 Given many quick calls from one IP, when `GET /api/v1/health/live` is called, then it is never throttled (no rate-limit headers, no 429).
+- R1-AC-4 Given the OpenAPI document, when it is read, then `/api/v1/health/live` is documented with a 200 response and `openapi.json` is regenerated.
+- R1-AC-5 Given a push or pull request, when `ci.yml` runs, then it runs the quality gates listed above with `HUSKY=0`, and no workflow references Google Cloud.
+- R1-AC-6 Given `render.yaml`, when the Blueprint is created on Render, then it defines one web service (Node, Singapore, `main`, build runs `prisma migrate deploy`, start `node dist/main.js`, health check `/api/v1/health/live`, deploy after checks pass) and asks for every secret instead of storing it.
+- R1-AC-7 Given the docs, when they are reviewed, then `docs/reference/deployment-runbook.md` describes the Render setup, the uptime ping, rollback and seeding, and `docs/PROGRESS.md` records the change.
+
+**Affected modules (revision 1)**: `src/health/` (controller, service, new response DTO), `test/health.e2e-spec.ts`, `openapi.json`, `.github/workflows/ci.yml` (new), `.github/workflows/dev-ci.yml` and `prod-deploy.yml` (removed), `render.yaml` (new), `docs/reference/deployment-runbook.md`, `docs/reference/open-items.md`, `docs/reference/tech-stack.md`, `docs/PROGRESS.md`.
+
 ## Dependencies
 
 - Depends on M0-02 to M0-06 being implemented (config, Prisma, validation/error pipeline, OpenAPI export/check, health endpoint).
@@ -154,3 +180,29 @@ Live deployment (AC-7/AC-8) needs the one-time GCP setup in
 | AC-8  | Post-deploy check   | deploy workflow smoke step                                 | live `/api/v1/health` must return 200 or the job fails                | CI     |
 | AC-9  | Failure path        | workflow logs                                              | failed gate/migration stops the job; no secret values are echoed      | pass   |
 | AC-10 | Docs check          | `docs/PROGRESS.md`, `docs/reference/deployment-runbook.md` | M0-07 recorded with host, secrets and rollback steps                  | pass   |
+
+### Test evidence (revision 1, November 1st, 2026)
+
+Red: the four new tests in `test/health.e2e-spec.ts` failed (`/api/v1/health/live` returned 404 and was missing from the OpenAPI document): `Tests 4 failed | 8 passed (12)`.
+
+Green and full gate:
+
+```text
+npm run lint                                exit 0
+npm run format:check                        All matched files use Prettier code style!
+npm run typecheck                           exit 0
+npm test                                    unit: 10 files, 56 passed; e2e: 5 files, 35 passed
+npm run openapi:export                      /api/v1/health/live added; a second export is byte-identical
+npm audit --omit=dev --audit-level=high     found 0 vulnerabilities
+npx yaml valid render.yaml / ci.yml         both parse
+```
+
+| AC      | Level       | File                       | Test or check                                               | Result  |
+| ------- | ----------- | -------------------------- | ----------------------------------------------------------- | ------- |
+| R1-AC-1 | HTTP        | `test/health.e2e-spec.ts`  | returns 200 with exactly { status: "ok" }                   | pass    |
+| R1-AC-2 | HTTP        | `test/health.e2e-spec.ts`  | still returns 200 when the database is unreachable          | pass    |
+| R1-AC-3 | HTTP        | `test/health.e2e-spec.ts`  | is never throttled (70 calls, no rate-limit headers)        | pass    |
+| R1-AC-4 | HTTP        | `test/health.e2e-spec.ts`  | is documented with a 200 response in the OpenAPI document   | pass    |
+| R1-AC-5 | CI workflow | `.github/workflows/ci.yml` | gates run with `HUSKY=0`; no Google Cloud references remain | CI      |
+| R1-AC-6 | Host config | `render.yaml`              | first Blueprint deploy on Render                            | pending |
+| R1-AC-7 | Docs        | runbook, `PROGRESS.md`     | Render setup, ping, rollback and seeding documented         | pass    |

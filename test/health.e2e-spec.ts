@@ -1,10 +1,10 @@
-import { Logger } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import type { PrismaClient } from './../src/generated/prisma/client.js';
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/common/setup-app.js';
+import type { PrismaClient } from './../src/generated/prisma/client.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
 import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 
@@ -145,6 +145,41 @@ describe('Health endpoint (e2e)', () => {
     expect(line).toContain('GET');
     expect(line).toContain('200');
     expect(line).toContain('requestId=trace-health-1');
+  });
+
+  describe('GET /api/v1/health/live (liveness, M0-07 revision 1)', () => {
+    it('R1-AC-1 returns 200 with exactly { status: "ok" }', async () => {
+      const response = await request(app.getHttpServer()).get('/api/v1/health/live').expect(200);
+
+      expect(response.body).toEqual({ status: 'ok' });
+    });
+
+    it('R1-AC-2 still returns 200 when the database is unreachable', async () => {
+      await withApp(createDownDatabase(), async (downApp) => {
+        const response = await request(downApp.getHttpServer())
+          .get('/api/v1/health/live')
+          .expect(200);
+
+        expect(response.body).toEqual({ status: 'ok' });
+      });
+    });
+
+    it('R1-AC-3 is never throttled', async () => {
+      const server = app.getHttpServer();
+
+      for (let call = 0; call < 70; call += 1) {
+        const response = await request(server).get('/api/v1/health/live').expect(200);
+        expect(response.headers['x-ratelimit-limit']).toBeUndefined();
+      }
+    });
+
+    it('R1-AC-4 is documented with a 200 response in the OpenAPI document', async () => {
+      const response = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
+      const operation = response.body.paths['/api/v1/health/live'].get;
+
+      expect(operation.summary).toBeDefined();
+      expect(operation.responses['200']).toBeDefined();
+    });
   });
 
   it('no longer serves the scaffold root route', async () => {
