@@ -1,4 +1,4 @@
-import { PrismaConfigError, resolveDatabaseUrl } from './prisma.logic.js';
+import { PrismaConfigError, resolveDatabaseUrl, withConnectTimeout } from './prisma.logic.js';
 
 const postgresUrl = (database: string, password = 'secretpass'): string =>
   `postgresql://owner:${password}@host.us-east-2.aws.neon.tech/${database}?sslmode=require`;
@@ -64,5 +64,33 @@ describe('resolveDatabaseUrl (pure Prisma target resolution)', () => {
     expect(error).toBeInstanceOf(PrismaConfigError);
     expect(messageOf(error)).toContain('_test');
     expect(messageOf(error)).not.toContain('topsecret');
+  });
+});
+
+describe('withConnectTimeout (Prisma CLI connection budget)', () => {
+  const url =
+    'postgresql://owner:secretpass@host.us-east-2.aws.neon.tech/turaco_dev?sslmode=require';
+
+  it('adds a 60 second connect timeout to a URL that has a query string', () => {
+    expect(withConnectTimeout(url)).toBe(`${url}&connect_timeout=60`);
+  });
+
+  it('starts the query string when the URL has none', () => {
+    const bare = 'postgresql://owner:secretpass@host.us-east-2.aws.neon.tech/turaco_dev';
+
+    expect(withConnectTimeout(bare)).toBe(`${bare}?connect_timeout=60`);
+  });
+
+  it('keeps a connect timeout that is already set', () => {
+    const explicit = `${url}&connect_timeout=10`;
+
+    expect(withConnectTimeout(explicit)).toBe(explicit);
+  });
+
+  it('leaves every other part of the URL alone, including the password', () => {
+    const result = withConnectTimeout(url);
+
+    expect(result.startsWith(url)).toBe(true);
+    expect(result).toContain('secretpass');
   });
 });

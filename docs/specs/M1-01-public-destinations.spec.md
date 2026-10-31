@@ -208,9 +208,12 @@ npm run openapi:export  exit 0; openapi.json has both public destination paths
   `destination_region` and the tables `destination`, `destination_image`,
   `attraction`, `hotel` and `hotel_image`. It only adds objects: no existing
   column or row is dropped, so it is safe on a database that already has data.
-- The Prisma CLI's schema engine could not open a TCP connection to Neon from
-  the owner's Windows machine (`P1001`) while the Node `pg` driver could, so
-  this migration was applied with a one-off `pg` script that also recorded the
-  matching row in `_prisma_migrations` (same SQL file, same checksum). CI runs
-  `prisma migrate deploy` from the file as usual; re-run `npm run db:migrate:test`
-  once the CLI can reach the database again.
+- The Prisma CLI's schema engine could not reach Neon from the owner's Windows
+  machine (`P1001`) at the time of this slice: the machine's IPv6 TLS handshake
+  to Neon hangs, and the engine has no IPv4/IPv6 race, so it spent the whole
+  5 second budget on IPv6. This migration was therefore applied with a one-off
+  `pg` script that also recorded the matching row in `_prisma_migrations` (same
+  SQL file, same checksum). `prisma.config.ts` now raises the CLI connect
+  timeout so the engine falls back to IPv4; `prisma migrate status` and
+  `npm run db:migrate:test` were re-run successfully after the fix, and CI runs
+  `prisma migrate deploy` from the file as usual.

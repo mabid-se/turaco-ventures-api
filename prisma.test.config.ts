@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { defineConfig, env } from 'prisma/config';
+import { withConnectTimeout } from './src/prisma/prisma.logic.js';
 
 /**
  * Used only by `npm run db:migrate:test`. Pointing Prisma's datasource at
@@ -10,5 +11,5 @@ import { defineConfig, env } from 'prisma/config';
 export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: { path: 'prisma/migrations' },
-  datasource: { url: env('TEST_DATABASE_URL') },
+  datasource: { url: withConnectTimeout(env('TEST_DATABASE_URL')) },
 });
