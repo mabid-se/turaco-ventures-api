@@ -23,3 +23,109 @@ model SystemSetting {
 
   @@map("system_setting")
 }
+
+/// The fixed region list the website uses for filters and links.
+enum DestinationRegion {
+  gilgit_baltistan
+  khyber_pakhtunkhwa
+  azad_kashmir
+  punjab
+
+  @@map("destination_region")
+}
+
+/// A place we sell (Hunza, Swat, Murree...). Public pages read only published
+/// rows that are not archived.
+model Destination {
+  id          String            @id @default(uuid()) @db.Uuid
+  name        String
+  slug        String            @unique
+  region      DestinationRegion
+  summary     String
+  description String
+  bestSeason  String?           @map("best_season")
+  travelTips  String?           @map("travel_tips")
+  latitude    Float?
+  longitude   Float?
+  isFeatured  Boolean           @default(false) @map("is_featured")
+  isPublished Boolean           @default(false) @map("is_published")
+  sortOrder   Int               @default(0) @map("sort_order")
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt   DateTime?         @map("deleted_at") @db.Timestamptz(3)
+
+  images      DestinationImage[]
+  attractions Attraction[]
+  hotels      Hotel[]
+
+  @@index([region])
+  @@index([isPublished])
+  @@index([isFeatured])
+  @@index([deletedAt])
+  @@map("destination")
+}
+
+model DestinationImage {
+  id            String      @id @default(uuid()) @db.Uuid
+  destinationId String      @map("destination_id") @db.Uuid
+  url           String
+  sortOrder     Int         @default(0) @map("sort_order")
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt     DateTime?   @map("deleted_at") @db.Timestamptz(3)
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@index([destinationId])
+  @@map("destination_image")
+}
+
+model Attraction {
+  id            String      @id @default(uuid()) @db.Uuid
+  destinationId String      @map("destination_id") @db.Uuid
+  name          String
+  description   String
+  imageUrl      String?     @map("image_url")
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt     DateTime?   @map("deleted_at") @db.Timestamptz(3)
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@index([destinationId])
+  @@map("attraction")
+}
+
+/// A hotel we can offer. The vendor link arrives with the vendor table in M3.
+model Hotel {
+  id            String       @id @default(uuid()) @db.Uuid
+  destinationId String       @map("destination_id") @db.Uuid
+  name          String
+  address       String
+  starRating    Int?         @map("star_rating")
+  amenities     String[]     @default([])
+  isPublished   Boolean      @default(false) @map("is_published")
+  isPricePublic Boolean      @default(false) @map("is_price_public")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt     DateTime?    @map("deleted_at") @db.Timestamptz(3)
+  destination   Destination  @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  images        HotelImage[]
+
+  @@index([destinationId])
+  @@index([isPublished])
+  @@index([deletedAt])
+  @@map("hotel")
+}
+
+model HotelImage {
+  id        String    @id @default(uuid()) @db.Uuid
+  hotelId   String    @map("hotel_id") @db.Uuid
+  url       String
+  sortOrder Int       @default(0) @map("sort_order")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  hotel     Hotel     @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@index([hotelId])
+  @@map("hotel_image")
+}
