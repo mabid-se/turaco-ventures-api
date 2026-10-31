@@ -197,12 +197,14 @@ npm audit --omit=dev --audit-level=high     found 0 vulnerabilities
 npx yaml valid render.yaml / ci.yml         both parse
 ```
 
-| AC      | Level       | File                       | Test or check                                               | Result  |
-| ------- | ----------- | -------------------------- | ----------------------------------------------------------- | ------- |
-| R1-AC-1 | HTTP        | `test/health.e2e-spec.ts`  | returns 200 with exactly { status: "ok" }                   | pass    |
-| R1-AC-2 | HTTP        | `test/health.e2e-spec.ts`  | still returns 200 when the database is unreachable          | pass    |
-| R1-AC-3 | HTTP        | `test/health.e2e-spec.ts`  | is never throttled (70 calls, no rate-limit headers)        | pass    |
-| R1-AC-4 | HTTP        | `test/health.e2e-spec.ts`  | is documented with a 200 response in the OpenAPI document   | pass    |
-| R1-AC-5 | CI workflow | `.github/workflows/ci.yml` | gates run with `HUSKY=0`; no Google Cloud references remain | CI      |
-| R1-AC-6 | Host config | `render.yaml`              | first Blueprint deploy on Render                            | pending |
-| R1-AC-7 | Docs        | runbook, `PROGRESS.md`     | Render setup, ping, rollback and seeding documented         | pass    |
+| AC      | Level       | File                       | Test or check                                               | Result |
+| ------- | ----------- | -------------------------- | ----------------------------------------------------------- | ------ |
+| R1-AC-1 | HTTP        | `test/health.e2e-spec.ts`  | returns 200 with exactly { status: "ok" }                   | pass   |
+| R1-AC-2 | HTTP        | `test/health.e2e-spec.ts`  | still returns 200 when the database is unreachable          | pass   |
+| R1-AC-3 | HTTP        | `test/health.e2e-spec.ts`  | is never throttled (70 calls, no rate-limit headers)        | pass   |
+| R1-AC-4 | HTTP        | `test/health.e2e-spec.ts`  | is documented with a 200 response in the OpenAPI document   | pass   |
+| R1-AC-5 | CI workflow | `.github/workflows/ci.yml` | gates run with `HUSKY=0`; no Google Cloud references remain | CI     |
+| R1-AC-6 | Host config | `render.yaml`              | first Blueprint deploy on Render                            | pass   |
+| R1-AC-7 | Docs        | runbook, `PROGRESS.md`     | Render setup, ping, rollback and seeding documented         | pass   |
+
+Live verification (November 1st, 2026): the Render Blueprint deployed `main` to `https://turaco-api.onrender.com`. `GET /api/v1/health` returned `{ "status": "ok", "database": "up" }` against the Neon production project, `GET /api/v1/health/live` returned `{ "status": "ok" }`, `/api/docs` returned 200, and a request with `Origin: https://turacoventures.vercel.app` received `access-control-allow-origin: https://turacoventures.vercel.app`. This also closes the original AC-7 and AC-8 (automatic migration on deploy and a live health URL), now on Render instead of Cloud Run.
