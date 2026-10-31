@@ -2,7 +2,7 @@
 
 ## 14. Open items to verify before building
 
-- **Hosting for NestJS:** compare free options and their limits (for example Google Cloud Run's free allowance versus Render or Fly.io). Check cold starts and whether commercial use is allowed.
+- **Hosting for NestJS:** decided November 1st, 2026 (M0-07 revision 1): Render, free plan with an uptime ping on `/api/v1/health/live` until the business moves it to a paid always-on plan. Google Cloud Run (not free in practice) and Oracle Cloud (no free capacity, server upkeep) were dropped.
 - **Database:** confirm Neon's current free limits (storage, compute, branching) and backup options on the free plan. Supabase is an alternative; free projects can pause when idle.
 - **Better Auth + NestJS:** confirm the current recommended integration package and that it supports Prisma, Google and Facebook.
 - **File storage:** choose Supabase Storage or Cloudflare R2 and confirm free limits.

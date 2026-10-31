@@ -1,199 +1,124 @@
-# Deployment runbook (dev and production)
+# Deployment runbook (Render + Neon)
 
-This repo deploys to **Google Cloud Run** with a **Neon** Postgres database. M0-07
-uses two environments only:
+The API runs on **Render** (a web service built straight from GitHub) with a
+**Neon** Postgres database. The web app runs on Vercel (web repo, M0-08).
+Decided in M0-07 revision 1 (November 1st, 2026); Google Cloud Run and Oracle
+Cloud were dropped.
 
-| Environment | Purpose                                    | Cloud Run service | Database                 |
-| ----------- | ------------------------------------------ | ----------------- | ------------------------ |
-| dev         | Test the real deployment before production | `turaco-api-dev`  | Neon dev database        |
-| production  | Live API                                   | `turaco-api`      | Neon production database |
+| Environment | Where                             | Database                   | Deploys                                 |
+| ----------- | --------------------------------- | -------------------------- | --------------------------------------- |
+| local       | your laptop (`npm run start:dev`) | Neon dev database (`.env`) | n/a                                     |
+| production  | Render service `turaco-api`       | Neon production database   | every push to `main`, after `ci` passes |
 
-There is no separate staging environment. Automated tests still use the protected
-`_test` database from M0-03; dev is the manual test environment.
+Automated tests still use the protected `_test` database (locally) or a
+throwaway Postgres container (in CI).
 
-## Pipelines
+## How a release works
 
-| Workflow                                      | Trigger                                      | What it does                                                                                                                                                                     |
-| --------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.github/workflows/dev-ci.yml`                | Every push and pull request                  | Lint, format check, typecheck, unit tests, migrate a fresh test database, HTTP tests, OpenAPI drift check, production-dependency audit, Docker image build and health smoke test |
-| `.github/workflows/dev-ci.yml` → `deploy-dev` | Push to `dev` when `DEV_DEPLOY_ENABLED=true` | Applies migrations, builds and pushes the image, deploys `turaco-api-dev`, checks the live health URL                                                                            |
-| `.github/workflows/prod-deploy.yml`           | Manual (`Run workflow`) from `main`          | Repeats the quality gates, applies production migrations, builds and pushes the image, deploys `turaco-api`, checks the live health URL                                          |
+1. Merge a pull request into `main`.
+2. GitHub Actions runs `.github/workflows/ci.yml` (lint, format check, typecheck,
+   unit tests, migration from an empty database, HTTP tests, OpenAPI drift check,
+   production-dependency audit).
+3. When `ci` passes, Render builds the commit (`render.yaml`):
+   `npm ci --include=dev`, `prisma generate`, `nest build`, `prisma migrate deploy`.
+   A failed build or migration stops the deploy; the previous version keeps serving.
+4. Render starts `node dist/main.js` and waits for `/api/v1/health/live` to answer
+   before sending traffic to the new version.
 
-The OpenAPI drift check is a step in the dev pipeline, not a separate workflow.
-It only verifies that `openapi.json` matches the backend code; it never forces the
-frontend to integrate a new endpoint.
-
-Migrations run automatically in the deploy pipelines. **Seeding is always manual.**
+Migrations are automatic. **Seeding is always manual** (see below).
 
 ## One-time setup
 
-> Run the `gcloud` commands below in **Google Cloud Shell** (bash). They create
-> billable resources; the Cloud Run services themselves stay within the free
-> tier when idle.
+### 1. Production database (Neon)
 
-### 1. Google Cloud project
+1. In Neon, create a project for production, region **AWS Asia Pacific
+   (Singapore)**, to sit next to the Render service. A separate project keeps
+   production's free compute allowance apart from development.
+2. Copy two connection strings from **Connect**:
+   - pooled (host contains `-pooler`) → `DATABASE_URL`
+   - direct (no `-pooler`) → `DIRECT_URL`
 
-```bash
-gcloud projects create turaco-ventures --name="Turaco Ventures"
-gcloud config set project turaco-ventures
-gcloud services enable \
-  run.googleapis.com \
-  artifactregistry.googleapis.com \
-  secretmanager.googleapis.com \
-  iamcredentials.googleapis.com
-gcloud artifacts repositories create turaco-api \
-  --repository-format=docker \
-  --location=asia-south1
-```
+### 2. Render service
 
-`asia-south1` (Mumbai) is the closest Cloud Run region to Pakistan. Change it in
-one place (`GCP_REGION`) if you prefer Singapore to match a Neon project there.
+1. Sign up at render.com with GitHub and allow access to `turaco-ventures-api`.
+2. **New → Blueprint**, choose the repo and branch `main`. Render reads
+   `render.yaml` and asks for the secret values:
 
-### 2. Deployer service account
+   | Variable       | Value                                                                                      |
+   | -------------- | ------------------------------------------------------------------------------------------ |
+   | `DATABASE_URL` | Neon pooled connection string                                                              |
+   | `DIRECT_URL`   | Neon direct connection string                                                              |
+   | `CORS_ORIGINS` | the web app's origin(s), comma-separated, for example `https://turaco-ventures.vercel.app` |
 
-```bash
-gcloud iam service-accounts create github-deployer \
-  --display-name="GitHub deployer"
+   `NODE_ENV`, `HUSKY` and `NODE_VERSION` are already set by `render.yaml`.
+   `PORT` is provided by Render and the app reads it.
 
-PROJECT=turaco-ventures
-SA=github-deployer@$PROJECT.iam.gserviceaccount.com
+3. Apply. The first deploy builds, migrates the empty database and starts.
+4. Open `https://<service>.onrender.com/api/v1/health` (should show
+   `"database": "up"`) and `/api/docs`.
 
-gcloud projects add-iam-policy-binding "$PROJECT" \
-  --member="serviceAccount:$SA" --role="roles/run.admin"
-gcloud projects add-iam-policy-binding "$PROJECT" \
-  --member="serviceAccount:$SA" --role="roles/artifactregistry.writer"
-gcloud projects add-iam-policy-binding "$PROJECT" \
-  --member="serviceAccount:$SA" --role="roles/iam.serviceAccountUser"
+Secrets live only in Render. To change one later: service → **Environment**.
+After the web app gets its Vercel URL or a custom domain, update `CORS_ORIGINS`
+there (Render redeploys on save).
 
-gcloud iam service-accounts keys create github-deployer.json \
-  --iam-account="$SA"
-```
+### 3. Keep the free service awake (uptime ping)
 
-Store the contents of `github-deployer.json` as the GitHub secret `GCP_SA_KEY`,
-then delete the local file. A service-account key is the simplest option for now;
-move to Workload Identity Federation when the workflow warrants it.
+A free Render service sleeps after 15 minutes without traffic, and the first
+request afterwards takes about a minute. Until the service moves to a paid plan:
 
-### 3. Runtime access to secrets
+1. Create a free monitor on cron-job.org or UptimeRobot.
+2. URL: `https://<service>.onrender.com/api/v1/health/live`, every 10 minutes.
 
-Cloud Run reads the database URLs from Secret Manager. The runtime service
-account (the default compute service account unless you set another one) needs
-read access:
+Ping `/health/live`, **not** `/health`: the live endpoint never queries the
+database, so Neon can still sleep and stays inside its free monthly compute.
+Render's free plan gives 750 instance hours a month, enough for this one service
+to run all month. Delete the monitor when you move to a paid plan.
 
-```bash
-gcloud projects add-iam-policy-binding "$PROJECT" \
-  --member="serviceAccount:$PROJECT-compute@developer.gserviceaccount.com" \
-  --role="roles/secretmanager.secretAccessor"
-```
+### 4. Custom domain (later)
 
-Create the four secrets (repeat for production):
-
-```bash
-printf '%s' 'postgresql://...dev-pooled...'  | gcloud secrets create turaco-dev-db-url --data-file=-
-printf '%s' 'postgresql://...dev-direct...'  | gcloud secrets create turaco-dev-direct-url --data-file=-
-printf '%s' 'postgresql://...prod-pooled...' | gcloud secrets create turaco-db-url --data-file=-
-printf '%s' 'postgresql://...prod-direct...' | gcloud secrets create turaco-direct-url --data-file=-
-```
-
-The app requires both `DATABASE_URL` and `DIRECT_URL` at startup in production,
-even though the running app only uses `DATABASE_URL`. `DIRECT_URL` is the
-non-pooled connection used by migrations.
-
-### 4. GitHub configuration
-
-Repository **variables** (Settings → Secrets and variables → Actions → Variables):
-
-| Variable                                      | Example                           | Required                            |
-| --------------------------------------------- | --------------------------------- | ----------------------------------- |
-| `GCP_PROJECT_ID`                              | `turaco-ventures`                 | yes                                 |
-| `GCP_REGION`                                  | `asia-south1`                     | yes                                 |
-| `GCP_ARTIFACT_REPOSITORY`                     | `turaco-api`                      | optional (default `turaco-api`)     |
-| `DEV_CLOUD_RUN_SERVICE`                       | `turaco-api-dev`                  | optional (default `turaco-api-dev`) |
-| `PROD_CLOUD_RUN_SERVICE`                      | `turaco-api`                      | optional (default `turaco-api`)     |
-| `DEV_CORS_ORIGINS`                            | `http://localhost:3000` initially | yes for dev deploy                  |
-| `PROD_CORS_ORIGINS`                           | `https://your-web-domain`         | yes for production deploy           |
-| `DEV_DEPLOY_ENABLED`                          | `true`                            | set when dev is ready               |
-| `DEV_DATABASE_SECRET` / `DEV_DIRECT_SECRET`   | Secret Manager names              | optional overrides                  |
-| `PROD_DATABASE_SECRET` / `PROD_DIRECT_SECRET` | Secret Manager names              | optional overrides                  |
-
-Repository **secrets**:
-
-| Secret            | Value                                           |
-| ----------------- | ----------------------------------------------- |
-| `GCP_SA_KEY`      | JSON key for `github-deployer`                  |
-| `DEV_DIRECT_URL`  | Neon **direct** URL for the dev database        |
-| `PROD_DIRECT_URL` | Neon **direct** URL for the production database |
-
-`CORS_ORIGINS` may hold several comma-separated origins. The workflows pass it to
-Cloud Run with a custom `^@^` delimiter so gcloud keeps the commas inside the
-value instead of splitting it.
-
-The production credentials in Secret Manager and the GitHub secrets must never be
-printed in a workflow log.
-
-### 5. Branch and environment protection
-
-1. Create the long-lived `dev` branch (the dev deploy triggers on pushes to it).
-2. In Settings → Environments, create `production` and add yourself as a required
-   reviewer. The `prod-deploy` job waits for that approval.
-3. Keep `main` protected and merge only after the dev pipeline is green.
-
-## First deploy
-
-Dev:
-
-```bash
-git checkout -b dev
-git push -u origin dev
-```
-
-Set `DEV_DEPLOY_ENABLED=true`, then push again. The pipeline deploys
-`turaco-api-dev`. Open the service URL from the Cloud Run console plus
-`/api/v1/health` and `/api/docs`.
-
-Production:
-
-1. Merge `dev` into `main`.
-2. Actions → `prod-deploy` → **Run workflow** → branch `main` → type `deploy`.
-3. Approve the `production` environment if prompted.
-4. The last step calls the live `/api/v1/health`; a failed check fails the job.
+Service → **Settings → Custom Domains**, add `api.<your-domain>` and create the
+DNS record Render shows. Put the web app on the same domain
+(`www.<your-domain>`) so login cookies work in M2.
 
 ## Seed data (manual)
 
-Seeding inserts starter rows and is intentionally not part of a deploy. Run it
-once per database, from a machine that can reach Neon:
+Seeding inserts starter rows and is never part of a deploy. Run it once per
+database from your machine, pointing at the production direct URL only for that
+command (never keep production credentials in `.env` while an agent runs):
 
 ```powershell
-$env:DIRECT_URL = "postgresql://...direct..."
+$env:DIRECT_URL = "postgresql://...production-direct..."
+$env:DATABASE_URL = $env:DIRECT_URL
+$env:NODE_ENV = "production"
+$env:CORS_ORIGINS = "http://localhost:3000"
 npm run db:seed
+Remove-Item Env:DIRECT_URL, Env:DATABASE_URL, Env:NODE_ENV, Env:CORS_ORIGINS
 ```
 
-The seed is idempotent, so running it twice is safe. Never run it automatically on
-every deploy.
+The seed is idempotent, so running it twice is safe.
 
 ## Rollback
 
-List revisions and send all traffic back to the previous one:
+- Render dashboard → service → **Events** (or **Deploys**) → pick an earlier
+  successful deploy → **Rollback**.
+- Migrations are forward-only. If a release must be undone together with its
+  database change, restore the Neon database (Neon → **Restore**, point in time)
+  and then roll back the service. Never edit an applied migration.
 
-```bash
-gcloud run revisions list --service turaco-api --region asia-south1
-gcloud run services update-traffic turaco-api \
-  --region asia-south1 \
-  --to-revisions turaco-api-00002-abc=100
-```
+## Logs and monitoring
 
-For dev, replace the service name with `turaco-api-dev`.
+- Render dashboard → service → **Logs** (live tail and search).
+- `GET /api/v1/health` checks the database too; use it by hand after a release.
+  Monitors use `/api/v1/health/live`.
 
-Database migrations are forward-only. If a release must be undone, restore the
-Neon branch or backup and then redeploy the earlier revision. Do not edit an
-applied migration.
+## Upgrading when the business earns
 
-## Logs and cost
+- Render: service → **Settings → Instance type** → a paid always-on plan. No code
+  change; remove the uptime ping afterwards.
+- Neon: upgrade the production project when the free compute or storage limit
+  gets close (Neon → **Billing** shows usage).
 
-- Logs: `gcloud run services logs read turaco-api --region asia-south1 --limit 50`
-  (or Cloud Logging). Keep at least 7 days.
-- Both services use `--min-instances 0`, so the first request after idle is a cold
-  start. `--max-instances` caps runaway cost (dev 2, production 3).
-- Neon free-tier compute can pause when idle; expect a slower first query after a
-  pause.
-- Create a GCP budget alert (Billing → Budgets and alerts) before the first
-  production deploy.
+## Fallback
+
+The `Dockerfile` still builds a production image, so any host that runs Docker
+images can run the API if Render ever stops fitting.

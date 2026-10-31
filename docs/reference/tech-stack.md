@@ -2,25 +2,25 @@
 
 ## 3. Tech stack (backend)
 
-| Area | Choice | Why |
-|---|---|---|
-| Package manager | **npm** | Commit `package-lock.json`; CI uses `npm ci`; pin Node in `.nvmrc` and `engines`; no pnpm or yarn files |
-| Framework | NestJS (TypeScript strict) | Clear structure; same TypeScript you already know |
-| Database | PostgreSQL | Data is linked (leads -> quotes -> trips -> expenses); relational fits |
-| ORM | Prisma | Schema file + migrations + Studio |
-| Validation | class-validator + class-transformer (or Zod) | Reject bad input at the door |
-| API docs | @nestjs/swagger | Auto-generates the OpenAPI spec the frontend uses |
-| Auth | Better Auth (NestJS integration) | Sessions, social login |
-| Testing | Vitest + Supertest (Nest 12's default) against a real test database | Strict TDD (section 16.2). Verified: Nest 12 scaffolds Vitest, and dependency injection works under it |
-| PDF | PDFKit or Puppeteer/React-PDF based renderer | Quote PDF and payment receipt PDF |
-| File upload | Presigned URLs to object storage | Browser uploads directly; API stays light |
-| Email | Resend (free tier) or SMTP | Verification, reset password; later notifications |
-| Rate limiting | @nestjs/throttler | Protects public forms |
-| Spam protection | Cloudflare Turnstile verification | On public forms |
-| Logging | Pino or Nest logger | Find problems fast |
-| Lint and format | oxlint (Nest 12's default linter, zero warnings) + Prettier | Rules in section 16.5. oxlint reads `oxlint.json`; the size, complexity and ternary rules were verified to trigger |
-| Git hooks | Husky + lint-staged (+ commitlint) | Section 16.3 |
-| Hosting | To be verified (see section 14) | Free-tier terms matter |
+| Area            | Choice                                                                   | Why                                                                                                                |
+| --------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Package manager | **npm**                                                                  | Commit `package-lock.json`; CI uses `npm ci`; pin Node in `.nvmrc` and `engines`; no pnpm or yarn files            |
+| Framework       | NestJS (TypeScript strict)                                               | Clear structure; same TypeScript you already know                                                                  |
+| Database        | PostgreSQL                                                               | Data is linked (leads -> quotes -> trips -> expenses); relational fits                                             |
+| ORM             | Prisma                                                                   | Schema file + migrations + Studio                                                                                  |
+| Validation      | class-validator + class-transformer (or Zod)                             | Reject bad input at the door                                                                                       |
+| API docs        | @nestjs/swagger                                                          | Auto-generates the OpenAPI spec the frontend uses                                                                  |
+| Auth            | Better Auth (NestJS integration)                                         | Sessions, social login                                                                                             |
+| Testing         | Vitest + Supertest (Nest 12's default) against a real test database      | Strict TDD (section 16.2). Verified: Nest 12 scaffolds Vitest, and dependency injection works under it             |
+| PDF             | PDFKit or Puppeteer/React-PDF based renderer                             | Quote PDF and payment receipt PDF                                                                                  |
+| File upload     | Presigned URLs to object storage                                         | Browser uploads directly; API stays light                                                                          |
+| Email           | Resend (free tier) or SMTP                                               | Verification, reset password; later notifications                                                                  |
+| Rate limiting   | @nestjs/throttler                                                        | Protects public forms                                                                                              |
+| Spam protection | Cloudflare Turnstile verification                                        | On public forms                                                                                                    |
+| Logging         | Pino or Nest logger                                                      | Find problems fast                                                                                                 |
+| Lint and format | oxlint (Nest 12's default linter, zero warnings) + Prettier              | Rules in section 16.5. oxlint reads `oxlint.json`; the size, complexity and ternary rules were verified to trigger |
+| Git hooks       | Husky + lint-staged (+ commitlint)                                       | Section 16.3                                                                                                       |
+| Hosting         | Render web service (Singapore), free plan now, paid later; Neon Postgres | Builds from GitHub, no Docker needed; see `docs/reference/deployment-runbook.md`                                   |
 
 **Notes from a verified Nest 12 scaffold (October 2026)**
 

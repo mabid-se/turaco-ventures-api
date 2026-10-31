@@ -49,6 +49,28 @@
           "Health"
         ]
       }
+    },
+    "/api/v1/health/live": {
+      "get": {
+        "operationId": "HealthController_live",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "API process is up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivenessResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Check that the API process is up (no database query; for uptime pings)",
+        "tags": [
+          "Health"
+        ]
+      }
     }
   },
   "info": {
@@ -84,6 +106,19 @@
           "status",
           "database",
           "timestamp"
+        ]
+      },
+      "LivenessResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "API process status",
+            "example": "ok"
+          }
+        },
+        "required": [
+          "status"
         ]
       }
     }
