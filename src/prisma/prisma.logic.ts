@@ -64,3 +64,19 @@ export function resolveDatabaseUrl(target: DatabaseTarget): string | undefined {
   }
   return target.databaseUrl;
 }
+
+/**
+ * Prisma's CLI (the Rust schema engine) gives up on a connection after 5
+ * seconds, and it tries the resolved addresses one by one without Node's
+ * "Happy Eyeballs" race. On a machine where the IPv6 TLS handshake to Neon
+ * hangs, the engine spends the whole budget on IPv6 and reports `P1001` while
+ * the Node `pg` driver connects fine. Raising the budget lets the engine fall
+ * back to IPv4 and finish. A value already in the URL wins.
+ */
+export function withConnectTimeout(url: string, seconds = 60): string {
+  if (/[?&]connect_timeout=/i.test(url)) {
+    return url;
+  }
+  const separator = url.includes('?') ? '&' : '?';
+  return `${url}${separator}connect_timeout=${seconds}`;
+}

@@ -71,6 +71,128 @@
           "Health"
         ]
       }
+    },
+    "/api/v1/public/destinations": {
+      "get": {
+        "operationId": "listPublicDestinations",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Search text matched against the destination name and summary",
+            "schema": {
+              "example": "hunza",
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "required": false,
+            "in": "query",
+            "description": "Only destinations in this region",
+            "schema": {
+              "example": "gilgit_baltistan",
+              "type": "string",
+              "enum": [
+                "gilgit_baltistan",
+                "khyber_pakhtunkhwa",
+                "azad_kashmir",
+                "punjab"
+              ]
+            }
+          },
+          {
+            "name": "featured",
+            "required": false,
+            "in": "query",
+            "description": "Only featured destinations (landing page)",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published destinations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicDestinationListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters (standard error shape)"
+          }
+        },
+        "summary": "List published destinations (search, region, featured, paginated)",
+        "tags": [
+          "Public Destinations"
+        ]
+      }
+    },
+    "/api/v1/public/destinations/{slug}": {
+      "get": {
+        "operationId": "getPublicDestinationBySlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "hunza-valley",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Destination detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicDestinationDetailResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Destination not found (standard error shape)"
+          }
+        },
+        "summary": "One published destination with images, attractions and linked hotels",
+        "tags": [
+          "Public Destinations"
+        ]
+      }
     }
   },
   "info": {
@@ -119,6 +241,276 @@
         },
         "required": [
           "status"
+        ]
+      },
+      "PublicDestinationListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Hunza Valley"
+          },
+          "slug": {
+            "type": "string",
+            "example": "hunza-valley"
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "gilgit_baltistan",
+              "khyber_pakhtunkhwa",
+              "azad_kashmir",
+              "punjab"
+            ],
+            "example": "gilgit_baltistan"
+          },
+          "summary": {
+            "type": "string",
+            "example": "Karimabad, forts and the pass to China."
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "example": true
+          },
+          "coverImageUrl": {
+            "type": "object",
+            "description": "Card image, or null when the destination has no photos yet",
+            "example": "https://cdn.example.com/hunza.jpg",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "region",
+          "summary",
+          "isFeatured"
+        ]
+      },
+      "PaginationMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "number",
+            "example": 20
+          },
+          "total": {
+            "type": "number",
+            "example": 134
+          }
+        },
+        "required": [
+          "page",
+          "pageSize",
+          "total"
+        ]
+      },
+      "PublicDestinationListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicDestinationListItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "PublicDestinationImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://cdn.example.com/hunza.jpg"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "sortOrder"
+        ]
+      },
+      "PublicAttractionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Baltit Fort"
+          },
+          "description": {
+            "type": "string",
+            "example": "A restored fort above Karimabad."
+          },
+          "imageUrl": {
+            "type": "object",
+            "nullable": true,
+            "example": "https://cdn.example.com/baltit.jpg"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description"
+        ]
+      },
+      "PublicDestinationHotelDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Eagle Nest"
+          },
+          "starRating": {
+            "type": "object",
+            "nullable": true,
+            "example": 4
+          },
+          "address": {
+            "type": "string",
+            "example": "Duikar, Hunza"
+          },
+          "coverImageUrl": {
+            "type": "object",
+            "nullable": true,
+            "example": "https://cdn.example.com/eagle.jpg"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address"
+        ]
+      },
+      "PublicDestinationDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Hunza Valley"
+          },
+          "slug": {
+            "type": "string",
+            "example": "hunza-valley"
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "gilgit_baltistan",
+              "khyber_pakhtunkhwa",
+              "azad_kashmir",
+              "punjab"
+            ],
+            "example": "gilgit_baltistan"
+          },
+          "summary": {
+            "type": "string",
+            "example": "Karimabad, forts and the pass to China."
+          },
+          "description": {
+            "type": "string",
+            "example": "The long description shown on the destination page."
+          },
+          "bestSeason": {
+            "type": "object",
+            "nullable": true,
+            "example": "April to October"
+          },
+          "travelTips": {
+            "type": "object",
+            "nullable": true,
+            "example": "Carry cash; ATMs are rare."
+          },
+          "latitude": {
+            "type": "object",
+            "nullable": true,
+            "example": 36.3167
+          },
+          "longitude": {
+            "type": "object",
+            "nullable": true,
+            "example": 74.65
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "example": true
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicDestinationImageDto"
+            }
+          },
+          "attractions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicAttractionDto"
+            }
+          },
+          "hotels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicDestinationHotelDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "region",
+          "summary",
+          "description",
+          "isFeatured",
+          "images",
+          "attractions",
+          "hotels"
+        ]
+      },
+      "PublicDestinationDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PublicDestinationDetailDto"
+          }
+        },
+        "required": [
+          "data"
         ]
       }
     }

@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { defineConfig, env } from 'prisma/config';
+import { withConnectTimeout } from './src/prisma/prisma.logic.js';
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',
@@ -9,5 +10,7 @@ export default defineConfig({
     // docs/specs/M0-03-prisma-and-test-database.spec.md.
     seed: 'npm run db:seed',
   },
-  datasource: { url: env('DIRECT_URL') },
+  // The CLI's engine needs a longer connection budget than its 5 second
+  // default on a high-latency link to Neon; see `withConnectTimeout`.
+  datasource: { url: withConnectTimeout(env('DIRECT_URL')) },
 });
