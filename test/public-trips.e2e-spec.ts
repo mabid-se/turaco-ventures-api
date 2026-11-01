@@ -1,0 +1,502 @@
+import { Logger } from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { AppModule } from './../src/app.module.js';
+import { configureApp } from './../src/common/setup-app.js';
+import type { PrismaClient } from './../src/generated/prisma/client.js';
+import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
+import {
+  createDeparture,
+  createDestination,
+  createTrip,
+  createTripDay,
+  createTripImage,
+  createTripInclusion,
+  linkTripDestination,
+} from './factories/public-content.factory.js';
+
+/**
+ * The shared test database lives in another region, so a test that creates
+ * several rows and then calls the API can take longer than Vitest's 5s default.
+ */
+vi.setConfig({ testTimeout: 20_000 });
+
+const FUTURE_DATE = new Date('2027-03-15T00:00:00.000Z');
+const PAST_DATE = new Date('2020-01-01T00:00:00.000Z');
+
+async function createApp(): Promise<INestApplication> {
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+  const app = moduleRef.createNestApplication({ logger: false });
+  configureApp(app);
+  await app.init();
+  return app;
+}
+
+describe('Public trips (e2e)', () => {
+  let app: INestApplication;
+  let prisma: PrismaClient;
+
+  beforeAll(() => {
+    prisma = createTestPrismaClient();
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  beforeEach(async () => {
+    await resetDatabase(prisma);
+    app = await createApp();
+  });
+
+  afterEach(async () => {
+    await app.close();
+    vi.restoreAllMocks();
+  });
+
+  describe('GET /api/v1/public/trips', () => {
+    it('AC-1 is public and returns an empty page in the standard list shape', async () => {
+      const response = await request(app.getHttpServer()).get('/api/v1/public/trips').expect(200);
+
+      expect(response.body).toEqual({
+        data: [],
+        meta: { page: 1, pageSize: 20, total: 0 },
+      });
+    });
+
+    it('AC-1 returns the documented card fields', async () => {
+      const trip = await createTrip(prisma, {
+        title: 'Naran Weekend',
+        slug: 'naran-weekend',
+        categories: ['families', 'visitors_from_abroad'],
+        type: 'scheduled',
+        durationDays: 3,
+        startCity: 'Islamabad',
+        scheduleLabel: 'Every Thursday',
+        highlights: ['Saif-ul-Malook', 'Babusar views'],
+        isFeatured: true,
+      });
+      await createTripImage(prisma, trip.id, 'https://cdn.example.com/naran.jpg', 1);
+
+      const response = await request(app.getHttpServer()).get('/api/v1/public/trips').expect(200);
+
+      expect(response.body.data).toHaveLength(1);
+      expect(Object.keys(response.body.data[0]).sort()).toEqual([
+        'categories',
+        'coverImageUrl',
+        'defaultPrice',
+        'durationDays',
+        'highlights',
+        'id',
+        'isFeatured',
+        'scheduleLabel',
+        'slug',
+        'startCity',
+        'startingPrice',
+        'title',
+        'type',
+      ]);
+      expect(response.body.data[0]).toMatchObject({
+        title: 'Naran Weekend',
+        slug: 'naran-weekend',
+        categories: ['families', 'visitors_from_abroad'],
+        type: 'scheduled',
+        durationDays: 3,
+        startCity: 'Islamabad',
+        scheduleLabel: 'Every Thursday',
+        highlights: ['Saif-ul-Malook', 'Babusar views'],
+        isFeatured: true,
+        coverImageUrl: 'https://cdn.example.com/naran.jpg',
+        defaultPrice: 50_000,
+        startingPrice: 50_000,
+      });
+    });
+
+    it('AC-2 excludes unpublished and archived trips', async () => {
+      await createTrip(prisma, { title: 'Published' });
+      await createTrip(prisma, { title: 'Unpublished', isPublished: false });
+      await createTrip(prisma, { title: 'Archived', deletedAt: new Date() });
+
+      const response = await request(app.getHttpServer()).get('/api/v1/public/trips').expect(200);
+
+      expect(response.body.data.map((item: { title: string }) => item.title)).toEqual([
+        'Published',
+      ]);
+      expect(response.body.meta.total).toBe(1);
+    });
+
+    it('AC-3 filters by category', async () => {
+      await createTrip(prisma, { title: 'For families', categories: ['families'] });
+      await createTrip(prisma, { title: 'For students', categories: ['students'] });
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/public/trips')
+        .query({ category: 'students' })
+        .expect(200);
+
+      expect(response.body.data.map((item: { title: string }) => item.title)).toEqual([
+        'For students',
+      ]);
+    });
+
+    it('AC-3 filters by type', async () => {
+      await createTrip(prisma, { title: 'Scheduled', type: 'scheduled' });
+      await createTrip(prisma, { title: 'Flexible', type: 'flexible' });
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/public/trips')
+        .query({ type: 'flexible' })
+        .expect(200);
+
+      expect(response.body.data.map((item: { title: string }) => item.title)).toEqual(['Flexible']);
+    });
+
+    it('AC-3 filters by destination slug', async () => {
+      const hunza = await createDestination(prisma, { name: 'Hunza', slug: 'hunza-valley' });
+      const swat = await createDestination(prisma, { name: 'Swat', slug: 'swat-valley' });
+      const hunzaTrip = await createTrip(prisma, { title: 'Hunza Tour' });
+      const swatTrip = await createTrip(prisma, { title: 'Swat Tour' });
+      await linkTripDestination(prisma, hunzaTrip.id, hunza.id);
+      await linkTripDestination(prisma, swatTrip.id, swat.id);
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/public/trips')
+        .query({ destinationSlug: 'hunza-valley' })
+        .expect(200);
+
+      expect(response.body.data.map((item: { title: string }) => item.title)).toEqual([
+        'Hunza Tour',
+      ]);
+    });
+
+    it('AC-3 filters by featured', async () => {
+      await createTrip(prisma, { title: 'Featured', isFeatured: true });
+      await createTrip(prisma, { title: 'Ordinary', isFeatured: false });
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/public/trips')
+        .query({ featured: true })
+        .expect(200);
+
+      expect(response.body.data.map((item: { title: string }) => item.title)).toEqual(['Featured']);
+    });
+
+    it('AC-4 returns null prices when the trip price is hidden', async () => {
+      const trip = await createTrip(prisma, {
+        title: 'Hidden price',
+        isPricePublic: false,
+        basePrice: 50_000,
+      });
+      await createDeparture(prisma, trip.id, { startDate: FUTURE_DATE, priceOverride: 45_000 });
+
+      const response = await request(app.getHttpServer()).get('/api/v1/public/trips').expect(200);
+
+      expect(response.body.data[0]).toMatchObject({
+        defaultPrice: null,
+        startingPrice: null,
+      });
+    });
+
+    it('AC-5 returns default and starting prices when the trip price is public', async () => {
+      const trip = await createTrip(prisma, {
+        title: 'Public price',
+        isPricePublic: true,
+        basePrice: 50_000,
+      });
+      await createDeparture(prisma, trip.id, { startDate: FUTURE_DATE, priceOverride: 45_000 });
+      await createDeparture(prisma, trip.id, {
+        startDate: new Date('2027-04-15T00:00:00.000Z'),
+        priceOverride: 55_000,
+      });
+
+      const response = await request(app.getHttpServer()).get('/api/v1/public/trips').expect(200);
+
+      expect(response.body.data[0]).toMatchObject({
+        defaultPrice: 50_000,
+        startingPrice: 45_000,
+      });
+    });
+
+    it('AC-6 paginates with page and pageSize and reports the total', async () => {
+      for (const title of ['One', 'Two', 'Three', 'Four', 'Five']) {
+        await createTrip(prisma, { title, sortOrder: 0 });
+      }
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/public/trips')
+        .query({ page: 2, pageSize: 2 })
+        .expect(200);
+
+      expect(response.body.meta).toEqual({ page: 2, pageSize: 2, total: 5 });
+      expect(response.body.data).toHaveLength(2);
+    });
+
+    it('AC-7 orders featured trips by sort order then title', async () => {
+      await createTrip(prisma, { title: 'Zebra', isFeatured: true, sortOrder: 1 });
+      await createTrip(prisma, { title: 'Alpha', isFeatured: true, sortOrder: 1 });
+      await createTrip(prisma, { title: 'First', isFeatured: true, sortOrder: 0 });
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/public/trips')
+        .query({ featured: true })
+        .expect(200);
+
+      expect(response.body.data.map((item: { title: string }) => item.title)).toEqual([
+        'First',
+        'Alpha',
+        'Zebra',
+      ]);
+    });
+
+    it('AC-11 rejects an unknown category with the standard 400 shape', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/public/trips')
+        .query({ category: 'atlantis' })
+        .expect(400);
+
+      expect(response.body.statusCode).toBe(400);
+      expect(response.body.message).toBe('Validation failed');
+      expect(response.body.errors).toEqual(
+        expect.arrayContaining([expect.objectContaining({ field: 'category' })]),
+      );
+    });
+
+    it('AC-11 rejects an unknown type with the standard 400 shape', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/public/trips')
+        .query({ type: 'daily' })
+        .expect(400);
+
+      expect(response.body.errors).toEqual(
+        expect.arrayContaining([expect.objectContaining({ field: 'type' })]),
+      );
+    });
+
+    it('AC-11 keeps the request id, helmet headers and throttling headers', async () => {
+      const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/public/trips')
+        .set('x-request-id', 'trace-public-trips')
+        .expect(200);
+
+      expect(response.headers['x-request-id']).toBe('trace-public-trips');
+      expect(response.headers['x-content-type-options']).toBe('nosniff');
+      expect(response.headers['x-ratelimit-limit']).toBeDefined();
+
+      const line = log.mock.calls
+        .map((call) => String(call[0]))
+        .find((message) => message.includes('/api/v1/public/trips'));
+
+      expect(line).toContain('200');
+      expect(line).toContain('requestId=trace-public-trips');
+    });
+  });
+
+  describe('GET /api/v1/public/trips/:slug', () => {
+    it('AC-8 returns the trip with images, itinerary, inclusions and future departures', async () => {
+      const destination = await createDestination(prisma, {
+        name: 'Hunza Valley',
+        slug: 'hunza-valley',
+        summary: 'Forts and views',
+      });
+      const trip = await createTrip(prisma, {
+        title: 'Hunza Five Days',
+        slug: 'hunza-five-days',
+        description: 'The full Hunza package.',
+        categories: ['families', 'honeymoon'],
+        type: 'both',
+        durationDays: 5,
+        startCity: 'Islamabad',
+        scheduleLabel: 'Every Thursday',
+        highlights: ['Baltit Fort', 'Attabad Lake'],
+        basePrice: 80_000,
+        isPricePublic: true,
+      });
+      await linkTripDestination(prisma, trip.id, destination.id);
+      await createTripImage(prisma, trip.id, 'https://cdn.example.com/second.jpg', 2);
+      await createTripImage(prisma, trip.id, 'https://cdn.example.com/first.jpg', 1);
+      await createTripDay(prisma, trip.id, {
+        dayNumber: 2,
+        title: 'Attabad Lake',
+        details: 'Boat ride and lunch.',
+        meals: ['breakfast', 'dinner'],
+        overnightPlace: 'Karimabad',
+        travelTime: 'About 2 hours on the road',
+      });
+      await createTripDay(prisma, trip.id, {
+        dayNumber: 1,
+        title: 'Arrival',
+        details: 'Drive to Hunza.',
+        meals: ['breakfast'],
+      });
+      await createTripInclusion(prisma, trip.id, {
+        text: 'Transport from Islamabad',
+        kind: 'included',
+        sortOrder: 0,
+      });
+      await createTripInclusion(prisma, trip.id, {
+        text: 'Lunch on the road',
+        kind: 'excluded',
+        sortOrder: 1,
+      });
+      const futureDeparture = await createDeparture(prisma, trip.id, {
+        startDate: FUTURE_DATE,
+        seatsTotal: 20,
+        seatsTaken: 4,
+        priceOverride: 75_000,
+      });
+      const plainDeparture = await createDeparture(prisma, trip.id, {
+        startDate: new Date('2027-04-15T00:00:00.000Z'),
+        priceOverride: null,
+      });
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/public/trips/hunza-five-days')
+        .expect(200);
+
+      const data = response.body.data;
+      expect(data).toMatchObject({
+        title: 'Hunza Five Days',
+        slug: 'hunza-five-days',
+        description: 'The full Hunza package.',
+        categories: ['families', 'honeymoon'],
+        type: 'both',
+        durationDays: 5,
+        startCity: 'Islamabad',
+        scheduleLabel: 'Every Thursday',
+        highlights: ['Baltit Fort', 'Attabad Lake'],
+        defaultPrice: 80_000,
+        startingPrice: 75_000,
+      });
+      expect(data.destinations).toEqual([
+        {
+          id: destination.id,
+          name: 'Hunza Valley',
+          slug: 'hunza-valley',
+          region: 'gilgit_baltistan',
+          summary: 'Forts and views',
+        },
+      ]);
+      expect(data.images).toEqual([
+        { id: expect.any(String), url: 'https://cdn.example.com/first.jpg', sortOrder: 1 },
+        { id: expect.any(String), url: 'https://cdn.example.com/second.jpg', sortOrder: 2 },
+      ]);
+      expect(data.itineraryDays.map((day: { dayNumber: number }) => day.dayNumber)).toEqual([1, 2]);
+      expect(data.itineraryDays[1]).toMatchObject({
+        title: 'Attabad Lake',
+        details: 'Boat ride and lunch.',
+        meals: ['breakfast', 'dinner'],
+        overnightPlace: 'Karimabad',
+        travelTime: 'About 2 hours on the road',
+      });
+      expect(data.inclusions).toEqual([
+        { id: expect.any(String), text: 'Transport from Islamabad', kind: 'included' },
+        { id: expect.any(String), text: 'Lunch on the road', kind: 'excluded' },
+      ]);
+      expect(data.departures).toEqual([
+        {
+          id: futureDeparture.id,
+          startDate: '2027-03-15',
+          seatsTotal: 20,
+          seatsTaken: 4,
+          status: 'scheduled',
+          departurePrice: 75_000,
+        },
+        {
+          id: plainDeparture.id,
+          startDate: '2027-04-15',
+          seatsTotal: 20,
+          seatsTaken: 0,
+          status: 'scheduled',
+          departurePrice: 80_000,
+        },
+      ]);
+    });
+
+    it('AC-8 returns only future scheduled departures', async () => {
+      const trip = await createTrip(prisma, { slug: 'future-only', isPricePublic: true });
+      await createDeparture(prisma, trip.id, { startDate: FUTURE_DATE, status: 'scheduled' });
+      await createDeparture(prisma, trip.id, { startDate: FUTURE_DATE, status: 'cancelled' });
+      await createDeparture(prisma, trip.id, { startDate: FUTURE_DATE, status: 'completed' });
+      await createDeparture(prisma, trip.id, { startDate: PAST_DATE, status: 'scheduled' });
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/public/trips/future-only')
+        .expect(200);
+
+      expect(response.body.data.departures).toHaveLength(1);
+      expect(response.body.data.departures[0]).toMatchObject({
+        startDate: '2027-03-15',
+        status: 'scheduled',
+      });
+    });
+
+    it('AC-4 returns null prices on the detail when the trip price is hidden', async () => {
+      const trip = await createTrip(prisma, {
+        slug: 'hidden-detail',
+        isPricePublic: false,
+        basePrice: 50_000,
+      });
+      await createDeparture(prisma, trip.id, { startDate: FUTURE_DATE, priceOverride: 45_000 });
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/public/trips/hidden-detail')
+        .expect(200);
+
+      expect(response.body.data).toMatchObject({
+        defaultPrice: null,
+        startingPrice: null,
+      });
+      expect(response.body.data.departures[0]).toMatchObject({ departurePrice: null });
+    });
+
+    it('AC-9 returns 404 for an unknown slug', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/public/trips/does-not-exist')
+        .expect(404);
+
+      expect(response.body.statusCode).toBe(404);
+      expect(response.body.errors).toEqual([]);
+    });
+
+    it('AC-9 returns 404 for an unpublished or archived trip', async () => {
+      await createTrip(prisma, { slug: 'draft-trip', isPublished: false });
+      await createTrip(prisma, { slug: 'gone-trip', deletedAt: new Date() });
+
+      await request(app.getHttpServer()).get('/api/v1/public/trips/draft-trip').expect(404);
+      await request(app.getHttpServer()).get('/api/v1/public/trips/gone-trip').expect(404);
+    });
+  });
+
+  it('AC-10 documents both endpoints and the filter enums in the OpenAPI document', async () => {
+    const response = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
+    const paths = response.body.paths;
+
+    expect(paths['/api/v1/public/trips'].get.summary).toBeDefined();
+    expect(paths['/api/v1/public/trips/{slug}'].get.summary).toBeDefined();
+
+    const listParameters = paths['/api/v1/public/trips'].get.parameters as Array<{
+      name: string;
+      schema?: { enum?: string[] };
+    }>;
+
+    expect(listParameters.find((parameter) => parameter.name === 'category')?.schema?.enum).toEqual(
+      [
+        'students',
+        'families',
+        'honeymoon',
+        'friends_and_solo',
+        'corporate',
+        'visitors_from_abroad',
+        'custom',
+      ],
+    );
+    expect(listParameters.find((parameter) => parameter.name === 'type')?.schema?.enum).toEqual([
+      'scheduled',
+      'flexible',
+      'both',
+    ]);
+  });
+});

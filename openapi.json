@@ -193,6 +193,146 @@
           "Public Destinations"
         ]
       }
+    },
+    "/api/v1/public/trips": {
+      "get": {
+        "operationId": "listPublicTrips",
+        "parameters": [
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "description": "Only trips that include this category",
+            "schema": {
+              "example": "families",
+              "type": "string",
+              "enum": [
+                "students",
+                "families",
+                "honeymoon",
+                "friends_and_solo",
+                "corporate",
+                "visitors_from_abroad",
+                "custom"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Only trips of this type",
+            "schema": {
+              "example": "scheduled",
+              "type": "string",
+              "enum": [
+                "scheduled",
+                "flexible",
+                "both"
+              ]
+            }
+          },
+          {
+            "name": "destinationSlug",
+            "required": false,
+            "in": "query",
+            "description": "Only trips linked to this destination slug",
+            "schema": {
+              "example": "hunza-valley",
+              "type": "string"
+            }
+          },
+          {
+            "name": "featured",
+            "required": false,
+            "in": "query",
+            "description": "Only featured trips (landing page)",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published trips",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTripListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters (standard error shape)"
+          }
+        },
+        "summary": "List published trips (category, type, destination, featured, paginated)",
+        "tags": [
+          "Public Trips"
+        ]
+      }
+    },
+    "/api/v1/public/trips/{slug}": {
+      "get": {
+        "operationId": "getPublicTripBySlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "hunza-five-days",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trip detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTripDetailResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found (standard error shape)"
+          }
+        },
+        "summary": "One published trip with images, itinerary, inclusions and future departures",
+        "tags": [
+          "Public Trips"
+        ]
+      }
     }
   },
   "info": {
@@ -507,6 +647,458 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/PublicDestinationDetailDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PublicTripListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Naran Weekend"
+          },
+          "slug": {
+            "type": "string",
+            "example": "naran-weekend"
+          },
+          "categories": {
+            "type": "array",
+            "example": [
+              "families"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "students",
+                "families",
+                "honeymoon",
+                "friends_and_solo",
+                "corporate",
+                "visitors_from_abroad",
+                "custom"
+              ]
+            }
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "flexible",
+              "both"
+            ],
+            "example": "scheduled"
+          },
+          "durationDays": {
+            "type": "number",
+            "example": 3
+          },
+          "startCity": {
+            "type": "string",
+            "example": "Islamabad"
+          },
+          "scheduleLabel": {
+            "type": "string",
+            "nullable": true,
+            "example": "Every Thursday"
+          },
+          "highlights": {
+            "example": [
+              "Saif-ul-Malook",
+              "Babusar views"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "example": true
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/naran.jpg"
+          },
+          "defaultPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "The trip's default package price; null when the price is hidden",
+            "example": 50000
+          },
+          "startingPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "The lowest public starting price; null when the price is hidden",
+            "example": 45000
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "categories",
+          "type",
+          "durationDays",
+          "startCity",
+          "scheduleLabel",
+          "highlights",
+          "isFeatured",
+          "coverImageUrl",
+          "defaultPrice",
+          "startingPrice"
+        ]
+      },
+      "PublicTripListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTripListItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "PublicTripDestinationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Hunza Valley"
+          },
+          "slug": {
+            "type": "string",
+            "example": "hunza-valley"
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "gilgit_baltistan",
+              "khyber_pakhtunkhwa",
+              "azad_kashmir",
+              "punjab"
+            ],
+            "example": "gilgit_baltistan"
+          },
+          "summary": {
+            "type": "string",
+            "example": "Forts and views"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "region",
+          "summary"
+        ]
+      },
+      "PublicTripImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://cdn.example.com/hunza.jpg"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "sortOrder"
+        ]
+      },
+      "PublicTripDayDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dayNumber": {
+            "type": "number",
+            "example": 1
+          },
+          "title": {
+            "type": "string",
+            "example": "Arrival in Hunza"
+          },
+          "details": {
+            "type": "string",
+            "example": "Drive from Islamabad and check in."
+          },
+          "meals": {
+            "type": "array",
+            "example": [
+              "breakfast"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "lunch",
+                "dinner"
+              ]
+            }
+          },
+          "overnightPlace": {
+            "type": "string",
+            "nullable": true,
+            "example": "Karimabad"
+          },
+          "travelTime": {
+            "type": "string",
+            "nullable": true,
+            "example": "About 7 hours on the road"
+          }
+        },
+        "required": [
+          "id",
+          "dayNumber",
+          "title",
+          "details",
+          "meals",
+          "overnightPlace",
+          "travelTime"
+        ]
+      },
+      "PublicTripInclusionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string",
+            "example": "Transport from Islamabad"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "included",
+              "excluded"
+            ],
+            "example": "included"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "kind"
+        ]
+      },
+      "PublicTripDepartureDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2027-03-15",
+            "description": "Calendar date (YYYY-MM-DD)"
+          },
+          "seatsTotal": {
+            "type": "number",
+            "example": 20
+          },
+          "seatsTaken": {
+            "type": "number",
+            "example": 4
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "cancelled",
+              "completed"
+            ],
+            "example": "scheduled"
+          },
+          "departurePrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "The departure price; null when the trip price is hidden",
+            "example": 45000
+          }
+        },
+        "required": [
+          "id",
+          "startDate",
+          "seatsTotal",
+          "seatsTaken",
+          "status",
+          "departurePrice"
+        ]
+      },
+      "PublicTripDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Hunza Five Days"
+          },
+          "slug": {
+            "type": "string",
+            "example": "hunza-five-days"
+          },
+          "description": {
+            "type": "string",
+            "example": "The full Hunza package."
+          },
+          "categories": {
+            "type": "array",
+            "example": [
+              "families"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "students",
+                "families",
+                "honeymoon",
+                "friends_and_solo",
+                "corporate",
+                "visitors_from_abroad",
+                "custom"
+              ]
+            }
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "flexible",
+              "both"
+            ],
+            "example": "both"
+          },
+          "durationDays": {
+            "type": "number",
+            "example": 5
+          },
+          "startCity": {
+            "type": "string",
+            "example": "Islamabad"
+          },
+          "scheduleLabel": {
+            "type": "string",
+            "nullable": true,
+            "example": "Every Thursday"
+          },
+          "highlights": {
+            "example": [
+              "Baltit Fort",
+              "Attabad Lake"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "example": true
+          },
+          "defaultPrice": {
+            "type": "number",
+            "nullable": true,
+            "example": 80000
+          },
+          "startingPrice": {
+            "type": "number",
+            "nullable": true,
+            "example": 75000
+          },
+          "destinations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTripDestinationDto"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTripImageDto"
+            }
+          },
+          "itineraryDays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTripDayDto"
+            }
+          },
+          "inclusions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTripInclusionDto"
+            }
+          },
+          "departures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTripDepartureDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "description",
+          "categories",
+          "type",
+          "durationDays",
+          "startCity",
+          "scheduleLabel",
+          "highlights",
+          "isFeatured",
+          "defaultPrice",
+          "startingPrice",
+          "destinations",
+          "images",
+          "itineraryDays",
+          "inclusions",
+          "departures"
+        ]
+      },
+      "PublicTripDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PublicTripDetailDto"
           }
         },
         "required": [
