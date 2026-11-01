@@ -73,6 +73,19 @@ Undo and return to the Windows default:
 netsh interface ipv6 set prefixpolicy ::ffff:0:0/96 35 4
 ```
 
+### Verified after the fix (November 1st, 2026)
+
+| Check                                      | Result                                 |
+| ------------------------------------------ | -------------------------------------- |
+| `netsh interface ipv6 show prefixpolicies` | `60 4 ::ffff:0:0/96` above `40 1 ::/0` |
+| Schema engine connect (3 runs)             | OK 3/3, ~3.0 s each                    |
+| `npx prisma migrate status` (2 runs)       | "up to date", 9.3 s and 9.2 s          |
+| `npx prisma validate` (no database)        | 2.9 s (CLI startup baseline)           |
+
+The ~9 s is CLI startup plus a normal TLS connection to a database in
+`us-east-2`; before the change the same command failed with `P1001` after 5 s
+and needed 23–51 s to succeed through the 60 s timeout.
+
 If a VPN is in use, reconnect it afterwards; some VPN clients rewrite the
 address preference table. Fixing the VPN's IPv6 MTU also removes the cause.
 
