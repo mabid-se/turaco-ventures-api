@@ -57,6 +57,7 @@ model Destination {
   images      DestinationImage[]
   attractions Attraction[]
   hotels      Hotel[]
+  trips       TripDestination[]
 
   @@index([region])
   @@index([isPublished])
@@ -128,4 +129,166 @@ model HotelImage {
 
   @@index([hotelId])
   @@map("hotel_image")
+}
+
+/// The seven trip categories from the requirements. `custom` is lead-only, so a
+/// listed trip never carries it, but the shared enum keeps both sides aligned.
+enum TripCategory {
+  students
+  families
+  honeymoon
+  friends_and_solo
+  corporate
+  visitors_from_abroad
+  custom
+
+  @@map("trip_category")
+}
+
+enum TripType {
+  scheduled
+  flexible
+  both
+
+  @@map("trip_type")
+}
+
+enum TripMeal {
+  breakfast
+  lunch
+  dinner
+
+  @@map("trip_meal")
+}
+
+enum TripInclusionKind {
+  included
+  excluded
+
+  @@map("trip_inclusion_kind")
+}
+
+enum DepartureStatus {
+  scheduled
+  cancelled
+  completed
+
+  @@map("departure_status")
+}
+
+/// A sellable package. Public pages read only published rows that are not
+/// archived, and they hide the price when `isPricePublic` is false.
+model Trip {
+  id            String            @id @default(uuid()) @db.Uuid
+  title         String
+  slug          String            @unique
+  categories    TripCategory[]
+  type          TripType
+  durationDays  Int               @map("duration_days")
+  startCity     String            @map("start_city")
+  scheduleLabel String?           @map("schedule_label")
+  highlights    String[]          @default([])
+  description   String
+  basePrice     Int               @map("base_price")
+  isPricePublic Boolean           @default(false) @map("is_price_public")
+  isFeatured    Boolean           @default(false) @map("is_featured")
+  isPublished   Boolean           @default(false) @map("is_published")
+  sortOrder     Int               @default(0) @map("sort_order")
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt     DateTime?         @map("deleted_at") @db.Timestamptz(3)
+  destinations  TripDestination[]
+  days          TripDay[]
+  inclusions    TripInclusion[]
+  images        TripImage[]
+  departures    Departure[]
+
+  @@index([isPublished])
+  @@index([isFeatured])
+  @@index([deletedAt])
+  @@index([type])
+  @@index([sortOrder])
+  @@map("trip")
+}
+
+model TripDestination {
+  id            String      @id @default(uuid()) @db.Uuid
+  tripId        String      @map("trip_id") @db.Uuid
+  destinationId String      @map("destination_id") @db.Uuid
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  trip          Trip        @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, destinationId])
+  @@index([tripId])
+  @@index([destinationId])
+  @@map("trip_destination")
+}
+
+model TripDay {
+  id             String     @id @default(uuid()) @db.Uuid
+  tripId         String     @map("trip_id") @db.Uuid
+  dayNumber      Int        @map("day_number")
+  title          String
+  details        String
+  meals          TripMeal[] @default([])
+  overnightPlace String?    @map("overnight_place")
+  travelTime     String?    @map("travel_time")
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  trip           Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, dayNumber])
+  @@index([tripId])
+  @@map("trip_day")
+}
+
+model TripInclusion {
+  id        String            @id @default(uuid()) @db.Uuid
+  tripId    String            @map("trip_id") @db.Uuid
+  text      String
+  kind      TripInclusionKind
+  sortOrder Int               @default(0) @map("sort_order")
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  trip      Trip              @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@map("trip_inclusion")
+}
+
+model TripImage {
+  id        String    @id @default(uuid()) @db.Uuid
+  tripId    String    @map("trip_id") @db.Uuid
+  url       String
+  sortOrder Int       @default(0) @map("sort_order")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  trip      Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@map("trip_image")
+}
+
+/// A scheduled date for a trip. Only `scheduled` departures on or after today
+/// are shown publicly.
+model Departure {
+  id            String          @id @default(uuid()) @db.Uuid
+  tripId        String          @map("trip_id") @db.Uuid
+  startDate     DateTime        @map("start_date") @db.Date
+  seatsTotal    Int             @map("seats_total")
+  seatsTaken    Int             @default(0) @map("seats_taken")
+  priceOverride Int?            @map("price_override")
+  status        DepartureStatus @default(scheduled)
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt     DateTime?       @map("deleted_at") @db.Timestamptz(3)
+  trip          Trip            @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@index([startDate])
+  @@index([status])
+  @@map("departure")
 }

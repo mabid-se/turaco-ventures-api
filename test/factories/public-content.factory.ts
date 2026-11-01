@@ -1,4 +1,12 @@
-import type { DestinationRegion, PrismaClient } from '../../src/generated/prisma/client.js';
+import type {
+  DepartureStatus,
+  DestinationRegion,
+  PrismaClient,
+  TripCategory,
+  TripInclusionKind,
+  TripMeal,
+  TripType,
+} from '../../src/generated/prisma/client.js';
 
 /**
  * Small builders for public content tests. Each call gets a unique slug so a
@@ -117,4 +125,140 @@ export async function createHotelImage(
   sortOrder = 0,
 ) {
   return prisma.hotelImage.create({ data: { hotelId, url, sortOrder } });
+}
+
+export interface TripOverrides {
+  title?: string;
+  slug?: string;
+  categories?: TripCategory[];
+  type?: TripType;
+  durationDays?: number;
+  startCity?: string;
+  scheduleLabel?: string | null;
+  highlights?: string[];
+  description?: string;
+  basePrice?: number;
+  isPricePublic?: boolean;
+  isFeatured?: boolean;
+  isPublished?: boolean;
+  sortOrder?: number;
+  deletedAt?: Date | null;
+}
+
+export async function createTrip(prisma: PrismaClient, overrides: TripOverrides = {}) {
+  const number = nextNumber();
+
+  const defaults = {
+    title: `Trip ${number}`,
+    slug: `trip-${number}`,
+    categories: ['families'] as TripCategory[],
+    type: 'scheduled' as TripType,
+    durationDays: 3,
+    startCity: 'Islamabad',
+    scheduleLabel: null,
+    highlights: [] as string[],
+    description: `Trip description ${number}`,
+    basePrice: 50_000,
+    isPricePublic: true,
+    isFeatured: false,
+    isPublished: true,
+    sortOrder: 0,
+    deletedAt: null,
+  };
+
+  return prisma.trip.create({ data: { ...defaults, ...overrides } });
+}
+
+export async function linkTripDestination(
+  prisma: PrismaClient,
+  tripId: string,
+  destinationId: string,
+) {
+  return prisma.tripDestination.create({ data: { tripId, destinationId } });
+}
+
+export async function createTripImage(
+  prisma: PrismaClient,
+  tripId: string,
+  url: string,
+  sortOrder = 0,
+) {
+  return prisma.tripImage.create({ data: { tripId, url, sortOrder } });
+}
+
+export interface TripDayOverrides {
+  dayNumber?: number;
+  title?: string;
+  details?: string;
+  meals?: TripMeal[];
+  overnightPlace?: string | null;
+  travelTime?: string | null;
+}
+
+export async function createTripDay(
+  prisma: PrismaClient,
+  tripId: string,
+  overrides: TripDayOverrides = {},
+) {
+  const number = nextNumber();
+
+  const defaults = {
+    tripId,
+    dayNumber: 1,
+    title: `Day ${number}`,
+    details: `Day details ${number}`,
+    meals: [] as TripMeal[],
+    overnightPlace: null,
+    travelTime: null,
+  };
+
+  return prisma.tripDay.create({ data: { ...defaults, ...overrides } });
+}
+
+export interface TripInclusionOverrides {
+  text?: string;
+  kind?: TripInclusionKind;
+  sortOrder?: number;
+}
+
+export async function createTripInclusion(
+  prisma: PrismaClient,
+  tripId: string,
+  overrides: TripInclusionOverrides = {},
+) {
+  const number = nextNumber();
+
+  const defaults = {
+    tripId,
+    text: `Inclusion ${number}`,
+    kind: 'included' as TripInclusionKind,
+    sortOrder: 0,
+  };
+
+  return prisma.tripInclusion.create({ data: { ...defaults, ...overrides } });
+}
+
+export interface DepartureOverrides {
+  startDate?: Date;
+  seatsTotal?: number;
+  seatsTaken?: number;
+  priceOverride?: number | null;
+  status?: DepartureStatus;
+}
+
+export async function createDeparture(
+  prisma: PrismaClient,
+  tripId: string,
+  overrides: DepartureOverrides = {},
+) {
+  const defaults = {
+    tripId,
+    startDate: new Date('2027-03-15T00:00:00.000Z'),
+    seatsTotal: 20,
+    seatsTaken: 0,
+    priceOverride: null,
+    status: 'scheduled' as DepartureStatus,
+  };
+
+  return prisma.departure.create({ data: { ...defaults, ...overrides } });
 }
