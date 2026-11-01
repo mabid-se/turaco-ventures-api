@@ -39,7 +39,7 @@ Add public destination endpoints for the website so visitors can browse publishe
 - `src/public/destinations/dto/*` (request query DTOs and response DTOs).
 - `src/app.module.ts` (imports the new public destinations module).
 - `prisma/schema.prisma` (destination-related models for this slice).
-- `prisma/migrations/<timestamp>_m1_01_public_destinations/*` (new migration; exact timestamp set by Prisma).
+- `prisma/migrations/20261101030000_m1_01_public_destinations/*` (new migration).
 - `test/public-destinations.e2e-spec.ts` (new HTTP tests).
 - `test/swagger-openapi.e2e-spec.ts` (assert new paths in docs JSON if needed).
 - `openapi.json` (regenerated after endpoint addition).
@@ -54,10 +54,10 @@ Add public destination endpoints for the website so visitors can browse publishe
     - `featured?: boolean`
     - `page?: number` (default `1`, minimum `1`)
     - `pageSize?: number` (default `20`, minimum `1`, maximum `50`)
-  - `200` response (planned list shape):
-    - `data: PublicDestinationCardDto[]`
+  - `200` response (list shape):
+    - `data: PublicDestinationListItemDto[]`
     - `meta: { page, pageSize, total }`
-  - Destination list item fields (planned):
+  - Destination list item fields:
     - `id: string`
     - `name: string`
     - `slug: string`
@@ -69,8 +69,8 @@ Add public destination endpoints for the website so visitors can browse publishe
 - Method/path: `GET /api/v1/public/destinations/:slug`
   - Auth: public.
   - Path param: `slug: string`.
-  - `200` response (planned): `data: PublicDestinationDetailDto`.
-  - Destination detail fields (planned):
+  - `200` response: `data: PublicDestinationDetailDto`.
+  - Destination detail fields:
     - Core: `id`, `name`, `slug`, `region`, `summary`, `description`, `bestSeason`, `travelTips`, `latitude`, `longitude`, `isFeatured`
     - `images[]`: `{ id, url, sortOrder }`
     - `attractions[]`: `{ id, name, description, imageUrl }`
@@ -80,7 +80,7 @@ Add public destination endpoints for the website so visitors can browse publishe
 - Error responses: `400`, `404`, `429` use the standard error shape `{ statusCode, message, errors }`.
 - Swagger/OpenAPI:
   - Tag: `Public Destinations`.
-  - Operation names (planned): `listPublicDestinations`, `getPublicDestinationBySlug`.
+  - Operation names: `listPublicDestinations`, `getPublicDestinationBySlug`.
   - `region` enum values are documented in OpenAPI for web filter generation.
 
 ## Data and transaction behavior
@@ -197,7 +197,7 @@ Full commands, all on November 1st, 2026:
 npm run lint            exit 0
 npm run typecheck       exit 0
 npm run format:check    all files use Prettier code style
-npm run test:unit       11 files, 62 tests passed
+npm run test:unit       11 files, 66 tests passed (62 from this slice + 4 from the CLI fix)
 npm run test:e2e        6 files, 50 tests passed
 npm run openapi:export  exit 0; openapi.json has both public destination paths
 ```

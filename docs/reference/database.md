@@ -16,7 +16,7 @@ Think of each table as a spreadsheet. Each row has a unique `id`. Columns named 
 
 | Table               | What it stores                             | Key columns                                                                                                                                                                                                                                                                              |
 | ------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `destination`       | A place (Hunza, Swat, Murree...)           | name, slug, region (gilgit_baltistan, khyber_pakhtunkhwa, azad_kashmir, punjab), summary (short text for cards), description, best_season, travel_tips, latitude, longitude, is_featured, is_published                                                                                   |
+| `destination`       | A place (Hunza, Swat, Murree...)           | name, slug, region (gilgit_baltistan, khyber_pakhtunkhwa, azad_kashmir, punjab), summary (short text for cards), description, best_season, travel_tips, latitude, longitude, sort_order, is_featured, is_published                                                                       |
 | `destination_image` | Photos of a destination                    | destination_id, url, sort_order                                                                                                                                                                                                                                                          |
 | `attraction`        | Things to see in a destination             | destination_id, name, description, image_url                                                                                                                                                                                                                                             |
 | `trip`              | A sellable package                         | title, slug, categories (one or more), type (scheduled/flexible/both), duration_days, start_city (for example Islamabad), schedule_label (nullable, for example "Every Thursday"), highlights (list of short lines), base_price, is_price_public, description, is_featured, is_published |
@@ -42,6 +42,8 @@ Trip categories (owner, October 24th, 2026): `students` (school, college and uni
 | `vehicle_rate`    | Price per day                                       | vehicle_id, price_per_day, valid_from (nullable), valid_to (nullable), season_label (nullable)                                                                                                                                   |
 
 Seasonal pricing later: add another row with dates and a season label. Today you keep one row with empty dates, meaning "always valid".
+
+Hotel rows ship in M1 without `vendor_id`: the column arrives in M3 together with the `vendor` table. A hotel's own `slug` (for a future public hotel page) is also decided then.
 
 ### 6.4 Leads, quotations, bookings
 

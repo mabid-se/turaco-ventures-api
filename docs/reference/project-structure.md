@@ -17,7 +17,8 @@ turaco-api/
     auth/                     # Better Auth setup, RolesGuard, @Roles decorator
     users/
     public/                   # public (no login) endpoints
-    destinations/
+      destinations/           # M1-01: /public/destinations and /public/destinations/:slug
+    destinations/             # admin CRUD, M3
     trips/
     vendors/
     hotels/
