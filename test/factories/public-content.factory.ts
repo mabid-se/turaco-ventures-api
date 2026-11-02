@@ -6,6 +6,7 @@ import type {
   TripInclusionKind,
   TripMeal,
   TripType,
+  VehicleType,
 } from '../../src/generated/prisma/client.js';
 
 /**
@@ -125,6 +126,110 @@ export async function createHotelImage(
   sortOrder = 0,
 ) {
   return prisma.hotelImage.create({ data: { hotelId, url, sortOrder } });
+}
+
+export interface HotelRoomTypeOverrides {
+  name?: string;
+  capacity?: number;
+}
+
+export async function createHotelRoomType(
+  prisma: PrismaClient,
+  hotelId: string,
+  overrides: HotelRoomTypeOverrides = {},
+) {
+  const number = nextNumber();
+
+  const defaults = {
+    hotelId,
+    name: `Room ${number}`,
+    capacity: 2,
+  };
+
+  return prisma.hotelRoomType.create({ data: { ...defaults, ...overrides } });
+}
+
+export interface HotelRateOverrides {
+  pricePerNight?: number;
+  validFrom?: Date | null;
+  validTo?: Date | null;
+  seasonLabel?: string | null;
+}
+
+export async function createHotelRate(
+  prisma: PrismaClient,
+  roomTypeId: string,
+  overrides: HotelRateOverrides = {},
+) {
+  const defaults = {
+    roomTypeId,
+    pricePerNight: 12_000,
+    validFrom: null,
+    validTo: null,
+    seasonLabel: null,
+  };
+
+  return prisma.hotelRate.create({ data: { ...defaults, ...overrides } });
+}
+
+export interface VehicleOverrides {
+  name?: string;
+  type?: VehicleType;
+  capacity?: number;
+  description?: string;
+  features?: string[];
+  isPublished?: boolean;
+  isPricePublic?: boolean;
+  deletedAt?: Date | null;
+}
+
+export async function createVehicle(prisma: PrismaClient, overrides: VehicleOverrides = {}) {
+  const number = nextNumber();
+
+  const defaults = {
+    name: `Vehicle ${number}`,
+    type: 'car' as VehicleType,
+    capacity: 4,
+    description: `Vehicle description ${number}`,
+    features: [] as string[],
+    isPublished: true,
+    isPricePublic: false,
+    deletedAt: null,
+  };
+
+  return prisma.vehicle.create({ data: { ...defaults, ...overrides } });
+}
+
+export async function createVehicleImage(
+  prisma: PrismaClient,
+  vehicleId: string,
+  url: string,
+  sortOrder = 0,
+) {
+  return prisma.vehicleImage.create({ data: { vehicleId, url, sortOrder } });
+}
+
+export interface VehicleRateOverrides {
+  pricePerDay?: number;
+  validFrom?: Date | null;
+  validTo?: Date | null;
+  seasonLabel?: string | null;
+}
+
+export async function createVehicleRate(
+  prisma: PrismaClient,
+  vehicleId: string,
+  overrides: VehicleRateOverrides = {},
+) {
+  const defaults = {
+    vehicleId,
+    pricePerDay: 15_000,
+    validFrom: null,
+    validTo: null,
+    seasonLabel: null,
+  };
+
+  return prisma.vehicleRate.create({ data: { ...defaults, ...overrides } });
 }
 
 export interface TripOverrides {

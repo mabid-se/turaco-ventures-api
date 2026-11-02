@@ -333,6 +333,135 @@
           "Public Trips"
         ]
       }
+    },
+    "/api/v1/public/hotels": {
+      "get": {
+        "operationId": "listPublicHotels",
+        "parameters": [
+          {
+            "name": "destinationSlug",
+            "required": false,
+            "in": "query",
+            "description": "Only hotels in the destination with this slug",
+            "schema": {
+              "example": "hunza-valley",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published hotels",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicHotelListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters (standard error shape)"
+          }
+        },
+        "summary": "List published hotels (destination filter, paginated)",
+        "tags": [
+          "Public Hotels"
+        ]
+      }
+    },
+    "/api/v1/public/vehicles": {
+      "get": {
+        "operationId": "listPublicVehicles",
+        "parameters": [
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Only vehicles of this type",
+            "schema": {
+              "example": "van",
+              "type": "string",
+              "enum": [
+                "car",
+                "van",
+                "jeep",
+                "coaster",
+                "bus"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published vehicles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicVehicleListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters (standard error shape)"
+          }
+        },
+        "summary": "List published vehicles (type filter, paginated)",
+        "tags": [
+          "Public Vehicles"
+        ]
+      }
     }
   },
   "info": {
@@ -1103,6 +1232,180 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "PublicHotelDestinationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Hunza Valley"
+          },
+          "slug": {
+            "type": "string",
+            "example": "hunza-valley"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug"
+        ]
+      },
+      "PublicHotelListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Eagle Nest"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/PublicHotelDestinationDto"
+          },
+          "address": {
+            "type": "string",
+            "example": "Duikar, Hunza"
+          },
+          "starRating": {
+            "type": "object",
+            "nullable": true,
+            "example": 4
+          },
+          "amenities": {
+            "example": [
+              "Wi-Fi",
+              "Breakfast"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "coverImageUrl": {
+            "type": "object",
+            "nullable": true,
+            "example": "https://cdn.example.com/eagle.jpg"
+          },
+          "startingPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "The lowest room price per night that is valid today; null when prices are hidden on the website",
+            "example": 12500
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "destination",
+          "address",
+          "amenities",
+          "startingPrice"
+        ]
+      },
+      "PublicHotelListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicHotelListItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "PublicVehicleListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Toyota Hiace"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "car",
+              "van",
+              "jeep",
+              "coaster",
+              "bus"
+            ],
+            "example": "van"
+          },
+          "capacity": {
+            "type": "number",
+            "example": 12
+          },
+          "description": {
+            "type": "string",
+            "example": "Comfortable van for mountain roads."
+          },
+          "features": {
+            "example": [
+              "Driver included",
+              "Air-conditioned"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "coverImageUrl": {
+            "type": "object",
+            "nullable": true,
+            "example": "https://cdn.example.com/hiace.jpg"
+          },
+          "startingPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "The lowest day rate that is valid today; null when prices are hidden on the website",
+            "example": 22000
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "capacity",
+          "description",
+          "features",
+          "startingPrice"
+        ]
+      },
+      "PublicVehicleListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicVehicleListItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
         ]
       }
     }
