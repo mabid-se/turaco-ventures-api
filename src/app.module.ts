@@ -5,7 +5,9 @@ import { AppConfigModule } from './config/config.module.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { PublicDestinationsModule } from './public/destinations/public-destinations.module.js';
+import { PublicHotelsModule } from './public/hotels/public-hotels.module.js';
 import { PublicTripsModule } from './public/trips/public-trips.module.js';
+import { PublicVehiclesModule } from './public/vehicles/public-vehicles.module.js';
 
 /**
  * Global default: 60 requests per minute per IP and per route. Public forms get
@@ -20,6 +22,8 @@ export const DEFAULT_THROTTLE = { name: 'default', ttl: 60_000, limit: 60 } as c
     HealthModule,
     PublicDestinationsModule,
     PublicTripsModule,
+    PublicHotelsModule,
+    PublicVehiclesModule,
     ThrottlerModule.forRoot([DEFAULT_THROTTLE]),
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

@@ -97,24 +97,58 @@ model Attraction {
 
 /// A hotel we can offer. The vendor link arrives with the vendor table in M3.
 model Hotel {
-  id            String       @id @default(uuid()) @db.Uuid
-  destinationId String       @map("destination_id") @db.Uuid
+  id            String          @id @default(uuid()) @db.Uuid
+  destinationId String          @map("destination_id") @db.Uuid
   name          String
   address       String
-  starRating    Int?         @map("star_rating")
-  amenities     String[]     @default([])
-  isPublished   Boolean      @default(false) @map("is_published")
-  isPricePublic Boolean      @default(false) @map("is_price_public")
-  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt     DateTime?    @map("deleted_at") @db.Timestamptz(3)
-  destination   Destination  @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  starRating    Int?            @map("star_rating")
+  amenities     String[]        @default([])
+  isPublished   Boolean         @default(false) @map("is_published")
+  isPricePublic Boolean         @default(false) @map("is_price_public")
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt     DateTime?       @map("deleted_at") @db.Timestamptz(3)
+  destination   Destination     @relation(fields: [destinationId], references: [id], onDelete: Cascade)
   images        HotelImage[]
+  roomTypes     HotelRoomType[]
 
   @@index([destinationId])
   @@index([isPublished])
   @@index([deletedAt])
   @@map("hotel")
+}
+
+model HotelRoomType {
+  id        String      @id @default(uuid()) @db.Uuid
+  hotelId   String      @map("hotel_id") @db.Uuid
+  name      String
+  capacity  Int
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime?   @map("deleted_at") @db.Timestamptz(3)
+  hotel     Hotel       @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  rates     HotelRate[]
+
+  @@unique([hotelId, name])
+  @@index([hotelId])
+  @@map("hotel_room_type")
+}
+
+/// Price per room per night. An empty date range means "always valid".
+model HotelRate {
+  id            String        @id @default(uuid()) @db.Uuid
+  roomTypeId    String        @map("room_type_id") @db.Uuid
+  pricePerNight Int           @map("price_per_night")
+  validFrom     DateTime?     @map("valid_from") @db.Date
+  validTo       DateTime?     @map("valid_to") @db.Date
+  seasonLabel   String?       @map("season_label")
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt     DateTime?     @map("deleted_at") @db.Timestamptz(3)
+  roomType      HotelRoomType @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+
+  @@index([roomTypeId])
+  @@map("hotel_rate")
 }
 
 model HotelImage {
@@ -291,4 +325,68 @@ model Departure {
   @@index([startDate])
   @@index([status])
   @@map("departure")
+}
+
+/// The vehicle types from the requirements. `van` is a Hiace, `jeep` a 4x4.
+enum VehicleType {
+  car
+  van
+  jeep
+  coaster
+  bus
+
+  @@map("vehicle_type")
+}
+
+/// A vehicle type we can book. The vendor link arrives with the vendor table in M3.
+model Vehicle {
+  id            String         @id @default(uuid()) @db.Uuid
+  name          String
+  type          VehicleType
+  capacity      Int
+  description   String
+  features      String[]       @default([])
+  isPublished   Boolean        @default(false) @map("is_published")
+  isPricePublic Boolean        @default(false) @map("is_price_public")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt     DateTime?      @map("deleted_at") @db.Timestamptz(3)
+  images        VehicleImage[]
+  rates         VehicleRate[]
+
+  @@index([type])
+  @@index([isPublished])
+  @@index([deletedAt])
+  @@map("vehicle")
+}
+
+model VehicleImage {
+  id        String    @id @default(uuid()) @db.Uuid
+  vehicleId String    @map("vehicle_id") @db.Uuid
+  url       String
+  sortOrder Int       @default(0) @map("sort_order")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  vehicle   Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([vehicleId])
+  @@map("vehicle_image")
+}
+
+/// Price per day. An empty date range means "always valid".
+model VehicleRate {
+  id          String    @id @default(uuid()) @db.Uuid
+  vehicleId   String    @map("vehicle_id") @db.Uuid
+  pricePerDay Int       @map("price_per_day")
+  validFrom   DateTime? @map("valid_from") @db.Date
+  validTo     DateTime? @map("valid_to") @db.Date
+  seasonLabel String?   @map("season_label")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(3)
+  vehicle     Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([vehicleId])
+  @@map("vehicle_rate")
 }
