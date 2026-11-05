@@ -35,6 +35,10 @@ export class AppConfigService {
     return this.config.get<string[]>('CORS_ORIGINS') ?? [];
   }
 
+  get turnstileSecretKey(): string | undefined {
+    return this.config.get<string>('TURNSTILE_SECRET_KEY');
+  }
+
   get isProduction(): boolean {
     return this.nodeEnv === 'production';
   }

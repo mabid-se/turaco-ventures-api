@@ -58,6 +58,7 @@ model Destination {
   attractions Attraction[]
   hotels      Hotel[]
   trips       TripDestination[]
+  leads       Lead[]
 
   @@index([region])
   @@index([isPublished])
@@ -111,6 +112,7 @@ model Hotel {
   destination   Destination     @relation(fields: [destinationId], references: [id], onDelete: Cascade)
   images        HotelImage[]
   roomTypes     HotelRoomType[]
+  leadItems     LeadItem[]
 
   @@index([destinationId])
   @@index([isPublished])
@@ -128,6 +130,7 @@ model HotelRoomType {
   deletedAt DateTime?   @map("deleted_at") @db.Timestamptz(3)
   hotel     Hotel       @relation(fields: [hotelId], references: [id], onDelete: Cascade)
   rates     HotelRate[]
+  leadItems LeadItem[]
 
   @@unique([hotelId, name])
   @@index([hotelId])
@@ -236,6 +239,7 @@ model Trip {
   inclusions    TripInclusion[]
   images        TripImage[]
   departures    Departure[]
+  leads         Lead[]
 
   @@index([isPublished])
   @@index([isFeatured])
@@ -320,6 +324,7 @@ model Departure {
   updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt     DateTime?       @map("deleted_at") @db.Timestamptz(3)
   trip          Trip            @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  leads         Lead[]
 
   @@index([tripId])
   @@index([startDate])
@@ -353,6 +358,7 @@ model Vehicle {
   deletedAt     DateTime?      @map("deleted_at") @db.Timestamptz(3)
   images        VehicleImage[]
   rates         VehicleRate[]
+  leadItems     LeadItem[]
 
   @@index([type])
   @@index([isPublished])
@@ -389,4 +395,139 @@ model VehicleRate {
 
   @@index([vehicleId])
   @@map("vehicle_rate")
+}
+
+enum LeadStatus {
+  new
+  contacted
+  quoted
+  negotiating
+  won
+  lost
+
+  @@map("lead_status")
+}
+
+enum LeadSource {
+  website
+  whatsapp
+  call
+  walk_in
+  facebook
+  instagram
+
+  @@map("lead_source")
+}
+
+enum PreferredContact {
+  whatsapp
+  call
+
+  @@map("preferred_contact")
+}
+
+enum LeadRequestType {
+  trip
+  hotel
+  transport
+  general
+
+  @@map("lead_request_type")
+}
+
+enum LeadItemKind {
+  hotel
+  vehicle
+
+  @@map("lead_item_kind")
+}
+
+/// An enquiry from the website (or, later, from staff). The public quote and
+/// contact forms create only `source = website`, `status = new` rows.
+model Lead {
+  id               String           @id @default(uuid()) @db.Uuid
+  name             String
+  phone            String
+  preferredContact PreferredContact @default(whatsapp) @map("preferred_contact")
+  email            String?
+  city             String?
+  requestType      LeadRequestType  @default(trip) @map("request_type")
+  tripId           String?          @map("trip_id") @db.Uuid
+  departureId      String?          @map("departure_id") @db.Uuid
+  destinationId    String?          @map("destination_id") @db.Uuid
+  destinationText  String?          @map("destination_text")
+  startCity        String?          @map("start_city")
+  travelStartDate  DateTime?        @map("travel_start_date") @db.Date
+  travelEndDate    DateTime?        @map("travel_end_date") @db.Date
+  days             Int?
+  adults           Int              @default(1)
+  children         Int              @default(0)
+  category         TripCategory?
+  source           LeadSource       @default(website)
+  status           LeadStatus       @default(new)
+  /// The user table arrives in M2; the column stays nullable until then.
+  assignedToId     String?          @map("assigned_to_id") @db.Uuid
+  /// The user table arrives in M2; the column stays nullable until then.
+  userId           String?          @map("user_id") @db.Uuid
+  notes            String?
+  submissionKey    String?          @unique @map("submission_key")
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt        DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  trip             Trip?            @relation(fields: [tripId], references: [id])
+  departure        Departure?       @relation(fields: [departureId], references: [id])
+  destination      Destination?     @relation(fields: [destinationId], references: [id])
+  items            LeadItem[]
+  leadNotes        LeadNote[]
+
+  @@index([phone, status])
+  @@index([requestType])
+  @@index([travelStartDate])
+  @@index([source])
+  @@index([tripId])
+  @@index([destinationId])
+  @@index([deletedAt])
+  @@map("lead")
+}
+
+/// A hotel or vehicle the visitor chose. On a trip request the room type,
+/// rooms and vehicle count may be empty; staff choose them later.
+model LeadItem {
+  id         String         @id @default(uuid()) @db.Uuid
+  leadId     String         @map("lead_id") @db.Uuid
+  kind       LeadItemKind
+  hotelId    String?        @map("hotel_id") @db.Uuid
+  roomTypeId String?        @map("room_type_id") @db.Uuid
+  rooms      Int?
+  vehicleId  String?        @map("vehicle_id") @db.Uuid
+  vehicles   Int?
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt  DateTime?      @map("deleted_at") @db.Timestamptz(3)
+  lead       Lead           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  hotel      Hotel?         @relation(fields: [hotelId], references: [id])
+  roomType   HotelRoomType? @relation(fields: [roomTypeId], references: [id])
+  vehicle    Vehicle?       @relation(fields: [vehicleId], references: [id])
+
+  @@index([leadId])
+  @@index([hotelId])
+  @@index([roomTypeId])
+  @@index([vehicleId])
+  @@map("lead_item")
+}
+
+/// One entry in the lead timeline. A system note has no author.
+model LeadNote {
+  id        String    @id @default(uuid()) @db.Uuid
+  leadId    String    @map("lead_id") @db.Uuid
+  /// The user table arrives in M2; system notes keep this null.
+  authorId  String?   @map("author_id") @db.Uuid
+  text      String
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  lead      Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+  @@map("lead_note")
 }

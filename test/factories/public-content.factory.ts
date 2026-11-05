@@ -1,6 +1,7 @@
 import type {
   DepartureStatus,
   DestinationRegion,
+  Prisma,
   PrismaClient,
   TripCategory,
   TripInclusionKind,
@@ -366,4 +367,50 @@ export async function createDeparture(
   };
 
   return prisma.departure.create({ data: { ...defaults, ...overrides } });
+}
+
+/** A lead row for duplicate-check setup; public tests usually create one over HTTP. */
+export async function createLead(
+  prisma: PrismaClient,
+  overrides: Partial<Prisma.LeadUncheckedCreateInput> = {},
+) {
+  const number = nextNumber();
+  const defaults = {
+    name: `Lead ${number}`,
+    phone: `+92300${String(1_000_000 + number).slice(-7)}`,
+    preferredContact: 'whatsapp' as const,
+    requestType: 'trip' as const,
+    source: 'website' as const,
+    status: 'new' as const,
+    adults: 1,
+    children: 0,
+  };
+
+  return prisma.lead.create({ data: { ...defaults, ...overrides } });
+}
+
+export async function createLeadItem(
+  prisma: PrismaClient,
+  leadId: string,
+  overrides: Partial<Prisma.LeadItemUncheckedCreateInput> = {},
+) {
+  const defaults = {
+    leadId,
+    kind: 'hotel' as const,
+  };
+
+  return prisma.leadItem.create({ data: { ...defaults, ...overrides } });
+}
+
+export async function createLeadNote(
+  prisma: PrismaClient,
+  leadId: string,
+  overrides: Partial<Prisma.LeadNoteUncheckedCreateInput> = {},
+) {
+  const defaults = {
+    leadId,
+    text: 'Follow up with the customer.',
+  };
+
+  return prisma.leadNote.create({ data: { ...defaults, ...overrides } });
 }

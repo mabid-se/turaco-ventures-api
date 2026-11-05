@@ -210,6 +210,7 @@ export function parseEnv(env: EnvSource, options: ParseEnvOptions = {}): AppConf
   const directUrl = readConnectionString(env, 'DIRECT_URL', issues, requirements.databaseRequired);
   const testDatabaseUrl = readTestDatabaseUrl(env, issues, requirements.testDatabaseRequired);
   const corsOrigins = readCorsOrigins(env, issues, requirements.databaseRequired);
+  const turnstileSecretKey = readString(env, 'TURNSTILE_SECRET_KEY');
 
   if (nodeEnv === undefined || port === undefined || issues.length > 0) {
     throw new ConfigValidationError(issues);
@@ -222,5 +223,6 @@ export function parseEnv(env: EnvSource, options: ParseEnvOptions = {}): AppConf
     DIRECT_URL: directUrl,
     TEST_DATABASE_URL: testDatabaseUrl,
     CORS_ORIGINS: corsOrigins,
+    TURNSTILE_SECRET_KEY: turnstileSecretKey,
   };
 }

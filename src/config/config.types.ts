@@ -31,6 +31,7 @@ export type AppConfig = {
   DIRECT_URL?: string;
   TEST_DATABASE_URL?: string;
   CORS_ORIGINS: string[];
+  TURNSTILE_SECRET_KEY?: string;
 };
 
 export type ParseEnvOptions = {
