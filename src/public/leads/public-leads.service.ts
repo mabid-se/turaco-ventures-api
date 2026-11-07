@@ -8,9 +8,10 @@ import type { CreateContactRequestDto } from './dto/create-contact-request.dto.j
 import type { CreateQuoteRequestDto } from './dto/create-quote-request.dto.js';
 import type { LeadCreatedResponseDto } from './dto/lead-created-response.dto.js';
 import { LeadDuplicatesService } from './lead-duplicates.service.js';
-import { LeadReferencesService } from './lead-references.service.js';
 import type { ValidatedLeadReferences } from './lead-references.service.js';
+import { LeadReferencesService } from './lead-references.service.js';
 import {
+  buildAddOnNote,
   normalizeDestinationText,
   trimOrNull,
   validateLeadDates,
@@ -69,7 +70,18 @@ export class PublicLeadsService {
       throw new ConflictException({ message: DUPLICATE_MESSAGE, errors: [] });
     }
 
-    return { data: { leadId: result.lead.id, requestType: result.lead.requestType } };
+    const addOnNote = buildAddOnNote({
+      hotelCount: dto.hotels?.length ?? 0,
+      vehicleCount: dto.vehicles?.length ?? 0,
+    });
+
+    return {
+      data: {
+        leadId: result.lead.id,
+        requestType: result.lead.requestType,
+        ...(addOnNote === null ? {} : { addOnNote }),
+      },
+    };
   }
 
   async createContact(

@@ -1678,6 +1678,11 @@
               "general"
             ],
             "example": "trip"
+          },
+          "addOnNote": {
+            "type": "string",
+            "description": "Present when a quote request chose no hotels and no vehicles; they are optional add-ons.",
+            "example": "This request does not include hotels or vehicles; they are optional add-ons."
           }
         },
         "required": [

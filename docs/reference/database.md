@@ -62,16 +62,17 @@ Statuses:
 - Lead: `new`, `contacted`, `quoted`, `negotiating`, `won`, `lost` (`new` to `negotiating` count as open for the duplicate check on website quote requests; index `lead (phone, status)`)
 - Lead preferred contact: `whatsapp` (default), `call`
 - Lead request type: `trip`, `hotel`, `transport` (quote requests) and `general` (contact form and other enquiries)
-- Quotation type: `trip`, `hotel`, `transport` (copied from the lead; staff can change it)
-- Quotation level: `quick` (made automatically from a website request, priced from the published trip prices and rates) or `detailed` (built by a team member, any lines)
+- Quotation type: `trip`, `hotel`, `transport`, `custom` (copied from the lead where possible; staff can change it)
+- Quotation level: `quick` (a fast first quote created by a team member from a lead) or `detailed` (expanded or fully custom by a team member)
 
-Quote types (owner, October 25th, 2026): there are three kinds of quote.
+Quote types (owner, November 7th, 2026): there are four kinds of quote.
 
-1. **Trip quote.** A _quick quote_ is made automatically when a visitor requests a listed trip; a _detailed quote_ is built by a team member (custom trips, group changes, extra hotels, transport or activities).
-2. **Hotel quote.** Rooms in one or more hotels for given dates (room type x rooms x nights). Quick when made from a website request; staff check it before sending.
-3. **Transport quote.** One or more vehicles for given dates (vehicles x days). Quick when made from a website request; staff check it before sending.
+1. **Trip quote.** Listed trip with optional departure and travellers.
+2. **Hotel quote.** Rooms in one or more hotels for given dates (room type x rooms x nights).
+3. **Transport quote.** One or more vehicles for given dates (vehicles x days).
+4. **Custom quote.** The customer asks for a package not fully covered by listed items; staff build lines from the lead conversation.
 
-A lead can have several quotations (for example a quick trip quote, then a detailed one); staff send the one they want and the others stay as history.
+A lead can have several quotations (for example a quick first quote, then a detailed revision); staff send the one they want and the others stay as history.
 
 - Quotation: `draft`, `sent`, `accepted`, `rejected`, `expired`
 - Booking request: `pending`, `confirmed`, `cancelled`
