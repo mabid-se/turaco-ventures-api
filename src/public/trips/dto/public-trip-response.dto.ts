@@ -19,6 +19,30 @@ export class PaginationMetaDto {
   total!: number;
 }
 
+export class PublicTripCardDestinationDto {
+  @ApiProperty({ example: 'Kaghan Valley' })
+  name!: string;
+
+  @ApiProperty({ example: 'kaghan-valley' })
+  slug!: string;
+
+  @ApiProperty({ enum: DestinationRegion, example: DestinationRegion.khyber_pakhtunkhwa })
+  region!: DestinationRegion;
+}
+
+export class PublicTripNextDepartureDto {
+  @ApiProperty({ example: '2026-12-03', description: 'Calendar date (YYYY-MM-DD)' })
+  startDate!: string;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'The departure price; null when the trip price is hidden',
+    example: 16_500,
+  })
+  price!: number | null;
+}
+
 export class PublicTripListItemDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -68,6 +92,50 @@ export class PublicTripListItemDto {
     example: 45_000,
   })
   startingPrice!: number | null;
+
+  @ApiProperty({
+    type: () => PublicTripCardDestinationDto,
+    nullable: true,
+    description: 'The first published destination on the trip, or null when none is linked',
+    example: {
+      name: 'Kaghan Valley',
+      slug: 'kaghan-valley',
+      region: DestinationRegion.khyber_pakhtunkhwa,
+    },
+  })
+  primaryDestination!: PublicTripCardDestinationDto | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Best travel season for the trip, for example May–Sep',
+    example: 'May–Sep',
+  })
+  bestSeason!: string | null;
+
+  @ApiProperty({
+    type: () => PublicTripNextDepartureDto,
+    nullable: true,
+    description: 'The earliest future scheduled departure, or null when none is scheduled',
+    example: { startDate: '2026-12-03', price: 16_500 },
+  })
+  nextDeparture!: PublicTripNextDepartureDto | null;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'defaultPrice minus startingPrice, or null when there is no saving to show',
+    example: 500,
+  })
+  savings!: number | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'A short note shown on the trip card, for example a group-size hint',
+    example: 'Custom groups of 10 or more',
+  })
+  cardNote!: string | null;
 }
 
 export class PublicTripListResponseDto {
@@ -195,6 +263,22 @@ export class PublicTripDetailDto {
 
   @ApiProperty({ type: [String], example: ['Baltit Fort', 'Attabad Lake'] })
   highlights!: string[];
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Best travel season for the trip, for example May–Sep',
+    example: 'May–Sep',
+  })
+  bestSeason!: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'A short note shown on the trip card, for example a group-size hint',
+    example: 'Custom groups of 10 or more',
+  })
+  cardNote!: string | null;
 
   @ApiProperty({ example: true })
   isFeatured!: boolean;

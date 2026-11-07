@@ -11,6 +11,18 @@ import type {
 } from './dto/public-destination-response.dto.js';
 import { buildPaginationMeta, pickCoverImageUrl } from './public-destinations.logic.js';
 
+interface DestinationListRow {
+  id: string;
+  name: string;
+  slug: string;
+  region: PublicDestinationDetailDto['region'];
+  summary: string;
+  bestSeason: string | null;
+  isFeatured: boolean;
+  images: Array<{ url: string; sortOrder: number }>;
+  trips: Array<{ id: string }>;
+}
+
 interface DestinationDetailRow {
   id: string;
   name: string;
@@ -84,22 +96,32 @@ export class PublicDestinationsService {
         take: pageSize,
         include: {
           images: { where: { deletedAt: null }, orderBy: { sortOrder: 'asc' } },
+          trips: {
+            where: { trip: { isPublished: true, deletedAt: null } },
+            select: { id: true },
+          },
         },
       }),
       this.prisma.destination.count({ where }),
     ]);
 
     return {
-      data: rows.map((row) => ({
-        id: row.id,
-        name: row.name,
-        slug: row.slug,
-        region: row.region,
-        summary: row.summary,
-        isFeatured: row.isFeatured,
-        coverImageUrl: pickCoverImageUrl(row.images),
-      })),
+      data: rows.map((row) => this.toListItem(row)),
       meta: buildPaginationMeta({ page, pageSize, total }),
+    };
+  }
+
+  private toListItem(destination: DestinationListRow) {
+    return {
+      id: destination.id,
+      name: destination.name,
+      slug: destination.slug,
+      region: destination.region,
+      summary: destination.summary,
+      isFeatured: destination.isFeatured,
+      coverImageUrl: pickCoverImageUrl(destination.images),
+      bestSeason: destination.bestSeason,
+      tripCount: destination.trips.length,
     };
   }
 

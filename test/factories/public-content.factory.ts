@@ -243,6 +243,8 @@ export interface TripOverrides {
   scheduleLabel?: string | null;
   highlights?: string[];
   description?: string;
+  bestSeason?: string | null;
+  cardNote?: string | null;
   basePrice?: number;
   isPricePublic?: boolean;
   isFeatured?: boolean;
@@ -264,6 +266,8 @@ export async function createTrip(prisma: PrismaClient, overrides: TripOverrides 
     scheduleLabel: null,
     highlights: [] as string[],
     description: `Trip description ${number}`,
+    bestSeason: null,
+    cardNote: null,
     basePrice: 50_000,
     isPricePublic: true,
     isFeatured: false,

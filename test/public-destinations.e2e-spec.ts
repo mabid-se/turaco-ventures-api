@@ -12,6 +12,8 @@ import {
   createDestinationImage,
   createHotel,
   createHotelImage,
+  createTrip,
+  linkTripDestination,
 } from './factories/public-content.factory.js';
 
 /**
@@ -77,6 +79,7 @@ describe('Public destinations (e2e)', () => {
 
       expect(response.body.data).toHaveLength(1);
       expect(Object.keys(response.body.data[0]).sort()).toEqual([
+        'bestSeason',
         'coverImageUrl',
         'id',
         'isFeatured',
@@ -84,6 +87,7 @@ describe('Public destinations (e2e)', () => {
         'region',
         'slug',
         'summary',
+        'tripCount',
       ]);
       expect(response.body.data[0]).toMatchObject({
         name: 'Hunza Valley',
@@ -92,7 +96,48 @@ describe('Public destinations (e2e)', () => {
         summary: 'Karimabad, forts and the pass to China.',
         isFeatured: true,
         coverImageUrl: null,
+        bestSeason: null,
+        tripCount: 0,
       });
+    });
+
+    it('AC-6 returns bestSeason and counts only published, non-archived trips', async () => {
+      const hunza = await createDestination(prisma, {
+        name: 'Hunza Valley',
+        slug: 'hunza-valley',
+        bestSeason: 'April to October',
+      });
+      const other = await createDestination(prisma, { name: 'Swat', slug: 'swat' });
+
+      const published = await createTrip(prisma, { title: 'Published trip' });
+      const unpublished = await createTrip(prisma, { title: 'Draft trip', isPublished: false });
+      const archived = await createTrip(prisma, {
+        title: 'Archived trip',
+        deletedAt: new Date('2026-01-01T00:00:00.000Z'),
+      });
+      const otherTrip = await createTrip(prisma, { title: 'Other trip' });
+
+      await linkTripDestination(prisma, published.id, hunza.id);
+      await linkTripDestination(prisma, unpublished.id, hunza.id);
+      await linkTripDestination(prisma, archived.id, hunza.id);
+      await linkTripDestination(prisma, otherTrip.id, other.id);
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/public/destinations')
+        .expect(200);
+
+      expect(response.body.data.map((item: { slug: string }) => item.slug).sort()).toEqual([
+        'hunza-valley',
+        'swat',
+      ]);
+
+      const hunzaItem = response.body.data.find(
+        (item: { slug: string }) => item.slug === 'hunza-valley',
+      );
+      const swatItem = response.body.data.find((item: { slug: string }) => item.slug === 'swat');
+
+      expect(hunzaItem).toMatchObject({ bestSeason: 'April to October', tripCount: 1 });
+      expect(swatItem).toMatchObject({ bestSeason: null, tripCount: 1 });
     });
 
     it('AC-2 excludes unpublished and archived destinations', async () => {

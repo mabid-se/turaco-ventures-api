@@ -83,6 +83,8 @@ describe('Public trips (e2e)', () => {
 
       expect(response.body.data).toHaveLength(1);
       expect(Object.keys(response.body.data[0]).sort()).toEqual([
+        'bestSeason',
+        'cardNote',
         'categories',
         'coverImageUrl',
         'defaultPrice',
@@ -90,6 +92,9 @@ describe('Public trips (e2e)', () => {
         'highlights',
         'id',
         'isFeatured',
+        'nextDeparture',
+        'primaryDestination',
+        'savings',
         'scheduleLabel',
         'slug',
         'startCity',
@@ -110,7 +115,197 @@ describe('Public trips (e2e)', () => {
         coverImageUrl: 'https://cdn.example.com/naran.jpg',
         defaultPrice: 50_000,
         startingPrice: 50_000,
+        primaryDestination: null,
+        bestSeason: null,
+        nextDeparture: null,
+        savings: null,
+        cardNote: null,
       });
+    });
+
+    it('AC-1 returns the primary destination and skips hidden destinations', async () => {
+      const draft = await createDestination(prisma, {
+        name: 'Draft Place',
+        slug: 'draft-place',
+        sortOrder: 0,
+        isPublished: false,
+      });
+      const archived = await createDestination(prisma, {
+        name: 'Gone Place',
+        slug: 'gone-place',
+        sortOrder: 0,
+        deletedAt: new Date('2026-01-01T00:00:00.000Z'),
+      });
+      const later = await createDestination(prisma, {
+        name: 'Kaghan Valley',
+        slug: 'kaghan-valley',
+        region: 'khyber_pakhtunkhwa',
+        sortOrder: 5,
+      });
+      const earlier = await createDestination(prisma, {
+        name: 'Alpha Valley',
+        slug: 'alpha-valley',
+        region: 'gilgit_baltistan',
+        sortOrder: 1,
+      });
+      const trip = await createTrip(prisma, { title: 'Northern Tour' });
+      await linkTripDestination(prisma, trip.id, draft.id);
+      await linkTripDestination(prisma, trip.id, archived.id);
+      await linkTripDestination(prisma, trip.id, later.id);
+      await linkTripDestination(prisma, trip.id, earlier.id);
+
+      const response = await request(app.getHttpServer()).get('/api/v1/public/trips').expect(200);
+
+      expect(response.body.data[0].primaryDestination).toEqual({
+        name: 'Alpha Valley',
+        slug: 'alpha-valley',
+        region: 'gilgit_baltistan',
+      });
+    });
+
+    it('AC-1 returns a null primary destination when every linked destination is hidden', async () => {
+      const draft = await createDestination(prisma, {
+        name: 'Draft Place',
+        slug: 'draft-place',
+        isPublished: false,
+      });
+      const trip = await createTrip(prisma, { title: 'Hidden destinations' });
+      await linkTripDestination(prisma, trip.id, draft.id);
+
+      const response = await request(app.getHttpServer()).get('/api/v1/public/trips').expect(200);
+
+      expect(response.body.data[0].primaryDestination).toBeNull();
+    });
+
+    it('AC-2, AC-5 and AC-7 return bestSeason and cardNote on the list and detail', async () => {
+      await createTrip(prisma, {
+        slug: 'with-card-text',
+        title: 'With card text',
+        bestSeason: 'May–Sep',
+        cardNote: 'Custom groups of 10 or more',
+      });
+      await createTrip(prisma, { slug: 'without-card-text', title: 'Without card text' });
+
+      const listResponse = await request(app.getHttpServer())
+        .get('/api/v1/public/trips')
+        .expect(200);
+
+      const withText = listResponse.body.data.find(
+        (item: { slug: string }) => item.slug === 'with-card-text',
+      );
+      const withoutText = listResponse.body.data.find(
+        (item: { slug: string }) => item.slug === 'without-card-text',
+      );
+
+      expect(withText).toMatchObject({
+        bestSeason: 'May–Sep',
+        cardNote: 'Custom groups of 10 or more',
+      });
+      expect(withoutText).toMatchObject({ bestSeason: null, cardNote: null });
+
+      const detailResponse = await request(app.getHttpServer())
+        .get('/api/v1/public/trips/with-card-text')
+        .expect(200);
+
+      expect(detailResponse.body.data).toMatchObject({
+        bestSeason: 'May–Sep',
+        cardNote: 'Custom groups of 10 or more',
+      });
+    });
+
+    it('AC-3 returns the earliest future scheduled departure', async () => {
+      const trip = await createTrip(prisma, {
+        title: 'Next departure trip',
+        isPricePublic: true,
+        basePrice: 50_000,
+      });
+      await createDeparture(prisma, trip.id, {
+        startDate: new Date('2027-03-20T00:00:00.000Z'),
+      });
+      await createDeparture(prisma, trip.id, {
+        startDate: new Date('2027-03-15T00:00:00.000Z'),
+        priceOverride: 45_000,
+      });
+      await createDeparture(prisma, trip.id, {
+        startDate: new Date('2027-03-10T00:00:00.000Z'),
+        status: 'cancelled',
+      });
+      await createDeparture(prisma, trip.id, {
+        startDate: new Date('2027-03-11T00:00:00.000Z'),
+        status: 'completed',
+      });
+      await createDeparture(prisma, trip.id, { startDate: PAST_DATE, status: 'scheduled' });
+
+      const response = await request(app.getHttpServer()).get('/api/v1/public/trips').expect(200);
+
+      expect(response.body.data[0].nextDeparture).toEqual({
+        startDate: '2027-03-15',
+        price: 45_000,
+      });
+    });
+
+    it('AC-3 hides the next departure price when the trip price is hidden', async () => {
+      const trip = await createTrip(prisma, {
+        title: 'Hidden next departure',
+        isPricePublic: false,
+        basePrice: 50_000,
+      });
+      await createDeparture(prisma, trip.id, {
+        startDate: new Date('2027-03-15T00:00:00.000Z'),
+        priceOverride: 45_000,
+      });
+
+      const response = await request(app.getHttpServer()).get('/api/v1/public/trips').expect(200);
+
+      expect(response.body.data[0].nextDeparture).toEqual({
+        startDate: '2027-03-15',
+        price: null,
+      });
+    });
+
+    it('AC-4 returns savings when the starting price is lower and the price is public', async () => {
+      const trip = await createTrip(prisma, {
+        title: 'Discounted trip',
+        isPricePublic: true,
+        basePrice: 50_000,
+      });
+      await createDeparture(prisma, trip.id, {
+        startDate: FUTURE_DATE,
+        priceOverride: 45_000,
+      });
+
+      const response = await request(app.getHttpServer()).get('/api/v1/public/trips').expect(200);
+
+      expect(response.body.data[0]).toMatchObject({
+        defaultPrice: 50_000,
+        startingPrice: 45_000,
+        savings: 5_000,
+      });
+    });
+
+    it('AC-4 returns null savings when the starting price is not lower or the price is hidden', async () => {
+      await createTrip(prisma, { title: 'No discount', isPricePublic: true, basePrice: 50_000 });
+      const hidden = await createTrip(prisma, {
+        title: 'Hidden discount',
+        isPricePublic: false,
+        basePrice: 50_000,
+      });
+      await createDeparture(prisma, hidden.id, {
+        startDate: FUTURE_DATE,
+        priceOverride: 45_000,
+      });
+
+      const response = await request(app.getHttpServer()).get('/api/v1/public/trips').expect(200);
+
+      const noDiscount = response.body.data.find(
+        (item: { title: string }) => item.title === 'No discount',
+      );
+      const hiddenDiscount = response.body.data.find(
+        (item: { title: string }) => item.title === 'Hidden discount',
+      );
+
+      expect(noDiscount.savings).toBeNull();
+      expect(hiddenDiscount.savings).toBeNull();
     });
 
     it('AC-2 excludes unpublished and archived trips', async () => {

@@ -66,6 +66,7 @@ Extra endpoints:
 - A hotel or vehicle can have only one "always valid" rate (no dates). Date ranges for the same item must not overlap.
 - Archived items stay in old quotations but disappear from public lists and new quotations.
 - `seats_taken` can never exceed `seats_total`.
+- The admin trip form includes `best_season` and `card_note` (added for the public trip card in M1-07).
 - Upload only JPEG, PNG or WebP, with a size limit (for example 5 MB).
 
 **Acceptance criteria**

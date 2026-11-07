@@ -21,7 +21,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M1-04-quote-request-and-contact`: lead creation, Turnstile, honeypot, throttling, duplicate check, submission key
 - `M1-05-quote-request-response-and-add-ons-note`: keep quote requests lead-only and return add-on guidance when no hotel/vehicle is selected
 - `M1-06-seed-starter-content`: fills the M1-07 card fields too
-- `M1-07-public-card-fields-and-types` (added November 6th, 2026, from the web M1-01 review; build before M1-06): every field the website cards show comes from the list endpoints (trip `primaryDestination`, `bestSeason`, `nextDeparture`, `savings`, `cardNote`; destination `bestSeason`, `tripCount`), and the 11 public fields typed `object` in `openapi.json` get string or number types. Spec `docs/specs/M1-07-public-card-fields-and-types.spec.md` (draft)
+- `M1-07-public-card-fields-and-types` (added November 6th, 2026, from the web M1-01 review; build before M1-06): every field the website cards show comes from the list endpoints (trip `primaryDestination`, `bestSeason`, `nextDeparture`, `savings`, `cardNote`; destination `bestSeason`, `tripCount`), and the 11 public fields typed `object` in `openapi.json` get string or number types. Spec `docs/specs/M1-07-public-card-fields-and-types.spec.md` (implemented November 8th, 2026)
 
 ---
 

@@ -31,7 +31,11 @@ export class PublicVehicleListItemDto {
   @ApiProperty({ type: [String], example: ['Driver included', 'Air-conditioned'] })
   features!: string[];
 
-  @ApiPropertyOptional({ nullable: true, example: 'https://cdn.example.com/hiace.jpg' })
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    example: 'https://cdn.example.com/hiace.jpg',
+  })
   coverImageUrl!: string | null;
 
   @ApiProperty({

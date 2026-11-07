@@ -8,6 +8,7 @@ import type {
   TripMeal,
   TripType,
 } from '../../generated/prisma/client.js';
+import { toPakistanDateOnly } from '../../common/listing/public-listing.logic.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from './dto/list-public-trips-query.dto.js';
 import type { ListPublicTripsQueryDto } from './dto/list-public-trips-query.dto.js';
@@ -18,9 +19,12 @@ import type {
 } from './dto/public-trip-response.dto.js';
 import {
   buildPaginationMeta,
+  calculateSavings,
   calculateStartingPrice,
   pickCoverImageUrl,
   resolveDeparturePrice,
+  selectNextDeparture,
+  selectPrimaryDestination,
   toDateOnly,
 } from './public-trips.logic.js';
 
@@ -34,11 +38,28 @@ interface TripListRow {
   startCity: string;
   scheduleLabel: string | null;
   highlights: string[];
+  bestSeason: string | null;
+  cardNote: string | null;
   isFeatured: boolean;
   basePrice: number;
   isPricePublic: boolean;
   images: Array<{ url: string; sortOrder: number }>;
-  departures: Array<{ priceOverride: number | null }>;
+  destinations: Array<{
+    destination: {
+      id: string;
+      name: string;
+      slug: string;
+      region: DestinationRegion;
+      sortOrder: number;
+      isPublished: boolean;
+      deletedAt: Date | null;
+    };
+  }>;
+  departures: Array<{
+    startDate: Date;
+    status: DepartureStatus;
+    priceOverride: number | null;
+  }>;
 }
 
 interface TripDetailRow extends TripListRow {
@@ -50,6 +71,9 @@ interface TripDetailRow extends TripListRow {
       slug: string;
       region: DestinationRegion;
       summary: string;
+      sortOrder: number;
+      isPublished: boolean;
+      deletedAt: Date | null;
     };
   }>;
   images: Array<{ id: string; url: string; sortOrder: number }>;
@@ -106,15 +130,15 @@ function buildListWhere(query: ListPublicTripsQueryDto): Prisma.TripWhereInput {
   return where;
 }
 
-/** Only `scheduled` departures from today onward can be booked by visitors. */
-function futureBookableWhere(): Prisma.DepartureWhereInput {
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
-
+/**
+ * Only `scheduled` departures from today onward can be booked by visitors.
+ * "Today" is the Pakistan calendar day, so a UTC evening does not skip today.
+ */
+function futureBookableWhere(today: string): Prisma.DepartureWhereInput {
   return {
     status: 'scheduled',
     deletedAt: null,
-    startDate: { gte: today },
+    startDate: { gte: new Date(`${today}T00:00:00.000Z`) },
   };
 }
 
@@ -126,6 +150,7 @@ export class PublicTripsService {
     const page = query.page ?? DEFAULT_PAGE;
     const pageSize = query.pageSize ?? DEFAULT_PAGE_SIZE;
     const where = buildListWhere(query);
+    const today = toPakistanDateOnly(new Date());
 
     const [rows, total] = await Promise.all([
       this.prisma.trip.findMany({
@@ -135,19 +160,28 @@ export class PublicTripsService {
         take: pageSize,
         include: {
           images: { where: { deletedAt: null }, orderBy: { sortOrder: 'asc' } },
-          departures: { where: futureBookableWhere(), select: { priceOverride: true } },
+          destinations: {
+            where: { destination: { isPublished: true, deletedAt: null } },
+            include: { destination: true },
+          },
+          departures: {
+            where: futureBookableWhere(today),
+            select: { startDate: true, status: true, priceOverride: true },
+            orderBy: { startDate: 'asc' },
+          },
         },
       }),
       this.prisma.trip.count({ where }),
     ]);
 
     return {
-      data: rows.map((row) => this.toListItem(row)),
+      data: rows.map((row) => this.toListItem(row, today)),
       meta: buildPaginationMeta({ page, pageSize, total }),
     };
   }
 
   async findBySlug(slug: string): Promise<PublicTripDetailResponseDto> {
+    const today = toPakistanDateOnly(new Date());
     const trip = await this.prisma.trip.findFirst({
       where: { ...PUBLIC_TRIP_WHERE, slug },
       include: {
@@ -162,7 +196,7 @@ export class PublicTripsService {
         },
         days: { orderBy: { dayNumber: 'asc' } },
         inclusions: { orderBy: [{ sortOrder: 'asc' }, { text: 'asc' }] },
-        departures: { where: futureBookableWhere(), orderBy: { startDate: 'asc' } },
+        departures: { where: futureBookableWhere(today), orderBy: { startDate: 'asc' } },
       },
     });
 
@@ -173,7 +207,13 @@ export class PublicTripsService {
     return { data: this.toDetail(trip) };
   }
 
-  private toListItem(trip: TripListRow): PublicTripListResponseDto['data'][number] {
+  private toListItem(trip: TripListRow, today: string): PublicTripListResponseDto['data'][number] {
+    const startingPrice = calculateStartingPrice({
+      isPricePublic: trip.isPricePublic,
+      defaultPrice: trip.basePrice,
+      departureOverrides: trip.departures.map((departure) => departure.priceOverride),
+    });
+
     return {
       id: trip.id,
       title: trip.title,
@@ -187,11 +227,21 @@ export class PublicTripsService {
       isFeatured: trip.isFeatured,
       coverImageUrl: pickCoverImageUrl(trip.images),
       defaultPrice: trip.isPricePublic ? trip.basePrice : null,
-      startingPrice: calculateStartingPrice({
+      startingPrice,
+      primaryDestination: selectPrimaryDestination(trip.destinations),
+      bestSeason: trip.bestSeason,
+      nextDeparture: selectNextDeparture({
         isPricePublic: trip.isPricePublic,
         defaultPrice: trip.basePrice,
-        departureOverrides: trip.departures.map((departure) => departure.priceOverride),
+        today,
+        departures: trip.departures,
       }),
+      savings: calculateSavings({
+        isPricePublic: trip.isPricePublic,
+        defaultPrice: trip.basePrice,
+        startingPrice,
+      }),
+      cardNote: trip.cardNote,
     };
   }
 
@@ -207,6 +257,8 @@ export class PublicTripsService {
       startCity: trip.startCity,
       scheduleLabel: trip.scheduleLabel,
       highlights: trip.highlights,
+      bestSeason: trip.bestSeason,
+      cardNote: trip.cardNote,
       isFeatured: trip.isFeatured,
       defaultPrice: trip.isPricePublic ? trip.basePrice : null,
       startingPrice: calculateStartingPrice({

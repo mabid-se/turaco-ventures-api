@@ -26,6 +26,41 @@ export interface StartingPriceInput {
   departureOverrides: readonly (number | null)[];
 }
 
+export interface SavingsInput {
+  isPricePublic: boolean;
+  defaultPrice: number;
+  startingPrice: number | null;
+}
+
+export interface DestinationLinkLike<Region extends string = string> {
+  destination: {
+    name: string;
+    slug: string;
+    region: Region;
+    sortOrder: number;
+    isPublished: boolean;
+    deletedAt: Date | null;
+  };
+}
+
+export interface DepartureLike {
+  startDate: Date;
+  status: string;
+  priceOverride: number | null;
+}
+
+export interface NextDepartureInput {
+  isPricePublic: boolean;
+  defaultPrice: number;
+  today: string;
+  departures: readonly DepartureLike[];
+}
+
+export interface NextDeparture {
+  startDate: string;
+  price: number | null;
+}
+
 /** The card image is the image with the lowest sort order; ties keep the first. */
 export function pickCoverImageUrl(images: readonly ImageLike[]): string | null {
   if (images.length === 0) {
@@ -70,6 +105,89 @@ export function calculateStartingPrice(input: StartingPriceInput): number | null
   }
 
   return lowest;
+}
+
+/**
+ * The card's main destination: the first linked destination that is public,
+ * ordered by the destination's own sort order and then its name.
+ */
+export function selectPrimaryDestination<Region extends string>(
+  links: readonly DestinationLinkLike<Region>[],
+): { name: string; slug: string; region: Region } | null {
+  let best: DestinationLinkLike<Region>['destination'] | null = null;
+
+  for (const link of links) {
+    const destination = link.destination;
+
+    if (!destination.isPublished || destination.deletedAt !== null) {
+      continue;
+    }
+
+    if (best === null || comesFirst(destination, best)) {
+      best = destination;
+    }
+  }
+
+  if (best === null) {
+    return null;
+  }
+
+  return { name: best.name, slug: best.slug, region: best.region };
+}
+
+function comesFirst(
+  candidate: DestinationLinkLike['destination'],
+  current: DestinationLinkLike['destination'],
+): boolean {
+  if (candidate.sortOrder !== current.sortOrder) {
+    return candidate.sortOrder < current.sortOrder;
+  }
+
+  return candidate.name.localeCompare(current.name) < 0;
+}
+
+/**
+ * The card's next bookable departure: the earliest `scheduled` departure on or
+ * after today (a Pakistan calendar day), with its public price or `null`.
+ */
+export function selectNextDeparture(input: NextDepartureInput): NextDeparture | null {
+  let earliest: DepartureLike | null = null;
+
+  for (const departure of input.departures) {
+    if (departure.status !== 'scheduled' || toDateOnly(departure.startDate) < input.today) {
+      continue;
+    }
+
+    if (earliest === null || departure.startDate < earliest.startDate) {
+      earliest = departure;
+    }
+  }
+
+  if (earliest === null) {
+    return null;
+  }
+
+  return {
+    startDate: toDateOnly(earliest.startDate),
+    price: resolveDeparturePrice({
+      isPricePublic: input.isPricePublic,
+      defaultPrice: input.defaultPrice,
+      priceOverride: earliest.priceOverride,
+    }),
+  };
+}
+
+/** A display-only "you save" amount; hidden whenever the price is hidden. */
+export function calculateSavings(input: SavingsInput): number | null {
+  if (
+    !input.isPricePublic ||
+    input.startingPrice === null ||
+    input.startingPrice >= input.defaultPrice
+  ) {
+    return null;
+  }
+
+  return input.defaultPrice - input.startingPrice;
 }
 
 export function buildPaginationMeta(input: PaginationMeta): PaginationMeta {

@@ -226,6 +226,8 @@ model Trip {
   scheduleLabel String?           @map("schedule_label")
   highlights    String[]          @default([])
   description   String
+  bestSeason    String?           @map("best_season")
+  cardNote      String?           @map("card_note")
   basePrice     Int               @map("base_price")
   isPricePublic Boolean           @default(false) @map("is_price_public")
   isFeatured    Boolean           @default(false) @map("is_featured")
