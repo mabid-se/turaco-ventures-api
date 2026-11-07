@@ -49,6 +49,124 @@ describe('Swagger UI and OpenAPI JSON (e2e)', () => {
     expect(response.headers['content-security-policy']).toBeDefined();
   });
 
+  it('AC-8 types the eleven public nullable fields as string or number', async () => {
+    const response = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
+    const schemas = response.body.components.schemas as Record<
+      string,
+      { properties: Record<string, { type?: string; nullable?: boolean }> }
+    >;
+
+    const expectedFields: Array<[string, string, string]> = [
+      ['PublicDestinationListItemDto', 'coverImageUrl', 'string'],
+      ['PublicDestinationHotelDto', 'coverImageUrl', 'string'],
+      ['PublicHotelListItemDto', 'coverImageUrl', 'string'],
+      ['PublicVehicleListItemDto', 'coverImageUrl', 'string'],
+      ['PublicAttractionDto', 'imageUrl', 'string'],
+      ['PublicDestinationDetailDto', 'bestSeason', 'string'],
+      ['PublicDestinationDetailDto', 'travelTips', 'string'],
+      ['PublicHotelListItemDto', 'starRating', 'number'],
+      ['PublicDestinationHotelDto', 'starRating', 'number'],
+      ['PublicDestinationDetailDto', 'latitude', 'number'],
+      ['PublicDestinationDetailDto', 'longitude', 'number'],
+    ];
+
+    for (const [schemaName, field, type] of expectedFields) {
+      expect(schemas[schemaName].properties[field]).toMatchObject({ type, nullable: true });
+    }
+  });
+
+  it('AC-8 keeps every public response property a ref, an object with properties, or a primitive', async () => {
+    const response = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
+    const schemas = response.body.components.schemas as Record<
+      string,
+      {
+        properties?: Record<
+          string,
+          {
+            type?: string;
+            $ref?: string;
+            properties?: Record<string, unknown>;
+            allOf?: Array<{ $ref?: string }>;
+          }
+        >;
+      }
+    >;
+
+    for (const [schemaName, schema] of Object.entries(schemas)) {
+      if (!schemaName.startsWith('Public')) {
+        continue;
+      }
+
+      for (const [field, property] of Object.entries(schema.properties ?? {})) {
+        const hasRef =
+          property.$ref !== undefined ||
+          property.allOf?.some((entry) => entry.$ref !== undefined) === true;
+        const isUnresolvedObject =
+          property.type === 'object' && !hasRef && property.properties === undefined;
+
+        expect(isUnresolvedObject, `${schemaName}.${field} must not be typed object`).toBe(false);
+      }
+    }
+  });
+
+  it('AC-9 documents the new card fields with nullable refs, types and examples', async () => {
+    const response = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
+    const schemas = response.body.components.schemas as Record<
+      string,
+      {
+        properties: Record<
+          string,
+          {
+            type?: string;
+            nullable?: boolean;
+            example?: unknown;
+            $ref?: string;
+            allOf?: Array<{ $ref?: string }>;
+          }
+        >;
+      }
+    >;
+
+    const trip = schemas.PublicTripListItemDto.properties;
+    const destination = schemas.PublicDestinationListItemDto.properties;
+
+    expect(trip.primaryDestination.nullable).toBe(true);
+    expect(trip.primaryDestination.$ref ?? trip.primaryDestination.allOf?.[0]?.$ref).toBe(
+      '#/components/schemas/PublicTripCardDestinationDto',
+    );
+
+    expect(trip.nextDeparture.nullable).toBe(true);
+    expect(trip.nextDeparture.$ref ?? trip.nextDeparture.allOf?.[0]?.$ref).toBe(
+      '#/components/schemas/PublicTripNextDepartureDto',
+    );
+
+    expect(trip.bestSeason).toMatchObject({
+      type: 'string',
+      nullable: true,
+      example: expect.any(String),
+    });
+    expect(trip.cardNote).toMatchObject({
+      type: 'string',
+      nullable: true,
+      example: expect.any(String),
+    });
+    expect(trip.savings).toMatchObject({
+      type: 'number',
+      nullable: true,
+      example: expect.any(Number),
+    });
+
+    expect(destination.bestSeason).toMatchObject({
+      type: 'string',
+      nullable: true,
+      example: expect.any(String),
+    });
+    expect(destination.tripCount).toMatchObject({
+      type: 'number',
+      example: expect.any(Number),
+    });
+  });
+
   it('echoes a request id and logs docs requests', async () => {
     const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
 

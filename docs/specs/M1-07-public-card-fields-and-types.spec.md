@@ -1,11 +1,13 @@
 # M1-07 Public card fields and OpenAPI types
 
-Status: draft
+Status: implemented
 Repo: api
 Related spec: web M1-01 landing page (`turaco-web/docs/specs/M1-01-landing-page.spec.md`, revision 2, November 6th, 2026); API M1-01 and M1-02 (implemented).
-Drafted: November 6th, 2026 (from the web M1-01 review with the owner)
-Tests: first (unit + HTTP e2e), see Test evidence plan
-Order: after M1-04 (in progress) and before M1-06 (seed starter content), so the seed fills the new fields.
+Drafted: November 8th, 2026 (from the web M1-01 review with the owner)
+Approved: November 8th, 2026
+Implemented: November 8th, 2026
+Tests: first (unit + HTTP e2e), see Test evidence
+Order: after M1-05 (implemented) and before M1-06 (seed starter content), so the seed fills the new fields.
 
 ## Goal
 
@@ -74,6 +76,8 @@ Make the public list endpoints return every field the website's cards show, so t
 
 `GET /api/v1/public/trips/{slug}`: adds `bestSeason` and `cardNote`.
 
+`primaryDestination` keeps machine-friendly fields (`name`, `slug`, `region`). The web builds card eyebrow text (for example `Kaghan Valley, KPK`) from these fields; the API does not return a separate ready-made `label`.
+
 `GET /api/v1/public/destinations` list item, new fields:
 
 ```json
@@ -102,23 +106,32 @@ No new error cases. A trip with no linked published destination returns `primary
 
 Unchanged: one request log line per request. No personal data is involved.
 
-## Open questions
+## Decisions (owner approved November 8th, 2026)
 
-1. **Primary destination rule:** the first linked destination by destination `sort_order`, then name (no migration, recommended), or a new `trip_destination.sort_order` so staff choose the order in M3?
-2. **The eyebrow text:** the mockup shows "Kaghan Valley, KPK". Should the web build it from `name` plus a region label (recommended), or should the API send a ready-made `label`?
+- Primary destination rule for M1-07: use the first linked published destination by destination `sort_order`, then name. Per-trip ordering (`trip_destination.sort_order`) is deferred to M3 if needed.
+- Card eyebrow text is built by the web from API fields (`name` plus a region label). The API will not add a separate `label` field in this slice.
 
 ## Test evidence
 
-Planned tests (to be written before production code):
-
 | AC               | Level       | File                                          | Test name / check                                                                                                  |
 | ---------------- | ----------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| AC-1             | Unit (pure) | `src/public/trips/public-trips.logic.spec.ts` | `picks the first published destination by sort order then name, else null`                                         |
-| AC-1             | HTTP (e2e)  | public trips e2e                              | `list item carries primaryDestination and skips unpublished destinations`                                          |
-| AC-2, AC-5, AC-7 | HTTP (e2e)  | public trips e2e                              | `list and detail return bestSeason and cardNote, null when empty`                                                  |
-| AC-3             | Unit (pure) | `src/public/trips/public-trips.logic.spec.ts` | `nextDeparture is the earliest future scheduled departure on the Pakistan day; price hidden when not public`       |
-| AC-3             | HTTP (e2e)  | public trips e2e                              | `cancelled, completed and past departures are never the next departure`                                            |
-| AC-4             | Unit (pure) | `src/public/trips/public-trips.logic.spec.ts` | `savings is default minus starting price only when lower and public`                                               |
-| AC-6             | HTTP (e2e)  | public destinations e2e                       | `list item has bestSeason and tripCount of published trips only`                                                   |
-| AC-8             | HTTP (e2e)  | OpenAPI e2e                                   | `no public response property is typed object without ref or properties`; the 11 fields have string or number types |
-| AC-9             | HTTP (e2e)  | OpenAPI e2e                                   | `new card fields are documented with nullable refs and examples`                                                   |
+| AC-1             | Unit (pure) | `src/public/trips/public-trips.logic.spec.ts` | `selectPrimaryDestination` tests: first by sort order then name, hidden destinations skipped, else null            |
+| AC-1             | HTTP (e2e)  | `test/public-trips.e2e-spec.ts`               | `AC-1 returns the primary destination and skips hidden destinations`; `AC-1 returns a null primary destination...` |
+| AC-2, AC-5, AC-7 | HTTP (e2e)  | `test/public-trips.e2e-spec.ts`               | `AC-2, AC-5 and AC-7 return bestSeason and cardNote on the list and detail`                                        |
+| AC-3             | Unit (pure) | `src/public/trips/public-trips.logic.spec.ts` | `selectNextDeparture` tests: earliest future scheduled, hidden statuses skipped, price hidden when not public      |
+| AC-3             | HTTP (e2e)  | `test/public-trips.e2e-spec.ts`               | `AC-3 returns the earliest future scheduled departure`; `AC-3 hides the next departure price...`                   |
+| AC-4             | Unit (pure) | `src/public/trips/public-trips.logic.spec.ts` | `calculateSavings` tests: difference only when public and lower, else null                                         |
+| AC-4             | HTTP (e2e)  | `test/public-trips.e2e-spec.ts`               | `AC-4 returns savings...`; `AC-4 returns null savings...`                                                          |
+| AC-6             | HTTP (e2e)  | `test/public-destinations.e2e-spec.ts`        | `AC-6 returns bestSeason and counts only published, non-archived trips`                                            |
+| AC-8             | HTTP (e2e)  | `test/swagger-openapi.e2e-spec.ts`            | `AC-8 types the eleven public nullable fields as string or number`; `AC-8 keeps every public response property...` |
+| AC-9             | HTTP (e2e)  | `test/swagger-openapi.e2e-spec.ts`            | `AC-9 documents the new card fields with nullable refs, types and examples`                                        |
+
+Red (before implementation):
+
+- `npm run test:unit -- src/public/trips/public-trips.logic.spec.ts` → 12 failed, 11 passed (`selectPrimaryDestination`, `selectNextDeparture` and `calculateSavings` did not exist).
+- `npm run test:e2e -- test/public-trips.e2e-spec.ts` → 21 failed, 6 passed (Prisma rejected `bestSeason` and `cardNote`; the new card fields were absent).
+
+Green (after implementation):
+
+- `npm test` → 151 unit tests and 125 HTTP tests passing.
+- `npm run lint`, `npm run typecheck` and `npm run openapi:export` clean; `openapi.json` regenerated.

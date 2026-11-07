@@ -35,13 +35,17 @@ export class PublicHotelListItemDto {
   @ApiProperty({ example: 'Duikar, Hunza' })
   address!: string;
 
-  @ApiPropertyOptional({ nullable: true, example: 4 })
+  @ApiPropertyOptional({ type: Number, nullable: true, example: 4 })
   starRating!: number | null;
 
   @ApiProperty({ type: [String], example: ['Wi-Fi', 'Breakfast'] })
   amenities!: string[];
 
-  @ApiPropertyOptional({ nullable: true, example: 'https://cdn.example.com/eagle.jpg' })
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    example: 'https://cdn.example.com/eagle.jpg',
+  })
   coverImageUrl!: string | null;
 
   @ApiProperty({

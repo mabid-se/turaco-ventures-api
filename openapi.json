@@ -625,10 +625,21 @@
             "example": true
           },
           "coverImageUrl": {
-            "type": "object",
+            "type": "string",
             "description": "Card image, or null when the destination has no photos yet",
             "example": "https://cdn.example.com/hunza.jpg",
             "nullable": true
+          },
+          "bestSeason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Best travel season for the destination, for example April to October",
+            "example": "April to October"
+          },
+          "tripCount": {
+            "type": "number",
+            "description": "How many published, non-archived trips include this destination",
+            "example": 3
           }
         },
         "required": [
@@ -637,7 +648,9 @@
           "slug",
           "region",
           "summary",
-          "isFeatured"
+          "isFeatured",
+          "bestSeason",
+          "tripCount"
         ]
       },
       "PaginationMetaDto": {
@@ -718,7 +731,7 @@
             "example": "A restored fort above Karimabad."
           },
           "imageUrl": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "example": "https://cdn.example.com/baltit.jpg"
           }
@@ -741,7 +754,7 @@
             "example": "Eagle Nest"
           },
           "starRating": {
-            "type": "object",
+            "type": "number",
             "nullable": true,
             "example": 4
           },
@@ -750,7 +763,7 @@
             "example": "Duikar, Hunza"
           },
           "coverImageUrl": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "example": "https://cdn.example.com/eagle.jpg"
           }
@@ -795,22 +808,22 @@
             "example": "The long description shown on the destination page."
           },
           "bestSeason": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "example": "April to October"
           },
           "travelTips": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "example": "Carry cash; ATMs are rare."
           },
           "latitude": {
-            "type": "object",
+            "type": "number",
             "nullable": true,
             "example": 36.3167
           },
           "longitude": {
-            "type": "object",
+            "type": "number",
             "nullable": true,
             "example": 74.65
           },
@@ -859,6 +872,54 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "PublicTripCardDestinationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Kaghan Valley"
+          },
+          "slug": {
+            "type": "string",
+            "example": "kaghan-valley"
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "gilgit_baltistan",
+              "khyber_pakhtunkhwa",
+              "azad_kashmir",
+              "punjab"
+            ],
+            "example": "khyber_pakhtunkhwa"
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "region"
+        ]
+      },
+      "PublicTripNextDepartureDto": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "example": "2026-12-03",
+            "description": "Calendar date (YYYY-MM-DD)"
+          },
+          "price": {
+            "type": "number",
+            "nullable": true,
+            "description": "The departure price; null when the trip price is hidden",
+            "example": 16500
+          }
+        },
+        "required": [
+          "startDate",
+          "price"
         ]
       },
       "PublicTripListItemDto": {
@@ -946,6 +1007,53 @@
             "nullable": true,
             "description": "The lowest public starting price; null when the price is hidden",
             "example": 45000
+          },
+          "primaryDestination": {
+            "nullable": true,
+            "description": "The first published destination on the trip, or null when none is linked",
+            "example": {
+              "name": "Kaghan Valley",
+              "slug": "kaghan-valley",
+              "region": "khyber_pakhtunkhwa"
+            },
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicTripCardDestinationDto"
+              }
+            ]
+          },
+          "bestSeason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Best travel season for the trip, for example May–Sep",
+            "example": "May–Sep"
+          },
+          "nextDeparture": {
+            "nullable": true,
+            "description": "The earliest future scheduled departure, or null when none is scheduled",
+            "example": {
+              "startDate": "2026-12-03",
+              "price": 16500
+            },
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicTripNextDepartureDto"
+              }
+            ]
+          },
+          "savings": {
+            "type": "number",
+            "nullable": true,
+            "description": "defaultPrice minus startingPrice, or null when there is no saving to show",
+            "example": 500
+          },
+          "cardNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "A short note shown on the trip card, for example a group-size hint",
+            "example": "Custom groups of 10 or more"
           }
         },
         "required": [
@@ -961,7 +1069,12 @@
           "isFeatured",
           "coverImageUrl",
           "defaultPrice",
-          "startingPrice"
+          "startingPrice",
+          "primaryDestination",
+          "bestSeason",
+          "nextDeparture",
+          "savings",
+          "cardNote"
         ]
       },
       "PublicTripListResponseDto": {
@@ -1236,6 +1349,18 @@
               "type": "string"
             }
           },
+          "bestSeason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Best travel season for the trip, for example May–Sep",
+            "example": "May–Sep"
+          },
+          "cardNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "A short note shown on the trip card, for example a group-size hint",
+            "example": "Custom groups of 10 or more"
+          },
           "isFeatured": {
             "type": "boolean",
             "example": true
@@ -1292,6 +1417,8 @@
           "startCity",
           "scheduleLabel",
           "highlights",
+          "bestSeason",
+          "cardNote",
           "isFeatured",
           "defaultPrice",
           "startingPrice",
@@ -1354,7 +1481,7 @@
             "example": "Duikar, Hunza"
           },
           "starRating": {
-            "type": "object",
+            "type": "number",
             "nullable": true,
             "example": 4
           },
@@ -1369,7 +1496,7 @@
             }
           },
           "coverImageUrl": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "example": "https://cdn.example.com/eagle.jpg"
           },
@@ -1448,7 +1575,7 @@
             }
           },
           "coverImageUrl": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "example": "https://cdn.example.com/hiace.jpg"
           },

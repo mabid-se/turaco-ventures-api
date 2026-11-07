@@ -32,11 +32,27 @@ export class PublicDestinationListItemDto {
   isFeatured!: boolean;
 
   @ApiPropertyOptional({
+    type: String,
     description: 'Card image, or null when the destination has no photos yet',
     example: 'https://cdn.example.com/hunza.jpg',
     nullable: true,
   })
   coverImageUrl!: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Best travel season for the destination, for example April to October',
+    example: 'April to October',
+  })
+  bestSeason!: string | null;
+
+  @ApiProperty({
+    type: Number,
+    description: 'How many published, non-archived trips include this destination',
+    example: 3,
+  })
+  tripCount!: number;
 }
 
 export class PublicDestinationListResponseDto {
@@ -68,7 +84,11 @@ export class PublicAttractionDto {
   @ApiProperty({ example: 'A restored fort above Karimabad.' })
   description!: string;
 
-  @ApiPropertyOptional({ nullable: true, example: 'https://cdn.example.com/baltit.jpg' })
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    example: 'https://cdn.example.com/baltit.jpg',
+  })
   imageUrl!: string | null;
 }
 
@@ -79,13 +99,17 @@ export class PublicDestinationHotelDto {
   @ApiProperty({ example: 'Eagle Nest' })
   name!: string;
 
-  @ApiPropertyOptional({ nullable: true, example: 4 })
+  @ApiPropertyOptional({ type: Number, nullable: true, example: 4 })
   starRating!: number | null;
 
   @ApiProperty({ example: 'Duikar, Hunza' })
   address!: string;
 
-  @ApiPropertyOptional({ nullable: true, example: 'https://cdn.example.com/eagle.jpg' })
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    example: 'https://cdn.example.com/eagle.jpg',
+  })
   coverImageUrl!: string | null;
 }
 
@@ -108,16 +132,16 @@ export class PublicDestinationDetailDto {
   @ApiProperty({ example: 'The long description shown on the destination page.' })
   description!: string;
 
-  @ApiPropertyOptional({ nullable: true, example: 'April to October' })
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'April to October' })
   bestSeason!: string | null;
 
-  @ApiPropertyOptional({ nullable: true, example: 'Carry cash; ATMs are rare.' })
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'Carry cash; ATMs are rare.' })
   travelTips!: string | null;
 
-  @ApiPropertyOptional({ nullable: true, example: 36.3167 })
+  @ApiPropertyOptional({ type: Number, nullable: true, example: 36.3167 })
   latitude!: number | null;
 
-  @ApiPropertyOptional({ nullable: true, example: 74.65 })
+  @ApiPropertyOptional({ type: Number, nullable: true, example: 74.65 })
   longitude!: number | null;
 
   @ApiProperty({ example: true })
