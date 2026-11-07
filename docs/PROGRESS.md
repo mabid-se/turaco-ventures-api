@@ -25,6 +25,7 @@
 - Keep the free uptime monitor pinging `https://turaco-api.onrender.com/api/v1/health/live` every 10 minutes (the endpoint is live and responding).
 - Web repo: sync `openapi.json`, build the public destinations/trips/hotels/vehicles pages, and wire the quote and contact forms to M1-04.
 - Implement M1-05 quick quotes from the approved spec once it is drafted.
+- M1-07 public card fields and OpenAPI types (owner, November 6th, 2026: one API decides every card field): draft spec `docs/specs/M1-07-public-card-fields-and-types.spec.md`, waiting for approval and its two open questions. Build it before M1-06 so the seed fills the new fields. The web landing page (web M1-01) uses sample data until M1-07 and M1-06 are done.
 
 ## Decisions and known issues
 

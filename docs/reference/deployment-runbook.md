@@ -44,11 +44,12 @@ Migrations are automatic. **Seeding is always manual** (see below).
 2. **New → Blueprint**, choose the repo and branch `main`. Render reads
    `render.yaml` and asks for the secret values:
 
-   | Variable       | Value                                                                                      |
-   | -------------- | ------------------------------------------------------------------------------------------ |
-   | `DATABASE_URL` | Neon pooled connection string                                                              |
-   | `DIRECT_URL`   | Neon direct connection string                                                              |
-   | `CORS_ORIGINS` | the web app's origin(s), comma-separated, for example `https://turaco-ventures.vercel.app` |
+   | Variable               | Value                                                                                      |
+   | ---------------------- | ------------------------------------------------------------------------------------------ |
+   | `DATABASE_URL`         | Neon pooled connection string                                                              |
+   | `DIRECT_URL`           | Neon direct connection string                                                              |
+   | `CORS_ORIGINS`         | the web app's origin(s), comma-separated, for example `https://turaco-ventures.vercel.app` |
+   | `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile secret key for the public forms                                       |
 
    `NODE_ENV`, `HUSKY` and `NODE_VERSION` are already set by `render.yaml`.
    `PORT` is provided by Render and the app reads it.
@@ -60,6 +61,12 @@ Migrations are automatic. **Seeding is always manual** (see below).
 Secrets live only in Render. To change one later: service → **Environment**.
 After the web app gets its Vercel URL or a custom domain, update `CORS_ORIGINS`
 there (Render redeploys on save).
+
+`TURNSTILE_SECRET_KEY` needs a value before the public quote and contact forms
+go live: production fails closed, so an empty value makes every submission
+return `400`. Copy it from the Turnstile widget in Cloudflare and paste it into
+Render (never into `render.yaml` or `.env`). If it leaks, rotate it in Cloudflare
+and update Render. Full flow: `docs/reference/public-form-setup.md`.
 
 ### 3. Keep the free service awake (uptime ping)
 
