@@ -1,105 +1,138 @@
-# M1-05 Quote channels and quick-quote rules
+# M1-05 Quote request response and add-on note
 
-Status: draft
+Status: implemented
+Approved: November 8th, 2026
 Repo: api
 Related spec: `docs/specs/M1-04-quote-request-and-contact.spec.md`
-Drafted: November 7th, 2026
-Tests: first (unit + HTTP e2e), see Test evidence plan
+Tests: first (unit + HTTP e2e), see Test evidence
 
 ## Goal
 
-Separate customer quote requests from quotation creation: public requests create leads only, while team members create quick or detailed quotations from leads, with real human-readable quote numbers.
+Keep the public quote request lead-only and tell the visitor, in the `201` response, when the request does not include hotels or vehicles, because those are optional add-ons the team can add later.
 
 ## Non-goals
 
-- No PDF, share-link or WhatsApp quote text in this slice.
-- No changes to public listing endpoints.
-- No exposure of vendor cost prices to public visitors or non-owner staff.
-- No new dependency additions.
+- No quotation tables, `QT-YYYY-####` numbers, staff quotation endpoints or quick/detailed quotation creation. Those belong to M4 (staff create `quick` or `detailed` quotations, including the `custom` type, from leads).
+- No automatic quotation on public submit; the public flow never writes quotation data.
+- No change to Turnstile, honeypot, throttling, duplicate detection or `submissionKey` behavior.
+- No change to the public listing endpoints or the contact form.
+- No price, total or vendor cost data in any public response.
+- No new dependencies.
 
 ## Acceptance criteria
 
-- AC-1 Given a valid non-duplicate public quote request, when `POST /api/v1/public/quote-requests` succeeds (`201`), then exactly one lead is created and no quotation is auto-created.
-- AC-2 Given a public quote request response, when it is returned, then it stays lead-only (no totals or line prices).
-- AC-3 Given a quote request with no chosen hotels and no chosen vehicles, when the `201` response is built, then it includes a plain add-on note that hotels/vehicles are optional and can be added later.
-- AC-4 Given a lead from any source (`website`, `whatsapp`, `call`, `walk_in`, `facebook`, `instagram`), when a team member creates a quote from that lead, then the quote can be `quick` or `detailed`.
-- AC-5 Given a quotation is created, when it is saved, then it receives a real number in `QT-YYYY-####` format generated transactionally (unique, race-safe).
-- AC-6 Given quote type selection, when a quotation is created, then allowed types are `trip`, `hotel`, `transport` and `custom`.
-- AC-7 Given a custom request not fully covered by listed items, when a team member creates a quotation, then they can save a `custom` quote with custom line items while still using server-side totals.
-- AC-8 Given duplicate public requests (`409`) or idempotent retries (same `submissionKey`), when request handling runs, then no extra quotation is created from public flow.
-- AC-9 Given API docs are exported, when `npm run openapi:export` runs, then public quote-request docs remain lead-only and quotation docs include `custom` type plus `quick|detailed` level.
+- AC-1 Given a valid non-duplicate public quote request, when `POST /api/v1/public/quote-requests` succeeds (`201`), then exactly one lead is created and no quotation work happens in the public flow.
+- AC-2 Given a public quote request succeeds, when the response is returned, then `data` stays lead-only (`leadId`, `requestType`, and the optional `addOnNote`) with no prices, line totals or quotation fields.
+- AC-3 Given a quote request with no chosen hotels and no chosen vehicles, when the `201` response is built, then `data.addOnNote` says that hotels and vehicles are optional add-ons.
+- AC-4 Given a quote request that includes at least one chosen hotel or at least one chosen vehicle, when the `201` response is built, then `data.addOnNote` is absent.
+- AC-5 Given the request is a duplicate (`409`), when duplicate detection matches, then no lead is created and no add-on note is returned.
+- AC-6 Given a retried request with the same `submissionKey`, when the endpoint runs again, then it returns the first `201` body unchanged, including the same add-on note.
+- AC-7 Given a contact message (`POST /api/v1/public/contact`), when it succeeds, then its response shape and behavior are unchanged and it never includes `addOnNote`.
+- AC-8 Given API docs are exported, when `npm run openapi:export` runs, then the shared `201` response documents `addOnNote` as an optional string.
 
 ## Affected modules
 
-- `src/public/leads/public-leads.service.ts` and DTOs (lead-only response + optional add-on note).
-- `src/public/leads/public-leads.controller.ts` Swagger response docs.
-- `src/quotations/*` (quote creation service and DTOs) for staff-created `quick`/`detailed` quotes.
-- `prisma/schema.prisma` and migration: quotation type enum includes `custom` if missing; quote number uniqueness stays enforced.
-- `docs/requirements-full.md`, `docs/milestones/*`, `docs/reference/*` (this decision alignment).
-- `openapi.json` regenerated.
+- `src/public/leads/public-leads.logic.ts` and `public-leads.logic.spec.ts`: one pure rule that builds the note.
+- `src/public/leads/public-leads.service.ts`: add the note to the quote-request response only.
+- `src/public/leads/dto/lead-created-response.dto.ts`: optional documented `addOnNote` field.
+- `test/public-lead-capture.e2e-spec.ts`: extend the existing HTTP tests.
+- `openapi.json` (regenerated).
+- `docs/PROGRESS.md` and `docs/reference/public-form-setup.md` (stale M1-05 wording).
 
 ## API contract
 
 - `POST /api/v1/public/quote-requests`
   - Auth: public.
-  - Behavior in this slice: creates a lead only.
-  - `201` response: lead-only; may include an add-on guidance note when no hotels/vehicles were selected.
-  - Errors unchanged: `400`, `409`, `429` in the standard error shape.
-
-- Staff quotation create endpoint (admin path, existing M4 scope)
-  - Creates quotes from leads with explicit `type` (`trip|hotel|transport|custom`) and `level` (`quick|detailed`).
-  - On success, returns quote id and real quote number (`QT-YYYY-####`).
+  - Request body: unchanged (`CreateQuoteRequestDto`).
+  - Success `201`:
+    ```json
+    {
+      "data": {
+        "leadId": "3f2a1b4c-5d6e-4f7a-8b9c-0d1e2f3a4b5c",
+        "requestType": "trip",
+        "addOnNote": "This request does not include hotels or vehicles; they are optional add-ons."
+      }
+    }
+    ```
+    `addOnNote` is omitted when a hotel or vehicle was chosen.
+  - Errors: unchanged `400`, `409`, `429` in the standard shape.
+- `POST /api/v1/public/contact`: no contract change; the shared response never includes `addOnNote` for contact.
 
 ## Data and transaction behavior
 
-- Public request transaction remains: lock by phone -> idempotency check -> duplicate check -> create lead (+ lead items) -> commit.
-- No quotation write in public request transaction.
-- Quotation number generation runs inside quotation-create transaction with unique constraint + retry on conflict.
-- Money totals remain whole PKR integers, always server-calculated.
-- Cost-price fields (if present in schema later) are never returned by public or non-owner staff responses.
+- No schema change and no migration.
+- The existing per-phone lock, idempotency lookup, duplicate check and lead insert transaction stay exactly as they are.
+- The note is computed after the successful save from the validated request counts; it is not stored and never changes duplicate-check keys.
+- Money and quotation data remain out of scope for this endpoint.
 
 ## Authorization behavior
 
-- Public routes remain public for quote/contact forms.
-- Quotation creation remains staff-only (`super_admin` and `sales` as allowed creator roles; others per permissions spec).
-- Owner-only rule: vendor cost prices are visible only to the owner account.
+- Both public form routes stay open (no login, no roles).
+- No staff or `/me` route is added in this slice.
+- Staff quotation creation and owner-only vendor cost visibility stay with M4 and the M2 role guard work.
 
 ## Error behavior
 
-- Public quote-request errors unchanged: `400`, `409`, `429`.
-- Staff quote create uses standard validation errors (`400`) for unsupported type/level and invalid line combinations.
-- Duplicate public request still means `409` and no new write beyond duplicate note.
+- Unchanged: `400` invalid payload or failed spam check, `409` duplicate open request, `429` throttle exceeded.
+- A duplicate response keeps the standard `{ statusCode, message, errors }` shape and includes no note.
+- Error messages never include the earlier lead's details.
 
 ## Observability behavior
 
-- Public request logs keep request-id/method/path/status/latency and never log phone/email/tokens.
-- Quote-create logs include quote id and number, never cost prices.
-- Audit logging for quotation create/update stays in M7 audit slice unless pulled earlier by approved spec.
+- No change to request logging or headers.
+- The add-on note contains no personal data and is never logged.
+- No audit-log entry: this is a public submission path with no staff-sensitive mutation.
 
 ## Dependencies
 
-- Depends on implemented M1-04 lead capture flow.
-- Depends on M2 role guard baseline for staff-only quote creation endpoints.
-- Aligns with M4 quotation CRUD slices.
+- Depends on the implemented M1-04 lead capture flow.
+- The staff-side quotation rules are recorded in `docs/milestones/M4-leads-and-quotations.md` for their own spec and TDD cycle.
 
 ## Assumptions
 
-- "Owner-only cost visibility" maps to one owner account in the `super_admin` role until a dedicated owner flag is introduced.
-- Add-on note text is informational only and does not change duplicate-check keys.
-- Pricing rollout follows the owner decision: interim sell-price handling now; final margin formula locked in M4-02.
+- The add-on note is informational only; it does not promise a price or a delivery time.
+- Adding an optional response field is backward compatible, so the web app can regenerate its client without a breaking change.
 
 ## Test evidence
 
-Planned tests (to be written before production code):
+Planned tests (written first, then the minimum code):
 
-| AC   | Level      | File                                   | Test name / check                                                          |
-| ---- | ---------- | -------------------------------------- | -------------------------------------------------------------------------- |
-| AC-1 | HTTP (e2e) | `test/public-lead-capture.e2e-spec.ts` | `quote request creates lead and no quotation row`                          |
-| AC-2 | HTTP (e2e) | `test/public-lead-capture.e2e-spec.ts` | `public response stays lead-only with no totals`                           |
-| AC-3 | HTTP (e2e) | `test/public-lead-capture.e2e-spec.ts` | `returns add-on note when no hotels and vehicles are selected`             |
-| AC-4 | HTTP (e2e) | quotations e2e                         | `staff can create quick and detailed quotes from leads of every source`    |
-| AC-5 | HTTP (e2e) | quotations e2e                         | `quote number is QT-YYYY-#### and unique under concurrent create`          |
-| AC-6 | HTTP (e2e) | quotations e2e                         | `accepts trip, hotel, transport and custom quote types`                    |
-| AC-7 | Unit + e2e | pricing + quotations e2e               | `custom quote lines still use server-side total calculation`               |
-| AC-8 | HTTP (e2e) | `test/public-lead-capture.e2e-spec.ts` | `duplicate and retry paths never create quotations from public flow`       |
-| AC-9 | HTTP (e2e) | OpenAPI e2e                            | `public request docs are lead-only; quotation schemas include custom type` |
+| AC   | Level       | File                                          | Test name / check                                                                |
+| ---- | ----------- | --------------------------------------------- | -------------------------------------------------------------------------------- |
+| AC-1 | HTTP (e2e)  | `test/public-lead-capture.e2e-spec.ts`        | `AC-1 creates exactly one website lead from a trip quote request`                |
+| AC-2 | HTTP (e2e)  | `test/public-lead-capture.e2e-spec.ts`        | `AC-2 and AC-3 add the add-on note to a trip request without hotels or vehicles` |
+| AC-3 | Unit (pure) | `src/public/leads/public-leads.logic.spec.ts` | `returns the add-on note when no hotels and no vehicles are chosen`              |
+| AC-3 | HTTP (e2e)  | `test/public-lead-capture.e2e-spec.ts`        | `AC-2 and AC-3 add the add-on note to a trip request without hotels or vehicles` |
+| AC-4 | Unit (pure) | `src/public/leads/public-leads.logic.spec.ts` | `returns no add-on note when a hotel or vehicle is chosen`                       |
+| AC-4 | HTTP (e2e)  | `test/public-lead-capture.e2e-spec.ts`        | `AC-4 omits the add-on note when a hotel or vehicle is chosen`                   |
+| AC-5 | HTTP (e2e)  | `test/public-lead-capture.e2e-spec.ts`        | `AC-5 returns a duplicate 409 with no add-on note`                               |
+| AC-6 | HTTP (e2e)  | `test/public-lead-capture.e2e-spec.ts`        | `AC-8 returns the first response for a retried submission_key`                   |
+| AC-7 | HTTP (e2e)  | `test/public-lead-capture.e2e-spec.ts`        | `AC-2 creates a general website lead from the contact form`                      |
+| AC-8 | HTTP (e2e)  | `test/public-lead-capture.e2e-spec.ts`        | `AC-11 documents both endpoints and the form enums in OpenAPI`                   |
+
+### Red (before implementation)
+
+Unit run (`npm run test:unit -- src/public/leads/public-leads.logic.spec.ts`):
+
+```text
+Tests  3 failed | 20 passed (23)
+TypeError: buildAddOnNote is not a function
+```
+
+HTTP run (`npm run test:e2e -- test/public-lead-capture.e2e-spec.ts`):
+
+```text
+Tests  4 failed | 25 passed (29)
+- Expected "addOnNote": "This request does not include hotels or vehicles; they are optional add-ons."
++ Received: (field absent)
+TypeError: Cannot read properties of undefined (reading 'type')  // LeadCreatedDto.properties.addOnNote
+```
+
+(One `beforeEach` hook also hit its 10s default timeout on the first test during this run; it passed on the green run. The database is remote, so the first connect is slow.)
+
+### Green (after implementation)
+
+```text
+Unit: Test Files 1 passed (1) | Tests 23 passed (23)
+HTTP: Test Files 1 passed (1) | Tests 29 passed (29)
+```

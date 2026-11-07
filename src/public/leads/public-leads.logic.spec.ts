@@ -1,4 +1,5 @@
 import {
+  buildAddOnNote,
   buildDuplicateNoteText,
   normalizeDestinationText,
   validateLeadDates,
@@ -227,5 +228,21 @@ describe('buildDuplicateNoteText', () => {
     expect(buildDuplicateNoteText(new Date('2026-11-06T10:00:00.000Z'))).toBe(
       'The customer sent the same request again on November 6th, 2026',
     );
+  });
+});
+
+describe('buildAddOnNote', () => {
+  it('returns the add-on note when no hotels and no vehicles are chosen', () => {
+    expect(buildAddOnNote({ hotelCount: 0, vehicleCount: 0 })).toBe(
+      'This request does not include hotels or vehicles; they are optional add-ons.',
+    );
+  });
+
+  it('returns no add-on note when a hotel is chosen', () => {
+    expect(buildAddOnNote({ hotelCount: 1, vehicleCount: 0 })).toBeNull();
+  });
+
+  it('returns no add-on note when a vehicle is chosen', () => {
+    expect(buildAddOnNote({ hotelCount: 0, vehicleCount: 1 })).toBeNull();
   });
 });

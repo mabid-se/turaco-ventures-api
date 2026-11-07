@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LeadRequestType } from '../../../generated/prisma/client.js';
 
 export class LeadCreatedDto {
@@ -7,6 +7,13 @@ export class LeadCreatedDto {
 
   @ApiProperty({ enum: LeadRequestType, example: LeadRequestType.trip })
   requestType: LeadRequestType;
+
+  @ApiPropertyOptional({
+    description:
+      'Present when a quote request chose no hotels and no vehicles; they are optional add-ons.',
+    example: 'This request does not include hotels or vehicles; they are optional add-ons.',
+  })
+  addOnNote?: string;
 }
 
 /** The minimal answer the website needs for its thank-you message. */

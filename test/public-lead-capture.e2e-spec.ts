@@ -1,13 +1,12 @@
-import { randomUUID } from 'node:crypto';
-import { Logger } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/common/setup-app.js';
 import { TurnstileVerifier } from './../src/common/turnstile/turnstile.service.js';
 import type { PrismaClient } from './../src/generated/prisma/client.js';
-import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 import {
   createDeparture,
   createDestination,
@@ -17,11 +16,13 @@ import {
   createTrip,
   createVehicle,
 } from './factories/public-content.factory.js';
+import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 
 vi.setConfig({ testTimeout: 30_000 });
 
 const DAY = 24 * 60 * 60 * 1000;
 const VALID_TOKEN = 'valid-turnstile-token';
+const ADD_ON_NOTE = 'This request does not include hotels or vehicles; they are optional add-ons.';
 
 function daysFromToday(days: number): string {
   return new Date(Date.now() + days * DAY).toISOString().slice(0, 10);
@@ -113,7 +114,11 @@ describe('Public lead capture (e2e)', () => {
       const response = await postQuote(body).expect(201);
 
       expect(response.body).toEqual({
-        data: { leadId: expect.any(String), requestType: 'trip' },
+        data: {
+          leadId: expect.any(String),
+          requestType: 'trip',
+          addOnNote: ADD_ON_NOTE,
+        },
       });
 
       const leads = await prisma.lead.findMany();
@@ -130,6 +135,91 @@ describe('Public lead capture (e2e)', () => {
         days: 4,
       });
       expect(leads[0].submissionKey).toBe(body.submissionKey);
+    });
+
+    it('AC-2 and AC-3 add the add-on note to a trip request without hotels or vehicles', async () => {
+      const trip = await createTrip(prisma);
+
+      const response = await postQuote(quoteBody({ tripId: trip.id })).expect(201);
+
+      expect(response.body).toEqual({
+        data: {
+          leadId: expect.any(String),
+          requestType: 'trip',
+          addOnNote: ADD_ON_NOTE,
+        },
+      });
+      expect(Object.keys(response.body.data).sort()).toEqual([
+        'addOnNote',
+        'leadId',
+        'requestType',
+      ]);
+    });
+
+    it('AC-4 omits the add-on note when a hotel or vehicle is chosen', async () => {
+      const destination = await createDestination(prisma);
+      const hotel = await createHotel(prisma, destination.id);
+      const roomType = await createHotelRoomType(prisma, hotel.id);
+      const vehicle = await createVehicle(prisma);
+      const trip = await createTrip(prisma);
+
+      const tripWithHotel = await postQuote(
+        quoteBody({ tripId: trip.id, hotels: [{ hotelId: hotel.id }] }),
+      ).expect(201);
+      expect(tripWithHotel.body.data.addOnNote).toBeUndefined();
+
+      const tripWithVehicle = await postQuote(
+        quoteBody({
+          tripId: trip.id,
+          travelStartDate: daysFromToday(20),
+          travelEndDate: daysFromToday(22),
+          vehicles: [{ vehicleId: vehicle.id }],
+        }),
+      ).expect(201);
+      expect(tripWithVehicle.body.data.addOnNote).toBeUndefined();
+
+      const hotelRequest = await postQuote(
+        quoteBody({
+          requestType: 'hotel',
+          hotels: [{ hotelId: hotel.id, roomTypeId: roomType.id, rooms: 1 }],
+        }),
+      ).expect(201);
+      expect(hotelRequest.body.data.addOnNote).toBeUndefined();
+
+      const transportRequest = await postQuote(
+        quoteBody({
+          requestType: 'transport',
+          hotels: [],
+          vehicles: [{ vehicleId: vehicle.id, vehicles: 1 }],
+        }),
+      ).expect(201);
+      expect(transportRequest.body.data.addOnNote).toBeUndefined();
+    });
+
+    it('AC-5 returns a duplicate 409 with no add-on note', async () => {
+      const trip = await createTrip(prisma);
+      const start = daysFromToday(10);
+      const end = daysFromToday(14);
+
+      await postQuote(
+        quoteBody({ tripId: trip.id, travelStartDate: start, travelEndDate: end }),
+      ).expect(201);
+
+      const duplicate = await postQuote(
+        quoteBody({
+          tripId: trip.id,
+          travelStartDate: start,
+          travelEndDate: end,
+          submissionKey: randomUUID(),
+        }),
+      ).expect(409);
+
+      expect(duplicate.body).toEqual({
+        statusCode: 409,
+        message: expect.any(String),
+        errors: [],
+      });
+      expect(duplicate.body).not.toHaveProperty('data');
     });
 
     it('AC-3 rejects invalid per-request-type combinations', async () => {
@@ -487,6 +577,8 @@ describe('Public lead capture (e2e)', () => {
       const second = await postQuote(body).expect(201);
 
       expect(second.body.data.leadId).toBe(first.body.data.leadId);
+      expect(second.body).toEqual(first.body);
+      expect(second.body.data.addOnNote).toBe(ADD_ON_NOTE);
       expect(await prisma.lead.count()).toBe(1);
       expect(await prisma.leadNote.count()).toBe(0);
     });
@@ -527,6 +619,7 @@ describe('Public lead capture (e2e)', () => {
       expect(response.body).toEqual({
         data: { leadId: expect.any(String), requestType: 'general' },
       });
+      expect(response.body.data.addOnNote).toBeUndefined();
 
       const lead = await prisma.lead.findFirstOrThrow();
       expect(lead).toMatchObject({
@@ -640,6 +733,8 @@ describe('Public lead capture (e2e)', () => {
         'call',
       ]);
       expect(schemas.CreateQuoteRequestDto.properties.category.enum).toContain('families');
+      expect(schemas.LeadCreatedDto.properties.addOnNote.type).toBe('string');
+      expect(schemas.LeadCreatedDto.required ?? []).not.toContain('addOnNote');
     });
   });
 });

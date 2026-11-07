@@ -219,3 +219,19 @@ export function trimOrNull(value: string | null | undefined): string | null {
 export function buildDuplicateNoteText(date: Date): string {
   return `The customer sent the same request again on ${formatDate(date)}`;
 }
+
+export type AddOnCounts = {
+  hotelCount: number;
+  vehicleCount: number;
+};
+
+const ADD_ON_NOTE = 'This request does not include hotels or vehicles; they are optional add-ons.';
+
+/**
+ * A quote request only names hotels or vehicles when the visitor chose them.
+ * When neither is chosen, the thank-you response says so instead of leaving the
+ * visitor to guess; the note carries no price and is not stored.
+ */
+export function buildAddOnNote(input: AddOnCounts): string | null {
+  return input.hotelCount === 0 && input.vehicleCount === 0 ? ADD_ON_NOTE : null;
+}

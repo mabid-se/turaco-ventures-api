@@ -14,8 +14,9 @@ development, Cloudflare Turnstile, Render and the website forms.
 
 ## 1. The short version
 
-The API saves website leads. It does **not** create a quotation in M1-04; quick
-quotations belong to M1-05.
+The API saves website leads. It does **not** create a quotation in M1-05. Public
+quote requests stay lead-only (they can return an optional `addOnNote` when the
+visitor chose no hotels or vehicles); staff create quotations from leads in M4.
 
 Three pieces make the public forms safe:
 
