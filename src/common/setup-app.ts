@@ -19,6 +19,14 @@ export const API_PREFIX = 'api/v1';
 export function configureApp(app: INestApplication): void {
   const config = app.get(AppConfigService);
 
+  // Render terminates TLS at its proxy and forwards the visitor address in
+  // X-Forwarded-For. Trust one proxy hop so `req.ip` (throttler and Turnstile)
+  // is the visitor, not the proxy.
+  const httpInstance = app.getHttpAdapter().getInstance() as {
+    set: (setting: string, value: unknown) => void;
+  };
+  httpInstance.set('trust proxy', 1);
+
   app.setGlobalPrefix(API_PREFIX);
   app.use(helmet());
   app.use(requestIdMiddleware);

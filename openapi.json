@@ -462,6 +462,85 @@
           "Public Vehicles"
         ]
       }
+    },
+    "/api/v1/public/quote-requests": {
+      "post": {
+        "operationId": "createPublicQuoteRequest",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuoteRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Lead created (or the first response retried)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadCreatedResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or failed Turnstile check"
+          },
+          "409": {
+            "description": "An open duplicate quote request already exists"
+          },
+          "429": {
+            "description": "More than five submissions per hour from this IP"
+          }
+        },
+        "summary": "Create a website lead from a trip, hotel or transport quote request",
+        "tags": [
+          "Public Leads"
+        ]
+      }
+    },
+    "/api/v1/public/contact": {
+      "post": {
+        "operationId": "createPublicContactLead",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateContactRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Contact lead created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadCreatedResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or failed Turnstile check"
+          },
+          "429": {
+            "description": "More than five submissions per hour from this IP"
+          }
+        },
+        "summary": "Create a website lead from the contact form",
+        "tags": [
+          "Public Leads"
+        ]
+      }
     }
   },
   "info": {
@@ -1406,6 +1485,267 @@
         "required": [
           "data",
           "meta"
+        ]
+      },
+      "QuoteHotelItemDto": {
+        "type": "object",
+        "properties": {
+          "hotelId": {
+            "type": "string",
+            "example": "2f8b1d7e-6a1c-4f4d-9a55-3c8f2e1b7a10"
+          },
+          "roomTypeId": {
+            "type": "string",
+            "example": "7b2e4c1a-3d5f-4a8b-9c6d-1e2f3a4b5c6d"
+          },
+          "rooms": {
+            "type": "number",
+            "example": 2,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "hotelId"
+        ]
+      },
+      "QuoteVehicleItemDto": {
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "string",
+            "example": "5c1a2b3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d"
+          },
+          "vehicles": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "vehicleId"
+        ]
+      },
+      "CreateQuoteRequestDto": {
+        "type": "object",
+        "properties": {
+          "turnstileToken": {
+            "type": "string",
+            "description": "Cloudflare Turnstile token from the form."
+          },
+          "website": {
+            "type": "string",
+            "description": "Honeypot field. Must stay empty; a filled value is rejected.",
+            "example": ""
+          },
+          "submissionKey": {
+            "type": "string",
+            "description": "UUID made once per form fill, so retries return the first response.",
+            "example": "3f2a1b4c-5d6e-4f7a-8b9c-0d1e2f3a4b5c"
+          },
+          "requestType": {
+            "type": "string",
+            "enum": [
+              "trip",
+              "hotel",
+              "transport"
+            ],
+            "example": "trip"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "countryCode": {
+            "type": "string",
+            "example": "+92"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "example": "0300 1234567"
+          },
+          "adults": {
+            "type": "number",
+            "example": 2,
+            "minimum": 1
+          },
+          "children": {
+            "type": "number",
+            "example": 0,
+            "minimum": 0
+          },
+          "email": {
+            "type": "string",
+            "example": "ayesha@example.com"
+          },
+          "city": {
+            "type": "string",
+            "example": "Islamabad"
+          },
+          "preferredContact": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "call"
+            ],
+            "example": "whatsapp"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "students",
+              "families",
+              "honeymoon",
+              "friends_and_solo",
+              "corporate",
+              "visitors_from_abroad",
+              "custom"
+            ],
+            "example": "families"
+          },
+          "notes": {
+            "type": "string",
+            "example": "Please arrange a family-friendly hotel."
+          },
+          "tripId": {
+            "type": "string",
+            "example": "2f8b1d7e-6a1c-4f4d-9a55-3c8f2e1b7a10"
+          },
+          "departureId": {
+            "type": "string",
+            "example": "7b2e4c1a-3d5f-4a8b-9c6d-1e2f3a4b5c6d"
+          },
+          "destinationId": {
+            "type": "string",
+            "example": "5c1a2b3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d"
+          },
+          "destinationText": {
+            "type": "string",
+            "example": "Hunza Valley"
+          },
+          "startCity": {
+            "type": "string",
+            "example": "Islamabad"
+          },
+          "travelStartDate": {
+            "type": "string",
+            "example": "2026-05-12"
+          },
+          "travelEndDate": {
+            "type": "string",
+            "example": "2026-05-17"
+          },
+          "days": {
+            "type": "number",
+            "example": 5,
+            "minimum": 0
+          },
+          "hotels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteHotelItemDto"
+            }
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteVehicleItemDto"
+            }
+          }
+        },
+        "required": [
+          "turnstileToken",
+          "submissionKey",
+          "requestType",
+          "name",
+          "countryCode",
+          "phoneNumber",
+          "adults"
+        ]
+      },
+      "LeadCreatedDto": {
+        "type": "object",
+        "properties": {
+          "leadId": {
+            "type": "string",
+            "example": "3f2a1b4c-5d6e-4f7a-8b9c-0d1e2f3a4b5c"
+          },
+          "requestType": {
+            "type": "string",
+            "enum": [
+              "trip",
+              "hotel",
+              "transport",
+              "general"
+            ],
+            "example": "trip"
+          }
+        },
+        "required": [
+          "leadId",
+          "requestType"
+        ]
+      },
+      "LeadCreatedResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LeadCreatedDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateContactRequestDto": {
+        "type": "object",
+        "properties": {
+          "turnstileToken": {
+            "type": "string",
+            "description": "Cloudflare Turnstile token from the form."
+          },
+          "website": {
+            "type": "string",
+            "description": "Honeypot field. Must stay empty; a filled value is rejected.",
+            "example": ""
+          },
+          "name": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "countryCode": {
+            "type": "string",
+            "example": "+92"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "example": "0300 1234567"
+          },
+          "email": {
+            "type": "string",
+            "example": "ayesha@example.com"
+          },
+          "city": {
+            "type": "string",
+            "example": "Islamabad"
+          },
+          "preferredContact": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "call"
+            ],
+            "example": "whatsapp"
+          },
+          "message": {
+            "type": "string",
+            "example": "Please call me back about a Hunza trip."
+          }
+        },
+        "required": [
+          "turnstileToken",
+          "name",
+          "countryCode",
+          "phoneNumber"
         ]
       }
     }

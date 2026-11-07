@@ -121,6 +121,17 @@ describe('parseEnv (pure env validation)', () => {
     expect(messageOf(error)).toContain('- TEST_DATABASE_URL: must be a valid connection string');
   });
 
+  it('reads the optional Turnstile secret without requiring it', () => {
+    const withoutSecret = parseOrFail(validDevelopmentEnv());
+    const withSecret = parseOrFail({
+      ...validDevelopmentEnv(),
+      TURNSTILE_SECRET_KEY: '  turnstile-secret-value  ',
+    });
+
+    expect(withoutSecret.TURNSTILE_SECRET_KEY).toBeUndefined();
+    expect(withSecret.TURNSTILE_SECRET_KEY).toBe('turnstile-secret-value');
+  });
+
   it('parses CORS_ORIGINS as a trimmed comma-separated list', () => {
     const config = parseOrFail({
       ...validDevelopmentEnv(),

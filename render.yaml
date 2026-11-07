@@ -33,6 +33,10 @@ services:
       # Comma-separated web origins, for example https://turacoventures.vercel.app
       - key: CORS_ORIGINS
         sync: false
+      # Cloudflare Turnstile secret for the public quote and contact forms.
+      # Production fails closed: without it every public form returns 400.
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
       # Neon pooled connection string (the running app).
       - key: DATABASE_URL
         sync: false
