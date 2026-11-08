@@ -39,6 +39,38 @@ export class AppConfigService {
     return this.config.get<string>('TURNSTILE_SECRET_KEY');
   }
 
+  get betterAuthSecret(): string | undefined {
+    return this.config.get<string>('BETTER_AUTH_SECRET');
+  }
+
+  get betterAuthUrl(): string | undefined {
+    return this.config.get<string>('BETTER_AUTH_URL');
+  }
+
+  get resendApiKey(): string | undefined {
+    return this.config.get<string>('RESEND_API_KEY');
+  }
+
+  get emailFrom(): string | undefined {
+    return this.config.get<string>('EMAIL_FROM');
+  }
+
+  get googleClientId(): string | undefined {
+    return this.config.get<string>('GOOGLE_CLIENT_ID');
+  }
+
+  get googleClientSecret(): string | undefined {
+    return this.config.get<string>('GOOGLE_CLIENT_SECRET');
+  }
+
+  get facebookClientId(): string | undefined {
+    return this.config.get<string>('FACEBOOK_CLIENT_ID');
+  }
+
+  get facebookClientSecret(): string | undefined {
+    return this.config.get<string>('FACEBOOK_CLIENT_SECRET');
+  }
+
   get isProduction(): boolean {
     return this.nodeEnv === 'production';
   }

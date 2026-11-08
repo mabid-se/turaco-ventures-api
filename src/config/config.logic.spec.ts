@@ -9,12 +9,18 @@ import {
 const postgresUrl = (database: string, password = 'secretpass'): string =>
   `postgresql://owner:${password}@host-pooler.us-east-2.aws.neon.tech/${database}?sslmode=require`;
 
+const validAuthEnv = (): Record<string, string> => ({
+  BETTER_AUTH_SECRET: 'development-secret-at-least-32-characters-long',
+  BETTER_AUTH_URL: 'http://localhost:4000',
+});
+
 const validDevelopmentEnv = (): Record<string, string> => ({
   NODE_ENV: 'development',
   PORT: '4000',
   DATABASE_URL: postgresUrl('turaco_dev'),
   DIRECT_URL: postgresUrl('turaco_dev'),
   CORS_ORIGINS: 'http://localhost:3000,http://localhost:8000',
+  ...validAuthEnv(),
 });
 
 function capture(fn: () => unknown): unknown {
@@ -130,6 +136,58 @@ describe('parseEnv (pure env validation)', () => {
 
     expect(withoutSecret.TURNSTILE_SECRET_KEY).toBeUndefined();
     expect(withSecret.TURNSTILE_SECRET_KEY).toBe('turnstile-secret-value');
+  });
+
+  it('reads the Better Auth settings and trims secret values', () => {
+    const config = parseOrFail({
+      ...validDevelopmentEnv(),
+      BETTER_AUTH_SECRET: '  auth-secret-value-that-is-long-enough  ',
+      BETTER_AUTH_URL: '  https://api.turaco.pk  ',
+    });
+
+    expect(config.BETTER_AUTH_SECRET).toBe('auth-secret-value-that-is-long-enough');
+    expect(config.BETTER_AUTH_URL).toBe('https://api.turaco.pk');
+  });
+
+  it('requires BETTER_AUTH_SECRET and BETTER_AUTH_URL in development', () => {
+    const env = validDevelopmentEnv();
+    delete env.BETTER_AUTH_SECRET;
+    delete env.BETTER_AUTH_URL;
+
+    const error = capture(() => parseEnv(env));
+    const message = messageOf(error);
+
+    expect(error).toBeInstanceOf(ConfigValidationError);
+    expect(message).toContain('- BETTER_AUTH_SECRET: required');
+    expect(message).toContain('- BETTER_AUTH_URL: required');
+  });
+
+  it('rejects a BETTER_AUTH_URL that is not an http(s) URL', () => {
+    const error = capture(() =>
+      parseEnv({ ...validDevelopmentEnv(), BETTER_AUTH_URL: 'not-a-url' }),
+    );
+
+    expect(messageOf(error)).toContain('- BETTER_AUTH_URL: must be a valid http(s) URL');
+  });
+
+  it('requires the Resend and OAuth settings in production', () => {
+    const error = capture(() => parseEnv({ ...validDevelopmentEnv(), NODE_ENV: 'production' }));
+    const message = messageOf(error);
+
+    expect(message).toContain('- RESEND_API_KEY: required');
+    expect(message).toContain('- EMAIL_FROM: required');
+    expect(message).toContain('- GOOGLE_CLIENT_ID: required');
+    expect(message).toContain('- GOOGLE_CLIENT_SECRET: required');
+    expect(message).toContain('- FACEBOOK_CLIENT_ID: required');
+    expect(message).toContain('- FACEBOOK_CLIENT_SECRET: required');
+  });
+
+  it('allows the auth settings to be absent in test mode', () => {
+    const config = parseEnv({ NODE_ENV: 'test', TEST_DATABASE_URL: postgresUrl('turaco_test') });
+
+    expect(config.BETTER_AUTH_SECRET).toBeUndefined();
+    expect(config.BETTER_AUTH_URL).toBeUndefined();
+    expect(config.RESEND_API_KEY).toBeUndefined();
   });
 
   it('parses CORS_ORIGINS as a trimmed comma-separated list', () => {

@@ -1,0 +1,230 @@
+import { z } from 'zod';
+import { NODE_ENV_VALUES, type ConfigIssue, type EnvSource, type NodeEnv } from './config.types.js';
+
+export const DEFAULT_PORT = 4000;
+export const TEST_DATABASE_SUFFIX = '_test';
+
+const nodeEnvSchema = z.enum(NODE_ENV_VALUES);
+const portSchema = z.coerce.number().int().min(1).max(65535);
+const connectionStringSchema = z.string().refine(isPostgresConnectionString);
+
+/** Which variables each mode and environment must have. */
+export type ConfigRequirements = {
+  databaseRequired: boolean;
+  testDatabaseRequired: boolean;
+  authRequired: boolean;
+  integrationsRequired: boolean;
+};
+
+export type AuthEnv = {
+  BETTER_AUTH_SECRET?: string;
+  BETTER_AUTH_URL?: string;
+  RESEND_API_KEY?: string;
+  EMAIL_FROM?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  FACEBOOK_CLIENT_ID?: string;
+  FACEBOOK_CLIENT_SECRET?: string;
+};
+
+function isPostgresConnectionString(value: string): boolean {
+  try {
+    const { protocol } = new URL(value);
+    return protocol === 'postgresql:' || protocol === 'postgres:';
+  } catch {
+    return false;
+  }
+}
+
+function isHttpUrl(value: string): boolean {
+  try {
+    const { protocol } = new URL(value);
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+/** True when the connection string points at a database whose name ends in `_test`. */
+export function hasTestDatabaseName(connectionString: string): boolean {
+  try {
+    const name = new URL(connectionString).pathname.replace(/^\//, '');
+    return name.endsWith(TEST_DATABASE_SUFFIX);
+  } catch {
+    return false;
+  }
+}
+
+export function readString(env: EnvSource, name: string): string | undefined {
+  const value = env[name];
+  if (typeof value !== 'string') {
+    return undefined;
+  }
+  const trimmed = value.trim();
+  return trimmed.length === 0 ? undefined : trimmed;
+}
+
+export function readNodeEnv(
+  env: EnvSource,
+  issues: ConfigIssue[],
+  required: boolean,
+): NodeEnv | undefined {
+  const raw = readString(env, 'NODE_ENV');
+  if (raw === undefined) {
+    if (required) {
+      issues.push({ name: 'NODE_ENV', reason: `required (${NODE_ENV_VALUES.join(' | ')})` });
+      return undefined;
+    }
+    return 'development';
+  }
+
+  const parsed = nodeEnvSchema.safeParse(raw);
+  if (!parsed.success) {
+    issues.push({ name: 'NODE_ENV', reason: `must be one of ${NODE_ENV_VALUES.join(', ')}` });
+    return undefined;
+  }
+  return parsed.data;
+}
+
+export function readPort(env: EnvSource, issues: ConfigIssue[]): number | undefined {
+  const raw = readString(env, 'PORT');
+  if (raw === undefined) {
+    return DEFAULT_PORT;
+  }
+
+  const parsed = portSchema.safeParse(raw);
+  if (!parsed.success) {
+    issues.push({ name: 'PORT', reason: 'must be an integer between 1 and 65535' });
+    return undefined;
+  }
+  return parsed.data;
+}
+
+export function readConnectionString(
+  env: EnvSource,
+  name: string,
+  issues: ConfigIssue[],
+  required: boolean,
+): string | undefined {
+  const raw = readString(env, name);
+  if (raw === undefined) {
+    if (required) {
+      issues.push({ name, reason: 'required' });
+    }
+    return undefined;
+  }
+
+  const parsed = connectionStringSchema.safeParse(raw);
+  if (!parsed.success) {
+    issues.push({ name, reason: 'must be a valid connection string' });
+    return undefined;
+  }
+  return parsed.data;
+}
+
+export function readTestDatabaseUrl(
+  env: EnvSource,
+  issues: ConfigIssue[],
+  required: boolean,
+): string | undefined {
+  const value = readConnectionString(env, 'TEST_DATABASE_URL', issues, required);
+  if (value === undefined) {
+    return undefined;
+  }
+  if (!hasTestDatabaseName(value)) {
+    const reason = `database name must end with "${TEST_DATABASE_SUFFIX}"`;
+    issues.push({ name: 'TEST_DATABASE_URL', reason });
+    return undefined;
+  }
+  return value;
+}
+
+export function readCorsOrigins(
+  env: EnvSource,
+  issues: ConfigIssue[],
+  required: boolean,
+): string[] {
+  const raw = readString(env, 'CORS_ORIGINS');
+  if (raw === undefined) {
+    if (required) {
+      issues.push({ name: 'CORS_ORIGINS', reason: 'required (comma-separated list of origins)' });
+    }
+    return [];
+  }
+
+  const origins = raw.split(',').map((origin) => origin.trim());
+  if (origins.some((origin) => origin.length === 0)) {
+    const reason = 'must be a comma-separated list of non-empty origins';
+    issues.push({ name: 'CORS_ORIGINS', reason });
+    return [];
+  }
+  return origins;
+}
+
+function readRequiredString(
+  env: EnvSource,
+  name: string,
+  issues: ConfigIssue[],
+  required: boolean,
+): string | undefined {
+  const value = readString(env, name);
+  if (value === undefined && required) {
+    issues.push({ name, reason: 'required' });
+  }
+  return value;
+}
+
+function readHttpUrl(
+  env: EnvSource,
+  name: string,
+  issues: ConfigIssue[],
+  required: boolean,
+): string | undefined {
+  const value = readRequiredString(env, name, issues, required);
+  if (value === undefined) {
+    return undefined;
+  }
+  if (!isHttpUrl(value)) {
+    issues.push({ name, reason: 'must be a valid http(s) URL' });
+    return undefined;
+  }
+  return value;
+}
+
+/**
+ * Better Auth's secret and base URL are required wherever the app runs, while
+ * the email and OAuth provider credentials are required only in production.
+ * Development can therefore boot without sending real email or enabling OAuth.
+ */
+export function readAuthEnv(
+  env: EnvSource,
+  issues: ConfigIssue[],
+  requirements: ConfigRequirements,
+): AuthEnv {
+  const integrationRequired = requirements.integrationsRequired;
+  return {
+    BETTER_AUTH_SECRET: readRequiredString(
+      env,
+      'BETTER_AUTH_SECRET',
+      issues,
+      requirements.authRequired,
+    ),
+    BETTER_AUTH_URL: readHttpUrl(env, 'BETTER_AUTH_URL', issues, requirements.authRequired),
+    RESEND_API_KEY: readRequiredString(env, 'RESEND_API_KEY', issues, integrationRequired),
+    EMAIL_FROM: readRequiredString(env, 'EMAIL_FROM', issues, integrationRequired),
+    GOOGLE_CLIENT_ID: readRequiredString(env, 'GOOGLE_CLIENT_ID', issues, integrationRequired),
+    GOOGLE_CLIENT_SECRET: readRequiredString(
+      env,
+      'GOOGLE_CLIENT_SECRET',
+      issues,
+      integrationRequired,
+    ),
+    FACEBOOK_CLIENT_ID: readRequiredString(env, 'FACEBOOK_CLIENT_ID', issues, integrationRequired),
+    FACEBOOK_CLIENT_SECRET: readRequiredString(
+      env,
+      'FACEBOOK_CLIENT_SECRET',
+      issues,
+      integrationRequired,
+    ),
+  };
+}
