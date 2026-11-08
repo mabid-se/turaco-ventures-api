@@ -1,0 +1,87 @@
+import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
+import { seedId } from './seed-id.js';
+import type { RateWindow } from './starter-content.logic.js';
+import { buildPlaceholderImages } from './starter-content.logic.js';
+import type { SeedVehicle } from './starter-content.types.js';
+import { VEHICLE_SEEDS } from './vehicles.data.js';
+
+export interface VehicleSeedResult {
+  readonly rows: number;
+  readonly images: number;
+  readonly rates: number;
+}
+
+function vehicleData(seed: SeedVehicle) {
+  return {
+    name: seed.name,
+    type: seed.type,
+    capacity: seed.capacity,
+    description: seed.description,
+    features: [...seed.features],
+    isPublished: seed.isPublished,
+    isPricePublic: seed.isPricePublic,
+    deletedAt: null,
+  };
+}
+
+function pushImages(
+  rows: Prisma.VehicleImageCreateManyInput[],
+  vehicleId: string,
+  seed: SeedVehicle,
+): void {
+  for (const image of buildPlaceholderImages(`vehicle-${seed.key}`, seed.imageCount)) {
+    rows.push({
+      id: seedId('vehicle-image', image.key),
+      vehicleId,
+      url: image.url,
+      sortOrder: image.sortOrder,
+    });
+  }
+}
+
+function pushRate(
+  rows: Prisma.VehicleRateCreateManyInput[],
+  seed: SeedVehicle,
+  window: RateWindow,
+): void {
+  rows.push({
+    id: seedId('vehicle-rate', seed.key),
+    vehicleId: seedId('vehicle', seed.key),
+    pricePerDay: seed.pricePerDay,
+    validFrom: new Date(`${window.validFrom}T00:00:00.000Z`),
+    validTo: new Date(`${window.validTo}T00:00:00.000Z`),
+    seasonLabel: 'Standard',
+  });
+}
+
+export async function seedVehicles(
+  client: PrismaClient,
+  window: RateWindow,
+): Promise<VehicleSeedResult> {
+  const vehicleRows: Prisma.VehicleCreateManyInput[] = [];
+
+  for (const seed of VEHICLE_SEEDS) {
+    vehicleRows.push({ id: seedId('vehicle', seed.key), ...vehicleData(seed) });
+  }
+
+  await client.vehicle.createMany({ data: vehicleRows, skipDuplicates: true });
+
+  const imageRows: Prisma.VehicleImageCreateManyInput[] = [];
+  const rateRows: Prisma.VehicleRateCreateManyInput[] = [];
+
+  for (const seed of VEHICLE_SEEDS) {
+    pushImages(imageRows, seedId('vehicle', seed.key), seed);
+    pushRate(rateRows, seed, window);
+  }
+
+  await Promise.all([
+    client.vehicleImage.createMany({ data: imageRows, skipDuplicates: true }),
+    client.vehicleRate.createMany({ data: rateRows, skipDuplicates: true }),
+  ]);
+
+  return {
+    rows: vehicleRows.length,
+    images: imageRows.length,
+    rates: rateRows.length,
+  };
+}
