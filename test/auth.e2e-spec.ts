@@ -3,8 +3,8 @@ import { Test } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { AppModule } from './../src/app.module.js';
+import type { AuthEmailKind, AuthEmailMessage } from './../src/auth/auth-email.js';
 import { clearAuthEmails, getAuthEmails } from './../src/auth/auth-email.js';
-import type { AuthEmailMessage, AuthEmailKind } from './../src/auth/auth-email.js';
 import { configureApp } from './../src/common/setup-app.js';
 import type { PrismaClient } from './../src/generated/prisma/client.js';
 import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
@@ -202,5 +202,29 @@ describe('Better Auth setup (e2e)', () => {
     expect(session.status).toBe(200);
     expect(session.body.user.id).toBe(user?.id);
     expect(session.body.user.role).toBe('customer');
+  });
+
+  it("AC-11 exposes Better Auth's OpenAPI schema and links it from Swagger UI", async () => {
+    const schema = await request(app.getHttpServer())
+      .get('/api/auth/open-api/generate-schema')
+      .expect(200);
+
+    expect(schema.body.openapi).toMatch(/^3\.1/);
+    expect(schema.body.servers[0]?.url).toMatch(/\/api\/auth$/);
+    expect(schema.body.paths['/sign-up/email']).toBeDefined();
+    expect(schema.body.paths['/sign-in/email']).toBeDefined();
+    expect(schema.body.paths['/get-session']).toBeDefined();
+    expect(schema.body.components.schemas.User).toBeDefined();
+
+    const docs = await request(app.getHttpServer()).get('/api/docs').expect(200);
+    expect(docs.text).not.toContain('.download-url-wrapper { display: none }');
+
+    const initScript = await request(app.getHttpServer())
+      .get('/api/docs/swagger-ui-init.js')
+      .expect(200);
+    expect(initScript.text).toContain('/api/auth/open-api/generate-schema');
+
+    const businessDocument = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
+    expect(businessDocument.body.paths['/api/auth/sign-up/email']).toBeUndefined();
   });
 });

@@ -1,9 +1,14 @@
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { shouldExposeAuthDocs } from '../auth/auth.logic.js';
+import { AppConfigService } from '../config/app-config.service.js';
 
 /** Public docs paths. They sit outside the `/api/v1` business prefix on purpose. */
 export const SWAGGER_UI_PATH = 'api/docs';
 export const SWAGGER_JSON_PATH = 'api/docs-json';
+
+/** Better Auth's generated schema endpoint, mounted by the auth handler. */
+export const AUTH_OPENAPI_PATH = '/api/auth/open-api/generate-schema';
 
 /** True for the two docs pages (not their static asset files). */
 export function isSwaggerPage(path: string): boolean {
@@ -30,7 +35,16 @@ export function buildOpenApiDocument(app: INestApplication) {
 
 /** Serves Swagger UI at `/api/docs` and the raw document at `/api/docs-json`. */
 export function configureSwagger(app: INestApplication): void {
+  const config = app.get(AppConfigService);
+  const urls = [{ url: `/${SWAGGER_JSON_PATH}`, name: 'Business API' }];
+  if (shouldExposeAuthDocs(config.nodeEnv)) {
+    urls.push({ url: AUTH_OPENAPI_PATH, name: 'Auth' });
+  }
+
   SwaggerModule.setup(SWAGGER_UI_PATH, app, buildOpenApiDocument(app), {
     jsonDocumentUrl: SWAGGER_JSON_PATH,
+    // The source dropdown is hidden by default; show it only when Auth is listed.
+    explorer: shouldExposeAuthDocs(config.nodeEnv),
+    swaggerOptions: { urls },
   });
 }

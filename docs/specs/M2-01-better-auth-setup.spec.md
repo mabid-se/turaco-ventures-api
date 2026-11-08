@@ -5,6 +5,7 @@ Repo: api
 Related spec: none
 Drafted: November 8th, 2026
 Approved: November 9th, 2026
+Revised: November 9th, 2026 (auth OpenAPI docs)
 Tests: first (unit + HTTP e2e), see Test evidence
 
 ## Goal
@@ -32,6 +33,7 @@ Set up Better Auth for the API with email/password login, Google login, Facebook
 - AC-8 Given a user has `is_active = false`, when that user tries to sign in (email or social), then authentication is rejected.
 - AC-9 Given required auth environment variables for the active environment are missing or invalid (Better Auth secret and base URL in development/production; Resend key/sender and OAuth client id/secret in production), when the app boots, then startup fails with safe config errors (names/reasons only, no secrets).
 - AC-10 Given this slice is complete, when M2-02 starts, then guards can read the authenticated user id and role from the Better Auth session context without custom token parsing.
+- AC-11 Given the app runs outside production, when a developer opens `/api/docs` or requests `/api/auth/open-api/generate-schema`, then the auth endpoints are browsable with Better Auth's request/response schemas, while `openapi.json` still contains only business endpoints. In production the auth schema endpoint is absent.
 
 ## Affected modules
 
@@ -39,6 +41,8 @@ Set up Better Auth for the API with email/password login, Google login, Facebook
 - `prisma/schema.prisma`: add auth/access models (`user`, `account`, `session`, verification/reset token table required by Better Auth) and user role enum; connect existing nullable `lead.user_id`, `lead.assigned_to_id` and `lead_note.author_id` to `user`.
 - `prisma/migrations/<timestamp>_m2_01_better_auth_setup/*`: new migration for auth tables and foreign keys.
 - `src/auth/*` (new module): Better Auth server config, Nest integration, and helper(s) to read session user in later guarded routes.
+- `src/auth/auth.logic.ts` (new): pure rule for exposing auth docs only outside production.
+- `src/common/swagger.ts`: list Better Auth's generated schema as a second source in the existing Swagger UI outside production.
 - `src/app.module.ts` and bootstrapping wiring: include `AuthModule` and mount auth handler routes.
 - `src/config/config.logic.ts`, `src/config/config.types.ts`, `src/config/app-config.service.ts`: validate and expose auth/env settings.
 - `.env.example`: document new auth and OAuth variables.
@@ -68,6 +72,7 @@ Contract notes for this slice:
 - Email/password login requires verified email first.
 - `/api/auth/*` keeps Better Auth's native response/error bodies (no wrapper to the project's business-endpoint error shape in this slice).
 - Swagger/OpenAPI remains the source of truth for business endpoints; Better Auth managed routes may stay outside Swagger if the integration does not auto-document them.
+- Revision 1: Better Auth's official `openAPI()` plugin generates its auth schema at `/api/auth/open-api/generate-schema`. Outside production, `/api/docs` lists that URL as a second source named "Auth"; the plugin's own Scalar UI is disabled because Helmet's CSP blocks its CDN script. `openapi.json` and `/api/docs-json` still contain only business endpoints.
 
 ## Data and transaction behavior
 
@@ -86,6 +91,7 @@ Contract notes for this slice:
 - Staff roles are not granted by signup or social login; staff role assignment remains a later M2 slice.
 - Inactive users (`is_active = false`) are rejected during auth flows.
 - Existing M1 public endpoints stay public and unchanged.
+- Auth docs are exposed only outside production; the production auth schema endpoint does not exist.
 
 ## Error behavior
 
@@ -126,6 +132,7 @@ Contract notes for this slice:
 6. Better Auth is mounted as Express middleware at `/api/auth`, not as a Nest controller, because the global `/api/v1` prefix and the project error/response wrappers must not touch its native contract.
 7. `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are required in development and production; Resend and OAuth credentials are required in production and optional in development so a new machine can boot without them.
 8. In `NODE_ENV=test`, the email sender records verification/reset messages in memory so the HTTP tests exercise the real Better Auth flows without calling Resend.
+9. Revision 1: auth schemas are exposed through Better Auth's `openAPI()` plugin (`disableDefaultReference: true`) only outside production, and the existing Swagger UI lists the schema as a second source. `openapi.json` stays business-only so the web client generator never receives mixed OpenAPI 3.0/3.1 documents.
 
 ## Test evidence
 
@@ -143,6 +150,8 @@ Tests were written first and failed on the missing behavior, then passed after i
 | AC-8  | HTTP (e2e) | `test/auth.e2e-spec.ts`           | `AC-8 rejects a deactivated user`                                                 |
 | AC-9  | Unit       | `src/config/config.logic.spec.ts` | Five cases covering required auth settings, URL validation and test-mode defaults |
 | AC-10 | HTTP (e2e) | `test/auth.e2e-spec.ts`           | `AC-10 exposes the session user id and role to follow-up guards`                  |
+| AC-11 | HTTP (e2e) | `test/auth.e2e-spec.ts`           | `AC-11 exposes Better Auth's OpenAPI schema and links it from Swagger UI`         |
+| AC-11 | Unit       | `src/auth/auth.logic.spec.ts`     | `shouldExposeAuthDocs` allows development/test and blocks production              |
 
 AC-5 scope: the automated test proves both providers are enabled and return a real
 authorization URL, and the user table defaults `role` to `customer` with `input: false`.
@@ -162,3 +171,12 @@ GREEN (after implementation):
 - `npm run test:e2e -- test/auth.e2e-spec.ts`: 9 passed.
 - `npm test`: 164 unit + 143 e2e passed.
 - `npm run lint`, `npm run typecheck` and `npm run openapi:export`: clean.
+
+Revision 1 (auth OpenAPI docs):
+
+- RED: `src/auth/auth.logic.spec.ts` failed to import the missing helper; the new AC-11
+  HTTP test got `404` from `/api/auth/open-api/generate-schema`.
+- GREEN: `npm run test:unit -- src/auth/auth.logic.spec.ts`: 3 passed.
+  `npm run test:e2e -- test/auth.e2e-spec.ts`: 10 passed.
+- `npm run ci:local`: lint, format, typecheck clean; 167 unit + 144 e2e passed;
+  `openapi:check` clean (business `openapi.json` unchanged).

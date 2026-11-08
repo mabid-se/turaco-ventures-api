@@ -1,10 +1,12 @@
-import { randomUUID } from 'node:crypto';
 import { prismaAdapter } from '@better-auth/prisma-adapter';
 import { betterAuth, type DBFieldAttribute } from 'better-auth';
 import { APIError } from 'better-auth/api';
-import type { PrismaClient } from '../generated/prisma/client.js';
+import { openAPI } from 'better-auth/plugins';
+import { randomUUID } from 'node:crypto';
 import type { AppConfigService } from '../config/app-config.service.js';
+import type { PrismaClient } from '../generated/prisma/client.js';
 import type { AuthEmailSender } from './auth-email.js';
+import { shouldExposeAuthDocs } from './auth.logic.js';
 
 export type CreateAuthOptions = {
   prisma: PrismaClient;
@@ -117,6 +119,12 @@ export function createAuth({ prisma, config, emailSender }: CreateAuthOptions) {
     socialProviders: buildSocialProviders(config),
     user: { additionalFields: USER_FIELDS },
     databaseHooks: { session: createSessionGuard(prisma) },
+    // The schema endpoint feeds the existing Swagger UI in dev/test. The
+    // plugin's own Scalar page stays off because Helmet's CSP blocks its CDN
+    // assets; `/api/docs` serves the same schema from local assets instead.
+    plugins: shouldExposeAuthDocs(config.nodeEnv)
+      ? [openAPI({ disableDefaultReference: true })]
+      : [],
   });
 }
 
