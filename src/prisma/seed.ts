@@ -1,7 +1,8 @@
-import 'dotenv/config';
 import { Logger } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
+import 'dotenv/config';
 import { PrismaClient } from '../generated/prisma/client.js';
+import { seedStarterContent } from './starter-content/starter-content-seed.js';
 import { seedSystemSettings } from './system-setting-seed.js';
 
 /**
@@ -25,7 +26,12 @@ async function run(): Promise<number> {
   });
 
   try {
-    return await seedSystemSettings(prisma);
+    const settings = await seedSystemSettings(prisma);
+    const starter = await seedStarterContent(prisma);
+    logger.log(
+      `Starter content: ${starter.destinations} destinations, ${starter.trips} trips, ${starter.hotels} hotels, ${starter.vehicles} vehicles, ${starter.images} images.`,
+    );
+    return settings;
   } finally {
     await prisma.$disconnect();
   }

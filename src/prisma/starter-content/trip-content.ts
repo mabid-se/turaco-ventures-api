@@ -1,0 +1,51 @@
+import type { SeedTrip, SeedTripDay, SeedTripInclusion } from './starter-content.types.js';
+
+/**
+ * Shared itinerary shape for the demo trips. It keeps the detail pages useful
+ * without repeating five near-identical day objects for every trip.
+ */
+export function buildTripDays(trip: SeedTrip): SeedTripDay[] {
+  return Array.from({ length: trip.durationDays }, (_, position) => {
+    const dayNumber = position + 1;
+    const isFirst = dayNumber === 1;
+    const isLast = dayNumber === trip.durationDays;
+
+    if (isFirst) {
+      return {
+        title: `Depart from ${trip.startCity}`,
+        details: `Meet the group in ${trip.startCity} and travel towards ${trip.overnightPlace} with rest stops on the way.`,
+        meals: ['breakfast'],
+        overnightPlace: trip.overnightPlace,
+        travelTime: '6-8 hours',
+      };
+    }
+
+    if (isLast) {
+      return {
+        title: 'Return journey',
+        details: `Drive back to ${trip.startCity} with photo stops and a lunch break.`,
+        meals: ['breakfast'],
+        overnightPlace: trip.startCity,
+        travelTime: '6-8 hours',
+      };
+    }
+
+    const highlight = trip.highlights[position - 1] ?? trip.overnightPlace;
+    return {
+      title: highlight,
+      details: `Explore ${highlight} and nearby viewpoints, then return to ${trip.overnightPlace} for the night.`,
+      meals: ['breakfast', 'dinner'],
+      overnightPlace: trip.overnightPlace,
+      travelTime: '2-4 hours',
+    };
+  });
+}
+
+/** The same inclusions and exclusions apply to every demo package. */
+export const TRIP_INCLUSIONS: readonly SeedTripInclusion[] = [
+  { text: 'Private transport from the start city', kind: 'included' },
+  { text: 'Hotel accommodation on a sharing basis', kind: 'included' },
+  { text: 'Breakfast and dinner as per itinerary', kind: 'included' },
+  { text: 'Personal expenses and entry tickets', kind: 'excluded' },
+  { text: 'Lunch, mineral water and tips', kind: 'excluded' },
+];
