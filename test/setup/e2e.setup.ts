@@ -11,3 +11,13 @@ requireTestDatabaseUrl(process.env);
 // Deterministic CORS origin for the HTTP tests: the config module reads the
 // environment once, when `AppModule` is imported, so this must run first.
 process.env.CORS_ORIGINS = 'http://localhost:3000';
+
+// Deterministic Better Auth settings. The OAuth values are fake: the auth
+// tests only need the providers enabled so they can build an authorization URL,
+// never a real Google or Facebook round trip.
+process.env.BETTER_AUTH_SECRET = 'test-better-auth-secret-at-least-32-characters';
+process.env.BETTER_AUTH_URL = 'http://localhost:4000';
+process.env.GOOGLE_CLIENT_ID = 'test-google-client-id';
+process.env.GOOGLE_CLIENT_SECRET = 'test-google-client-secret';
+process.env.FACEBOOK_CLIENT_ID = 'test-facebook-client-id';
+process.env.FACEBOOK_CLIENT_SECRET = 'test-facebook-client-secret';
