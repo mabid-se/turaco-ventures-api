@@ -2,6 +2,7 @@
 
 Date: November 9th, 2026
 Spec: `docs/specs/M2-01-better-auth-setup.spec.md`
+Endpoint reference: `docs/reference/auth-endpoints.md`
 
 ## Q&A decisions (owner confirmed)
 
