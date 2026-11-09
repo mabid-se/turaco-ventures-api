@@ -61,6 +61,26 @@ export interface NextDeparture {
   price: number | null;
 }
 
+export type TripTypeValue = 'scheduled' | 'flexible' | 'both';
+
+export interface TripSortLike {
+  sortOrder: number;
+  title: string;
+  departures: readonly DepartureLike[];
+}
+
+/**
+ * A `scheduled` or `flexible` filter also keeps `both` trips: those can run
+ * either way, so hiding them from a scheduled search would lose valid trips.
+ */
+export function expandTripTypeFilter(type: TripTypeValue | undefined): TripTypeValue[] | undefined {
+  if (type === undefined) {
+    return undefined;
+  }
+
+  return type === 'both' ? ['both'] : [type, 'both'];
+}
+
 /** The card image is the image with the lowest sort order; ties keep the first. */
 export function pickCoverImageUrl(images: readonly ImageLike[]): string | null {
   if (images.length === 0) {
@@ -192,6 +212,53 @@ export function calculateSavings(input: SavingsInput): number | null {
 
 export function buildPaginationMeta(input: PaginationMeta): PaginationMeta {
   return { page: input.page, pageSize: input.pageSize, total: input.total };
+}
+
+function nextDepartureTime(departures: readonly DepartureLike[], today: string): Date | null {
+  let earliest: Date | null = null;
+
+  for (const departure of departures) {
+    if (departure.status !== 'scheduled' || toDateOnly(departure.startDate) < today) {
+      continue;
+    }
+
+    if (earliest === null || departure.startDate < earliest) {
+      earliest = departure.startDate;
+    }
+  }
+
+  return earliest;
+}
+
+function compareTripsForNextDeparture(a: TripSortLike, b: TripSortLike, today: string): number {
+  const aTime = nextDepartureTime(a.departures, today);
+  const bTime = nextDepartureTime(b.departures, today);
+
+  if (aTime === null && bTime !== null) {
+    return 1;
+  }
+  if (aTime !== null && bTime === null) {
+    return -1;
+  }
+  if (aTime !== null && bTime !== null && aTime.getTime() !== bTime.getTime()) {
+    return aTime < bTime ? -1 : 1;
+  }
+  if (a.sortOrder !== b.sortOrder) {
+    return a.sortOrder - b.sortOrder;
+  }
+
+  return a.title.localeCompare(b.title);
+}
+
+/**
+ * The `sort=next_departure` order: trips with a future scheduled departure
+ * first, earliest first, then the rest by sort order and title.
+ */
+export function sortTripsForNextDeparture<T extends TripSortLike>(
+  rows: readonly T[],
+  today: string,
+): T[] {
+  return [...rows].sort((a, b) => compareTripsForNextDeparture(a, b, today));
 }
 
 /** Departure dates are date-only in the API, for example `2027-03-15`. */

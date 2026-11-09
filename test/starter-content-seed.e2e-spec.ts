@@ -13,6 +13,31 @@ vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
 const VALID_TOKEN = 'valid-turnstile-token';
 
+const HH_MM = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+type CaptionedRow = { images: Array<{ caption: string | null }> };
+
+function expectCaptionedImages(rows: readonly CaptionedRow[]): void {
+  for (const row of rows) {
+    for (const image of row.images) {
+      expect(image.caption).not.toBeNull();
+    }
+  }
+}
+
+type TimedStopRow = { days: Array<{ stops: Array<{ time: string }> }> };
+
+function expectTimedDayStops(trips: readonly TimedStopRow[]): void {
+  for (const trip of trips) {
+    for (const day of trip.days) {
+      expect(day.stops.length).toBeGreaterThan(0);
+      for (const stop of day.stops) {
+        expect(stop.time).toMatch(HH_MM);
+      }
+    }
+  }
+}
+
 async function createApp(): Promise<INestApplication> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(TurnstileVerifier)
@@ -39,6 +64,7 @@ async function tableCounts(prisma: PrismaClient) {
     trips,
     tripDestinations,
     tripDays,
+    tripDayStops,
     tripInclusions,
     tripImages,
     departures,
@@ -56,6 +82,7 @@ async function tableCounts(prisma: PrismaClient) {
     prisma.trip.count(),
     prisma.tripDestination.count(),
     prisma.tripDay.count(),
+    prisma.tripDayStop.count(),
     prisma.tripInclusion.count(),
     prisma.tripImage.count(),
     prisma.departure.count(),
@@ -75,6 +102,7 @@ async function tableCounts(prisma: PrismaClient) {
     trips,
     tripDestinations,
     tripDays,
+    tripDayStops,
     tripInclusions,
     tripImages,
     departures,
@@ -275,6 +303,34 @@ describe('Starter content seed (e2e)', () => {
     for (const vehicle of vehicles) {
       expect(vehicle.rates.length).toBeGreaterThan(0);
     }
+  });
+
+  it('AC-10 seeds season months, travel tips, image captions, attraction order and timed stops', async () => {
+    const destinations = await prisma.destination.findMany({
+      include: { images: true, attractions: true },
+    });
+    expect(destinations.length).toBeGreaterThan(0);
+    for (const destination of destinations) {
+      expect(destination.seasonMonths).toHaveLength(12);
+      expect(destination.travelTips.length).toBeGreaterThan(0);
+      for (const attraction of destination.attractions) {
+        expect(attraction.sortOrder).toBeGreaterThanOrEqual(0);
+      }
+    }
+    expectCaptionedImages(destinations);
+
+    const trips = await prisma.trip.findMany({
+      include: { images: true, days: { include: { stops: true } } },
+    });
+    expect(trips.length).toBeGreaterThan(0);
+    expectCaptionedImages(trips);
+    expectTimedDayStops(trips);
+
+    const hotels = await prisma.hotel.findMany({ include: { images: true } });
+    expectCaptionedImages(hotels);
+
+    const vehicles = await prisma.vehicle.findMany({ include: { images: true } });
+    expectCaptionedImages(vehicles);
   });
 
   it('AC-6 fills bestSeason and cardNote for the trip cards', async () => {

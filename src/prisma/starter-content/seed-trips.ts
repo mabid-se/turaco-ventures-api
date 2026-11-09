@@ -10,6 +10,7 @@ export interface TripSeedResult {
   readonly links: number;
   readonly images: number;
   readonly days: number;
+  readonly stops: number;
   readonly inclusions: number;
   readonly departures: number;
 }
@@ -57,21 +58,29 @@ function pushLinks(
 }
 
 function pushImages(rows: Prisma.TripImageCreateManyInput[], tripId: string, seed: SeedTrip): void {
-  for (const image of buildPlaceholderImages(`trip-${seed.key}`, seed.imageCount)) {
+  for (const image of buildPlaceholderImages(`trip-${seed.key}`, seed.imageCount, seed.title)) {
     rows.push({
       id: seedId('trip-image', image.key),
       tripId,
       url: image.url,
       sortOrder: image.sortOrder,
+      caption: image.caption,
     });
   }
 }
 
-function pushDays(rows: Prisma.TripDayCreateManyInput[], tripId: string, seed: SeedTrip): void {
+function pushDays(
+  rows: Prisma.TripDayCreateManyInput[],
+  stopRows: Prisma.TripDayStopCreateManyInput[],
+  tripId: string,
+  seed: SeedTrip,
+): void {
   for (const [position, day] of buildTripDays(seed).entries()) {
     const dayNumber = position + 1;
+    const dayId = seedId('trip-day', `${seed.key}:${dayNumber}`);
+
     rows.push({
-      id: seedId('trip-day', `${seed.key}:${dayNumber}`),
+      id: dayId,
       tripId,
       dayNumber,
       title: day.title,
@@ -80,6 +89,16 @@ function pushDays(rows: Prisma.TripDayCreateManyInput[], tripId: string, seed: S
       overnightPlace: day.overnightPlace,
       travelTime: day.travelTime,
     });
+
+    for (const [stopPosition, stop] of day.stops.entries()) {
+      stopRows.push({
+        id: seedId('trip-day-stop', `${seed.key}:${dayNumber}:${stopPosition}`),
+        tripDayId: dayId,
+        sortOrder: stopPosition,
+        time: stop.time,
+        label: stop.label,
+      });
+    }
   }
 }
 
@@ -135,6 +154,7 @@ export async function seedTrips(
   const linkRows: Prisma.TripDestinationCreateManyInput[] = [];
   const imageRows: Prisma.TripImageCreateManyInput[] = [];
   const dayRows: Prisma.TripDayCreateManyInput[] = [];
+  const stopRows: Prisma.TripDayStopCreateManyInput[] = [];
   const inclusionRows: Prisma.TripInclusionCreateManyInput[] = [];
   const departureRows: Prisma.DepartureCreateManyInput[] = [];
 
@@ -142,15 +162,19 @@ export async function seedTrips(
     const tripId = seedId('trip', seed.key);
     pushLinks(linkRows, seed, destinationIds);
     pushImages(imageRows, tripId, seed);
-    pushDays(dayRows, tripId, seed);
+    pushDays(dayRows, stopRows, tripId, seed);
     pushInclusions(inclusionRows, tripId, seed.key);
     pushDepartures(departureRows, seed, today);
   }
 
+  // Stops reference days, so the days must be committed before the stops are
+  // inserted. Everything else can run in parallel after that.
+  await client.tripDay.createMany({ data: dayRows, skipDuplicates: true });
+
   await Promise.all([
     client.tripDestination.createMany({ data: linkRows, skipDuplicates: true }),
     client.tripImage.createMany({ data: imageRows, skipDuplicates: true }),
-    client.tripDay.createMany({ data: dayRows, skipDuplicates: true }),
+    client.tripDayStop.createMany({ data: stopRows, skipDuplicates: true }),
     client.tripInclusion.createMany({ data: inclusionRows, skipDuplicates: true }),
     client.departure.createMany({ data: departureRows, skipDuplicates: true }),
   ]);
@@ -160,6 +184,7 @@ export async function seedTrips(
     links: linkRows.length,
     images: imageRows.length,
     days: dayRows.length,
+    stops: stopRows.length,
     inclusions: inclusionRows.length,
     departures: departureRows.length,
   };

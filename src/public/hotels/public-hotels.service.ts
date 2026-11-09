@@ -1,18 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import {
-  pickCoverImageUrl,
-  pickStartingPrice,
-  toDateOnly,
-  toPakistanDateOnly,
-} from '../../common/listing/public-listing.logic.js';
+import { toPakistanDateOnly } from '../../common/listing/public-listing.logic.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from './dto/list-public-hotels-query.dto.js';
 import type { ListPublicHotelsQueryDto } from './dto/list-public-hotels-query.dto.js';
-import type {
-  PublicHotelListItemDto,
-  PublicHotelListResponseDto,
-} from './dto/public-hotel-response.dto.js';
+import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from './dto/list-public-hotels-query.dto.js';
+import type { PublicHotelListResponseDto } from './dto/public-hotel-response.dto.js';
+import { toPublicHotelCard } from './public-hotels.logic.js';
 
 interface HotelRateRow {
   pricePerNight: number;
@@ -20,7 +13,7 @@ interface HotelRateRow {
   validTo: Date | null;
 }
 
-interface HotelListRow {
+interface HotelCardRow {
   id: string;
   name: string;
   address: string;
@@ -28,8 +21,13 @@ interface HotelListRow {
   amenities: string[];
   isPricePublic: boolean;
   destination: { id: string; name: string; slug: string };
-  images: Array<{ url: string; sortOrder: number }>;
-  roomTypes: Array<{ rates: HotelRateRow[] }>;
+  images: Array<{ id: string; url: string; sortOrder: number; caption: string | null }>;
+  roomTypes: Array<{
+    id: string;
+    name: string;
+    capacity: number;
+    rates: HotelRateRow[];
+  }>;
 }
 
 /**
@@ -71,6 +69,9 @@ export class PublicHotelsService {
           roomTypes: {
             where: { deletedAt: null },
             select: {
+              id: true,
+              name: true,
+              capacity: true,
               rates: {
                 where: { deletedAt: null },
                 select: { pricePerNight: true, validFrom: true, validTo: true },
@@ -85,37 +86,8 @@ export class PublicHotelsService {
     const today = toPakistanDateOnly(new Date());
 
     return {
-      data: rows.map((row) => this.toListItem(row, today)),
+      data: rows.map((row) => toPublicHotelCard(row as HotelCardRow, today)),
       meta: { page, pageSize, total },
-    };
-  }
-
-  private toListItem(hotel: HotelListRow, today: string): PublicHotelListItemDto {
-    const rates = hotel.roomTypes.flatMap((roomType) =>
-      roomType.rates.map((rate) => ({
-        price: rate.pricePerNight,
-        validFrom: rate.validFrom === null ? null : toDateOnly(rate.validFrom),
-        validTo: rate.validTo === null ? null : toDateOnly(rate.validTo),
-      })),
-    );
-
-    return {
-      id: hotel.id,
-      name: hotel.name,
-      destination: {
-        id: hotel.destination.id,
-        name: hotel.destination.name,
-        slug: hotel.destination.slug,
-      },
-      address: hotel.address,
-      starRating: hotel.starRating,
-      amenities: hotel.amenities,
-      coverImageUrl: pickCoverImageUrl(hotel.images),
-      startingPrice: pickStartingPrice({
-        isPricePublic: hotel.isPricePublic,
-        today,
-        rates,
-      }),
     };
   }
 }

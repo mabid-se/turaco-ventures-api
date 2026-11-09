@@ -22,6 +22,36 @@ export class PublicHotelDestinationDto {
   slug!: string;
 }
 
+export class PublicHotelImageDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ example: 'https://cdn.example.com/eagle.jpg' })
+  url!: string;
+
+  @ApiProperty({ example: 0 })
+  sortOrder!: number;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description: 'Optional gallery caption',
+    example: 'Sunset from the terrace',
+  })
+  caption!: string | null;
+}
+
+export class PublicHotelRoomTypeDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ example: 'Deluxe' })
+  name!: string;
+
+  @ApiProperty({ example: 2 })
+  capacity!: number;
+}
+
 export class PublicHotelListItemDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -56,6 +86,18 @@ export class PublicHotelListItemDto {
     example: 12_500,
   })
   startingPrice!: number | null;
+
+  @ApiProperty({
+    type: [PublicHotelImageDto],
+    description: 'Gallery images in display order, with optional captions',
+  })
+  images!: PublicHotelImageDto[];
+
+  @ApiProperty({
+    type: [PublicHotelRoomTypeDto],
+    description: 'Bookable room types, ordered by name; archived room types are hidden',
+  })
+  roomTypes!: PublicHotelRoomTypeDto[];
 }
 
 export class PublicHotelListResponseDto {

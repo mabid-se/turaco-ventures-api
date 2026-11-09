@@ -1,9 +1,11 @@
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
+import { deriveBestSeason } from '../../public/destinations/public-destinations.logic.js';
 import { DESTINATION_SEEDS } from './destinations.data.js';
 import { seedId } from './seed-id.js';
 import {
   buildPlaceholderImageUrl,
   buildPlaceholderImages,
+  buildSeasonMonths,
   isValidStarterImageCount,
 } from './starter-content.logic.js';
 import type { SeedDestination } from './starter-content.types.js';
@@ -16,14 +18,17 @@ export interface DestinationSeedResult {
 }
 
 function destinationData(seed: SeedDestination) {
+  const seasonMonths = buildSeasonMonths(seed.bestMonths);
+
   return {
     name: seed.name,
     slug: seed.slug,
     region: seed.region,
     summary: seed.summary,
     description: seed.description,
-    bestSeason: seed.bestSeason,
-    travelTips: seed.travelTips,
+    seasonMonths,
+    bestSeason: deriveBestSeason(seasonMonths),
+    travelTips: [...seed.travelTips],
     latitude: seed.latitude,
     longitude: seed.longitude,
     isFeatured: seed.isFeatured,
@@ -38,12 +43,17 @@ function pushImages(
   destinationId: string,
   seed: SeedDestination,
 ): void {
-  for (const image of buildPlaceholderImages(`destination-${seed.key}`, seed.imageCount)) {
+  for (const image of buildPlaceholderImages(
+    `destination-${seed.key}`,
+    seed.imageCount,
+    seed.name,
+  )) {
     rows.push({
       id: seedId('destination-image', image.key),
       destinationId,
       url: image.url,
       sortOrder: image.sortOrder,
+      caption: image.caption,
     });
   }
 }
@@ -53,13 +63,14 @@ function pushAttractions(
   destinationId: string,
   seed: SeedDestination,
 ): void {
-  for (const attraction of seed.attractions) {
+  for (const [position, attraction] of seed.attractions.entries()) {
     rows.push({
       id: seedId('attraction', `${seed.key}:${attraction.key}`),
       destinationId,
       name: attraction.name,
       description: attraction.description,
       imageUrl: buildPlaceholderImageUrl(`attraction-${seed.key}-${attraction.key}`),
+      sortOrder: position + 1,
     });
   }
 }

@@ -1,5 +1,5 @@
-import { Logger } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from './../src/app.module.js';
@@ -49,7 +49,7 @@ describe('Swagger UI and OpenAPI JSON (e2e)', () => {
     expect(response.headers['content-security-policy']).toBeDefined();
   });
 
-  it('AC-8 types the eleven public nullable fields as string or number', async () => {
+  it('AC-8 types the ten public nullable fields as string or number', async () => {
     const response = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
     const schemas = response.body.components.schemas as Record<
       string,
@@ -58,14 +58,13 @@ describe('Swagger UI and OpenAPI JSON (e2e)', () => {
 
     const expectedFields: Array<[string, string, string]> = [
       ['PublicDestinationListItemDto', 'coverImageUrl', 'string'],
-      ['PublicDestinationHotelDto', 'coverImageUrl', 'string'],
       ['PublicHotelListItemDto', 'coverImageUrl', 'string'],
       ['PublicVehicleListItemDto', 'coverImageUrl', 'string'],
       ['PublicAttractionDto', 'imageUrl', 'string'],
       ['PublicDestinationDetailDto', 'bestSeason', 'string'],
-      ['PublicDestinationDetailDto', 'travelTips', 'string'],
+      ['PublicHotelImageDto', 'caption', 'string'],
+      ['PublicTripImageDto', 'caption', 'string'],
       ['PublicHotelListItemDto', 'starRating', 'number'],
-      ['PublicDestinationHotelDto', 'starRating', 'number'],
       ['PublicDestinationDetailDto', 'latitude', 'number'],
       ['PublicDestinationDetailDto', 'longitude', 'number'],
     ];
@@ -73,6 +72,14 @@ describe('Swagger UI and OpenAPI JSON (e2e)', () => {
     for (const [schemaName, field, type] of expectedFields) {
       expect(schemas[schemaName].properties[field]).toMatchObject({ type, nullable: true });
     }
+
+    expect(schemas.PublicDestinationDetailDto.properties.travelTips).toMatchObject({
+      type: 'array',
+    });
+    expect(schemas.PublicDestinationDetailDto.properties.seasonMonths).toMatchObject({
+      type: 'array',
+    });
+    expect(schemas.PublicTripDayDto.properties.stops).toMatchObject({ type: 'array' });
   });
 
   it('AC-8 keeps every public response property a ref, an object with properties, or a primitive', async () => {

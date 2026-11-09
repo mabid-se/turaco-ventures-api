@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   calculateSavings,
   calculateStartingPrice,
+  expandTripTypeFilter,
   pickCoverImageUrl,
   resolveDeparturePrice,
   selectNextDeparture,
   selectPrimaryDestination,
+  sortTripsForNextDeparture,
   toDateOnly,
 } from './public-trips.logic.js';
 
@@ -279,5 +281,74 @@ describe('calculateSavings', () => {
     expect(
       calculateSavings({ isPricePublic: true, defaultPrice: 50_000, startingPrice: 45_000 }),
     ).toBe(5_000);
+  });
+});
+
+describe('expandTripTypeFilter', () => {
+  it('keeps both trips in a scheduled filter', () => {
+    expect(expandTripTypeFilter('scheduled')).toEqual(['scheduled', 'both']);
+  });
+
+  it('keeps both trips in a flexible filter', () => {
+    expect(expandTripTypeFilter('flexible')).toEqual(['flexible', 'both']);
+  });
+
+  it('returns only both trips for both', () => {
+    expect(expandTripTypeFilter('both')).toEqual(['both']);
+  });
+
+  it('adds no filter when the query has no type', () => {
+    expect(expandTripTypeFilter(undefined)).toBeUndefined();
+  });
+});
+
+describe('sortTripsForNextDeparture', () => {
+  function trip(title: string, sortOrder: number, departures: Array<ReturnType<typeof departure>>) {
+    return { title, sortOrder, departures };
+  }
+
+  it('puts trips with a future departure first, earliest departure first', () => {
+    const rows = [
+      trip('No departure', 0, []),
+      trip('Later', 2, [departure({ startDate: new Date('2027-01-10T00:00:00.000Z') })]),
+      trip('Sooner', 3, [departure({ startDate: new Date('2026-12-01T00:00:00.000Z') })]),
+    ];
+
+    expect(sortTripsForNextDeparture(rows, '2026-11-08').map((row) => row.title)).toEqual([
+      'Sooner',
+      'Later',
+      'No departure',
+    ]);
+  });
+
+  it('falls back to sort order and title when two trips leave on the same day', () => {
+    const rows = [
+      trip('Zebra', 1, [departure({ startDate: new Date('2026-12-01T00:00:00.000Z') })]),
+      trip('Alpha', 1, [departure({ startDate: new Date('2026-12-01T00:00:00.000Z') })]),
+      trip('First', 0, [departure({ startDate: new Date('2026-12-01T00:00:00.000Z') })]),
+    ];
+
+    expect(sortTripsForNextDeparture(rows, '2026-11-08').map((row) => row.title)).toEqual([
+      'First',
+      'Alpha',
+      'Zebra',
+    ]);
+  });
+
+  it('ignores past, cancelled and completed departures and does not mutate the input', () => {
+    const rows = [
+      trip('Past', 0, [departure({ startDate: new Date('2026-01-01T00:00:00.000Z') })]),
+      trip('Cancelled', 1, [
+        departure({ startDate: new Date('2026-12-01T00:00:00.000Z'), status: 'cancelled' }),
+      ]),
+      trip('Hidden departure', 2, []),
+    ];
+
+    expect(sortTripsForNextDeparture(rows, '2026-11-08').map((row) => row.title)).toEqual([
+      'Past',
+      'Cancelled',
+      'Hidden departure',
+    ]);
+    expect(rows.map((row) => row.title)).toEqual(['Past', 'Cancelled', 'Hidden departure']);
   });
 });

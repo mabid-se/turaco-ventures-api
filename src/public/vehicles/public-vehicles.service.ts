@@ -7,8 +7,8 @@ import {
 } from '../../common/listing/public-listing.logic.js';
 import type { Prisma, VehicleType } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from './dto/list-public-vehicles-query.dto.js';
 import type { ListPublicVehiclesQueryDto } from './dto/list-public-vehicles-query.dto.js';
+import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from './dto/list-public-vehicles-query.dto.js';
 import type {
   PublicVehicleListItemDto,
   PublicVehicleListResponseDto,
@@ -22,7 +22,7 @@ interface VehicleListRow {
   description: string;
   features: string[];
   isPricePublic: boolean;
-  images: Array<{ url: string; sortOrder: number }>;
+  images: Array<{ id: string; url: string; sortOrder: number; caption: string | null }>;
   rates: Array<{ pricePerDay: number; validFrom: Date | null; validTo: Date | null }>;
 }
 
@@ -83,6 +83,12 @@ export class PublicVehiclesService {
       description: vehicle.description,
       features: vehicle.features,
       coverImageUrl: pickCoverImageUrl(vehicle.images),
+      images: vehicle.images.map((image) => ({
+        id: image.id,
+        url: image.url,
+        sortOrder: image.sortOrder,
+        caption: image.caption,
+      })),
       startingPrice: pickStartingPrice({
         isPricePublic: vehicle.isPricePublic,
         today,

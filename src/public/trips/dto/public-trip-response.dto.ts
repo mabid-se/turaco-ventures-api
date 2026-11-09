@@ -1,12 +1,12 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   DepartureStatus,
   DestinationRegion,
   TripCategory,
   TripInclusionKind,
-  TripMeal,
   TripType,
 } from '../../../generated/prisma/client.js';
+import { PublicTripDayDto } from './public-trip-day-response.dto.js';
 
 export class PaginationMetaDto {
   @ApiProperty({ example: 1 })
@@ -172,29 +172,14 @@ export class PublicTripImageDto {
 
   @ApiProperty({ example: 0 })
   sortOrder!: number;
-}
 
-export class PublicTripDayDto {
-  @ApiProperty({ format: 'uuid' })
-  id!: string;
-
-  @ApiProperty({ example: 1 })
-  dayNumber!: number;
-
-  @ApiProperty({ example: 'Arrival in Hunza' })
-  title!: string;
-
-  @ApiProperty({ example: 'Drive from Islamabad and check in.' })
-  details!: string;
-
-  @ApiProperty({ enum: TripMeal, isArray: true, example: [TripMeal.breakfast] })
-  meals!: TripMeal[];
-
-  @ApiProperty({ type: String, nullable: true, example: 'Karimabad' })
-  overnightPlace!: string | null;
-
-  @ApiProperty({ type: String, nullable: true, example: 'About 7 hours on the road' })
-  travelTime!: string | null;
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description: 'Optional gallery caption',
+    example: 'Karimabad bazaar',
+  })
+  caption!: string | null;
 }
 
 export class PublicTripInclusionDto {

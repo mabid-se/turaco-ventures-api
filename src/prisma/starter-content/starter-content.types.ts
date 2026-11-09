@@ -20,8 +20,9 @@ export interface SeedDestination {
   readonly region: DestinationRegion;
   readonly summary: string;
   readonly description: string;
-  readonly bestSeason: string;
-  readonly travelTips: string;
+  /** 1 = January. The other months are seeded as `possible`. */
+  readonly bestMonths: readonly number[];
+  readonly travelTips: readonly string[];
   readonly latitude: number;
   readonly longitude: number;
   readonly isFeatured: boolean;
@@ -31,12 +32,18 @@ export interface SeedDestination {
   readonly attractions: readonly SeedAttraction[];
 }
 
+export interface SeedTripDayStop {
+  readonly time: string;
+  readonly label: string;
+}
+
 export interface SeedTripDay {
   readonly title: string;
   readonly details: string;
   readonly meals: readonly TripMeal[];
   readonly overnightPlace: string;
   readonly travelTime: string | null;
+  readonly stops: readonly SeedTripDayStop[];
 }
 
 export interface SeedTripInclusion {

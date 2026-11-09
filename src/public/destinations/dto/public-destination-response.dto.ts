@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { DestinationRegion } from '../../../generated/prisma/client.js';
+import { PublicHotelListItemDto } from '../../hotels/dto/public-hotel-response.dto.js';
 
 export class PaginationMetaDto {
   @ApiProperty({ example: 1 })
@@ -42,8 +43,8 @@ export class PublicDestinationListItemDto {
   @ApiProperty({
     type: String,
     nullable: true,
-    description: 'Best travel season for the destination, for example April to October',
-    example: 'April to October',
+    description: 'Best travel season built from the best months, for example Apr–Sep',
+    example: 'Apr–Sep',
   })
   bestSeason!: string | null;
 
@@ -72,6 +73,14 @@ export class PublicDestinationImageDto {
 
   @ApiProperty({ example: 0 })
   sortOrder!: number;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description: 'Optional gallery caption',
+    example: 'Baltit Fort above Karimabad',
+  })
+  caption!: string | null;
 }
 
 export class PublicAttractionDto {
@@ -90,27 +99,6 @@ export class PublicAttractionDto {
     example: 'https://cdn.example.com/baltit.jpg',
   })
   imageUrl!: string | null;
-}
-
-export class PublicDestinationHotelDto {
-  @ApiProperty({ format: 'uuid' })
-  id!: string;
-
-  @ApiProperty({ example: 'Eagle Nest' })
-  name!: string;
-
-  @ApiPropertyOptional({ type: Number, nullable: true, example: 4 })
-  starRating!: number | null;
-
-  @ApiProperty({ example: 'Duikar, Hunza' })
-  address!: string;
-
-  @ApiPropertyOptional({
-    type: String,
-    nullable: true,
-    example: 'https://cdn.example.com/eagle.jpg',
-  })
-  coverImageUrl!: string | null;
 }
 
 export class PublicDestinationDetailDto {
@@ -132,11 +120,23 @@ export class PublicDestinationDetailDto {
   @ApiProperty({ example: 'The long description shown on the destination page.' })
   description!: string;
 
-  @ApiPropertyOptional({ type: String, nullable: true, example: 'April to October' })
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'Apr–Sep' })
   bestSeason!: string | null;
 
-  @ApiPropertyOptional({ type: String, nullable: true, example: 'Carry cash; ATMs are rare.' })
-  travelTips!: string | null;
+  @ApiProperty({
+    enum: ['best', 'possible', 'closed'],
+    isArray: true,
+    description: 'Twelve month states from January',
+    example: ['possible', 'possible', 'possible', 'best', 'best', 'best'],
+  })
+  seasonMonths!: Array<'best' | 'possible' | 'closed'>;
+
+  @ApiProperty({
+    type: [String],
+    description: 'Practical tips shown as a list',
+    example: ['Carry cash; ATMs are rare.'],
+  })
+  travelTips!: string[];
 
   @ApiPropertyOptional({ type: Number, nullable: true, example: 36.3167 })
   latitude!: number | null;
@@ -153,8 +153,8 @@ export class PublicDestinationDetailDto {
   @ApiProperty({ type: [PublicAttractionDto] })
   attractions!: PublicAttractionDto[];
 
-  @ApiProperty({ type: [PublicDestinationHotelDto] })
-  hotels!: PublicDestinationHotelDto[];
+  @ApiProperty({ type: [PublicHotelListItemDto] })
+  hotels!: PublicHotelListItemDto[];
 }
 
 export class PublicDestinationDetailResponseDto {

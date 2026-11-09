@@ -1,12 +1,16 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsBoolean, IsEnum, IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 import { TripCategory, TripType } from '../../../generated/prisma/client.js';
 
 /** Defaults and caps live here so the controller, service and tests agree. */
 export const DEFAULT_PAGE = 1;
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 50;
+
+export const TRIP_SORT_VALUES = ['next_departure'] as const;
+
+export type TripSortValue = (typeof TRIP_SORT_VALUES)[number];
 
 /**
  * Query params accept `true`/`false` strings; anything else is left untouched so
@@ -40,6 +44,15 @@ export class ListPublicTripsQueryDto {
   @IsOptional()
   @IsEnum(TripType)
   type?: TripType;
+
+  @ApiPropertyOptional({
+    description: 'Sort order for the list',
+    enum: TRIP_SORT_VALUES,
+    example: 'next_departure',
+  })
+  @IsOptional()
+  @IsIn(TRIP_SORT_VALUES)
+  sort?: TripSortValue;
 
   @ApiPropertyOptional({
     description: 'Only trips linked to this destination slug',

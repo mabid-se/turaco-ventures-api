@@ -3,6 +3,7 @@ import {
   buildPlaceholderImageUrl,
   buildPlaceholderImages,
   buildRateWindow,
+  buildSeasonMonths,
   isValidStarterImageCount,
 } from './starter-content.logic.js';
 
@@ -40,6 +41,32 @@ describe('starter content logic', () => {
       expect(images.map((image) => image.sortOrder)).toEqual([1, 2, 3, 4]);
       expect(new Set(images.map((image) => image.url)).size).toBe(4);
       expect(images.every((image) => image.url.startsWith('https://'))).toBe(true);
+    });
+
+    it('adds a caption from the label when one is given', () => {
+      const images = buildPlaceholderImages('hotel-serena-hunza', 2, 'Serena Hotel');
+
+      expect(images.map((image) => image.caption)).toEqual([
+        'Serena Hotel photo 1',
+        'Serena Hotel photo 2',
+      ]);
+    });
+  });
+
+  describe('buildSeasonMonths', () => {
+    it('returns twelve values with the best months marked', () => {
+      const months = buildSeasonMonths([4, 5, 6]);
+
+      expect(months).toHaveLength(12);
+      expect(months[3]).toBe('best');
+      expect(months[4]).toBe('best');
+      expect(months[5]).toBe('best');
+      expect(months[0]).toBe('possible');
+      expect(months[11]).toBe('possible');
+    });
+
+    it('returns all possible when no month is given', () => {
+      expect(buildSeasonMonths([])).toEqual(Array(12).fill('possible'));
     });
   });
 

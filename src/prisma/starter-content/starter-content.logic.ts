@@ -27,6 +27,7 @@ export interface PlaceholderImage {
   readonly key: string;
   readonly url: string;
   readonly sortOrder: number;
+  readonly caption: string | null;
 }
 
 /** Temporary media: deterministic placeholder URLs that can be swapped later. */
@@ -34,15 +35,29 @@ export function buildPlaceholderImageUrl(seedKey: string, index = 1): string {
   return `https://picsum.photos/seed/${seedKey}-${index}/1200/800`;
 }
 
-export function buildPlaceholderImages(seedKey: string, count: number): PlaceholderImage[] {
+export function buildPlaceholderImages(
+  seedKey: string,
+  count: number,
+  label?: string,
+): PlaceholderImage[] {
   return Array.from({ length: count }, (_, position) => {
     const index = position + 1;
     return {
       key: `${seedKey}-${index}`,
       url: buildPlaceholderImageUrl(seedKey, index),
       sortOrder: index,
+      caption: label === undefined ? null : `${label} photo ${index}`,
     };
   });
+}
+
+export type SeedSeasonMonthState = 'best' | 'possible' | 'closed';
+
+/** Twelve month states from January; every month not named is `possible`. */
+export function buildSeasonMonths(bestMonths: readonly number[]): SeedSeasonMonthState[] {
+  return Array.from({ length: 12 }, (_, index) =>
+    bestMonths.includes(index + 1) ? 'best' : 'possible',
+  );
 }
 
 /** Carousel-ready means at least three slides and no more than six. */

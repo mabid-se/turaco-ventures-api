@@ -29,12 +29,13 @@ function pushImages(
   vehicleId: string,
   seed: SeedVehicle,
 ): void {
-  for (const image of buildPlaceholderImages(`vehicle-${seed.key}`, seed.imageCount)) {
+  for (const image of buildPlaceholderImages(`vehicle-${seed.key}`, seed.imageCount, seed.name)) {
     rows.push({
       id: seedId('vehicle-image', image.key),
       vehicleId,
       url: image.url,
       sortOrder: image.sortOrder,
+      caption: image.caption,
     });
   }
 }
