@@ -10,7 +10,7 @@
 | ORM             | Prisma                                                                   | Schema file + migrations + Studio                                                                                  |
 | Validation      | class-validator + class-transformer (or Zod)                             | Reject bad input at the door                                                                                       |
 | API docs        | @nestjs/swagger                                                          | Auto-generates the OpenAPI spec the frontend uses                                                                  |
-| Auth            | Better Auth (NestJS integration)                                         | Sessions, social login; the web reaches it through Next.js rewrites (decision 26)                                  |
+| Auth            | Better Auth (Express middleware at `/api/auth/*`, M2-01)                 | Sessions, social login; the web reaches it through Next.js rewrites (decision 26)                                  |
 | Testing         | Vitest + Supertest (Nest 12's default) against a real test database      | Strict TDD (section 16.2). Verified: Nest 12 scaffolds Vitest, and dependency injection works under it             |
 | PDF             | PDFKit or Puppeteer/React-PDF based renderer                             | Quote PDF and payment receipt PDF                                                                                  |
 | File upload     | Presigned URLs to object storage                                         | Browser uploads directly; API stays light                                                                          |

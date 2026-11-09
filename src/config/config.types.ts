@@ -32,6 +32,14 @@ export type AppConfig = {
   TEST_DATABASE_URL?: string;
   CORS_ORIGINS: string[];
   TURNSTILE_SECRET_KEY?: string;
+  BETTER_AUTH_SECRET?: string;
+  BETTER_AUTH_URL?: string;
+  RESEND_API_KEY?: string;
+  EMAIL_FROM?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  FACEBOOK_CLIENT_ID?: string;
+  FACEBOOK_CLIENT_SECRET?: string;
 };
 
 export type ParseEnvOptions = {

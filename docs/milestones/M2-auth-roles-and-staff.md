@@ -30,7 +30,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 **Features covered**
 
 - Better Auth: email + password, Google, Facebook; email verification and password reset
-- Auth lives in this API (owner, November 9th, 2026; decision 26): Better Auth's NestJS integration owns `user`, `session`, `account` and `staff_invite`. The web is a Better Auth client; it reaches `/api/auth/*` and logged-in `/api/v1/*` through Next.js rewrites, so the session cookie is first-party on the web's domain (Vercel and Render are different sites). Better Auth's trusted origins and `CORS_ORIGINS` list the web origins, and `GET /me` is the web's session source (user, role, active)
+- Auth lives in this API (owner, November 9th, 2026; decision 26): Better Auth, mounted at `/api/auth/*` as Express middleware (built in M2-01), owns `user`, `session`, `account` and `verification`; `staff_invite` is added in M2-03. The web is a Better Auth client; it reaches `/api/auth/*` and logged-in `/api/v1/*` through Next.js rewrites, so the session cookie is first-party on the web's domain (Vercel and Render are different sites). Better Auth's trusted origins and `CORS_ORIGINS` list the web origins, and `GET /me` is the web's session source (user, role, active)
 - `role` on users; `RolesGuard` and `@Roles()` decorator; permissions file (section 7)
 - Staff invitations: super admin invites by email with a role; invite expires
 - Deactivate a staff user (cannot log in)

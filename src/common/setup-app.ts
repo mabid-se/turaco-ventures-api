@@ -1,6 +1,8 @@
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import helmet from 'helmet';
+import { AuthService } from '../auth/auth.service.js';
+import { mountAuthRoutes } from '../auth/auth.routes.js';
 import { AppConfigService } from '../config/app-config.service.js';
 import { HttpExceptionFilter } from './errors/http-exception.filter.js';
 import { requestIdMiddleware } from './http/request-id.middleware.js';
@@ -32,6 +34,7 @@ export function configureApp(app: INestApplication): void {
   app.use(requestIdMiddleware);
   app.use(docsRequestLoggingMiddleware);
   app.enableCors({ origin: config.corsOrigins, credentials: true });
+  mountAuthRoutes(app, app.get(AuthService).auth);
 
   app.useGlobalPipes(
     new ValidationPipe({
