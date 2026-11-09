@@ -15,3 +15,4 @@
 - [ ] Backups run automatically and a restore has been tested
 - [ ] Error messages do not leak internal details to the browser
 - [ ] Customer phone numbers and emails are visible only to staff and the owner of the record
+- [ ] Vendor cost prices are owner-only and never exposed to public visitors or non-owner staff

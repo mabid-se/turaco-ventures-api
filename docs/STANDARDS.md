@@ -12,31 +12,31 @@ This file is the full set of engineering standards. `AGENTS.md` holds the short 
 - Add dependencies only with the owner's approval, and say why in the spec.
 - Scripts every repo must have:
 
-| Script | Command (idea) | Used by |
-|---|---|---|
-| `start:dev` | `nest start --watch` | developer |
-| `build` / `start:prod` | `nest build` / `node dist/main` | CI, hosting |
-| `lint` | `oxlint -c oxlint.json src/ test/ --deny-warnings` | hook, CI |
-| `format` / `format:check` | `prettier --write .` / `prettier --check .` | hook, CI |
-| `typecheck` | `tsc --noEmit` | hook, CI |
-| `test:unit` | `vitest run` (files named `*.spec.ts`; pure logic, no database) | hook (related), pre-push, CI |
-| `test:e2e` | `vitest run --config ./vitest.config.e2e.ts` (files named `*.e2e-spec.ts`; HTTP tests, test database) | CI, slice end |
-| `test` | runs both | CI, slice end |
-| `test:coverage` | `vitest run --coverage` | CI |
-| `openapi:export` | writes `openapi.json` | after endpoint changes, CI check |
-| `db:migrate:test` | `prisma migrate deploy` against the test database | test setup |
-| `prepare` | `husky` | installs git hooks on `npm install` |
+| Script                    | Command (idea)                                                                                        | Used by                             |
+| ------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `start:dev`               | `nest start --watch`                                                                                  | developer                           |
+| `build` / `start:prod`    | `nest build` / `node dist/main`                                                                       | CI, hosting                         |
+| `lint`                    | `oxlint -c oxlint.json src/ test/ --deny-warnings`                                                    | hook, CI                            |
+| `format` / `format:check` | `prettier --write .` / `prettier --check .`                                                           | hook, CI                            |
+| `typecheck`               | `tsc --noEmit`                                                                                        | hook, CI                            |
+| `test:unit`               | `vitest run` (files named `*.spec.ts`; pure logic, no database)                                       | hook (related), pre-push, CI        |
+| `test:e2e`                | `vitest run --config ./vitest.config.e2e.ts` (files named `*.e2e-spec.ts`; HTTP tests, test database) | CI, slice end                       |
+| `test`                    | runs both                                                                                             | CI, slice end                       |
+| `test:coverage`           | `vitest run --coverage`                                                                               | CI                                  |
+| `openapi:export`          | writes `openapi.json`                                                                                 | after endpoint changes, CI check    |
+| `db:migrate:test`         | `prisma migrate deploy` against the test database                                                     | test setup                          |
+| `prepare`                 | `husky`                                                                                               | installs git hooks on `npm install` |
 
 ### 16.2 Strict test-driven development
 
 **The rule:** no production code exists unless a failing test demanded it. Every task follows red, green, refactor (skill `tdd-cycle`), and every task starts from an approved spec (section 17).
 
-| Level | Tool | What it covers | Database | Mocks allowed |
-|---|---|---|---|---|
-| Unit | Vitest | `*.logic.ts` (pricing, rate selection, summaries, formatting) | none | none |
-| HTTP (e2e) | Vitest + Supertest | Endpoints through the real Nest app: validation, guards, roles, services, Prisma | real test database | external services (storage, email, Turnstile) and time |
-| Permissions | Vitest + Supertest | One allowed and one forbidden case per role per endpoint | real test database | same |
-| Migrations | CI | A fresh database migrates from zero with `prisma migrate deploy` and the HTTP tests then pass | fresh database | n/a |
+| Level       | Tool               | What it covers                                                                                | Database           | Mocks allowed                                          |
+| ----------- | ------------------ | --------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------ |
+| Unit        | Vitest             | `*.logic.ts` (pricing, rate selection, summaries, formatting)                                 | none               | none                                                   |
+| HTTP (e2e)  | Vitest + Supertest | Endpoints through the real Nest app: validation, guards, roles, services, Prisma              | real test database | external services (storage, email, Turnstile) and time |
+| Permissions | Vitest + Supertest | One allowed and one forbidden case per role per endpoint                                      | real test database | same                                                   |
+| Migrations  | CI                 | A fresh database migrates from zero with `prisma migrate deploy` and the HTTP tests then pass | fresh database     | n/a                                                    |
 
 Rules:
 
@@ -58,11 +58,11 @@ Rules:
 
 Same base as the frontend, adapted to the backend.
 
-| Hook | What runs | Why |
-|---|---|---|
-| `pre-commit` | `lint-staged` (Prettier, oxlint, related unit tests, Prisma format and validate when the schema is staged), then `npm run typecheck` | Fast feedback; typecheck needs the whole project |
-| `commit-msg` | `commitlint` with the conventional config | Readable history (`feat(leads): add create endpoint`) |
-| `pre-push` | `npm run test:unit` | Catches logic bugs before CI. HTTP tests need the test database, so CI runs them |
+| Hook         | What runs                                                                                                                            | Why                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `pre-commit` | `lint-staged` (Prettier, oxlint, related unit tests, Prisma format and validate when the schema is staged), then `npm run typecheck` | Fast feedback; typecheck needs the whole project                                 |
+| `commit-msg` | `commitlint` with the conventional config                                                                                            | Readable history (`feat(leads): add create endpoint`)                            |
+| `pre-push`   | `npm run test:unit`                                                                                                                  | Catches logic bugs before CI. HTTP tests need the test database, so CI runs them |
 
 ```
 # .husky/pre-commit
@@ -106,12 +106,12 @@ Rules:
 
 ### 16.5 Layering and size limits **(suggested)**
 
-| Layer | File | Contains | Must not contain |
-|---|---|---|---|
-| Controller | `<feature>.controller.ts` | Routes, DTO validation, `@Roles`, Swagger decorators, one service call | Business rules, Prisma |
-| Service | `<feature>.service.ts` | Orchestration: load data with Prisma, call logic, save, map to response DTOs | Long calculations (move to logic) |
-| Logic | `<feature>.logic.ts` | Pure functions: pricing, rate selection, status transitions, summaries | Nest, Prisma, I/O, dates from the system clock (pass the date in) |
-| DTOs | `dto/*.ts` | Request and response shapes, validation, Swagger metadata | Logic |
+| Layer      | File                      | Contains                                                                     | Must not contain                                                  |
+| ---------- | ------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Controller | `<feature>.controller.ts` | Routes, DTO validation, `@Roles`, Swagger decorators, one service call       | Business rules, Prisma                                            |
+| Service    | `<feature>.service.ts`    | Orchestration: load data with Prisma, call logic, save, map to response DTOs | Long calculations (move to logic)                                 |
+| Logic      | `<feature>.logic.ts`      | Pure functions: pricing, rate selection, status transitions, summaries       | Nest, Prisma, I/O, dates from the system clock (pass the date in) |
+| DTOs       | `dto/*.ts`                | Request and response shapes, validation, Swagger metadata                    | Logic                                                             |
 
 This mirrors the frontend's UI and logic split: the rules that matter (money, statuses) sit in pure functions that are fast to test and easy for an agent to get right.
 
@@ -121,14 +121,7 @@ Size limits (oxlint, adjustable): controller 150 lines, service 300, any other f
 // oxlint.json (verified: each rule fires on a deliberately bad file)
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "unicorn",
-    "oxc",
-    "import",
-    "node",
-    "vitest"
-  ],
+  "plugins": ["typescript", "unicorn", "oxc", "import", "node", "vitest"],
   "env": {
     "node": true
   },
@@ -170,9 +163,7 @@ Size limits (oxlint, adjustable): controller 150 lines, service 300, any other f
   },
   "overrides": [
     {
-      "files": [
-        "**/*.controller.ts"
-      ],
+      "files": ["**/*.controller.ts"],
       "rules": {
         "max-lines": [
           "error",
@@ -185,9 +176,7 @@ Size limits (oxlint, adjustable): controller 150 lines, service 300, any other f
       }
     },
     {
-      "files": [
-        "**/*.service.ts"
-      ],
+      "files": ["**/*.service.ts"],
       "rules": {
         "max-lines": [
           "error",
@@ -200,11 +189,7 @@ Size limits (oxlint, adjustable): controller 150 lines, service 300, any other f
       }
     },
     {
-      "files": [
-        "**/*.spec.ts",
-        "**/*.e2e-spec.ts",
-        "test/**"
-      ],
+      "files": ["**/*.spec.ts", "**/*.e2e-spec.ts", "test/**"],
       "rules": {
         "max-lines-per-function": "off",
         "max-lines": "off",
@@ -212,20 +197,14 @@ Size limits (oxlint, adjustable): controller 150 lines, service 300, any other f
       }
     },
     {
-      "files": [
-        "**/*.logic.ts"
-      ],
+      "files": ["**/*.logic.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "@nestjs/*",
-                  "@prisma/*",
-                  "**/prisma/*"
-                ],
+                "group": ["@nestjs/*", "@prisma/*", "**/prisma/*"],
                 "message": "Logic files must stay pure."
               }
             ]

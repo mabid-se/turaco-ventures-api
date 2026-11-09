@@ -4,7 +4,7 @@
 
 - **Hosting for NestJS:** decided November 1st, 2026 (M0-07 revision 1): Render, free plan with an uptime ping on `/api/v1/health/live` until the business moves it to a paid always-on plan. Google Cloud Run (not free in practice) and Oracle Cloud (no free capacity, server upkeep) were dropped.
 - **Database:** confirm Neon's current free limits (storage, compute, branching) and backup options on the free plan. Supabase is an alternative; free projects can pause when idle.
-- **Better Auth + NestJS:** confirm the current recommended integration package and that it supports Prisma, Google and Facebook.
+- **Better Auth + NestJS:** resolved in M2-01 (November 9th, 2026): no integration package; Better Auth 1.7.18 is mounted as Express middleware at `/api/auth/*` with the Prisma adapter, Google and Facebook. Still open: production `BETTER_AUTH_URL` and OAuth redirect URIs once the web's rewrites exist (decision 26).
 - **File storage:** choose Supabase Storage or Cloudflare R2 and confirm free limits.
 - **PDF generation approach:** pick a library that renders on the chosen host (headless-browser approaches can be heavy on free tiers; PDFKit is lighter).
 - **Email provider:** confirm Resend's free limits and sender domain requirements.

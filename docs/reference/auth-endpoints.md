@@ -628,8 +628,11 @@ Prefix every path with `/api/auth`.
 
 - Use the Better Auth client instead of hand-written `fetch` calls where
   possible; it handles cookies and redirects.
-- Send credentials on cross-origin calls (`credentials: "include"`). The API's
-  `trustedOrigins` comes from `CORS_ORIGINS`.
+- Call the auth routes through the website's own domain: Next.js rewrites
+  `/api/auth/*` and logged-in `/api/v1/*` to the API (decision 26). A direct
+  call from `vercel.app` to `onrender.com` is cross-site, and the `SameSite=Lax`
+  session cookie is not sent on it. The API's `trustedOrigins` comes from
+  `CORS_ORIGINS`, which lists the web origins.
 - Treat `/api/docs` as documentation only. The real endpoints are under
   `/api/auth`.
 - Do not store or log verification, reset or session tokens.

@@ -22,6 +22,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M1-05-quote-request-response-and-add-ons-note`: keep quote requests lead-only and return add-on guidance when no hotel/vehicle is selected
 - `M1-06-seed-starter-content`: fills the M1-07 card fields too
 - `M1-07-public-card-fields-and-types` (added November 6th, 2026, from the web M1-01 review; build before M1-06): every field the website cards show comes from the list endpoints (trip `primaryDestination`, `bestSeason`, `nextDeparture`, `savings`, `cardNote`; destination `bestSeason`, `tripCount`), and the 11 public fields typed `object` in `openapi.json` get string or number types. Spec `docs/specs/M1-07-public-card-fields-and-types.spec.md` (implemented November 8th, 2026)
+- `M1-08-public-listing-and-quote-parity` (added November 9th, 2026, spec `docs/specs/M0-09-requirements-alignment-with-web.spec.md`; build before the web's M1-03 to M1-06): hotel and vehicle `images[]` with captions, destination hotels with the full hotel card, public room types and an optional `roomTypeId` on hotel requests, captions on every public image, timed stops per trip day, destination `seasonMonths` with a derived `bestSeason`, `travelTips` as a list, attraction `sort_order`, `both` in the trip type filter and `sort=next_departure`
 
 ---
 
@@ -37,26 +38,30 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 **Endpoints**
 
-| Method | Path                         | Purpose                                                                                  |
-| ------ | ---------------------------- | ---------------------------------------------------------------------------------------- |
-| GET    | `/public/destinations`       | List published destinations (search, region and featured filters)                        |
-| GET    | `/public/destinations/:slug` | One destination with images, attractions, linked hotels                                  |
-| GET    | `/public/trips`              | List published trips (category, type, destination and featured filters)                  |
-| GET    | `/public/trips/:slug`        | One trip with images, itinerary, inclusions, departures                                  |
-| GET    | `/public/hotels`             | List published hotels with images (destination filter; prices only if `is_price_public`) |
-| GET    | `/public/vehicles`           | List published vehicles with images (type filter; prices only if `is_price_public`)      |
-| POST   | `/public/quote-requests`     | Create a lead from a customer quote request (trip, hotel or transport)                   |
-| POST   | `/public/contact`            | Create a lead from the contact form                                                      |
+| Method | Path                         | Purpose                                                                                                                    |
+| ------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/public/destinations`       | List published destinations (search, region and featured filters)                                                          |
+| GET    | `/public/destinations/:slug` | One destination with captioned images, ordered attractions, travel tips, season months and linked hotels (full hotel card) |
+| GET    | `/public/trips`              | List published trips (category, type, destination and featured filters; `sort=next_departure`)                             |
+| GET    | `/public/trips/:slug`        | One trip with captioned images, itinerary with timed stops, inclusions, departures                                         |
+| GET    | `/public/hotels`             | List published hotels with images and room types (destination filter; prices only if `is_price_public`)                    |
+| GET    | `/public/vehicles`           | List published vehicles with images (type filter; prices only if `is_price_public`)                                        |
+| POST   | `/public/quote-requests`     | Create a lead from a customer quote request (trip, hotel or transport)                                                     |
+| POST   | `/public/contact`            | Create a lead from the contact form                                                                                        |
 
 **Business rules**
 
 - Only rows with `is_published = true` and not archived are returned.
 - Prices: a trip returns its base price and departure price overrides only when its `is_price_public` is true; a hotel returns its lowest current room rate and a vehicle its current day rate as the "From" price only when its `is_price_public` is true. Otherwise the price is `null` and the website shows "Price on request".
+- Trip cards are complete from the list endpoint: `primaryDestination` (first published destination by destination `sort_order`, then name), `bestSeason`, `nextDeparture` (earliest future scheduled departure; its price is `null` when the trip price is hidden), `savings` (`defaultPrice - startingPrice` only when public and lower) and `cardNote`. Destination cards add `bestSeason` and `tripCount` (published, non-archived trips only).
+- Public cards (owner, November 9th, 2026; built in M1-08): hotel and vehicle cards return `images[]` (url, sort order, caption) next to `coverImageUrl`; hotel cards also return `roomTypes` (id, name, capacity; archived ones hidden); the destination detail's `hotels` use the same hotel card as `GET /public/hotels`.
+- Content fields (owner, November 9th, 2026; built in M1-08): every public image has an optional `caption` (the website's viewer label and alt text); trip days return ordered `stops` (`time` as `HH:mm` Pakistan local time, `label`); destinations return `seasonMonths` (twelve values from January: `best`, `possible` or `closed`) and `bestSeason` built from the best months (for example "May–Sep", `null` when no month is best); `travelTips` is a list of lines; attractions are ordered by `sort_order`, then name.
+- Trip type filter: `scheduled` and `flexible` also return trips of type `both`. `sort=next_departure` lists trips with a future scheduled departure first (earliest first), then the rest by `sort_order` and title; without `sort` the order stays `sort_order`, then title.
 - Enum values (trip categories, trip type, vehicle type, region, request type, preferred contact) are published in the OpenAPI document; the website uses these exact values in filters and links.
 - "Featured" lists for the landing page use `is_featured` on destinations and trips, ordered by `sort_order` then name.
 - Every quote request has a `request_type`: `trip` (default), `hotel` or `transport`. It needs name, phone and adults; children, email, city, preferred contact, category and notes are optional. Reject children or adults below 0.
 - Trip request: a destination (`destination_id` from the published list, or free `destination_text`) or a `trip_id` (with an optional `departure_id`), and days or both travel dates. The travel start date is optional (the visitor may not have decided). It may also send `start_city` (where the group starts) and a chosen hotel or vehicle without a room type, number of rooms or number of vehicles; staff choose them.
-- Hotel request: at least one chosen hotel (hotel, room type, number of rooms), a check-in date (`travel_start_date`) and a check-out date (`travel_end_date`).
+- Hotel request: at least one chosen hotel (hotel and number of rooms; the room type is optional, owner, November 9th, 2026, because the website offers "Let us choose"), a check-in date (`travel_start_date`) and a check-out date (`travel_end_date`). A room type that is sent must belong to that hotel.
 - Transport request: at least one chosen vehicle (vehicle, number of vehicles), a start date, and days or an end date. The pickup city is saved in `start_city`.
 - Travel dates: the start date cannot be in the past (Asia/Karachi) and the end date cannot be before it. When both dates are sent, `days` is calculated from them (hotel requests count nights).
 - Chosen hotels and vehicles are saved as `lead_item` rows; only published items are accepted. The contact form creates a lead with `request_type = general`.
