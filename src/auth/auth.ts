@@ -7,6 +7,7 @@ import type { AppConfigService } from '../config/app-config.service.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { AuthEmailSender } from './auth-email.js';
 import { shouldExposeAuthDocs } from './auth.logic.js';
+import { ROLES } from './permissions.js';
 
 export type CreateAuthOptions = {
   prisma: PrismaClient;
@@ -44,7 +45,7 @@ function buildSocialProviders(config: AppConfigService): SocialProviders {
  */
 const USER_FIELDS: Record<string, DBFieldAttribute> = {
   role: {
-    type: ['customer', 'super_admin', 'sales', 'operations', 'accounts'],
+    type: [...ROLES],
     required: false,
     defaultValue: 'customer',
     input: false,

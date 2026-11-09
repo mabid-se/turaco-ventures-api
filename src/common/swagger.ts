@@ -10,6 +10,13 @@ export const SWAGGER_JSON_PATH = 'api/docs-json';
 /** Better Auth's generated schema endpoint, mounted by the auth handler. */
 export const AUTH_OPENAPI_PATH = '/api/auth/open-api/generate-schema';
 
+/**
+ * The cookie Better Auth sets. The browser sends it automatically through the
+ * web's rewrites; in production it carries the `__Secure-` prefix.
+ */
+export const SESSION_COOKIE_SCHEME = 'better-auth-session';
+export const SESSION_COOKIE_NAME = 'better-auth.session_token';
+
 /** True for the two docs pages (not their static asset files). */
 export function isSwaggerPage(path: string): boolean {
   return (
@@ -29,6 +36,16 @@ export function buildOpenApiDocument(app: INestApplication) {
     .setTitle('Turaco API')
     .setDescription('REST API for Turaco Ventures')
     .setVersion('1.0')
+    .addCookieAuth(
+      SESSION_COOKIE_NAME,
+      {
+        type: 'apiKey',
+        in: 'cookie',
+        name: SESSION_COOKIE_NAME,
+        description: 'Better Auth session cookie (set by /api/auth/sign-in/*)',
+      },
+      SESSION_COOKIE_SCHEME,
+    )
     .build();
   return SwaggerModule.createDocument(app, config);
 }

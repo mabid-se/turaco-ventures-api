@@ -1,6 +1,6 @@
 # M2-02 Roles guard and permissions
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: none (the web reads the result through M2-05 `GET /me` and the 401/403 shapes)
 Drafted: November 9th, 2026
@@ -148,3 +148,17 @@ Plan (red and green results are added during Prompt B):
 | AC-11 | HTTP (e2e) | `test/roles-guard.e2e-spec.ts`       | `AC-11 documents cookie auth and 401/403 on guarded operations`                  |
 
 Role coverage: the four probe routes x five roles (allowed or forbidden each) plus one signed-out case per route.
+
+### Red (tests written before the code)
+
+- `npm run test:unit -- src/auth/permissions.spec.ts` → `FAIL src/auth/permissions.spec.ts (0 test)`, `Error: Cannot find module './permissions.js' imported from .../src/auth/permissions.spec.ts`.
+- `npm run test:e2e -- test/roles-guard.e2e-spec.ts` → `FAIL test/roles-guard.e2e-spec.ts (0 test)`, `Error: Cannot find module '../src/auth/permissions.js' imported from .../test/roles-guard.e2e-spec.ts`.
+- `test/route-permissions.e2e-spec.ts` imports the same missing module; it was not run separately before `permissions.ts` existed.
+- First green run of the guard tests: 14 of 15 passed. AC-11 failed on `expect(exported.components.securitySchemes?.[schemeName]).toBeDefined()` because `openapi.json` had not been regenerated yet; after `npm run openapi:export` it passed.
+
+### Green
+
+- `npm run test:unit` → 22 files, 477 tests passed (287 of them in `permissions.spec.ts`: 57 keys x 5 roles, the key-set check and the unknown role/key cases).
+- `npm run test:e2e` → 13 files, 165 tests passed, including `roles-guard.e2e-spec.ts` (15) and `route-permissions.e2e-spec.ts` (1).
+- `npm run lint`, `npm run format:check` and `npm run typecheck` pass with no warnings.
+- `npm run openapi:export`: `openapi.json` gains only `components.securitySchemes["better-auth-session"]` (`apiKey`, `in: cookie`, name `better-auth.session_token`); no paths change.

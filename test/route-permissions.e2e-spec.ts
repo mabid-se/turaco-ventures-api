@@ -1,0 +1,145 @@
+import type { INestApplication } from '@nestjs/common';
+import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
+import { DiscoveryModule, DiscoveryService, MetadataScanner } from '@nestjs/core';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { AppModule } from '../src/app.module.js';
+import { PERMISSION_METADATA_KEY } from '../src/auth/permissions.js';
+import { API_PREFIX, configureApp } from '../src/common/setup-app.js';
+import { RbacProbeModule } from './fixtures/rbac-probe.module.js';
+
+vi.setConfig({ testTimeout: 60_000 });
+
+type AuditedRoute = {
+  path: string;
+  permission: string | undefined;
+};
+
+function toPaths(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.filter((entry): entry is string => typeof entry === 'string');
+  }
+  if (typeof value === 'string' && value.length > 0) {
+    return [value];
+  }
+  return [''];
+}
+
+function joinRoute(controllerPath: string, methodPath: string): string {
+  const segments = [API_PREFIX, controllerPath, methodPath]
+    .flatMap((segment) => segment.split('/'))
+    .filter((segment) => segment.length > 0);
+  return `/${segments.join('/')}`;
+}
+
+function readPermission(metatype: Function | null, handler: Function): string | undefined {
+  const fromHandler: unknown = Reflect.getMetadata(PERMISSION_METADATA_KEY, handler);
+  if (typeof fromHandler === 'string') {
+    return fromHandler;
+  }
+  const fromClass: unknown =
+    metatype === null ? undefined : Reflect.getMetadata(PERMISSION_METADATA_KEY, metatype);
+  return typeof fromClass === 'string' ? fromClass : undefined;
+}
+
+/** Lists every controller route with the permission its decorator set, if any. */
+function collectRoutes(discovery: DiscoveryService): AuditedRoute[] {
+  const scanner = new MetadataScanner();
+  const routes: AuditedRoute[] = [];
+
+  for (const wrapper of discovery.getControllers()) {
+    const metatype = wrapper.metatype;
+    const instance = wrapper.instance as object | null;
+    if (metatype === null || instance === null) {
+      continue;
+    }
+
+    const prototype = Object.getPrototypeOf(instance) as object;
+    const controllerPaths = toPaths(Reflect.getMetadata(PATH_METADATA, metatype));
+
+    for (const methodName of scanner.getAllMethodNames(prototype)) {
+      const handler = (instance as Record<string, unknown>)[methodName];
+      if (typeof handler !== 'function') {
+        continue;
+      }
+      if (Reflect.getMetadata(METHOD_METADATA, handler) === undefined) {
+        continue;
+      }
+
+      const methodPaths = toPaths(Reflect.getMetadata(PATH_METADATA, handler));
+      for (const controllerPath of controllerPaths) {
+        for (const methodPath of methodPaths) {
+          routes.push({
+            path: joinRoute(controllerPath, methodPath),
+            permission: readPermission(metatype, handler),
+          });
+        }
+      }
+    }
+  }
+
+  return routes;
+}
+
+function needsPermission(path: string): boolean {
+  const mePath = `/${API_PREFIX}/me`;
+  return (
+    path.startsWith(`/${API_PREFIX}/admin/`) || path === mePath || path.startsWith(`${mePath}/`)
+  );
+}
+
+function staysPublic(path: string): boolean {
+  return path.startsWith(`/${API_PREFIX}/public/`) || path.startsWith(`/${API_PREFIX}/health`);
+}
+
+async function createApp(): Promise<INestApplication> {
+  const moduleRef = await Test.createTestingModule({
+    imports: [AppModule, RbacProbeModule, DiscoveryModule],
+  }).compile();
+  const app = moduleRef.createNestApplication({ logger: false });
+  configureApp(app);
+  await app.init();
+  return app;
+}
+
+describe('Route permissions audit (e2e)', () => {
+  let app: INestApplication;
+  let routes: AuditedRoute[];
+
+  beforeAll(async () => {
+    app = await createApp();
+    routes = collectRoutes(app.get(DiscoveryService));
+  });
+
+  afterAll(async () => {
+    if (app !== undefined) {
+      await app.close();
+    }
+  });
+
+  it('AC-9 every admin and me route has a permission; public routes have none', async () => {
+    expect(routes.length).toBeGreaterThan(0);
+
+    const guarded = routes.filter((route) => needsPermission(route.path));
+    // The probe routes prove the audit can see guarded admin and /me routes.
+    expect(guarded.map((route) => route.path).sort()).toEqual([
+      '/api/v1/admin/__probe/leads',
+      '/api/v1/admin/__probe/leads',
+      '/api/v1/admin/__probe/staff',
+      '/api/v1/me/__probe',
+    ]);
+    for (const route of guarded) {
+      expect(route.permission, `${route.path} must carry @RequirePermission`).toBeDefined();
+    }
+
+    const publicRoutes = routes.filter((route) => staysPublic(route.path));
+    expect(publicRoutes.length).toBeGreaterThan(0);
+    for (const route of publicRoutes) {
+      expect(route.permission, `${route.path} must stay public`).toBeUndefined();
+    }
+
+    // Public and health routes still answer without a cookie.
+    await request(app.getHttpServer()).get('/api/v1/public/destinations').expect(200);
+    await request(app.getHttpServer()).get('/api/v1/health').expect(200);
+  });
+});
