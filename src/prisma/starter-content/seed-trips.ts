@@ -167,10 +167,13 @@ export async function seedTrips(
     pushDepartures(departureRows, seed, today);
   }
 
+  // Stops reference days, so the days must be committed before the stops are
+  // inserted. Everything else can run in parallel after that.
+  await client.tripDay.createMany({ data: dayRows, skipDuplicates: true });
+
   await Promise.all([
     client.tripDestination.createMany({ data: linkRows, skipDuplicates: true }),
     client.tripImage.createMany({ data: imageRows, skipDuplicates: true }),
-    client.tripDay.createMany({ data: dayRows, skipDuplicates: true }),
     client.tripDayStop.createMany({ data: stopRows, skipDuplicates: true }),
     client.tripInclusion.createMany({ data: inclusionRows, skipDuplicates: true }),
     client.departure.createMany({ data: departureRows, skipDuplicates: true }),
