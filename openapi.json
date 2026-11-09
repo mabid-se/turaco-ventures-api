@@ -565,6 +565,14 @@
   "tags": [],
   "servers": [],
   "components": {
+    "securitySchemes": {
+      "better-auth-session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "better-auth.session_token",
+        "description": "Better Auth session cookie (set by /api/auth/sign-in/*)"
+      }
+    },
     "schemas": {
       "HealthResponseDto": {
         "type": "object",

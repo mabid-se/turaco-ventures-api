@@ -2,14 +2,18 @@ import { Module } from '@nestjs/common';
 import { AppConfigModule } from '../config/config.module.js';
 import { PrismaModule } from '../prisma/prisma.module.js';
 import { AuthService } from './auth.service.js';
+import { PermissionsGuard } from './permissions.guard.js';
 
 /**
  * Owns the Better Auth instance. The HTTP handler is mounted by
  * `configureApp()` because these routes sit outside the `/api/v1` prefix.
+ *
+ * `PermissionsGuard` is exported so any module with guarded controllers
+ * (`@RequirePermission`) can resolve it from its own injector.
  */
 @Module({
   imports: [AppConfigModule, PrismaModule],
-  providers: [AuthService],
-  exports: [AuthService],
+  providers: [AuthService, PermissionsGuard],
+  exports: [AuthService, PermissionsGuard],
 })
 export class AuthModule {}
