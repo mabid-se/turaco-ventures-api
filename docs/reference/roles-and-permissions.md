@@ -15,8 +15,10 @@ Legend: C = create, R = read, U = update, D = archive/delete, - = no access.
 | Reviews                               | CRUD (moderate) | RU (moderate) | R                            | -        | CR (own); U and D own while pending |
 | Trip runs                             | CRUD            | R             | CRUD                         | R        | -                                   |
 | Expenses                              | CRUD            | -             | CRU (own entries; no delete) | CRUD     | -                                   |
-| Payments                              | CRUD            | R             | R                            | CRUD     | R (own only)                        |
+| Payments                              | CRUD            | R             | -                            | CRUD     | R (own only)                        |
 | Reports                               | R               | -             | R (trip level)               | R        | -                                   |
 | Audit log                             | R               | -             | -                            | -        | -                                   |
+
+Owner decisions of November 9th, 2026: operations has no access to payments (decision 29), and the vendor `cost_price` on rates is `super_admin` only, although sales and accounts read rates and operations edits them (decision 30).
 
 This is an assumption. Keep the rules in ONE file (`permissions.ts`) so changing them later is easy.

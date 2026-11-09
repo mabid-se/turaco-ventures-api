@@ -1,12 +1,12 @@
 # M6 - Trip operations and finance
 
-| Field | Value |
-|---|---|
-| Repo | `turaco-api` |
-| Previous milestone | M5 |
-| Counterpart | `turaco-web` milestone M6 (this repo goes first: build the endpoint and export `openapi.json`) |
-| Standards | `docs/STANDARDS.md` |
-| Also read | `docs/reference/database.md`, `docs/reference/roles-and-permissions.md`, `docs/reference/quotation-pricing.md` |
+| Field              | Value                                                                                                          |
+| ------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Repo               | `turaco-api`                                                                                                   |
+| Previous milestone | M5                                                                                                             |
+| Counterpart        | `turaco-web` milestone M6 (this repo goes first: build the endpoint and export `openapi.json`)                 |
+| Standards          | `docs/STANDARDS.md`                                                                                            |
+| Also read          | `docs/reference/database.md`, `docs/reference/roles-and-permissions.md`, `docs/reference/quotation-pricing.md` |
 
 > Section numbers below refer to `docs/requirements-full.md`; see `docs/milestones/README.md` for the matching files.
 > Every task in this milestone starts with an approved spec (`docs/specs/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
@@ -16,9 +16,9 @@
 Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 - `M6-01-trip-runs`
-- `M6-02-expenses-and-categories`: edit window rule
+- `M6-02-expenses-and-categories`: edit window rule, category endpoints
 - `M6-03-payments-and-receipt-numbers`: RC numbers in a transaction, concurrency test
-- `M6-04-receipt-pdf`
+- `M6-04-receipt-pdf-and-whatsapp-text`
 - `M6-05-trip-summary`
 - `M6-06-reports-and-csv`
 
@@ -27,6 +27,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 **Goal:** Know what each trip costs, what was received and what was earned.
 
 **Features covered**
+
 - Trip runs (create from scratch, a quotation or a departure)
 - Expense entry with optional receipt photo
 - Customer payments ledger with PDF receipts
@@ -34,30 +35,37 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 **Endpoints**
 
-| Method | Path | Who | Purpose |
-|---|---|---|---|
-| GET/POST | `/admin/trip-runs` | operations, accounts, super_admin | List / create |
-| GET/PATCH | `/admin/trip-runs/:id` | same | Read / update (status, dates) |
-| GET | `/admin/trip-runs/:id/expenses` | operations, accounts, super_admin | List expenses (filters) |
-| POST | `/admin/trip-runs/:id/expenses` | operations, accounts, super_admin | Add expense |
-| PATCH | `/admin/expenses/:id` | author (operations) within edit window, accounts, super_admin | Edit |
-| DELETE | `/admin/expenses/:id` | accounts, super_admin | Archive |
-| GET | `/admin/trip-runs/:id/payments` | accounts, super_admin, sales (read) | List payments |
-| POST | `/admin/trip-runs/:id/payments` | accounts, super_admin | Record a payment |
-| GET | `/admin/payments/:id/receipt` | accounts, super_admin | Receipt PDF |
-| GET | `/admin/trip-runs/:id/summary` | operations, accounts, super_admin | Totals: received, spent by category, profit/loss |
-| GET | `/admin/reports/trip-runs?from=&to=` | accounts, super_admin | Range report |
-| GET | `/admin/reports/trip-runs.csv?from=&to=` | accounts, super_admin | CSV export |
+| Method    | Path                                     | Who                                                           | Purpose                                          |
+| --------- | ---------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------ |
+| GET/POST  | `/admin/trip-runs`                       | operations, accounts, super_admin                             | List / create                                    |
+| GET/PATCH | `/admin/trip-runs/:id`                   | same                                                          | Read / update (status, dates)                    |
+| GET       | `/admin/trip-runs/:id/expenses`          | operations, accounts, super_admin                             | List expenses (filters)                          |
+| POST      | `/admin/trip-runs/:id/expenses`          | operations, accounts, super_admin                             | Add expense                                      |
+| PATCH     | `/admin/expenses/:id`                    | author (operations) within edit window, accounts, super_admin | Edit                                             |
+| DELETE    | `/admin/expenses/:id`                    | accounts, super_admin                                         | Archive                                          |
+| GET       | `/admin/trip-runs/:id/payments`          | accounts, super_admin, sales (read)                           | List payments                                    |
+| POST      | `/admin/trip-runs/:id/payments`          | accounts, super_admin                                         | Record a payment                                 |
+| GET       | `/admin/payments/:id/receipt`            | accounts, super_admin                                         | Receipt PDF                                      |
+| GET       | `/admin/trip-runs/:id/summary`           | operations, accounts, super_admin                             | Totals: received, spent by category, profit/loss |
+| GET       | `/admin/reports/trip-runs?from=&to=`     | accounts, super_admin                                         | Range report                                     |
+| GET       | `/admin/reports/trip-runs.csv?from=&to=` | accounts, super_admin                                         | CSV export                                       |
+| GET/POST  | `/admin/expense-categories`              | accounts, super_admin (operations read)                       | List and add expense categories                  |
+| PATCH     | `/admin/expense-categories/:id`          | accounts, super_admin                                         | Rename or deactivate a category                  |
+| GET       | `/admin/payments/:id/whatsapp-text`      | accounts, super_admin                                         | Receipt summary as copyable WhatsApp text        |
 
 **Business rules**
+
 - Expense: amount greater than 0; category must be active; `spent_at` defaults to now; payment method is `cash` or `transaction`.
 - Payment: amount greater than 0; each gets a sequential receipt number (`RC-2026-0001`); the receipt PDF is generated from the saved record.
 - Payments and expenses are never hard deleted. Corrections are edits with an audit entry, or a reversing entry.
 - Profit/loss = total payments received minus total expenses. Also show the **expected** amount (quotation total) and the **balance due**.
 - Operations staff can edit only their own entries and only within a short window (for example 24 hours).
 - Receipt photos are uploaded straight to storage; the API stores only the URL.
+- Operations has no access to payments (owner, November 9th, 2026; decision 29).
+- The website's payment schedule is the list of payments with a running balance against the expected amount; there are no planned due dates.
 
 **Acceptance criteria**
+
 - Summary numbers equal the sums of the underlying rows (add a test)
 - Recording a payment returns a valid receipt number and PDF
 - An operations user cannot read or change payments

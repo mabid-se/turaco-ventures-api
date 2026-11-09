@@ -16,11 +16,11 @@
 Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 - `M3-01-vendors-crud`
-- `M3-02-destinations-crud-and-images`: attractions
-- `M3-03-hotels-room-types-and-rates`: overlap rule
+- `M3-02-destinations-crud-and-images`: attractions (ordered), captions, season months, travel tips
+- `M3-03-hotels-room-types-and-rates`: overlap rule, owner-only cost price
 - `M3-04-vehicles-and-rates`
 - `M3-05-trips-crud`
-- `M3-06-itinerary-inclusions-departures`: seats rule
+- `M3-06-itinerary-inclusions-departures`: seats rule, timed stops
 - `M3-07-uploads-presign`
 
 ---
@@ -34,6 +34,8 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Image upload via presigned URLs
 - Slug generation and uniqueness
 - Public price visibility flags (trips, hotels, vehicles) and featured flags (destinations, trips)
+- Website content fields (owner, November 9th, 2026; returned publicly from M1-08): image captions, timed stops per trip day, destination season months and travel tips list, attraction order
+- Owner-only vendor cost price on hotel and vehicle rates (decision 30)
 
 **Endpoints (pattern repeated per resource)**
 
@@ -49,16 +51,20 @@ Resources: `destinations`, `trips`, `hotels`, `vehicles`, `vendors`.
 
 Extra endpoints:
 
-| Method | Path                           | Purpose                                 |
-| ------ | ------------------------------ | --------------------------------------- |
-| PUT    | `/admin/trips/:id/days`        | Replace the itinerary (ordered list)    |
-| PUT    | `/admin/trips/:id/inclusions`  | Replace inclusions and exclusions       |
-| POST   | `/admin/trips/:id/departures`  | Add a departure                         |
-| PATCH  | `/admin/departures/:id`        | Update seats, price, status             |
-| POST   | `/admin/hotels/:id/room-types` | Add a room type                         |
-| POST   | `/admin/room-types/:id/rates`  | Add a rate (dates optional)             |
-| POST   | `/admin/vehicles/:id/rates`    | Add a rate (dates optional)             |
-| POST   | `/admin/uploads/presign`       | Get a temporary upload URL for an image |
+| Method | Path                                                 | Purpose                                                                                                            |
+| ------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| PUT    | `/admin/trips/:id/days`                              | Replace the itinerary (ordered days, each with its timed stops)                                                    |
+| PUT    | `/admin/trips/:id/inclusions`                        | Replace inclusions and exclusions                                                                                  |
+| POST   | `/admin/trips/:id/departures`                        | Add a departure                                                                                                    |
+| PATCH  | `/admin/departures/:id`                              | Update seats, price, status                                                                                        |
+| POST   | `/admin/hotels/:id/room-types`                       | Add a room type                                                                                                    |
+| POST   | `/admin/room-types/:id/rates`                        | Add a rate (dates optional)                                                                                        |
+| POST   | `/admin/vehicles/:id/rates`                          | Add a rate (dates optional)                                                                                        |
+| POST   | `/admin/uploads/presign`                             | Get a temporary upload URL for an image                                                                            |
+| PUT    | `/admin/destinations/:id/attractions`                | Replace the attractions (ordered list)                                                                             |
+| PUT    | `/admin/{resource}/:id/images`                       | Replace the image list (url, caption, order) of a destination, trip, hotel or vehicle; removed images are archived |
+| PATCH  | `/admin/room-types/:id`                              | Rename, change capacity or archive a room type                                                                     |
+| PATCH  | `/admin/hotel-rates/:id`, `/admin/vehicle-rates/:id` | Change or archive a rate (price, cost price, dates)                                                                |
 
 **Business rules**
 
@@ -67,6 +73,8 @@ Extra endpoints:
 - Archived items stay in old quotations but disappear from public lists and new quotations.
 - `seats_taken` can never exceed `seats_total`.
 - The admin trip form includes `best_season` and `card_note` (added for the public trip card in M1-07).
+- Rates: `price_per_night` and `price_per_day` are customer sell prices (the public "From" price). The optional `cost_price` (what the vendor charges) is read and written only by `super_admin` and never returned to other roles or public endpoints (owner, November 9th, 2026).
+- Season months are exactly twelve values; a stop has a time (`HH:mm`) and a short label; travel tips and stops keep the order staff give them.
 - Upload only JPEG, PNG or WebP, with a size limit (for example 5 MB).
 
 **Acceptance criteria**
@@ -74,3 +82,4 @@ Extra endpoints:
 - An operations user can create and publish a full trip (5-day itinerary, inclusions, 2 departures) using only the API
 - Overlapping rate dates are rejected with a clear message
 - A sales user can read but not change these resources
+- No response to a non-`super_admin` user contains `cost_price`

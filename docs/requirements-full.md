@@ -52,7 +52,7 @@ Why this matters for you: the frontend must never be trusted. For example, the b
 | 3   | REST API documented with OpenAPI (Swagger). The frontend generates its typed client from it.                                                                                                                                                                                                                                                                                                  | Decided                                    |
 | 4   | PostgreSQL database. Neon is the suggested free host.                                                                                                                                                                                                                                                                                                                                         | Recommended                                |
 | 5   | ORM: **Prisma** (friendliest for beginners: one schema file, auto migrations, visual Prisma Studio). Drizzle is a valid alternative.                                                                                                                                                                                                                                                          | Recommended                                |
-| 6   | Auth: Better Auth (Email, Google, Facebook). Apple later.                                                                                                                                                                                                                                                                                                                                     | Decided                                    |
+| 6   | Auth: Better Auth (Email, Google, Facebook) in this API; the web is a client (decision 26). Apple later.                                                                                                                                                                                                                                                                                      | Decided                                    |
 | 7   | Payments are offline. The API only records them. No payment gateway.                                                                                                                                                                                                                                                                                                                          | Decided                                    |
 | 8   | Vendors (hotels, transporters) never log in. They are address-book records.                                                                                                                                                                                                                                                                                                                   | Decided                                    |
 | 9   | Money is stored as whole PKR integers (no decimals).                                                                                                                                                                                                                                                                                                                                          | Assumption                                 |
@@ -70,31 +70,38 @@ Why this matters for you: the frontend must never be trusted. For example, the b
 | 21  | A website quote request that repeats an open one (same phone, same trip or destination, hotel or vehicle, same start date) is refused with 409 and saves nothing; a submission key makes retries safe. Owner, October 25th, 2026.                                                                                                                                                             | Decided                                    |
 | 22  | Public content follows the approved M1 mockups: hotel and vehicle images, trip price visibility, featured destinations and trips, short destination summary, trip start city, schedule label and highlights, itinerary meals, night stop and travel time, vehicle description and features, list filters, and `start_city` and `destination_id` on leads. Owner, October 25th, 2026.          | Decided                                    |
 | 23  | Customer reviews (owner, October 25th, 2026): logged-in customers post a rating (1 to 5) and text, optionally about a trip; staff publish or reject each review before it shows on the site. Built in M5.                                                                                                                                                                                     | Decided (details in the M5 open questions) |
-| 24  | Pricing-rule rollout (owner, November 7th, 2026): until the pricing policy is finalized, staff can set customer-facing sell prices while vendor cost prices stay owner-only; the final margin formula is decided and locked in M4-02 before quotation implementation continues.                                                                                                               | Decided                                    |
+| 24  | Public destinations (owner, November 1st, 2026): `GET /public/destinations` searches `name` and `summary` (case-insensitive), filters by region and featured, and is paginated (`page`, `pageSize` default 20, cap 50); lists are ordered by `sort_order` then name. `GET /public/destinations/:slug` includes images, attractions and linked published hotels (teaser fields only).          | Decided, built in M1-01                    |
+| 25  | Pricing-rule rollout (owner, November 7th, 2026): until the pricing policy is finalized, staff can set customer-facing sell prices while vendor cost prices stay owner-only; the final margin formula is decided and locked in M4-02 before quotation implementation continues.                                                                                                               | Decided                                    |
+| 26  | Auth lives in this API (owner, November 9th, 2026): Better Auth's NestJS integration owns users with roles, sessions, accounts and staff invites. The web uses the Better Auth client and reaches `/api/auth/*` and logged-in `/api/v1/*` through Next.js rewrites, so the cookie stays first-party on the web domain; `GET /me` is its session source.                                       | Decided                                    |
+| 27  | Public cards (owner, November 9th, 2026): hotel and vehicle cards return `images[]`; destination detail hotels use the full hotel card; hotel cards return room types, and `roomTypeId` is optional on hotel requests. Built in M1-08.                                                                                                                                                        | Decided                                    |
+| 28  | Website content fields (owner, November 9th, 2026): image captions, timed stops per trip day, destination season months (best, possible, closed) with `bestSeason` derived from them, travel tips as a list, attraction order. Public side in M1-08, admin side in M3.                                                                                                                        | Decided                                    |
+| 29  | Operations reads leads, quotations, booking requests and reviews, and has no access to payments (owner, November 9th, 2026).                                                                                                                                                                                                                                                                  | Decided                                    |
+| 30  | Rates are customer sell prices; an optional `cost_price` per rate is read and written only by `super_admin` (owner, November 9th, 2026).                                                                                                                                                                                                                                                      | Decided                                    |
+| 31  | In-app customer notifications wait until after launch (owner, November 9th, 2026); the M7 notification module scaffold stays.                                                                                                                                                                                                                                                                 | Decided                                    |
 
 ---
 
 ## 3. Tech stack (backend)
 
-| Area            | Choice                                                              | Why                                                                                                                |
-| --------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Package manager | **npm**                                                             | Commit `package-lock.json`; CI uses `npm ci`; pin Node in `.nvmrc` and `engines`; no pnpm or yarn files            |
-| Framework       | NestJS (TypeScript strict)                                          | Clear structure; same TypeScript you already know                                                                  |
-| Database        | PostgreSQL                                                          | Data is linked (leads -> quotes -> trips -> expenses); relational fits                                             |
-| ORM             | Prisma                                                              | Schema file + migrations + Studio                                                                                  |
-| Validation      | class-validator + class-transformer (or Zod)                        | Reject bad input at the door                                                                                       |
-| API docs        | @nestjs/swagger                                                     | Auto-generates the OpenAPI spec the frontend uses                                                                  |
-| Auth            | Better Auth (NestJS integration)                                    | Sessions, social login                                                                                             |
-| Testing         | Vitest + Supertest (Nest 12's default) against a real test database | Strict TDD (section 16.2). Verified: Nest 12 scaffolds Vitest, and dependency injection works under it             |
-| PDF             | PDFKit or Puppeteer/React-PDF based renderer                        | Quote PDF and payment receipt PDF                                                                                  |
-| File upload     | Presigned URLs to object storage                                    | Browser uploads directly; API stays light                                                                          |
-| Email           | Resend (free tier) or SMTP                                          | Verification, reset password; later notifications                                                                  |
-| Rate limiting   | @nestjs/throttler                                                   | Protects public forms                                                                                              |
-| Spam protection | Cloudflare Turnstile verification                                   | On public forms                                                                                                    |
-| Logging         | Pino or Nest logger                                                 | Find problems fast                                                                                                 |
-| Lint and format | oxlint (Nest 12's default linter, zero warnings) + Prettier         | Rules in section 16.5. oxlint reads `oxlint.json`; the size, complexity and ternary rules were verified to trigger |
-| Git hooks       | Husky + lint-staged (+ commitlint)                                  | Section 16.3                                                                                                       |
-| Hosting         | Render web service (Singapore), free now, paid later; Neon Postgres | Builds from GitHub, no Docker needed; see `docs/reference/deployment-runbook.md`                                   |
+| Area            | Choice                                                                   | Why                                                                                                                |
+| --------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Package manager | **npm**                                                                  | Commit `package-lock.json`; CI uses `npm ci`; pin Node in `.nvmrc` and `engines`; no pnpm or yarn files            |
+| Framework       | NestJS (TypeScript strict)                                               | Clear structure; same TypeScript you already know                                                                  |
+| Database        | PostgreSQL                                                               | Data is linked (leads -> quotes -> trips -> expenses); relational fits                                             |
+| ORM             | Prisma                                                                   | Schema file + migrations + Studio                                                                                  |
+| Validation      | class-validator + class-transformer (or Zod)                             | Reject bad input at the door                                                                                       |
+| API docs        | @nestjs/swagger                                                          | Auto-generates the OpenAPI spec the frontend uses                                                                  |
+| Auth            | Better Auth (NestJS integration)                                         | Sessions, social login; the web reaches it through Next.js rewrites (decision 26)                                  |
+| Testing         | Vitest + Supertest (Nest 12's default) against a real test database      | Strict TDD (section 16.2). Verified: Nest 12 scaffolds Vitest, and dependency injection works under it             |
+| PDF             | PDFKit or Puppeteer/React-PDF based renderer                             | Quote PDF and payment receipt PDF                                                                                  |
+| File upload     | Presigned URLs to object storage                                         | Browser uploads directly; API stays light                                                                          |
+| Email           | Resend (free tier) or SMTP                                               | Verification, reset password; later notifications                                                                  |
+| Rate limiting   | @nestjs/throttler                                                        | Protects public forms                                                                                              |
+| Spam protection | Cloudflare Turnstile verification                                        | On public forms                                                                                                    |
+| Logging         | Pino or Nest logger                                                      | Find problems fast                                                                                                 |
+| Lint and format | oxlint (Nest 12's default linter, zero warnings) + Prettier              | Rules in section 16.5. oxlint reads `oxlint.json`; the size, complexity and ternary rules were verified to trigger |
+| Git hooks       | Husky + lint-staged (+ commitlint)                                       | Section 16.3                                                                                                       |
+| Hosting         | Render web service (Singapore), free plan now, paid later; Neon Postgres | Builds from GitHub, no Docker needed; see `docs/reference/deployment-runbook.md`                                   |
 
 **Notes from a verified Nest 12 scaffold (October 2026)**
 
@@ -202,7 +209,8 @@ turaco-api/
     auth/                     # Better Auth setup, RolesGuard, @Roles decorator
     users/
     public/                   # public (no login) endpoints
-    destinations/
+      destinations/           # M1-01: /public/destinations and /public/destinations/:slug
+    destinations/             # admin CRUD, M3
     trips/
     vendors/
     hotels/
@@ -231,25 +239,26 @@ Think of each table as a spreadsheet. Each row has a unique `id`. Columns named 
 
 ### 6.1 People and access
 
-| Table                 | What it stores                                         | Key columns                         |
-| --------------------- | ------------------------------------------------------ | ----------------------------------- |
-| `user`                | Everyone who can log in (managed with Better Auth)     | name, email, phone, role, is_active |
-| `account` / `session` | Login method and session data (created by Better Auth) | provider (email, google, facebook)  |
-| `staff_invite`        | Pending invitations for staff                          | email, role, token, expires_at      |
+| Table                 | What it stores                                         | Key columns                                                                     |
+| --------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `user`                | Everyone who can log in (managed with Better Auth)     | name, email, phone, role, is_active (Better Auth runs in this API, decision 26) |
+| `account` / `session` | Login method and session data (created by Better Auth) | provider (email, google, facebook)                                              |
+| `staff_invite`        | Pending invitations for staff                          | email, role, token, expires_at                                                  |
 
 ### 6.2 Content (what the company sells)
 
-| Table               | What it stores                             | Key columns                                                                                                                                                                                                                                                                              |
-| ------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `destination`       | A place (Hunza, Swat, Murree...)           | name, slug, region (gilgit_baltistan, khyber_pakhtunkhwa, azad_kashmir, punjab), summary (short text for cards), description, best_season, travel_tips, latitude, longitude, sort_order, is_featured, is_published                                                                       |
-| `destination_image` | Photos of a destination                    | destination_id, url, sort_order                                                                                                                                                                                                                                                          |
-| `attraction`        | Things to see in a destination             | destination_id, name, description, image_url                                                                                                                                                                                                                                             |
-| `trip`              | A sellable package                         | title, slug, categories (one or more), type (scheduled/flexible/both), duration_days, start_city (for example Islamabad), schedule_label (nullable, for example "Every Thursday"), highlights (list of short lines), base_price, is_price_public, description, is_featured, is_published |
-| `trip_destination`  | Links trips to destinations (many-to-many) | trip_id, destination_id                                                                                                                                                                                                                                                                  |
-| `trip_day`          | One day of the itinerary                   | trip_id, day_number, title, details, meals (any of breakfast, lunch, dinner), overnight_place (nullable), travel_time (nullable, for example "About 7 hours on the road")                                                                                                                |
-| `trip_inclusion`    | Inclusion or exclusion lines               | trip_id, text, kind (included/excluded)                                                                                                                                                                                                                                                  |
-| `trip_image`        | Photos of a trip                           | trip_id, url, sort_order                                                                                                                                                                                                                                                                 |
-| `departure`         | A scheduled date for a trip                | trip_id, start_date, seats_total, seats_taken, price_override, status                                                                                                                                                                                                                    |
+| Table               | What it stores                             | Key columns                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `destination`       | A place (Hunza, Swat, Murree...)           | name, slug, region (gilgit_baltistan, khyber_pakhtunkhwa, azad_kashmir, punjab), summary (short text for cards), description, season_months (twelve values from January: best, possible, closed), best_season (derived from the best months), travel_tips (list of lines), latitude, longitude, sort_order, is_featured, is_published                                                                    |
+| `destination_image` | Photos of a destination                    | destination_id, url, sort_order, caption (nullable)                                                                                                                                                                                                                                                                                                                                                      |
+| `attraction`        | Things to see in a destination             | destination_id, name, description, image_url, sort_order                                                                                                                                                                                                                                                                                                                                                 |
+| `trip`              | A sellable package                         | title, slug, categories (one or more), type (scheduled/flexible/both), duration_days, start_city (for example Islamabad), schedule_label (nullable, for example "Every Thursday"), highlights (list of short lines), best_season (nullable, for example "May–Sep"), card_note (nullable, for example "Custom groups of 10 or more"), base_price, is_price_public, description, is_featured, is_published |
+| `trip_destination`  | Links trips to destinations (many-to-many) | trip_id, destination_id                                                                                                                                                                                                                                                                                                                                                                                  |
+| `trip_day`          | One day of the itinerary                   | trip_id, day_number, title, details, meals (any of breakfast, lunch, dinner), overnight_place (nullable), travel_time (nullable, for example "About 7 hours on the road"); its ordered stops are `trip_day_stop` rows                                                                                                                                                                                    |
+| `trip_inclusion`    | Inclusion or exclusion lines               | trip_id, text, kind (included/excluded)                                                                                                                                                                                                                                                                                                                                                                  |
+| `trip_image`        | Photos of a trip                           | trip_id, url, sort_order, caption (nullable)                                                                                                                                                                                                                                                                                                                                                             |
+| `departure`         | A scheduled date for a trip                | trip_id, start_date, seats_total, seats_taken, price_override, status                                                                                                                                                                                                                                                                                                                                    |
+| `trip_day_stop`     | A timed stop in one itinerary day          | trip_day_id, sort_order, time (`HH:mm`, Pakistan local time), label (for example "Pickup in Islamabad")                                                                                                                                                                                                                                                                                                  |
 
 Trip categories (owner, October 24th, 2026): `students` (school, college and university), `families`, `honeymoon`, `friends_and_solo`, `corporate`, `visitors_from_abroad` (overseas Pakistanis and international guests) and `custom`. A trip has one or more of them in `categories` (the weekly Naran trip suits friends, families and visitors from abroad); `custom` is for leads only, never for a listed trip. A lead has one optional `category`. The `/public/trips` category filter returns the trips whose list contains the value.
 
@@ -259,14 +268,16 @@ Trip categories (owner, October 24th, 2026): `students` (school, college and uni
 | ----------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `vendor`          | Outside hotels and transporters (address book only) | name, type, contact_person, phone, city, notes                                                                                                                                                                                   |
 | `hotel`           | A hotel we can offer                                | name, destination_id, vendor_id, address, star_rating, amenities, is_published, is_price_public                                                                                                                                  |
-| `hotel_image`     | Photos of a hotel                                   | hotel_id, url, sort_order                                                                                                                                                                                                        |
+| `hotel_image`     | Photos of a hotel                                   | hotel_id, url, sort_order, caption (nullable)                                                                                                                                                                                    |
 | `hotel_room_type` | Room types of a hotel                               | hotel_id, name (Deluxe, Family...), capacity                                                                                                                                                                                     |
-| `hotel_rate`      | Price per room per night                            | room_type_id, price_per_night, valid_from (nullable), valid_to (nullable), season_label (nullable)                                                                                                                               |
+| `hotel_rate`      | Price per room per night                            | room_type_id, price_per_night (customer sell price), cost_price (nullable; vendor cost, `super_admin` only), valid_from (nullable), valid_to (nullable), season_label (nullable)                                                 |
 | `vehicle`         | A vehicle type we can book                          | name, type (car, van, jeep, coaster, bus; `van` is a Hiace, `jeep` is a 4x4 such as a Prado), capacity, description, features (list, for example "Driver included", "Air-conditioned"), vendor_id, is_published, is_price_public |
-| `vehicle_image`   | Photos of a vehicle                                 | vehicle_id, url, sort_order                                                                                                                                                                                                      |
-| `vehicle_rate`    | Price per day                                       | vehicle_id, price_per_day, valid_from (nullable), valid_to (nullable), season_label (nullable)                                                                                                                                   |
+| `vehicle_image`   | Photos of a vehicle                                 | vehicle_id, url, sort_order, caption (nullable)                                                                                                                                                                                  |
+| `vehicle_rate`    | Price per day                                       | vehicle_id, price_per_day (customer sell price), cost_price (nullable; vendor cost, `super_admin` only), valid_from (nullable), valid_to (nullable), season_label (nullable)                                                     |
 
 Seasonal pricing later: add another row with dates and a season label. Today you keep one row with empty dates, meaning "always valid".
+
+Hotel rows ship in M1 without `vendor_id`: the column arrives in M3 together with the `vendor` table. A hotel's own `slug` (for a future public hotel page) is also decided then.
 
 ### 6.4 Leads, quotations, bookings
 
@@ -275,7 +286,7 @@ Seasonal pricing later: add another row with dates and a season label. Today you
 | `lead`            | An enquiry                                              | name, phone (E.164), preferred_contact (whatsapp, call), email, city, request_type (trip, hotel, transport, general), trip_id (nullable), departure_id (nullable), destination_id (nullable), destination_text, start_city (nullable; where a trip starts or a transport pickup), travel_start_date (nullable), travel_end_date (nullable), days, adults, children, category (nullable), source (website, whatsapp, call, walk_in, facebook, instagram), status, assigned_to_id, user_id (nullable), notes, submission_key (nullable, unique) |
 | `lead_item`       | A hotel or vehicle the visitor chose in a quote request | lead_id, kind (hotel, vehicle), hotel_id, room_type_id and rooms, or vehicle_id and vehicles (room type, rooms and vehicles may be empty on a trip request; staff choose them)                                                                                                                                                                                                                                                                                                                                                                |
 | `lead_note`       | Timeline notes on a lead                                | lead_id, author_id (empty for system notes), text                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `quotation`       | A priced offer                                          | number (QT-2026-0001), lead_id, user_id (nullable), type (trip, hotel, transport), level (quick, detailed), status, valid_until, subtotal, discount, total, share_token, notes                                                                                                                                                                                                                                                                                                                                                                |
+| `quotation`       | A priced offer                                          | number (QT-2026-0001), lead_id, user_id (nullable), type (trip, hotel, transport, custom), level (quick, detailed), status, valid_until, subtotal, discount, total, share_token, notes                                                                                                                                                                                                                                                                                                                                                        |
 | `quotation_item`  | One line of a quotation                                 | quotation_id, kind (hotel, vehicle, trip, extra), description, quantity, unit_price, line_total, plus references to the source hotel/rate or vehicle/rate                                                                                                                                                                                                                                                                                                                                                                                     |
 | `booking_request` | A customer asking to book                               | user_id, trip_id / hotel_id / vehicle_id (one of them), travel_start_date, travel_end_date (nullable), people, notes, status, quotation_id (nullable)                                                                                                                                                                                                                                                                                                                                                                                         |
 | `review`          | A customer's review of a trip or of Turaco Ventures     | user_id, trip_id (nullable), trip_run_id (nullable; set when the customer travelled on that run), rating (1 to 5), text, travel_month (nullable), status, rejection_reason (nullable), is_featured, moderated_by_id (nullable), published_at (nullable)                                                                                                                                                                                                                                                                                       |
@@ -348,9 +359,11 @@ Legend: C = create, R = read, U = update, D = archive/delete, - = no access.
 | Reviews                               | CRUD (moderate) | RU (moderate) | R                            | -        | CR (own); U and D own while pending |
 | Trip runs                             | CRUD            | R             | CRUD                         | R        | -                                   |
 | Expenses                              | CRUD            | -             | CRU (own entries; no delete) | CRUD     | -                                   |
-| Payments                              | CRUD            | R             | R                            | CRUD     | R (own only)                        |
+| Payments                              | CRUD            | R             | -                            | CRUD     | R (own only)                        |
 | Reports                               | R               | -             | R (trip level)               | R        | -                                   |
 | Audit log                             | R               | -             | -                            | -        | -                                   |
+
+Owner decisions of November 9th, 2026: operations has no access to payments (decision 29), and the vendor `cost_price` on rates is `super_admin` only, although sales and accounts read rates and operations edits them (decision 30).
 
 This is an assumption. Keep the rules in ONE file (`permissions.ts`) so changing them later is easy.
 
@@ -362,14 +375,14 @@ This is an assumption. Keep the rules in ONE file (`permissions.ts`) so changing
 - **Format:** JSON in, JSON out. Field names in `camelCase`.
 - **IDs:** UUIDs. Public pages use `slug` instead.
 - **Money:** whole PKR integers (for example `12500`).
-- **Dates:** ISO 8601 in UTC (for example `2026-11-05T09:30:00Z`).
+- **Dates:** ISO 8601 in UTC (for example `2026-11-05T09:30:00Z`). Date-only values (travel dates, departure dates, rate validity) are `YYYY-MM-DD` Pakistan calendar days (for example `2026-05-12`) and never shift with time zones; times of day without a date (itinerary stops) are `HH:mm` Pakistan local time.
 - **Pagination:** `?page=1&pageSize=20`. Responses: `{ "data": [...], "meta": { "page": 1, "pageSize": 20, "total": 134 } }`.
 - **Filtering and search:** query parameters such as `?status=new&q=hunza`.
 - **Errors:** one shape everywhere: `{ "statusCode": 400, "message": "...", "errors": [{ "field": "phone", "message": "..." }] }`.
 - **Status codes:** 200 OK, 201 created, 400 invalid input, 401 not logged in, 403 not allowed, 404 not found, 409 conflict, 429 too many requests.
 - **Validation:** global `ValidationPipe` with `whitelist: true` (extra fields are stripped).
 - **Docs:** Swagger UI at `/api/docs`, JSON spec at `/api/docs-json` (the frontend generates its client from this).
-- **CORS:** only the site's own domains allowed.
+- **CORS:** only the site's own domains allowed. Logged-in calls come through the website's Next.js rewrites, so the session cookie is first-party (decision 26).
 - **Soft delete:** "delete" means archive; list endpoints hide archived rows by default.
 - **Human-readable text:** anything the API writes for people (PDFs, receipts, WhatsApp text, emails) shows dates as `May 12th, 2026` in Pakistan time through one tested `formatDate` helper (section 16.4). JSON fields stay UTC ISO.
 
@@ -397,7 +410,7 @@ This is an assumption. Keep the rules in ONE file (`permissions.ts`) so changing
 **Hand-over between the repos (3 commands):**
 
 1. API repo: `npm run openapi:export`, commit `openapi.json`.
-2. Web repo: `npm run api:sync` (copies `../turaco-api/openapi.json` to `openapi/openapi.json`) and `npm run api:generate` (writes `src/lib/api/generated`).
+2. Web repo: `npm run generate:type` (copies `../turaco-ventures-api/openapi.json` to `openapi/openapi.json`, then writes `src/lib/api/generated/schema.d.ts` and the zod schemas in `src/types/schemas.ts`; `npm run generate:local` reads the running local API instead).
 3. Web repo: commit both files with the feature.
 
 The web repo keeps its own committed copy of `openapi.json`, so it builds without the API repo and agents never need access to the other repo. Specs record the link: the web spec lists the API spec under "Related spec" and "API contract".
@@ -460,40 +473,43 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 
 - Read-only public endpoints for destinations, trips, hotels, vehicles
 - Contact form and quote request form saved as leads
-- Quote requests capture leads for follow-up; quotation creation is staff-driven
+- Quote requests stay lead-only; quotation creation is staff-driven in M4
 - Spam protection (Turnstile token check, honeypot field, rate limit per IP)
 - Seed script with starter content (until M3 admin panels exist)
 
 **Endpoints**
 
-| Method | Path                         | Purpose                                                                                  |
-| ------ | ---------------------------- | ---------------------------------------------------------------------------------------- |
-| GET    | `/public/destinations`       | List published destinations (search, region and featured filters)                        |
-| GET    | `/public/destinations/:slug` | One destination with images, attractions, linked hotels                                  |
-| GET    | `/public/trips`              | List published trips (category, type, destination and featured filters)                  |
-| GET    | `/public/trips/:slug`        | One trip with images, itinerary, inclusions, departures                                  |
-| GET    | `/public/hotels`             | List published hotels with images (destination filter; prices only if `is_price_public`) |
-| GET    | `/public/vehicles`           | List published vehicles with images (type filter; prices only if `is_price_public`)      |
-| POST   | `/public/quote-requests`     | Create a lead from a customer quote request (trip, hotel or transport)                   |
-| POST   | `/public/contact`            | Create a lead from the contact form                                                      |
+| Method | Path                         | Purpose                                                                                                                    |
+| ------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/public/destinations`       | List published destinations (search, region and featured filters)                                                          |
+| GET    | `/public/destinations/:slug` | One destination with captioned images, ordered attractions, travel tips, season months and linked hotels (full hotel card) |
+| GET    | `/public/trips`              | List published trips (category, type, destination and featured filters; `sort=next_departure`)                             |
+| GET    | `/public/trips/:slug`        | One trip with captioned images, itinerary with timed stops, inclusions, departures                                         |
+| GET    | `/public/hotels`             | List published hotels with images and room types (destination filter; prices only if `is_price_public`)                    |
+| GET    | `/public/vehicles`           | List published vehicles with images (type filter; prices only if `is_price_public`)                                        |
+| POST   | `/public/quote-requests`     | Create a lead from a customer quote request (trip, hotel or transport)                                                     |
+| POST   | `/public/contact`            | Create a lead from the contact form                                                                                        |
 
 **Business rules**
 
 - Only rows with `is_published = true` and not archived are returned.
 - Prices: a trip returns its base price and departure price overrides only when its `is_price_public` is true; a hotel returns its lowest current room rate and a vehicle its current day rate as the "From" price only when its `is_price_public` is true. Otherwise the price is `null` and the website shows "Price on request".
+- Trip cards are complete from the list endpoint: `primaryDestination` (first published destination by destination `sort_order`, then name), `bestSeason`, `nextDeparture` (earliest future scheduled departure; its price is `null` when the trip price is hidden), `savings` (`defaultPrice - startingPrice` only when public and lower) and `cardNote`. Destination cards add `bestSeason` and `tripCount` (published, non-archived trips only).
+- Public cards (owner, November 9th, 2026; built in M1-08): hotel and vehicle cards return `images[]` (url, sort order, caption) next to `coverImageUrl`; hotel cards also return `roomTypes` (id, name, capacity; archived ones hidden); the destination detail's `hotels` use the same hotel card as `GET /public/hotels`.
+- Content fields (owner, November 9th, 2026; built in M1-08): every public image has an optional `caption` (the website's viewer label and alt text); trip days return ordered `stops` (`time` as `HH:mm` Pakistan local time, `label`); destinations return `seasonMonths` (twelve values from January: `best`, `possible` or `closed`) and `bestSeason` built from the best months (for example "May–Sep", `null` when no month is best); `travelTips` is a list of lines; attractions are ordered by `sort_order`, then name.
+- Trip type filter: `scheduled` and `flexible` also return trips of type `both`. `sort=next_departure` lists trips with a future scheduled departure first (earliest first), then the rest by `sort_order` and title; without `sort` the order stays `sort_order`, then title.
 - Enum values (trip categories, trip type, vehicle type, region, request type, preferred contact) are published in the OpenAPI document; the website uses these exact values in filters and links.
 - "Featured" lists for the landing page use `is_featured` on destinations and trips, ordered by `sort_order` then name.
-- Trip cards are complete from the list endpoint: `primaryDestination` (first published destination by destination `sort_order`, then name), `bestSeason`, `nextDeparture` (earliest future scheduled departure; its price is `null` when the trip price is hidden), `savings` (`defaultPrice - startingPrice` only when public and lower) and `cardNote`. Destination cards add `bestSeason` and `tripCount` (published, non-archived trips only).
 - Every quote request has a `request_type`: `trip` (default), `hotel` or `transport`. It needs name, phone and adults; children, email, city, preferred contact, category and notes are optional. Reject children or adults below 0.
 - Trip request: a destination (`destination_id` from the published list, or free `destination_text`) or a `trip_id` (with an optional `departure_id`), and days or both travel dates. The travel start date is optional (the visitor may not have decided). It may also send `start_city` (where the group starts) and a chosen hotel or vehicle without a room type, number of rooms or number of vehicles; staff choose them.
-- Hotel request: at least one chosen hotel (hotel, room type, number of rooms), a check-in date (`travel_start_date`) and a check-out date (`travel_end_date`).
+- Hotel request: at least one chosen hotel (hotel and number of rooms; the room type is optional, owner, November 9th, 2026, because the website offers "Let us choose"), a check-in date (`travel_start_date`) and a check-out date (`travel_end_date`). A room type that is sent must belong to that hotel.
 - Transport request: at least one chosen vehicle (vehicle, number of vehicles), a start date, and days or an end date. The pickup city is saved in `start_city`.
 - Travel dates: the start date cannot be in the past (Asia/Karachi) and the end date cannot be before it. When both dates are sent, `days` is calculated from them (hotel requests count nights).
 - Chosen hotels and vehicles are saved as `lead_item` rows; only published items are accepted. The contact form creates a lead with `request_type = general`.
 - A contact message needs: name, phone. Email, city, preferred contact and the message (saved as `notes`) are optional.
 - Preferred contact is `whatsapp` or `call`; when it is missing the lead gets `whatsapp`.
 - The lead is created with `source = website` and `status = new`.
-- Public quote requests do not create quotations in M1. The response remains lead-only and never includes price. If no hotels and no vehicles are selected, the response can include a plain note that hotels and vehicles are optional add-ons.
+- Public quote requests do not create quotations in M1. The response stays lead-only and never includes price. If no hotels and no vehicles are selected, include a plain note that hotels and vehicles are optional add-ons.
 - If the visitor is logged in, link the lead to their `user_id`.
 - Limit to a small number of submissions per IP per hour.
 - Phone is saved in one standard form (E.164, for example `+923001234567`), built from the country code and the number the form sends, so the same number always matches.
@@ -503,7 +519,7 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 **Acceptance criteria**
 
 - Public endpoints work without login and never return unpublished or archived data
-- A quote request creates exactly one lead and never exposes a price
+- A quote request creates exactly one lead and never exposes price
 - A repeat of an open request (same phone, item and start date) gets 409 and creates nothing; a retry with the same submission key gets the first response
 - List filters return only matching published items, and no price is returned when `is_price_public` is false
 - Bots without a valid Turnstile token get 400
@@ -517,6 +533,7 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 **Features covered**
 
 - Better Auth: email + password, Google, Facebook; email verification and password reset
+- Auth lives in this API (owner, November 9th, 2026; decision 26): Better Auth's NestJS integration owns `user`, `session`, `account` and `staff_invite`. The web is a Better Auth client; it reaches `/api/auth/*` and logged-in `/api/v1/*` through Next.js rewrites, so the session cookie is first-party on the web's domain (Vercel and Render are different sites). Better Auth's trusted origins and `CORS_ORIGINS` list the web origins, and `GET /me` is the web's session source (user, role, active)
 - `role` on users; `RolesGuard` and `@Roles()` decorator; permissions file (section 7)
 - Staff invitations: super admin invites by email with a role; invite expires
 - Deactivate a staff user (cannot log in)
@@ -525,17 +542,20 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 
 **Endpoints** (Better Auth also exposes its own `/api/auth/*` routes for login, logout and OAuth callbacks.)
 
-| Method | Path                     | Who                | Purpose                                  |
-| ------ | ------------------------ | ------------------ | ---------------------------------------- |
-| GET    | `/me`                    | any logged-in      | Current user and role                    |
-| PATCH  | `/me`                    | any logged-in      | Update name, phone                       |
-| GET    | `/admin/staff`           | super_admin        | List staff                               |
-| POST   | `/admin/staff/invites`   | super_admin        | Invite staff by email and role           |
-| PATCH  | `/admin/staff/:id`       | super_admin        | Change role or deactivate                |
-| GET    | `/admin/leads`           | staff (see matrix) | List leads (filters, search, pagination) |
-| GET    | `/admin/leads/:id`       | staff              | Lead detail with notes                   |
-| PATCH  | `/admin/leads/:id`       | sales, super_admin | Change status, assignee                  |
-| POST   | `/admin/leads/:id/notes` | sales, super_admin | Add a note                               |
+| Method | Path                                  | Who                | Purpose                                                                                                         |
+| ------ | ------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------- |
+| GET    | `/me`                                 | any logged-in      | Current user and role                                                                                           |
+| PATCH  | `/me`                                 | any logged-in      | Update name, phone                                                                                              |
+| GET    | `/admin/staff`                        | super_admin        | List staff                                                                                                      |
+| POST   | `/admin/staff/invites`                | super_admin        | Invite staff by email and role                                                                                  |
+| PATCH  | `/admin/staff/:id`                    | super_admin        | Change role or deactivate                                                                                       |
+| GET    | `/admin/leads`                        | staff (see matrix) | List leads (filters, search, pagination)                                                                        |
+| GET    | `/admin/leads/:id`                    | staff              | Lead detail with notes                                                                                          |
+| PATCH  | `/admin/leads/:id`                    | sales, super_admin | Change status, assignee                                                                                         |
+| POST   | `/admin/leads/:id/notes`              | sales, super_admin | Add a note                                                                                                      |
+| GET    | `/admin/dashboard`                    | staff              | Counts for the admin dashboard: new leads, open quotations, upcoming trip runs (zero until those modules exist) |
+| GET    | `/public/staff-invites/:token`        | public             | Check an invite (email, role, expired or not) before the person sets a password                                 |
+| POST   | `/public/staff-invites/:token/accept` | public             | Accept the invite: set name and password; the user gets the invited role                                        |
 
 **Business rules**
 
@@ -563,6 +583,8 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 - Image upload via presigned URLs
 - Slug generation and uniqueness
 - Public price visibility flags (trips, hotels, vehicles) and featured flags (destinations, trips)
+- Website content fields (owner, November 9th, 2026; returned publicly from M1-08): image captions, timed stops per trip day, destination season months and travel tips list, attraction order
+- Owner-only vendor cost price on hotel and vehicle rates (decision 30)
 
 **Endpoints (pattern repeated per resource)**
 
@@ -578,16 +600,20 @@ Resources: `destinations`, `trips`, `hotels`, `vehicles`, `vendors`.
 
 Extra endpoints:
 
-| Method | Path                           | Purpose                                 |
-| ------ | ------------------------------ | --------------------------------------- |
-| PUT    | `/admin/trips/:id/days`        | Replace the itinerary (ordered list)    |
-| PUT    | `/admin/trips/:id/inclusions`  | Replace inclusions and exclusions       |
-| POST   | `/admin/trips/:id/departures`  | Add a departure                         |
-| PATCH  | `/admin/departures/:id`        | Update seats, price, status             |
-| POST   | `/admin/hotels/:id/room-types` | Add a room type                         |
-| POST   | `/admin/room-types/:id/rates`  | Add a rate (dates optional)             |
-| POST   | `/admin/vehicles/:id/rates`    | Add a rate (dates optional)             |
-| POST   | `/admin/uploads/presign`       | Get a temporary upload URL for an image |
+| Method | Path                                                 | Purpose                                                                                                            |
+| ------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| PUT    | `/admin/trips/:id/days`                              | Replace the itinerary (ordered days, each with its timed stops)                                                    |
+| PUT    | `/admin/trips/:id/inclusions`                        | Replace inclusions and exclusions                                                                                  |
+| POST   | `/admin/trips/:id/departures`                        | Add a departure                                                                                                    |
+| PATCH  | `/admin/departures/:id`                              | Update seats, price, status                                                                                        |
+| POST   | `/admin/hotels/:id/room-types`                       | Add a room type                                                                                                    |
+| POST   | `/admin/room-types/:id/rates`                        | Add a rate (dates optional)                                                                                        |
+| POST   | `/admin/vehicles/:id/rates`                          | Add a rate (dates optional)                                                                                        |
+| POST   | `/admin/uploads/presign`                             | Get a temporary upload URL for an image                                                                            |
+| PUT    | `/admin/destinations/:id/attractions`                | Replace the attractions (ordered list)                                                                             |
+| PUT    | `/admin/{resource}/:id/images`                       | Replace the image list (url, caption, order) of a destination, trip, hotel or vehicle; removed images are archived |
+| PATCH  | `/admin/room-types/:id`                              | Rename, change capacity or archive a room type                                                                     |
+| PATCH  | `/admin/hotel-rates/:id`, `/admin/vehicle-rates/:id` | Change or archive a rate (price, cost price, dates)                                                                |
 
 **Business rules**
 
@@ -595,6 +621,9 @@ Extra endpoints:
 - A hotel or vehicle can have only one "always valid" rate (no dates). Date ranges for the same item must not overlap.
 - Archived items stay in old quotations but disappear from public lists and new quotations.
 - `seats_taken` can never exceed `seats_total`.
+- The admin trip form includes `best_season` and `card_note` (added for the public trip card in M1-07).
+- Rates: `price_per_night` and `price_per_day` are customer sell prices (the public "From" price). The optional `cost_price` (what the vendor charges) is read and written only by `super_admin` and never returned to other roles or public endpoints (owner, November 9th, 2026).
+- Season months are exactly twelve values; a stop has a time (`HH:mm`) and a short label; travel tips and stops keep the order staff give them.
 - Upload only JPEG, PNG or WebP, with a size limit (for example 5 MB).
 
 **Acceptance criteria**
@@ -602,6 +631,7 @@ Extra endpoints:
 - An operations user can create and publish a full trip (5-day itinerary, inclusions, 2 departures) using only the API
 - Overlapping rate dates are rejected with a clear message
 - A sales user can read but not change these resources
+- No response to a non-`super_admin` user contains `cost_price`
 
 ---
 
@@ -622,30 +652,33 @@ Extra endpoints:
 
 **Endpoints**
 
-| Method | Path                                                        | Purpose                                                                                      |
-| ------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| POST   | `/admin/leads`                                              | Create a lead manually                                                                       |
-| GET    | `/admin/quotations`                                         | List quotations (filters)                                                                    |
-| POST   | `/admin/quotations`                                         | Create from a lead (`leadId`, `type`, `level` and items); staff choose `quick` or `detailed` |
-| GET    | `/admin/quotations/:id`                                     | Read one                                                                                     |
-| PATCH  | `/admin/quotations/:id`                                     | Update items, discount, status, validity                                                     |
-| POST   | `/admin/quotations/preview`                                 | Calculate totals without saving (for live totals in the UI)                                  |
-| GET    | `/admin/quotations/:id/pdf`                                 | Download branded PDF                                                                         |
-| POST   | `/admin/quotations/:id/share-link`                          | Create or rotate the share token                                                             |
-| GET    | `/admin/quotations/:id/whatsapp-text?lang=en` or `?lang=ur` | Generated highlights text                                                                    |
-| GET    | `/public/quotes/:token`                                     | Read-only public quote data (no staff-only fields)                                           |
+| Method | Path                                                        | Purpose                                                                                                               |
+| ------ | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/admin/leads`                                              | Create a lead manually                                                                                                |
+| GET    | `/admin/quotations`                                         | List quotations (filters)                                                                                             |
+| POST   | `/admin/quotations`                                         | Create from a lead (`leadId`, `type`, `level` and items); staff choose `quick` or `detailed`                          |
+| GET    | `/admin/quotations/:id`                                     | Read one                                                                                                              |
+| PATCH  | `/admin/quotations/:id`                                     | Update items, discount, status, validity                                                                              |
+| POST   | `/admin/quotations/preview`                                 | Calculate totals without saving (for live totals in the UI)                                                           |
+| GET    | `/admin/quotations/:id/pdf`                                 | Download branded PDF                                                                                                  |
+| POST   | `/admin/quotations/:id/share-link`                          | Create or rotate the share token                                                                                      |
+| GET    | `/admin/quotations/:id/whatsapp-text?lang=en` or `?lang=ur` | Generated highlights text                                                                                             |
+| GET    | `/public/quotes/:token`                                     | Read-only public quote data (no staff-only fields)                                                                    |
+| GET    | `/admin/staff/options`                                      | Active staff for assigning leads (id, name, role); sales and super_admin. `GET /admin/staff` stays super_admin only   |
+| POST   | `/admin/quotations/:id/duplicate`                           | Copy a quotation into a new `draft` with its own number (a detailed quote from a quick one, or a change after `sent`) |
 
 **Business rules**
 
 - Totals are always calculated on the server (section 10). The client sends choices and quantities, never totals.
 - Items copy the rate, name and quantity at creation time (snapshot).
-- Only `draft` quotations can have their items edited. After `sent`, create a new version instead of silently changing prices.
+- Only `draft` quotations can have their items edited. After `sent`, create a new version (`POST /admin/quotations/:id/duplicate`) instead of silently changing prices.
 - Expired quotations (past `valid_until`) show as `expired` automatically.
 - Share token: long random string, not guessable; staff can rotate it to revoke the old link.
 - The public quote response contains no vendor names, internal notes or cost data.
 - When a lead gets a quotation, move it to `quoted` (if it was `new` or `contacted`).
 - Quote types are `trip`, `hotel`, `transport` and `custom`; levels are `quick` and `detailed`, both created by staff from leads. A lead can have several quotations; a detailed quote can start as a copy of the quick one.
 - Team members can see customer quote prices, but never vendor cost prices; cost data is owner-only and not returned in public or normal staff responses.
+- Rollout plan: use customer-facing sell prices first; finalize one margin formula in `M4-02-pricing-logic` and then enforce it consistently.
 
 **WhatsApp text (idea)**
 A template filled with quote data: customer name, destination, dates or days, people, inclusions summary, total, validity, contact number. Urdu text uses a separate template maintained by staff.
@@ -670,28 +703,32 @@ A template filled with quote data: customer name, destination, dates or days, pe
 - Link a customer's earlier leads and quotations to their account when the phone or email matches (staff confirm the match)
 - Staff booking-request endpoints
 - Customer reviews: customers post a rating and text, optionally about a trip; staff publish, reject or feature them; published reviews are public
+- In-app notifications (a list in the customer account) wait until after launch (owner, November 9th, 2026); customers see the status on their quotes and booking requests, and the M7 notification module scaffold stays
 
 **Endpoints**
 
-| Method | Path                              | Who                            | Purpose                                                                                      |
-| ------ | --------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------- |
-| GET    | `/me/quotes`                      | customer                       | Own quotations                                                                               |
-| GET    | `/me/quotes/:id`                  | customer                       | One own quotation                                                                            |
-| GET    | `/me/itineraries`                 | customer                       | Day-by-day plan for own confirmed trips                                                      |
-| GET    | `/me/payments`                    | customer                       | Own payment history                                                                          |
-| GET    | `/me/payments/:id/receipt`        | customer                       | Download own receipt PDF                                                                     |
-| POST   | `/me/booking-requests`            | customer                       | Create a request (trip, hotel or vehicle)                                                    |
-| GET    | `/me/booking-requests`            | customer                       | List own requests                                                                            |
-| PATCH  | `/me/booking-requests/:id/cancel` | customer                       | Cancel while pending                                                                         |
-| GET    | `/admin/booking-requests`         | staff                          | List all                                                                                     |
-| PATCH  | `/admin/booking-requests/:id`     | sales, operations, super_admin | Confirm, cancel, link to quotation                                                           |
-| POST   | `/me/reviews`                     | customer                       | Post a review (it starts as `pending`)                                                       |
-| GET    | `/me/reviews`                     | customer                       | Own reviews with their status                                                                |
-| PATCH  | `/me/reviews/:id`                 | customer                       | Edit while pending                                                                           |
-| DELETE | `/me/reviews/:id`                 | customer                       | Delete while pending                                                                         |
-| GET    | `/public/reviews`                 | public                         | Published reviews (trip and featured filters, newest first) and the average rating of a trip |
-| GET    | `/admin/reviews`                  | super_admin, sales, operations | List with a status filter                                                                    |
-| PATCH  | `/admin/reviews/:id`              | super_admin, sales             | Publish, reject (with a reason) or feature on the landing page                               |
+| Method | Path                               | Who                            | Purpose                                                                                      |
+| ------ | ---------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------- |
+| GET    | `/me/quotes`                       | customer                       | Own quotations                                                                               |
+| GET    | `/me/quotes/:id`                   | customer                       | One own quotation                                                                            |
+| GET    | `/me/itineraries`                  | customer                       | Day-by-day plan for own confirmed trips                                                      |
+| GET    | `/me/payments`                     | customer                       | Own payment history                                                                          |
+| GET    | `/me/payments/:id/receipt`         | customer                       | Download own receipt PDF                                                                     |
+| POST   | `/me/booking-requests`             | customer                       | Create a request (trip, hotel or vehicle)                                                    |
+| GET    | `/me/booking-requests`             | customer                       | List own requests                                                                            |
+| PATCH  | `/me/booking-requests/:id/cancel`  | customer                       | Cancel while pending                                                                         |
+| GET    | `/admin/booking-requests`          | staff                          | List all                                                                                     |
+| PATCH  | `/admin/booking-requests/:id`      | sales, operations, super_admin | Confirm, cancel, link to quotation                                                           |
+| POST   | `/me/reviews`                      | customer                       | Post a review (it starts as `pending`)                                                       |
+| GET    | `/me/reviews`                      | customer                       | Own reviews with their status                                                                |
+| PATCH  | `/me/reviews/:id`                  | customer                       | Edit while pending                                                                           |
+| DELETE | `/me/reviews/:id`                  | customer                       | Delete while pending                                                                         |
+| GET    | `/public/reviews`                  | public                         | Published reviews (trip and featured filters, newest first) and the average rating of a trip |
+| GET    | `/admin/reviews`                   | super_admin, sales, operations | List with a status filter                                                                    |
+| PATCH  | `/admin/reviews/:id`               | super_admin, sales             | Publish, reject (with a reason) or feature on the landing page                               |
+| GET    | `/me/booking-requests/:id`         | customer                       | One own request                                                                              |
+| GET    | `/admin/leads/:id/account-matches` | sales, super_admin             | Customer accounts whose phone or email matches the lead                                      |
+| POST   | `/admin/leads/:id/link-user`       | sales, super_admin             | Link the lead and its quotations to a customer account after staff confirm the match         |
 
 **Business rules**
 
@@ -745,6 +782,9 @@ A template filled with quote data: customer name, destination, dates or days, pe
 | GET       | `/admin/trip-runs/:id/summary`           | operations, accounts, super_admin                             | Totals: received, spent by category, profit/loss |
 | GET       | `/admin/reports/trip-runs?from=&to=`     | accounts, super_admin                                         | Range report                                     |
 | GET       | `/admin/reports/trip-runs.csv?from=&to=` | accounts, super_admin                                         | CSV export                                       |
+| GET/POST  | `/admin/expense-categories`              | accounts, super_admin (operations read)                       | List and add expense categories                  |
+| PATCH     | `/admin/expense-categories/:id`          | accounts, super_admin                                         | Rename or deactivate a category                  |
+| GET       | `/admin/payments/:id/whatsapp-text`      | accounts, super_admin                                         | Receipt summary as copyable WhatsApp text        |
 
 **Business rules**
 
@@ -754,6 +794,8 @@ A template filled with quote data: customer name, destination, dates or days, pe
 - Profit/loss = total payments received minus total expenses. Also show the **expected** amount (quotation total) and the **balance due**.
 - Operations staff can edit only their own entries and only within a short window (for example 24 hours).
 - Receipt photos are uploaded straight to storage; the API stores only the URL.
+- Operations has no access to payments (owner, November 9th, 2026; decision 29).
+- The website's payment schedule is the list of payments with a running balance against the expected amount; there are no planned due dates.
 
 **Acceptance criteria**
 
@@ -767,10 +809,11 @@ A template filled with quote data: customer name, destination, dates or days, pe
 
 **Features covered**
 
-- Audit log for sensitive actions (role changes, payments, expense edits and deletes, quotation status changes)
+- Audit log for sensitive actions (role changes, payments, expense edits and deletes, quotation status changes), read by `super_admin` through `GET /admin/audit-log` (filters: entity, actor, dates)
 - Automated database backups and a documented restore test
 - Review tests against the coverage floors and the list of critical flows (section 16.2); fill any gap in money rules, permissions and concurrency
 - Error tracking (Sentry free tier) and uptime check on `/health`
+- CORS `exposedHeaders: ["x-request-id"]`, so the website can attach the request id to its error reports
 - Security review (section 11)
 - Final API documentation and a README for deploying and restoring
 - Notification module scaffold (email now, WhatsApp automation later)
@@ -1282,7 +1325,7 @@ Any new resource with its own table and endpoints. Requires an approved spec.
 
 ## 16. Engineering standards (mandatory)
 
-Copy this section to `docs/STANDARDS.md` in the repo. `AGENTS.md` holds the short version. The rules the owner set for the project (npm, strict TDD, pre-commit hooks, spec-first) apply here. Items marked **(suggested)** are proposals for the backend that the owner can accept or change.
+This file is the full set of engineering standards. `AGENTS.md` holds the short version.. The rules the owner set for the project (npm, strict TDD, pre-commit hooks, spec-first) apply here. Items marked **(suggested)** are proposals for the backend that the owner can accept or change.
 
 ### 16.1 Package manager: npm
 

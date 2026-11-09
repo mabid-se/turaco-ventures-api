@@ -1,12 +1,12 @@
 # M2 - Authentication, roles and staff
 
-| Field | Value |
-|---|---|
-| Repo | `turaco-api` |
-| Previous milestone | M1 |
-| Counterpart | `turaco-web` milestone M2 (this repo goes first: build the endpoint and export `openapi.json`) |
-| Standards | `docs/STANDARDS.md` |
-| Also read | `docs/reference/roles-and-permissions.md`, `docs/reference/api-conventions.md`, `docs/reference/database.md` |
+| Field              | Value                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Repo               | `turaco-api`                                                                                                 |
+| Previous milestone | M1                                                                                                           |
+| Counterpart        | `turaco-web` milestone M2 (this repo goes first: build the endpoint and export `openapi.json`)               |
+| Standards          | `docs/STANDARDS.md`                                                                                          |
+| Also read          | `docs/reference/roles-and-permissions.md`, `docs/reference/api-conventions.md`, `docs/reference/database.md` |
 
 > Section numbers below refer to `docs/requirements-full.md`; see `docs/milestones/README.md` for the matching files.
 > Every task in this milestone starts with an approved spec (`docs/specs/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
@@ -17,17 +17,20 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 - `M2-01-better-auth-setup`: email, Google, Facebook, verification, reset
 - `M2-02-roles-guard-and-permissions`: @Roles, permissions.ts, test helper per role
-- `M2-03-staff-invites-and-deactivation`
+- `M2-03-staff-invites-and-deactivation`: invite, accept (the invited person sets a password), deactivate
 - `M2-04-leads-inbox-endpoints`
 - `M2-05-profile-endpoints`
 - `M2-06-first-super-admin-seed`
+- `M2-07-admin-dashboard-counts`: new leads, open quotations, upcoming trip runs
 
 ---
 
 **Goal:** Secure login, role checks, staff management and a leads inbox for staff.
 
 **Features covered**
+
 - Better Auth: email + password, Google, Facebook; email verification and password reset
+- Auth lives in this API (owner, November 9th, 2026; decision 26): Better Auth's NestJS integration owns `user`, `session`, `account` and `staff_invite`. The web is a Better Auth client; it reaches `/api/auth/*` and logged-in `/api/v1/*` through Next.js rewrites, so the session cookie is first-party on the web's domain (Vercel and Render are different sites). Better Auth's trusted origins and `CORS_ORIGINS` list the web origins, and `GET /me` is the web's session source (user, role, active)
 - `role` on users; `RolesGuard` and `@Roles()` decorator; permissions file (section 7)
 - Staff invitations: super admin invites by email with a role; invite expires
 - Deactivate a staff user (cannot log in)
@@ -36,24 +39,29 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 **Endpoints** (Better Auth also exposes its own `/api/auth/*` routes for login, logout and OAuth callbacks.)
 
-| Method | Path | Who | Purpose |
-|---|---|---|---|
-| GET | `/me` | any logged-in | Current user and role |
-| PATCH | `/me` | any logged-in | Update name, phone |
-| GET | `/admin/staff` | super_admin | List staff |
-| POST | `/admin/staff/invites` | super_admin | Invite staff by email and role |
-| PATCH | `/admin/staff/:id` | super_admin | Change role or deactivate |
-| GET | `/admin/leads` | staff (see matrix) | List leads (filters, search, pagination) |
-| GET | `/admin/leads/:id` | staff | Lead detail with notes |
-| PATCH | `/admin/leads/:id` | sales, super_admin | Change status, assignee |
-| POST | `/admin/leads/:id/notes` | sales, super_admin | Add a note |
+| Method | Path                                  | Who                | Purpose                                                                                                         |
+| ------ | ------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------- |
+| GET    | `/me`                                 | any logged-in      | Current user and role                                                                                           |
+| PATCH  | `/me`                                 | any logged-in      | Update name, phone                                                                                              |
+| GET    | `/admin/staff`                        | super_admin        | List staff                                                                                                      |
+| POST   | `/admin/staff/invites`                | super_admin        | Invite staff by email and role                                                                                  |
+| PATCH  | `/admin/staff/:id`                    | super_admin        | Change role or deactivate                                                                                       |
+| GET    | `/admin/leads`                        | staff (see matrix) | List leads (filters, search, pagination)                                                                        |
+| GET    | `/admin/leads/:id`                    | staff              | Lead detail with notes                                                                                          |
+| PATCH  | `/admin/leads/:id`                    | sales, super_admin | Change status, assignee                                                                                         |
+| POST   | `/admin/leads/:id/notes`              | sales, super_admin | Add a note                                                                                                      |
+| GET    | `/admin/dashboard`                    | staff              | Counts for the admin dashboard: new leads, open quotations, upcoming trip runs (zero until those modules exist) |
+| GET    | `/public/staff-invites/:token`        | public             | Check an invite (email, role, expired or not) before the person sets a password                                 |
+| POST   | `/public/staff-invites/:token/accept` | public             | Accept the invite: set name and password; the user gets the invited role                                        |
 
 **Business rules**
+
 - New sign-ups are `customer` by default. Only an accepted staff invite grants a staff role.
 - The very first super admin is created by a seed script using an environment variable (never through the public sign-up).
 - Deactivated users are rejected on every request.
 
 **Acceptance criteria**
+
 - A customer calling any `/admin/*` endpoint gets 403
 - A sales user cannot change staff roles
 - Google and Facebook login create a `customer` user
