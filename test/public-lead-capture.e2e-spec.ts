@@ -311,6 +311,48 @@ describe('Public lead capture (e2e)', () => {
       });
     });
 
+    it('AC-6 accepts a hotel item without a room type when rooms are given', async () => {
+      const destination = await createDestination(prisma);
+      const hotel = await createHotel(prisma, destination.id);
+
+      await postQuote(
+        quoteBody({
+          requestType: 'hotel',
+          travelStartDate: daysFromToday(10),
+          travelEndDate: daysFromToday(12),
+          hotels: [{ hotelId: hotel.id, rooms: 1 }],
+        }),
+      ).expect(201);
+
+      const items = await prisma.leadItem.findMany();
+      expect(items[0]).toMatchObject({
+        kind: 'hotel',
+        hotelId: hotel.id,
+        roomTypeId: null,
+        rooms: 1,
+      });
+    });
+
+    it('AC-6 rejects a room type that belongs to another hotel', async () => {
+      const destination = await createDestination(prisma);
+      const chosenHotel = await createHotel(prisma, destination.id);
+      const otherHotel = await createHotel(prisma, destination.id);
+      const otherRoom = await createHotelRoomType(prisma, otherHotel.id);
+
+      const response = await postQuote(
+        quoteBody({
+          requestType: 'hotel',
+          travelStartDate: daysFromToday(10),
+          travelEndDate: daysFromToday(12),
+          hotels: [{ hotelId: chosenHotel.id, roomTypeId: otherRoom.id, rooms: 1 }],
+        }),
+      ).expect(400);
+
+      expect(response.body.errors).toEqual(
+        expect.arrayContaining([expect.objectContaining({ field: 'hotels.0.roomTypeId' })]),
+      );
+    });
+
     it('AC-5 saves optional hotel and vehicle choices on a trip request', async () => {
       const destination = await createDestination(prisma);
       const hotel = await createHotel(prisma, destination.id);

@@ -120,9 +120,8 @@ function validateTripRules(input: LeadRulesInput): LeadRuleIssue[] {
 function validateHotelItem(item: LeadHotelItemInput, index: number): LeadRuleIssue[] {
   const issues: LeadRuleIssue[] = [];
 
-  if (item.roomTypeId === undefined || item.roomTypeId === null) {
-    issues.push({ field: `hotels.${index}.roomTypeId`, message: 'Room type is required' });
-  }
+  // The room type is optional: visitors who do not know it can still ask for a
+  // quote. "How many rooms" stays required.
   if (item.rooms === undefined || item.rooms === null || item.rooms < 1) {
     issues.push({ field: `hotels.${index}.rooms`, message: 'At least one room is required' });
   }

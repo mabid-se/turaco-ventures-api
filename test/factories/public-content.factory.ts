@@ -3,6 +3,7 @@ import type {
   DestinationRegion,
   Prisma,
   PrismaClient,
+  SeasonMonthState,
   TripCategory,
   TripInclusionKind,
   TripMeal,
@@ -29,7 +30,8 @@ export interface DestinationOverrides {
   summary?: string;
   description?: string;
   bestSeason?: string | null;
-  travelTips?: string | null;
+  seasonMonths?: SeasonMonthState[];
+  travelTips?: string[];
   latitude?: number | null;
   longitude?: number | null;
   isFeatured?: boolean;
@@ -51,7 +53,8 @@ export async function createDestination(
     summary: `Short summary ${number}`,
     description: `Long description ${number}`,
     bestSeason: null,
-    travelTips: null,
+    seasonMonths: Array.from({ length: 12 }, () => 'possible' as SeasonMonthState),
+    travelTips: [] as string[],
     latitude: null,
     longitude: null,
     isFeatured: false,
@@ -63,19 +66,36 @@ export async function createDestination(
   return prisma.destination.create({ data: { ...defaults, ...overrides } });
 }
 
+export interface ImageOptions {
+  sortOrder?: number;
+  caption?: string | null;
+}
+
 export async function createDestinationImage(
   prisma: PrismaClient,
   destinationId: string,
   url: string,
-  sortOrder = 0,
+  options: ImageOptions = {},
 ) {
-  return prisma.destinationImage.create({ data: { destinationId, url, sortOrder } });
+  return prisma.destinationImage.create({
+    data: {
+      destinationId,
+      url,
+      sortOrder: options.sortOrder ?? 0,
+      caption: options.caption ?? null,
+    },
+  });
 }
 
 export async function createAttraction(
   prisma: PrismaClient,
   destinationId: string,
-  overrides: { name?: string; description?: string; imageUrl?: string | null } = {},
+  overrides: {
+    name?: string;
+    description?: string;
+    imageUrl?: string | null;
+    sortOrder?: number;
+  } = {},
 ) {
   const number = nextNumber();
 
@@ -84,6 +104,7 @@ export async function createAttraction(
     name: `Attraction ${number}`,
     description: `Attraction description ${number}`,
     imageUrl: null,
+    sortOrder: 0,
   };
 
   return prisma.attraction.create({ data: { ...defaults, ...overrides } });
@@ -124,14 +145,22 @@ export async function createHotelImage(
   prisma: PrismaClient,
   hotelId: string,
   url: string,
-  sortOrder = 0,
+  options: ImageOptions = {},
 ) {
-  return prisma.hotelImage.create({ data: { hotelId, url, sortOrder } });
+  return prisma.hotelImage.create({
+    data: {
+      hotelId,
+      url,
+      sortOrder: options.sortOrder ?? 0,
+      caption: options.caption ?? null,
+    },
+  });
 }
 
 export interface HotelRoomTypeOverrides {
   name?: string;
   capacity?: number;
+  deletedAt?: Date | null;
 }
 
 export async function createHotelRoomType(
@@ -145,6 +174,7 @@ export async function createHotelRoomType(
     hotelId,
     name: `Room ${number}`,
     capacity: 2,
+    deletedAt: null,
   };
 
   return prisma.hotelRoomType.create({ data: { ...defaults, ...overrides } });
@@ -205,9 +235,16 @@ export async function createVehicleImage(
   prisma: PrismaClient,
   vehicleId: string,
   url: string,
-  sortOrder = 0,
+  options: ImageOptions = {},
 ) {
-  return prisma.vehicleImage.create({ data: { vehicleId, url, sortOrder } });
+  return prisma.vehicleImage.create({
+    data: {
+      vehicleId,
+      url,
+      sortOrder: options.sortOrder ?? 0,
+      caption: options.caption ?? null,
+    },
+  });
 }
 
 export interface VehicleRateOverrides {
@@ -291,9 +328,16 @@ export async function createTripImage(
   prisma: PrismaClient,
   tripId: string,
   url: string,
-  sortOrder = 0,
+  options: ImageOptions = {},
 ) {
-  return prisma.tripImage.create({ data: { tripId, url, sortOrder } });
+  return prisma.tripImage.create({
+    data: {
+      tripId,
+      url,
+      sortOrder: options.sortOrder ?? 0,
+      caption: options.caption ?? null,
+    },
+  });
 }
 
 export interface TripDayOverrides {
@@ -323,6 +367,29 @@ export async function createTripDay(
   };
 
   return prisma.tripDay.create({ data: { ...defaults, ...overrides } });
+}
+
+export interface TripDayStopOverrides {
+  time?: string;
+  label?: string;
+  sortOrder?: number;
+}
+
+export async function createTripDayStop(
+  prisma: PrismaClient,
+  tripDayId: string,
+  overrides: TripDayStopOverrides = {},
+) {
+  const number = nextNumber();
+
+  const defaults = {
+    tripDayId,
+    time: '09:00',
+    label: `Stop ${number}`,
+    sortOrder: 0,
+  };
+
+  return prisma.tripDayStop.create({ data: { ...defaults, ...overrides } });
 }
 
 export interface TripInclusionOverrides {

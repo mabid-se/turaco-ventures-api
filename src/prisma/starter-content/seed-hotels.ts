@@ -29,12 +29,13 @@ function pushImages(
   hotelId: string,
   seed: SeedHotel,
 ): void {
-  for (const image of buildPlaceholderImages(`hotel-${seed.key}`, seed.imageCount)) {
+  for (const image of buildPlaceholderImages(`hotel-${seed.key}`, seed.imageCount, seed.name)) {
     rows.push({
       id: seedId('hotel-image', image.key),
       hotelId,
       url: image.url,
       sortOrder: image.sortOrder,
+      caption: image.caption,
     });
   }
 }

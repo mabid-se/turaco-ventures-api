@@ -1,11 +1,10 @@
-import { Logger } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/common/setup-app.js';
 import type { PrismaClient } from './../src/generated/prisma/client.js';
-import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 import {
   createDestination,
   createHotel,
@@ -16,6 +15,7 @@ import {
   createVehicleImage,
   createVehicleRate,
 } from './factories/public-content.factory.js';
+import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 
 /**
  * The shared test database lives in another region, so a test that creates
@@ -80,8 +80,11 @@ describe('Public hotels and vehicles (e2e)', () => {
         starRating: 4,
         amenities: ['Wi-Fi', 'Breakfast'],
       });
-      await createHotelImage(prisma, hotel.id, 'https://cdn.example.com/eagle.jpg', 1);
-      const roomType = await createHotelRoomType(prisma, hotel.id, { name: 'Deluxe' });
+      await createHotelImage(prisma, hotel.id, 'https://cdn.example.com/eagle.jpg', {
+        sortOrder: 1,
+        caption: 'Terrace',
+      });
+      const roomType = await createHotelRoomType(prisma, hotel.id, { name: 'Deluxe', capacity: 2 });
       await createHotelRate(prisma, roomType.id, { pricePerNight: 12_500 });
 
       const response = await request(app.getHttpServer()).get('/api/v1/public/hotels').expect(200);
@@ -93,7 +96,9 @@ describe('Public hotels and vehicles (e2e)', () => {
         'coverImageUrl',
         'destination',
         'id',
+        'images',
         'name',
+        'roomTypes',
         'starRating',
         'startingPrice',
       ]);
@@ -105,6 +110,33 @@ describe('Public hotels and vehicles (e2e)', () => {
         coverImageUrl: 'https://cdn.example.com/eagle.jpg',
         destination: { id: destination.id, name: 'Hunza Valley', slug: 'hunza-valley' },
       });
+      expect(response.body.data[0].images).toEqual([
+        {
+          id: expect.any(String),
+          url: 'https://cdn.example.com/eagle.jpg',
+          sortOrder: 1,
+          caption: 'Terrace',
+        },
+      ]);
+      expect(response.body.data[0].roomTypes).toEqual([
+        { id: roomType.id, name: 'Deluxe', capacity: 2 },
+      ]);
+    });
+
+    it('AC-4 hides archived room types from the card', async () => {
+      const destination = await createDestination(prisma);
+      const hotel = await createHotel(prisma, destination.id);
+      const active = await createHotelRoomType(prisma, hotel.id, { name: 'Active' });
+      await createHotelRoomType(prisma, hotel.id, {
+        name: 'Archived',
+        deletedAt: new Date('2026-01-01T00:00:00.000Z'),
+      });
+
+      const response = await request(app.getHttpServer()).get('/api/v1/public/hotels').expect(200);
+
+      expect(response.body.data[0].roomTypes).toEqual([
+        { id: active.id, name: 'Active', capacity: 2 },
+      ]);
     });
 
     it('AC-2 excludes unpublished and archived hotels and hotels under hidden destinations', async () => {
@@ -225,7 +257,10 @@ describe('Public hotels and vehicles (e2e)', () => {
         features: ['Driver included', 'Air-conditioned'],
         isPricePublic: true,
       });
-      await createVehicleImage(prisma, vehicle.id, 'https://cdn.example.com/hiace.jpg', 1);
+      await createVehicleImage(prisma, vehicle.id, 'https://cdn.example.com/hiace.jpg', {
+        sortOrder: 1,
+        caption: 'Front',
+      });
       await createVehicleRate(prisma, vehicle.id, { pricePerDay: 22_000 });
 
       const response = await request(app.getHttpServer())
@@ -239,6 +274,7 @@ describe('Public hotels and vehicles (e2e)', () => {
         'description',
         'features',
         'id',
+        'images',
         'name',
         'startingPrice',
         'type',
@@ -252,6 +288,14 @@ describe('Public hotels and vehicles (e2e)', () => {
         coverImageUrl: 'https://cdn.example.com/hiace.jpg',
         startingPrice: 22_000,
       });
+      expect(response.body.data[0].images).toEqual([
+        {
+          id: expect.any(String),
+          url: 'https://cdn.example.com/hiace.jpg',
+          sortOrder: 1,
+          caption: 'Front',
+        },
+      ]);
     });
 
     it('AC-7 excludes unpublished and archived vehicles and filters by type', async () => {

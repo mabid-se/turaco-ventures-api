@@ -17,6 +17,11 @@ export function buildTripDays(trip: SeedTrip): SeedTripDay[] {
         meals: ['breakfast'],
         overnightPlace: trip.overnightPlace,
         travelTime: '6-8 hours',
+        stops: [
+          { time: '07:00', label: `Depart from ${trip.startCity}` },
+          { time: '11:00', label: 'Rest stop on the way' },
+          { time: '17:00', label: `Arrive in ${trip.overnightPlace}` },
+        ],
       };
     }
 
@@ -27,6 +32,11 @@ export function buildTripDays(trip: SeedTrip): SeedTripDay[] {
         meals: ['breakfast'],
         overnightPlace: trip.startCity,
         travelTime: '6-8 hours',
+        stops: [
+          { time: '08:00', label: 'Breakfast and check-out' },
+          { time: '10:00', label: `Drive back to ${trip.startCity}` },
+          { time: '17:00', label: `Arrive in ${trip.startCity}` },
+        ],
       };
     }
 
@@ -37,6 +47,11 @@ export function buildTripDays(trip: SeedTrip): SeedTripDay[] {
       meals: ['breakfast', 'dinner'],
       overnightPlace: trip.overnightPlace,
       travelTime: '2-4 hours',
+      stops: [
+        { time: '08:00', label: 'Breakfast at the hotel' },
+        { time: '10:00', label: `Explore ${highlight}` },
+        { time: '18:00', label: `Return to ${trip.overnightPlace}` },
+      ],
     };
   });
 }

@@ -1,26 +1,34 @@
-import { Logger } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/common/setup-app.js';
 import type { PrismaClient } from './../src/generated/prisma/client.js';
-import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 import {
   createAttraction,
   createDestination,
   createDestinationImage,
   createHotel,
   createHotelImage,
+  createHotelRate,
+  createHotelRoomType,
   createTrip,
   linkTripDestination,
 } from './factories/public-content.factory.js';
+import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 
 /**
  * The shared test database lives in another region, so a test that creates
  * several rows and then calls the API can take longer than Vitest's 5s default.
  */
 vi.setConfig({ testTimeout: 20_000 });
+
+function seasonMonths(bestMonths: readonly number[]): Array<'best' | 'possible'> {
+  return Array.from({ length: 12 }, (_, index) =>
+    bestMonths.includes(index + 1) ? 'best' : 'possible',
+  );
+}
 
 async function createApp(): Promise<INestApplication> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
@@ -101,11 +109,12 @@ describe('Public destinations (e2e)', () => {
       });
     });
 
-    it('AC-6 returns bestSeason and counts only published, non-archived trips', async () => {
+    it('AC-6 derives bestSeason from the season months and counts only published trips', async () => {
       const hunza = await createDestination(prisma, {
         name: 'Hunza Valley',
         slug: 'hunza-valley',
         bestSeason: 'April to October',
+        seasonMonths: seasonMonths([4, 5, 6, 7, 8, 9]),
       });
       const other = await createDestination(prisma, { name: 'Swat', slug: 'swat' });
 
@@ -136,7 +145,7 @@ describe('Public destinations (e2e)', () => {
       );
       const swatItem = response.body.data.find((item: { slug: string }) => item.slug === 'swat');
 
-      expect(hunzaItem).toMatchObject({ bestSeason: 'April to October', tripCount: 1 });
+      expect(hunzaItem).toMatchObject({ bestSeason: 'Apr–Sep', tripCount: 1 });
       expect(swatItem).toMatchObject({ bestSeason: null, tripCount: 1 });
     });
 
@@ -270,29 +279,53 @@ describe('Public destinations (e2e)', () => {
   });
 
   describe('GET /api/v1/public/destinations/:slug', () => {
-    it('AC-6 returns the destination with images, attractions and linked hotels', async () => {
+    it('AC-6 and AC-8 return season months, tips, ordered media, attractions and full hotel cards', async () => {
       const destination = await createDestination(prisma, {
         name: 'Hunza Valley',
         slug: 'hunza-valley',
         region: 'gilgit_baltistan',
-        bestSeason: 'April to October',
-        travelTips: 'Carry cash; ATMs are rare.',
+        bestSeason: 'March to November',
+        seasonMonths: seasonMonths([4, 5, 6, 7, 8, 9]),
+        travelTips: ['Carry cash; ATMs are rare.', 'Allow extra time for road delays.'],
         latitude: 36.3167,
         longitude: 74.65,
       });
-      await createDestinationImage(prisma, destination.id, 'https://cdn.example.com/b.jpg', 2);
-      await createDestinationImage(prisma, destination.id, 'https://cdn.example.com/a.jpg', 1);
+      await createDestinationImage(prisma, destination.id, 'https://cdn.example.com/b.jpg', {
+        sortOrder: 2,
+        caption: 'Passu Cones',
+      });
+      await createDestinationImage(prisma, destination.id, 'https://cdn.example.com/a.jpg', {
+        sortOrder: 1,
+        caption: 'Baltit Fort',
+      });
+      await createAttraction(prisma, destination.id, {
+        name: 'Attabad Lake',
+        description: 'Turquoise lake above the highway.',
+        sortOrder: 2,
+      });
       await createAttraction(prisma, destination.id, {
         name: 'Baltit Fort',
         description: 'A restored fort above Karimabad.',
         imageUrl: 'https://cdn.example.com/baltit.jpg',
+        sortOrder: 1,
       });
       const hotel = await createHotel(prisma, destination.id, {
         name: 'Eagle Nest',
         address: 'Duikar, Hunza',
         starRating: 4,
+        amenities: ['Wi-Fi'],
+        isPricePublic: true,
       });
-      await createHotelImage(prisma, hotel.id, 'https://cdn.example.com/eagle.jpg', 1);
+      await createHotelImage(prisma, hotel.id, 'https://cdn.example.com/eagle.jpg', {
+        sortOrder: 1,
+        caption: 'Terrace',
+      });
+      const deluxe = await createHotelRoomType(prisma, hotel.id, { name: 'Deluxe', capacity: 2 });
+      await createHotelRate(prisma, deluxe.id, { pricePerNight: 12_500 });
+      await createHotelRoomType(prisma, hotel.id, {
+        name: 'Old Room',
+        deletedAt: new Date('2026-01-01T00:00:00.000Z'),
+      });
       await createHotel(prisma, destination.id, { name: 'Hidden Hotel', isPublished: false });
 
       const response = await request(app.getHttpServer())
@@ -304,14 +337,25 @@ describe('Public destinations (e2e)', () => {
         name: 'Hunza Valley',
         slug: 'hunza-valley',
         region: 'gilgit_baltistan',
-        bestSeason: 'April to October',
-        travelTips: 'Carry cash; ATMs are rare.',
+        bestSeason: 'Apr–Sep',
+        seasonMonths: seasonMonths([4, 5, 6, 7, 8, 9]),
+        travelTips: ['Carry cash; ATMs are rare.', 'Allow extra time for road delays.'],
         latitude: 36.3167,
         longitude: 74.65,
       });
       expect(data.images).toEqual([
-        { id: expect.any(String), url: 'https://cdn.example.com/a.jpg', sortOrder: 1 },
-        { id: expect.any(String), url: 'https://cdn.example.com/b.jpg', sortOrder: 2 },
+        {
+          id: expect.any(String),
+          url: 'https://cdn.example.com/a.jpg',
+          sortOrder: 1,
+          caption: 'Baltit Fort',
+        },
+        {
+          id: expect.any(String),
+          url: 'https://cdn.example.com/b.jpg',
+          sortOrder: 2,
+          caption: 'Passu Cones',
+        },
       ]);
       expect(data.attractions).toEqual([
         {
@@ -320,14 +364,36 @@ describe('Public destinations (e2e)', () => {
           description: 'A restored fort above Karimabad.',
           imageUrl: 'https://cdn.example.com/baltit.jpg',
         },
+        {
+          id: expect.any(String),
+          name: 'Attabad Lake',
+          description: 'Turquoise lake above the highway.',
+          imageUrl: null,
+        },
       ]);
       expect(data.hotels).toEqual([
         {
           id: hotel.id,
           name: 'Eagle Nest',
-          starRating: 4,
+          destination: {
+            id: destination.id,
+            name: 'Hunza Valley',
+            slug: 'hunza-valley',
+          },
           address: 'Duikar, Hunza',
+          starRating: 4,
+          amenities: ['Wi-Fi'],
           coverImageUrl: 'https://cdn.example.com/eagle.jpg',
+          startingPrice: 12_500,
+          images: [
+            {
+              id: expect.any(String),
+              url: 'https://cdn.example.com/eagle.jpg',
+              sortOrder: 1,
+              caption: 'Terrace',
+            },
+          ],
+          roomTypes: [{ id: deluxe.id, name: 'Deluxe', capacity: 2 }],
         },
       ]);
     });

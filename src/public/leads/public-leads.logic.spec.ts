@@ -160,7 +160,19 @@ describe('validateLeadRequestRules', () => {
     ).toEqual([{ field: 'hotels', message: 'Choose at least one hotel' }]);
   });
 
-  it('rejects a hotel item without a room type or rooms', () => {
+  it('accepts a hotel item with no room type when rooms are given', () => {
+    expect(
+      validateLeadRequestRules({
+        ...base,
+        requestType: 'hotel',
+        travelStartDate: '2026-11-10',
+        travelEndDate: '2026-11-12',
+        hotels: [{ roomTypeId: null, rooms: 2 }],
+      }),
+    ).toEqual([]);
+  });
+
+  it('rejects a hotel item without rooms', () => {
     expect(
       validateLeadRequestRules({
         ...base,
@@ -169,10 +181,7 @@ describe('validateLeadRequestRules', () => {
         travelEndDate: '2026-11-12',
         hotels: [{ roomTypeId: null, rooms: null }],
       }),
-    ).toEqual([
-      { field: 'hotels.0.roomTypeId', message: 'Room type is required' },
-      { field: 'hotels.0.rooms', message: 'At least one room is required' },
-    ]);
+    ).toEqual([{ field: 'hotels.0.rooms', message: 'At least one room is required' }]);
   });
 
   it('rejects a transport request without vehicles or a start date', () => {

@@ -1,20 +1,21 @@
-import { Logger } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/common/setup-app.js';
 import type { PrismaClient } from './../src/generated/prisma/client.js';
-import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 import {
   createDeparture,
   createDestination,
   createTrip,
   createTripDay,
+  createTripDayStop,
   createTripImage,
   createTripInclusion,
   linkTripDestination,
 } from './factories/public-content.factory.js';
+import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 
 /**
  * The shared test database lives in another region, so a test that creates
@@ -77,7 +78,7 @@ describe('Public trips (e2e)', () => {
         highlights: ['Saif-ul-Malook', 'Babusar views'],
         isFeatured: true,
       });
-      await createTripImage(prisma, trip.id, 'https://cdn.example.com/naran.jpg', 1);
+      await createTripImage(prisma, trip.id, 'https://cdn.example.com/naran.jpg', { sortOrder: 1 });
 
       const response = await request(app.getHttpServer()).get('/api/v1/public/trips').expect(200);
 
@@ -335,16 +336,69 @@ describe('Public trips (e2e)', () => {
       ]);
     });
 
-    it('AC-3 filters by type', async () => {
+    it('AC-3 filters by type and keeps both trips in each filter', async () => {
       await createTrip(prisma, { title: 'Scheduled', type: 'scheduled' });
       await createTrip(prisma, { title: 'Flexible', type: 'flexible' });
+      await createTrip(prisma, { title: 'Both', type: 'both' });
 
-      const response = await request(app.getHttpServer())
+      const flexible = await request(app.getHttpServer())
         .get('/api/v1/public/trips')
         .query({ type: 'flexible' })
         .expect(200);
 
-      expect(response.body.data.map((item: { title: string }) => item.title)).toEqual(['Flexible']);
+      expect(flexible.body.data.map((item: { title: string }) => item.title).sort()).toEqual([
+        'Both',
+        'Flexible',
+      ]);
+
+      const scheduled = await request(app.getHttpServer())
+        .get('/api/v1/public/trips')
+        .query({ type: 'scheduled' })
+        .expect(200);
+
+      expect(scheduled.body.data.map((item: { title: string }) => item.title).sort()).toEqual([
+        'Both',
+        'Scheduled',
+      ]);
+
+      const both = await request(app.getHttpServer())
+        .get('/api/v1/public/trips')
+        .query({ type: 'both' })
+        .expect(200);
+
+      expect(both.body.data.map((item: { title: string }) => item.title)).toEqual(['Both']);
+    });
+
+    it('AC-7 sorts by next departure when asked', async () => {
+      const later = await createTrip(prisma, { title: 'Later', sortOrder: 0 });
+      const sooner = await createTrip(prisma, { title: 'Sooner', sortOrder: 5 });
+      const noDeparture = await createTrip(prisma, { title: 'No departure', sortOrder: 1 });
+      await createDeparture(prisma, later.id, {
+        startDate: new Date('2027-04-15T00:00:00.000Z'),
+      });
+      await createDeparture(prisma, sooner.id, {
+        startDate: new Date('2027-03-15T00:00:00.000Z'),
+      });
+
+      const sorted = await request(app.getHttpServer())
+        .get('/api/v1/public/trips')
+        .query({ sort: 'next_departure' })
+        .expect(200);
+
+      expect(sorted.body.data.map((item: { title: string }) => item.title)).toEqual([
+        'Sooner',
+        'Later',
+        'No departure',
+      ]);
+      expect(sorted.body.meta.total).toBe(3);
+
+      const unsorted = await request(app.getHttpServer()).get('/api/v1/public/trips').expect(200);
+      expect(unsorted.body.data.map((item: { title: string }) => item.title)).toEqual([
+        'Later',
+        'No departure',
+        'Sooner',
+      ]);
+      expect(noDeparture.id).toBeDefined();
     });
 
     it('AC-3 filters by destination slug', async () => {
@@ -510,15 +564,31 @@ describe('Public trips (e2e)', () => {
         isPricePublic: true,
       });
       await linkTripDestination(prisma, trip.id, destination.id);
-      await createTripImage(prisma, trip.id, 'https://cdn.example.com/second.jpg', 2);
-      await createTripImage(prisma, trip.id, 'https://cdn.example.com/first.jpg', 1);
-      await createTripDay(prisma, trip.id, {
+      await createTripImage(prisma, trip.id, 'https://cdn.example.com/second.jpg', {
+        sortOrder: 2,
+        caption: 'Attabad Lake',
+      });
+      await createTripImage(prisma, trip.id, 'https://cdn.example.com/first.jpg', {
+        sortOrder: 1,
+        caption: 'Karimabad',
+      });
+      const secondDay = await createTripDay(prisma, trip.id, {
         dayNumber: 2,
         title: 'Attabad Lake',
         details: 'Boat ride and lunch.',
         meals: ['breakfast', 'dinner'],
         overnightPlace: 'Karimabad',
         travelTime: 'About 2 hours on the road',
+      });
+      await createTripDayStop(prisma, secondDay.id, {
+        time: '09:00',
+        label: 'Boat ride on Attabad Lake',
+        sortOrder: 1,
+      });
+      await createTripDayStop(prisma, secondDay.id, {
+        time: '07:30',
+        label: 'Breakfast at the hotel',
+        sortOrder: 0,
       });
       await createTripDay(prisma, trip.id, {
         dayNumber: 1,
@@ -575,10 +645,21 @@ describe('Public trips (e2e)', () => {
         },
       ]);
       expect(data.images).toEqual([
-        { id: expect.any(String), url: 'https://cdn.example.com/first.jpg', sortOrder: 1 },
-        { id: expect.any(String), url: 'https://cdn.example.com/second.jpg', sortOrder: 2 },
+        {
+          id: expect.any(String),
+          url: 'https://cdn.example.com/first.jpg',
+          sortOrder: 1,
+          caption: 'Karimabad',
+        },
+        {
+          id: expect.any(String),
+          url: 'https://cdn.example.com/second.jpg',
+          sortOrder: 2,
+          caption: 'Attabad Lake',
+        },
       ]);
       expect(data.itineraryDays.map((day: { dayNumber: number }) => day.dayNumber)).toEqual([1, 2]);
+      expect(data.itineraryDays[0].stops).toEqual([]);
       expect(data.itineraryDays[1]).toMatchObject({
         title: 'Attabad Lake',
         details: 'Boat ride and lunch.',
@@ -586,6 +667,10 @@ describe('Public trips (e2e)', () => {
         overnightPlace: 'Karimabad',
         travelTime: 'About 2 hours on the road',
       });
+      expect(data.itineraryDays[1].stops).toEqual([
+        { id: expect.any(String), time: '07:30', label: 'Breakfast at the hotel' },
+        { id: expect.any(String), time: '09:00', label: 'Boat ride on Attabad Lake' },
+      ]);
       expect(data.inclusions).toEqual([
         { id: expect.any(String), text: 'Transport from Islamabad', kind: 'included' },
         { id: expect.any(String), text: 'Lunch on the road', kind: 'excluded' },
@@ -692,6 +777,9 @@ describe('Public trips (e2e)', () => {
       'scheduled',
       'flexible',
       'both',
+    ]);
+    expect(listParameters.find((parameter) => parameter.name === 'sort')?.schema?.enum).toEqual([
+      'next_departure',
     ]);
   });
 });

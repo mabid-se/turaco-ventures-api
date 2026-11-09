@@ -115,25 +115,36 @@ enum DestinationRegion {
   @@map("destination_region")
 }
 
+/// Twelve values from January: `best`, `possible` or `closed`. The public
+/// `bestSeason` text is derived from the `best` months.
+enum SeasonMonthState {
+  best
+  possible
+  closed
+
+  @@map("season_month_state")
+}
+
 /// A place we sell (Hunza, Swat, Murree...). Public pages read only published
 /// rows that are not archived.
 model Destination {
-  id          String            @id @default(uuid()) @db.Uuid
-  name        String
-  slug        String            @unique
-  region      DestinationRegion
-  summary     String
-  description String
-  bestSeason  String?           @map("best_season")
-  travelTips  String?           @map("travel_tips")
-  latitude    Float?
-  longitude   Float?
-  isFeatured  Boolean           @default(false) @map("is_featured")
-  isPublished Boolean           @default(false) @map("is_published")
-  sortOrder   Int               @default(0) @map("sort_order")
-  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt   DateTime?         @map("deleted_at") @db.Timestamptz(3)
+  id           String             @id @default(uuid()) @db.Uuid
+  name         String
+  slug         String             @unique
+  region       DestinationRegion
+  summary      String
+  description  String
+  seasonMonths SeasonMonthState[] @default([possible, possible, possible, possible, possible, possible, possible, possible, possible, possible, possible, possible]) @map("season_months")
+  bestSeason   String?            @map("best_season")
+  travelTips   String[]           @default([]) @map("travel_tips")
+  latitude     Float?
+  longitude    Float?
+  isFeatured   Boolean            @default(false) @map("is_featured")
+  isPublished  Boolean            @default(false) @map("is_published")
+  sortOrder    Int                @default(0) @map("sort_order")
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt    DateTime?          @map("deleted_at") @db.Timestamptz(3)
 
   images      DestinationImage[]
   attractions Attraction[]
@@ -152,6 +163,7 @@ model DestinationImage {
   id            String      @id @default(uuid()) @db.Uuid
   destinationId String      @map("destination_id") @db.Uuid
   url           String
+  caption       String?
   sortOrder     Int         @default(0) @map("sort_order")
   createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -168,6 +180,7 @@ model Attraction {
   name          String
   description   String
   imageUrl      String?     @map("image_url")
+  sortOrder     Int         @default(0) @map("sort_order")
   createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt     DateTime?   @map("deleted_at") @db.Timestamptz(3)
@@ -239,6 +252,7 @@ model HotelImage {
   id        String    @id @default(uuid()) @db.Uuid
   hotelId   String    @map("hotel_id") @db.Uuid
   url       String
+  caption   String?
   sortOrder Int       @default(0) @map("sort_order")
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -348,21 +362,37 @@ model TripDestination {
 }
 
 model TripDay {
-  id             String     @id @default(uuid()) @db.Uuid
-  tripId         String     @map("trip_id") @db.Uuid
-  dayNumber      Int        @map("day_number")
+  id             String        @id @default(uuid()) @db.Uuid
+  tripId         String        @map("trip_id") @db.Uuid
+  dayNumber      Int           @map("day_number")
   title          String
   details        String
-  meals          TripMeal[] @default([])
-  overnightPlace String?    @map("overnight_place")
-  travelTime     String?    @map("travel_time")
-  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
-  trip           Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  meals          TripMeal[]    @default([])
+  overnightPlace String?       @map("overnight_place")
+  travelTime     String?       @map("travel_time")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  trip           Trip          @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  stops          TripDayStop[]
 
   @@unique([tripId, dayNumber])
   @@index([tripId])
   @@map("trip_day")
+}
+
+/// A timed stop in one itinerary day. `time` is `HH:mm` Pakistan local time.
+model TripDayStop {
+  id        String   @id @default(uuid()) @db.Uuid
+  tripDayId String   @map("trip_day_id") @db.Uuid
+  sortOrder Int      @default(0) @map("sort_order")
+  time      String
+  label     String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  tripDay   TripDay  @relation(fields: [tripDayId], references: [id], onDelete: Cascade)
+
+  @@index([tripDayId])
+  @@map("trip_day_stop")
 }
 
 model TripInclusion {
@@ -383,6 +413,7 @@ model TripImage {
   id        String    @id @default(uuid()) @db.Uuid
   tripId    String    @map("trip_id") @db.Uuid
   url       String
+  caption   String?
   sortOrder Int       @default(0) @map("sort_order")
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -453,6 +484,7 @@ model VehicleImage {
   id        String    @id @default(uuid()) @db.Uuid
   vehicleId String    @map("vehicle_id") @db.Uuid
   url       String
+  caption   String?
   sortOrder Int       @default(0) @map("sort_order")
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)

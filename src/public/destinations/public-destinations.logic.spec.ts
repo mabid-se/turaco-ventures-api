@@ -1,4 +1,9 @@
-import { buildPaginationMeta, pickCoverImageUrl } from './public-destinations.logic.js';
+import {
+  buildPaginationMeta,
+  deriveBestSeason,
+  normalizeSeasonMonths,
+  pickCoverImageUrl,
+} from './public-destinations.logic.js';
 
 describe('public destinations logic', () => {
   describe('pickCoverImageUrl', () => {
@@ -51,6 +56,47 @@ describe('public destinations logic', () => {
         pageSize: 20,
         total: 0,
       });
+    });
+  });
+
+  describe('normalizeSeasonMonths', () => {
+    it('keeps twelve values as they are', () => {
+      const months = normalizeSeasonMonths(Array.from({ length: 12 }, () => 'best' as const));
+
+      expect(months).toHaveLength(12);
+      expect(months.every((month) => month === 'best')).toBe(true);
+    });
+
+    it('falls back to all possible when the stored list has the wrong length', () => {
+      expect(normalizeSeasonMonths(['best', 'best'])).toEqual(Array(12).fill('possible'));
+    });
+  });
+
+  describe('deriveBestSeason', () => {
+    function monthsWith(best: readonly number[]): Array<'best' | 'possible' | 'closed'> {
+      return Array.from({ length: 12 }, (_, index) =>
+        best.includes(index + 1) ? ('best' as const) : ('possible' as const),
+      );
+    }
+
+    it('builds a short range from consecutive best months', () => {
+      expect(deriveBestSeason(monthsWith([4, 5, 6, 7, 8, 9]))).toBe('Apr–Sep');
+    });
+
+    it('returns null when no month is best', () => {
+      expect(deriveBestSeason(monthsWith([]))).toBeNull();
+    });
+
+    it('returns the full year when every month is best', () => {
+      expect(deriveBestSeason(monthsWith([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]))).toBe('Jan–Dec');
+    });
+
+    it('wraps a season that crosses the new year', () => {
+      expect(deriveBestSeason(monthsWith([11, 12, 1, 2]))).toBe('Nov–Feb');
+    });
+
+    it('joins separate ranges and single months', () => {
+      expect(deriveBestSeason(monthsWith([3, 4, 7]))).toBe('Mar–Apr, Jul');
     });
   });
 });

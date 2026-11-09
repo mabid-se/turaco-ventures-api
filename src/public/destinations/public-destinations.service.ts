@@ -1,15 +1,45 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { toPakistanDateOnly } from '../../common/listing/public-listing.logic.js';
+import type { SeasonMonthState } from '../../generated/prisma/client.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from './dto/list-public-destinations-query.dto.js';
+import { toPublicHotelCard } from '../hotels/public-hotels.logic.js';
 import type { ListPublicDestinationsQueryDto } from './dto/list-public-destinations-query.dto.js';
+import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from './dto/list-public-destinations-query.dto.js';
 import type {
   PublicDestinationDetailDto,
   PublicDestinationDetailResponseDto,
-  PublicDestinationHotelDto,
   PublicDestinationListResponseDto,
 } from './dto/public-destination-response.dto.js';
-import { buildPaginationMeta, pickCoverImageUrl } from './public-destinations.logic.js';
+import {
+  buildPaginationMeta,
+  deriveBestSeason,
+  normalizeSeasonMonths,
+  pickCoverImageUrl,
+} from './public-destinations.logic.js';
+
+interface DestinationImageRow {
+  id: string;
+  url: string;
+  sortOrder: number;
+  caption: string | null;
+}
+
+interface DestinationHotelRow {
+  id: string;
+  name: string;
+  address: string;
+  starRating: number | null;
+  amenities: string[];
+  isPricePublic: boolean;
+  images: DestinationImageRow[];
+  roomTypes: Array<{
+    id: string;
+    name: string;
+    capacity: number;
+    rates: Array<{ pricePerNight: number; validFrom: Date | null; validTo: Date | null }>;
+  }>;
+}
 
 interface DestinationListRow {
   id: string;
@@ -17,7 +47,7 @@ interface DestinationListRow {
   slug: string;
   region: PublicDestinationDetailDto['region'];
   summary: string;
-  bestSeason: string | null;
+  seasonMonths: SeasonMonthState[];
   isFeatured: boolean;
   images: Array<{ url: string; sortOrder: number }>;
   trips: Array<{ id: string }>;
@@ -30,25 +60,19 @@ interface DestinationDetailRow {
   region: PublicDestinationDetailDto['region'];
   summary: string;
   description: string;
-  bestSeason: string | null;
-  travelTips: string | null;
+  seasonMonths: SeasonMonthState[];
+  travelTips: string[];
   latitude: number | null;
   longitude: number | null;
   isFeatured: boolean;
-  images: Array<{ id: string; url: string; sortOrder: number }>;
+  images: DestinationImageRow[];
   attractions: Array<{
     id: string;
     name: string;
     description: string;
     imageUrl: string | null;
   }>;
-  hotels: Array<{
-    id: string;
-    name: string;
-    starRating: number | null;
-    address: string;
-    images: Array<{ url: string; sortOrder: number }>;
-  }>;
+  hotels: DestinationHotelRow[];
 }
 
 /** Archived rows are never public, and unpublished rows are invisible. */
@@ -120,7 +144,7 @@ export class PublicDestinationsService {
       summary: destination.summary,
       isFeatured: destination.isFeatured,
       coverImageUrl: pickCoverImageUrl(destination.images),
-      bestSeason: destination.bestSeason,
+      bestSeason: deriveBestSeason(destination.seasonMonths),
       tripCount: destination.trips.length,
     };
   }
@@ -133,11 +157,31 @@ export class PublicDestinationsService {
           where: { deletedAt: null },
           orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
         },
-        attractions: { where: { deletedAt: null }, orderBy: { name: 'asc' } },
+        attractions: {
+          where: { deletedAt: null },
+          orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+        },
         hotels: {
           where: { isPublished: true, deletedAt: null },
           orderBy: { name: 'asc' },
-          include: { images: { where: { deletedAt: null }, orderBy: { sortOrder: 'asc' } } },
+          include: {
+            images: {
+              where: { deletedAt: null },
+              orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+            },
+            roomTypes: {
+              where: { deletedAt: null },
+              select: {
+                id: true,
+                name: true,
+                capacity: true,
+                rates: {
+                  where: { deletedAt: null },
+                  select: { pricePerNight: true, validFrom: true, validTo: true },
+                },
+              },
+            },
+          },
         },
       },
     });
@@ -150,6 +194,8 @@ export class PublicDestinationsService {
   }
 
   private toDetail(destination: DestinationDetailRow): PublicDestinationDetailDto {
+    const today = toPakistanDateOnly(new Date());
+
     return {
       id: destination.id,
       name: destination.name,
@@ -157,7 +203,8 @@ export class PublicDestinationsService {
       region: destination.region,
       summary: destination.summary,
       description: destination.description,
-      bestSeason: destination.bestSeason,
+      bestSeason: deriveBestSeason(destination.seasonMonths),
+      seasonMonths: normalizeSeasonMonths(destination.seasonMonths),
       travelTips: destination.travelTips,
       latitude: destination.latitude,
       longitude: destination.longitude,
@@ -166,6 +213,7 @@ export class PublicDestinationsService {
         id: image.id,
         url: image.url,
         sortOrder: image.sortOrder,
+        caption: image.caption,
       })),
       attractions: destination.attractions.map((attraction) => ({
         id: attraction.id,
@@ -173,17 +221,19 @@ export class PublicDestinationsService {
         description: attraction.description,
         imageUrl: attraction.imageUrl,
       })),
-      hotels: destination.hotels.map((hotel) => this.toHotel(hotel)),
-    };
-  }
-
-  private toHotel(hotel: DestinationDetailRow['hotels'][number]): PublicDestinationHotelDto {
-    return {
-      id: hotel.id,
-      name: hotel.name,
-      starRating: hotel.starRating,
-      address: hotel.address,
-      coverImageUrl: pickCoverImageUrl(hotel.images),
+      hotels: destination.hotels.map((hotel) =>
+        toPublicHotelCard(
+          {
+            ...hotel,
+            destination: {
+              id: destination.id,
+              name: destination.name,
+              slug: destination.slug,
+            },
+          },
+          today,
+        ),
+      ),
     };
   }
 }

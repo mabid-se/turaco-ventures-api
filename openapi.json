@@ -233,6 +233,19 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Sort order for the list",
+            "schema": {
+              "example": "next_departure",
+              "type": "string",
+              "enum": [
+                "next_departure"
+              ]
+            }
+          },
+          {
             "name": "destinationSlug",
             "required": false,
             "in": "query",
@@ -633,8 +646,8 @@
           "bestSeason": {
             "type": "string",
             "nullable": true,
-            "description": "Best travel season for the destination, for example April to October",
-            "example": "April to October"
+            "description": "Best travel season built from the best months, for example Apr–Sep",
+            "example": "Apr–Sep"
           },
           "tripCount": {
             "type": "number",
@@ -707,6 +720,12 @@
           "sortOrder": {
             "type": "number",
             "example": 0
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional gallery caption",
+            "example": "Baltit Fort above Karimabad"
           }
         },
         "required": [
@@ -742,7 +761,79 @@
           "description"
         ]
       },
-      "PublicDestinationHotelDto": {
+      "PublicHotelDestinationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Hunza Valley"
+          },
+          "slug": {
+            "type": "string",
+            "example": "hunza-valley"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug"
+        ]
+      },
+      "PublicHotelImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://cdn.example.com/eagle.jpg"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional gallery caption",
+            "example": "Sunset from the terrace"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "sortOrder"
+        ]
+      },
+      "PublicHotelRoomTypeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Deluxe"
+          },
+          "capacity": {
+            "type": "number",
+            "example": 2
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "capacity"
+        ]
+      },
+      "PublicHotelListItemDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -753,25 +844,63 @@
             "type": "string",
             "example": "Eagle Nest"
           },
-          "starRating": {
-            "type": "number",
-            "nullable": true,
-            "example": 4
+          "destination": {
+            "$ref": "#/components/schemas/PublicHotelDestinationDto"
           },
           "address": {
             "type": "string",
             "example": "Duikar, Hunza"
           },
+          "starRating": {
+            "type": "number",
+            "nullable": true,
+            "example": 4
+          },
+          "amenities": {
+            "example": [
+              "Wi-Fi",
+              "Breakfast"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "coverImageUrl": {
             "type": "string",
             "nullable": true,
             "example": "https://cdn.example.com/eagle.jpg"
+          },
+          "startingPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "The lowest room price per night that is valid today; null when prices are hidden on the website",
+            "example": 12500
+          },
+          "images": {
+            "description": "Gallery images in display order, with optional captions",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicHotelImageDto"
+            }
+          },
+          "roomTypes": {
+            "description": "Bookable room types, ordered by name; archived room types are hidden",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicHotelRoomTypeDto"
+            }
           }
         },
         "required": [
           "id",
           "name",
-          "address"
+          "destination",
+          "address",
+          "amenities",
+          "startingPrice",
+          "images",
+          "roomTypes"
         ]
       },
       "PublicDestinationDetailDto": {
@@ -810,12 +939,37 @@
           "bestSeason": {
             "type": "string",
             "nullable": true,
-            "example": "April to October"
+            "example": "Apr–Sep"
+          },
+          "seasonMonths": {
+            "type": "array",
+            "description": "Twelve month states from January",
+            "example": [
+              "possible",
+              "possible",
+              "possible",
+              "best",
+              "best",
+              "best"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "best",
+                "possible",
+                "closed"
+              ]
+            }
           },
           "travelTips": {
-            "type": "string",
-            "nullable": true,
-            "example": "Carry cash; ATMs are rare."
+            "description": "Practical tips shown as a list",
+            "example": [
+              "Carry cash; ATMs are rare."
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "latitude": {
             "type": "number",
@@ -846,7 +1000,7 @@
           "hotels": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PublicDestinationHotelDto"
+              "$ref": "#/components/schemas/PublicHotelListItemDto"
             }
           }
         },
@@ -857,6 +1011,8 @@
           "region",
           "summary",
           "description",
+          "seasonMonths",
+          "travelTips",
           "isFeatured",
           "images",
           "attractions",
@@ -1147,12 +1303,42 @@
           "sortOrder": {
             "type": "number",
             "example": 0
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional gallery caption",
+            "example": "Karimabad bazaar"
           }
         },
         "required": [
           "id",
           "url",
           "sortOrder"
+        ]
+      },
+      "PublicTripDayStopDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "time": {
+            "type": "string",
+            "example": "09:00",
+            "description": "Pakistan local time in HH:mm",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "label": {
+            "type": "string",
+            "example": "Boat ride on Attabad Lake"
+          }
+        },
+        "required": [
+          "id",
+          "time",
+          "label"
         ]
       },
       "PublicTripDayDto": {
@@ -1197,6 +1383,13 @@
             "type": "string",
             "nullable": true,
             "example": "About 7 hours on the road"
+          },
+          "stops": {
+            "description": "Timed stops for the day, ordered by sort order then time",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTripDayStopDto"
+            }
           }
         },
         "required": [
@@ -1206,7 +1399,8 @@
           "details",
           "meals",
           "overnightPlace",
-          "travelTime"
+          "travelTime",
+          "stops"
         ]
       },
       "PublicTripInclusionDto": {
@@ -1440,82 +1634,6 @@
           "data"
         ]
       },
-      "PublicHotelDestinationDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string",
-            "example": "Hunza Valley"
-          },
-          "slug": {
-            "type": "string",
-            "example": "hunza-valley"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "slug"
-        ]
-      },
-      "PublicHotelListItemDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string",
-            "example": "Eagle Nest"
-          },
-          "destination": {
-            "$ref": "#/components/schemas/PublicHotelDestinationDto"
-          },
-          "address": {
-            "type": "string",
-            "example": "Duikar, Hunza"
-          },
-          "starRating": {
-            "type": "number",
-            "nullable": true,
-            "example": 4
-          },
-          "amenities": {
-            "example": [
-              "Wi-Fi",
-              "Breakfast"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "coverImageUrl": {
-            "type": "string",
-            "nullable": true,
-            "example": "https://cdn.example.com/eagle.jpg"
-          },
-          "startingPrice": {
-            "type": "number",
-            "nullable": true,
-            "description": "The lowest room price per night that is valid today; null when prices are hidden on the website",
-            "example": 12500
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "destination",
-          "address",
-          "amenities",
-          "startingPrice"
-        ]
-      },
       "PublicHotelListResponseDto": {
         "type": "object",
         "properties": {
@@ -1532,6 +1650,34 @@
         "required": [
           "data",
           "meta"
+        ]
+      },
+      "PublicVehicleImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://cdn.example.com/hiace.jpg"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional gallery caption",
+            "example": "Front view"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "sortOrder"
         ]
       },
       "PublicVehicleListItemDto": {
@@ -1584,6 +1730,13 @@
             "nullable": true,
             "description": "The lowest day rate that is valid today; null when prices are hidden on the website",
             "example": 22000
+          },
+          "images": {
+            "description": "Gallery images in display order, with optional captions",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicVehicleImageDto"
+            }
           }
         },
         "required": [
@@ -1593,7 +1746,8 @@
           "capacity",
           "description",
           "features",
-          "startingPrice"
+          "startingPrice",
+          "images"
         ]
       },
       "PublicVehicleListResponseDto": {
