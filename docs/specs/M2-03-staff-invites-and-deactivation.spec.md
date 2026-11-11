@@ -254,7 +254,7 @@ None. All seven questions from the first draft are answered above.
 
 ## Test evidence
 
-Plan (red and green results are added during Prompt B):
+Plan (results follow the table):
 
 | AC    | Level      | File                                       | Test name                                                                                                                   |
 | ----- | ---------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
