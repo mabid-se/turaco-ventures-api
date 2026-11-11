@@ -190,6 +190,45 @@ describe('parseEnv (pure env validation)', () => {
     expect(config.RESEND_API_KEY).toBeUndefined();
   });
 
+  it('defaults WEB_URL to http://localhost:3000 outside production', () => {
+    expect(parseOrFail(validDevelopmentEnv()).WEB_URL).toBe('http://localhost:3000');
+    expect(
+      parseEnv({ NODE_ENV: 'test', TEST_DATABASE_URL: postgresUrl('turaco_test') }).WEB_URL,
+    ).toBe('http://localhost:3000');
+  });
+
+  it('removes a trailing slash from WEB_URL', () => {
+    const config = parseOrFail({
+      ...validDevelopmentEnv(),
+      WEB_URL: '  https://turacoventures.vercel.app/  ',
+    });
+
+    expect(config.WEB_URL).toBe('https://turacoventures.vercel.app');
+  });
+
+  it('requires WEB_URL in production', () => {
+    const error = capture(() =>
+      parseEnv({
+        ...validDevelopmentEnv(),
+        NODE_ENV: 'production',
+        RESEND_API_KEY: 'resend-key',
+        EMAIL_FROM: 'Turaco Ventures <no-reply@turaco.pk>',
+        GOOGLE_CLIENT_ID: 'google-id',
+        GOOGLE_CLIENT_SECRET: 'google-secret',
+        FACEBOOK_CLIENT_ID: 'facebook-id',
+        FACEBOOK_CLIENT_SECRET: 'facebook-secret',
+      }),
+    );
+
+    expect(messageOf(error)).toContain('- WEB_URL: required');
+  });
+
+  it('rejects a WEB_URL that is not an http(s) URL', () => {
+    const error = capture(() => parseEnv({ ...validDevelopmentEnv(), WEB_URL: 'not-a-url' }));
+
+    expect(messageOf(error)).toContain('- WEB_URL: must be a valid http(s) URL');
+  });
+
   it('parses CORS_ORIGINS as a trimmed comma-separated list', () => {
     const config = parseOrFail({
       ...validDevelopmentEnv(),

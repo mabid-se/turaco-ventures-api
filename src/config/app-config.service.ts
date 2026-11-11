@@ -35,6 +35,11 @@ export class AppConfigService {
     return this.config.get<string[]>('CORS_ORIGINS') ?? [];
   }
 
+  /** The website origin used to build invite links. */
+  get webUrl(): string {
+    return this.config.get<string>('WEB_URL') ?? 'http://localhost:3000';
+  }
+
   get turnstileSecretKey(): string | undefined {
     return this.config.get<string>('TURNSTILE_SECRET_KEY');
   }

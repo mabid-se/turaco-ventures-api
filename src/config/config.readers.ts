@@ -3,6 +3,7 @@ import { NODE_ENV_VALUES, type ConfigIssue, type EnvSource, type NodeEnv } from 
 
 export const DEFAULT_PORT = 4000;
 export const TEST_DATABASE_SUFFIX = '_test';
+export const DEFAULT_WEB_URL = 'http://localhost:3000';
 
 const nodeEnvSchema = z.enum(NODE_ENV_VALUES);
 const portSchema = z.coerce.number().int().min(1).max(65535);
@@ -14,6 +15,7 @@ export type ConfigRequirements = {
   testDatabaseRequired: boolean;
   authRequired: boolean;
   integrationsRequired: boolean;
+  webUrlRequired: boolean;
 };
 
 export type AuthEnv = {
@@ -189,6 +191,19 @@ function readHttpUrl(
     return undefined;
   }
   return value;
+}
+
+/**
+ * The website's public origin, used to build invite links (and later quotation
+ * and receipt links). Optional outside production, where it defaults to the
+ * local web dev server; a trailing slash is removed so links never double up.
+ */
+export function readWebUrl(env: EnvSource, issues: ConfigIssue[], required: boolean): string {
+  const value = readHttpUrl(env, 'WEB_URL', issues, required);
+  if (value === undefined) {
+    return DEFAULT_WEB_URL;
+  }
+  return value.replace(/\/+$/, '');
 }
 
 /**

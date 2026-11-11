@@ -11,6 +11,29 @@ describe('request logging (pure)', () => {
     expect(pathWithoutQuery('/api/v1/health')).toBe('/api/v1/health');
   });
 
+  it('hides the staff invite token in the logged path', () => {
+    const check = buildRequestLogEntry({
+      method: 'GET',
+      url: '/api/v1/public/staff-invites/secret-token-value',
+      statusCode: 200,
+      requestId: 'trace-123',
+      startedAt: 1000,
+      finishedAt: 1005,
+    });
+    const accept = buildRequestLogEntry({
+      method: 'POST',
+      url: '/api/v1/public/staff-invites/secret-token-value/accept',
+      statusCode: 201,
+      requestId: 'trace-123',
+      startedAt: 1000,
+      finishedAt: 1005,
+    });
+
+    expect(check.path).toBe('/api/v1/public/staff-invites/[token]');
+    expect(accept.path).toBe('/api/v1/public/staff-invites/[token]/accept');
+    expect(accept.path).not.toContain('secret-token-value');
+  });
+
   it('builds an entry with method, path, status code, request id and duration', () => {
     const entry = buildRequestLogEntry({
       method: 'GET',

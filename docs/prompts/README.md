@@ -4,16 +4,16 @@ Copy a prompt into a **fresh chat** in VS Code (Copilot agent mode or Antigravit
 
 ## The order of work in M0 (both repos)
 
-| Step | Repo | What | Why this order |
-|---|---|---|---|
-| 1 | api | Prompt 0, then Prompt 1 (M0-01 verification) | Proves the setup works |
-| 2 | web | Prompt 0, then Prompt 1 (M0-01 verification) | Proves the setup works |
-| 3 | api | M0-02, M0-03, M0-04 (config, database, errors) | Independent of the web repo |
-| 4 | web | M0-02 (format helpers) and M0-07 (design system, mockups) | Independent of the API; can run while step 3 runs |
-| 5 | api | M0-05 (Swagger and OpenAPI export), M0-06 (health endpoint) | Produces `openapi.json` |
-| 6 | web | M0-03 (API client) | Needs `openapi.json` and the health endpoint from step 5 |
-| 7 | web | M0-04 (layouts), M0-05 (shared components), M0-06 (Maestro spike) | Need the design system from step 4 |
-| 8 | api + web | API M0-07, web M0-08 (CI and deploy) | Last, because they check everything |
+| Step | Repo      | What                                                              | Why this order                                           |
+| ---- | --------- | ----------------------------------------------------------------- | -------------------------------------------------------- |
+| 1    | api       | Prompt 0, then Prompt 1 (M0-01 verification)                      | Proves the setup works                                   |
+| 2    | web       | Prompt 0, then Prompt 1 (M0-01 verification)                      | Proves the setup works                                   |
+| 3    | api       | M0-02, M0-03, M0-04 (config, database, errors)                    | Independent of the web repo                              |
+| 4    | web       | M0-02 (format helpers) and M0-07 (design system, mockups)         | Independent of the API; can run while step 3 runs        |
+| 5    | api       | M0-05 (Swagger and OpenAPI export), M0-06 (health endpoint)       | Produces `openapi.json`                                  |
+| 6    | web       | M0-03 (API client)                                                | Needs `openapi.json` and the health endpoint from step 5 |
+| 7    | web       | M0-04 (layouts), M0-05 (shared components), M0-06 (Maestro spike) | Need the design system from step 4                       |
+| 8    | api + web | API M0-07, web M0-08 (CI and deploy)                              | Last, because they check everything                      |
 
 The general rule for every later milestone is in `docs/milestones/README.md` under "Which repo first".
 
@@ -78,14 +78,14 @@ If the agent goes wrong: revert to the last commit, tighten the spec or the prom
 
 ## The M0 slices for Prompt A (API)
 
-| Slice | One sentence for Prompt A | Needs |
-|---|---|---|
-| M0-02-config-and-env-validation | A config module that validates environment variables with zod at startup (PORT, DATABASE_URL, DIRECT_URL, TEST_DATABASE_URL, CORS_ORIGINS, NODE_ENV); the app refuses to start when something is missing or wrong; .env.example documents every variable | nothing |
-| M0-03-prisma-and-test-database | PrismaService using the @prisma/adapter-pg adapter, a first small model with its migration, seed.ts, test helpers, a test setup that throws when the database name does not end in _test, and the db:migrate:test script | M0-02, Neon databases |
-| M0-04-global-validation-errors-logging | Global ValidationPipe (whitelist: true), one exception filter that produces the single error shape from the requirements, request logging, helmet, CORS from config, and throttling defaults | M0-02 |
-| M0-05-swagger-and-openapi-export | Swagger UI at /api/docs, JSON at /api/docs-json, the openapi:export script writing openapi.json, and a CI check that fails when openapi.json is out of date | M0-04 |
-| M0-06-health-endpoint | GET /api/v1/health that checks the database and returns a small JSON status, documented in Swagger, with HTTP tests including a database-down case | M0-03, M0-05 |
-| M0-07-docker-and-deploy-pipeline | A Dockerfile, a GitHub Actions workflow (npm ci, lint, format check, typecheck, unit and HTTP tests, migration from an empty database, openapi drift check, npm audit) and deploy to the host we choose together (ask me; see docs/reference/environments-and-deployment.md) | everything above |
+| Slice                                  | One sentence for Prompt A                                                                                                                                                                                                                                                    | Needs                 |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| M0-02-config-and-env-validation        | A config module that validates environment variables with zod at startup (PORT, DATABASE_URL, DIRECT_URL, TEST_DATABASE_URL, CORS_ORIGINS, NODE_ENV); the app refuses to start when something is missing or wrong; .env.example documents every variable                     | nothing               |
+| M0-03-prisma-and-test-database         | PrismaService using the @prisma/adapter-pg adapter, a first small model with its migration, seed.ts, test helpers, a test setup that throws when the database name does not end in _test, and the db:migrate:test script                                                     | M0-02, Neon databases |
+| M0-04-global-validation-errors-logging | Global ValidationPipe (whitelist: true), one exception filter that produces the single error shape from the requirements, request logging, helmet, CORS from config, and throttling defaults                                                                                 | M0-02                 |
+| M0-05-swagger-and-openapi-export       | Swagger UI at /api/docs, JSON at /api/docs-json, the openapi:export script writing openapi.json, and a CI check that fails when openapi.json is out of date                                                                                                                  | M0-04                 |
+| M0-06-health-endpoint                  | GET /api/v1/health that checks the database and returns a small JSON status, documented in Swagger, with HTTP tests including a database-down case                                                                                                                           | M0-03, M0-05          |
+| M0-07-docker-and-deploy-pipeline       | A Dockerfile, a GitHub Actions workflow (npm ci, lint, format check, typecheck, unit and HTTP tests, migration from an empty database, openapi drift check, npm audit) and deploy to the host we choose together (ask me; see docs/reference/environments-and-deployment.md) | everything above      |
 
 Prompt B for the API uses `new-nest-feature-module`; for example "Use skills tdd-cycle and new-nest-feature-module".
 

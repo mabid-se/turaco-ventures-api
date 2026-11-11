@@ -6,6 +6,7 @@ import {
   readPort,
   readString,
   readTestDatabaseUrl,
+  readWebUrl,
   type ConfigRequirements,
 } from './config.readers.js';
 import type {
@@ -17,8 +18,8 @@ import type {
   ParseEnvOptions,
 } from './config.types.js';
 
+export { DEFAULT_PORT, hasTestDatabaseName, TEST_DATABASE_SUFFIX } from './config.readers.js';
 export type { AppConfig } from './config.types.js';
-export { DEFAULT_PORT, TEST_DATABASE_SUFFIX, hasTestDatabaseName } from './config.readers.js';
 
 /**
  * The export tool sets this before the app module is loaded. An explicit flag
@@ -58,6 +59,7 @@ function resolveRequirements(mode: ConfigMode, nodeEnv: NodeEnv): ConfigRequirem
       testDatabaseRequired: false,
       authRequired: false,
       integrationsRequired: false,
+      webUrlRequired: false,
     };
   }
   if (nodeEnv === 'test') {
@@ -66,6 +68,7 @@ function resolveRequirements(mode: ConfigMode, nodeEnv: NodeEnv): ConfigRequirem
       testDatabaseRequired: true,
       authRequired: false,
       integrationsRequired: false,
+      webUrlRequired: false,
     };
   }
   return {
@@ -73,6 +76,7 @@ function resolveRequirements(mode: ConfigMode, nodeEnv: NodeEnv): ConfigRequirem
     testDatabaseRequired: false,
     authRequired: true,
     integrationsRequired: nodeEnv === 'production',
+    webUrlRequired: nodeEnv === 'production',
   };
 }
 
@@ -101,6 +105,7 @@ export function parseEnv(env: EnvSource, options: ParseEnvOptions = {}): AppConf
   const directUrl = readConnectionString(env, 'DIRECT_URL', issues, requirements.databaseRequired);
   const testDatabaseUrl = readTestDatabaseUrl(env, issues, requirements.testDatabaseRequired);
   const corsOrigins = readCorsOrigins(env, issues, requirements.databaseRequired);
+  const webUrl = readWebUrl(env, issues, requirements.webUrlRequired);
   const turnstileSecretKey = readString(env, 'TURNSTILE_SECRET_KEY');
 
   if (nodeEnv === undefined || port === undefined || issues.length > 0) {
@@ -114,6 +119,7 @@ export function parseEnv(env: EnvSource, options: ParseEnvOptions = {}): AppConf
     DIRECT_URL: directUrl,
     TEST_DATABASE_URL: testDatabaseUrl,
     CORS_ORIGINS: corsOrigins,
+    WEB_URL: webUrl,
     TURNSTILE_SECRET_KEY: turnstileSecretKey,
     ...auth,
   };
