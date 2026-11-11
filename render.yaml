@@ -33,6 +33,11 @@ services:
       # Comma-separated web origins, for example https://turacoventures.vercel.app
       - key: CORS_ORIGINS
         sync: false
+      # Public origin of the website, used to build staff invite links. Not a
+      # secret, so the value is written here. Change it with CORS_ORIGINS when
+      # the site moves to its own domain.
+      - key: WEB_URL
+        value: https://turacoventures.vercel.app
       # Cloudflare Turnstile secret for the public quote and contact forms.
       # Production fails closed: without it every public form returns 400.
       - key: TURNSTILE_SECRET_KEY

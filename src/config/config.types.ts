@@ -31,6 +31,7 @@ export type AppConfig = {
   DIRECT_URL?: string;
   TEST_DATABASE_URL?: string;
   CORS_ORIGINS: string[];
+  WEB_URL: string;
   TURNSTILE_SECRET_KEY?: string;
   BETTER_AUTH_SECRET?: string;
   BETTER_AUTH_URL?: string;

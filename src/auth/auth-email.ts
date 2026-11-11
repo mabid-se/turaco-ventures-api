@@ -1,20 +1,38 @@
 import { Logger } from '@nestjs/common';
 import { Resend } from 'resend';
 import type { AppConfigService } from '../config/app-config.service.js';
+import { inviteEmailText, STAFF_INVITE_SUBJECT } from '../staff/staff.logic.js';
 
-export type AuthEmailKind = 'verification' | 'reset';
+export type AuthEmailKind = 'verification' | 'reset' | 'staff-invite';
 
 export type AuthEmailMessage = {
   kind: AuthEmailKind;
   to: string;
   url: string;
   token: string;
+  /** The rendered body, kept in the test outbox so tests can read the words. */
+  text: string;
+};
+
+export type LinkEmailInput = {
+  to: string;
+  url: string;
+  token: string;
+};
+
+export type StaffInviteEmailInput = LinkEmailInput & {
+  expiresAt: Date;
 };
 
 export type AuthEmailSender = {
-  sendVerificationEmail: (message: Omit<AuthEmailMessage, 'kind'>) => Promise<void>;
-  sendResetPasswordEmail: (message: Omit<AuthEmailMessage, 'kind'>) => Promise<void>;
+  sendVerificationEmail: (message: LinkEmailInput) => Promise<void>;
+  sendResetPasswordEmail: (message: LinkEmailInput) => Promise<void>;
+  sendStaffInviteEmail: (message: StaffInviteEmailInput) => Promise<void>;
 };
+
+type SendInput =
+  | ({ kind: 'verification' | 'reset' } & LinkEmailInput)
+  | ({ kind: 'staff-invite' } & StaffInviteEmailInput);
 
 /**
  * Test-only outbox. In `NODE_ENV=test` the sender records messages here instead
@@ -31,27 +49,38 @@ export function getAuthEmails(kind?: AuthEmailKind): AuthEmailMessage[] {
   return kind === undefined ? [...outbox] : outbox.filter((mail) => mail.kind === kind);
 }
 
-function record(kind: AuthEmailKind, message: Omit<AuthEmailMessage, 'kind'>): void {
-  outbox.push({ kind, ...message });
-}
-
 const SUBJECTS: Record<AuthEmailKind, string> = {
   verification: 'Verify your email address',
   reset: 'Reset your password',
+  'staff-invite': STAFF_INVITE_SUBJECT,
 };
 
-function textFor(kind: AuthEmailKind, url: string): string {
+function textFor(kind: 'verification' | 'reset', url: string): string {
   return kind === 'verification'
     ? `Click the link to verify your email address: ${url}`
     : `Click the link to reset your password: ${url}`;
 }
 
+function renderText(input: SendInput): string {
+  return input.kind === 'staff-invite'
+    ? inviteEmailText({ inviteUrl: input.url, expiresAt: input.expiresAt })
+    : textFor(input.kind, input.url);
+}
+
 export function createAuthEmailSender(config: AppConfigService): AuthEmailSender {
   const logger = new Logger('AuthEmail');
 
-  async function send(kind: AuthEmailKind, message: Omit<AuthEmailMessage, 'kind'>): Promise<void> {
+  async function send(input: SendInput): Promise<void> {
+    const message: AuthEmailMessage = {
+      kind: input.kind,
+      to: input.to,
+      url: input.url,
+      token: input.token,
+      text: renderText(input),
+    };
+
     if (config.nodeEnv === 'test') {
-      record(kind, message);
+      outbox.push(message);
       return;
     }
 
@@ -66,17 +95,18 @@ export function createAuthEmailSender(config: AppConfigService): AuthEmailSender
       await new Resend(apiKey).emails.send({
         from,
         to: message.to,
-        subject: SUBJECTS[kind],
-        text: textFor(kind, message.url),
+        subject: SUBJECTS[input.kind],
+        text: message.text,
       });
     } catch {
       // Never log the token or the full URL: both are single-use credentials.
-      logger.error(`Auth email failed to send (${kind})`);
+      logger.error(`Auth email failed to send (${input.kind})`);
     }
   }
 
   return {
-    sendVerificationEmail: (message) => send('verification', message),
-    sendResetPasswordEmail: (message) => send('reset', message),
+    sendVerificationEmail: (message) => send({ kind: 'verification', ...message }),
+    sendResetPasswordEmail: (message) => send({ kind: 'reset', ...message }),
+    sendStaffInviteEmail: (message) => send({ kind: 'staff-invite', ...message }),
   };
 }

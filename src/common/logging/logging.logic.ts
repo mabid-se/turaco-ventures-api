@@ -27,10 +27,18 @@ export function pathWithoutQuery(url: string): string {
   return queryStart === -1 ? url : url.slice(0, queryStart);
 }
 
+/** `/public/staff-invites/<token>/accept` -> `/public/staff-invites/[token]/accept`. */
+const STAFF_INVITE_TOKEN_PATTERN = /(\/public\/staff-invites\/)[^/]+/;
+
+/** A staff invite token is a password: the log never keeps its value. */
+export function maskSensitivePath(path: string): string {
+  return path.replace(STAFF_INVITE_TOKEN_PATTERN, '$1[token]');
+}
+
 export function buildRequestLogEntry(input: RequestLogInput): RequestLogEntry {
   return {
     method: input.method,
-    path: pathWithoutQuery(input.url),
+    path: maskSensitivePath(pathWithoutQuery(input.url)),
     statusCode: input.statusCode,
     requestId: input.requestId,
     durationMs: Math.max(0, Math.round(input.finishedAt - input.startedAt)),

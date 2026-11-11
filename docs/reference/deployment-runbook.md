@@ -52,15 +52,18 @@ Migrations are automatic. **Seeding is always manual** (see below).
    | `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile secret key for the public forms                                       |
 
    `NODE_ENV`, `HUSKY` and `NODE_VERSION` are already set by `render.yaml`.
-   `PORT` is provided by Render and the app reads it.
+   `PORT` is provided by Render and the app reads it. `WEB_URL` is set there too
+   (the website origin used in staff invite links); it is not a secret, so it
+   does not appear in this list.
 
 3. Apply. The first deploy builds, migrates the empty database and starts.
 4. Open `https://<service>.onrender.com/api/v1/health` (should show
    `"database": "up"`) and `/api/docs`.
 
 Secrets live only in Render. To change one later: service → **Environment**.
-After the web app gets its Vercel URL or a custom domain, update `CORS_ORIGINS`
-there (Render redeploys on save).
+After the web app gets a custom domain, update `CORS_ORIGINS` in Render **and**
+`WEB_URL` in `render.yaml` (both, or invite links and CORS will disagree;
+Render redeploys on save).
 
 `TURNSTILE_SECRET_KEY` needs a value before the public quote and contact forms
 go live: production fails closed, so an empty value makes every submission
