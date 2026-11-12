@@ -6,7 +6,7 @@ import request from 'supertest';
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/common/setup-app.js';
 import { TurnstileVerifier } from './../src/common/turnstile/turnstile.service.js';
-import type { PrismaClient } from './../src/generated/prisma/client.js';
+import type { LeadStatus, PrismaClient } from './../src/generated/prisma/client.js';
 import {
   createDeparture,
   createDestination,
@@ -591,13 +591,13 @@ describe('Public lead capture (e2e)', () => {
       ).expect(409);
     });
 
-    it('AC-7 lets a won lead through and does not block a new request', async () => {
+    it('AC-7 lets a confirmed lead through and does not block a new request', async () => {
       const trip = await createTrip(prisma);
       const start = daysFromToday(10);
       const end = daysFromToday(12);
 
       await createLead(prisma, {
-        status: 'won',
+        status: 'confirmed',
         tripId: trip.id,
         phone: '+923001234567',
         travelStartDate: new Date(`${start}T00:00:00.000Z`),
@@ -609,6 +609,59 @@ describe('Public lead capture (e2e)', () => {
       ).expect(201);
 
       expect(await prisma.lead.count()).toBe(2);
+    });
+
+    it('AC-12 open statuses block a duplicate quote request', async () => {
+      const trip = await createTrip(prisma);
+      const start = daysFromToday(10);
+      const end = daysFromToday(12);
+      const openStatuses: LeadStatus[] = ['new', 'in_discussion', 'quoted', 'postponed'];
+
+      for (const status of openStatuses) {
+        await prisma.lead.deleteMany({});
+        const existing = await createLead(prisma, {
+          status,
+          tripId: trip.id,
+          phone: '+923001234567',
+          travelStartDate: new Date(`${start}T00:00:00.000Z`),
+          travelEndDate: new Date(`${end}T00:00:00.000Z`),
+        });
+
+        await postQuote(
+          quoteBody({ tripId: trip.id, travelStartDate: start, travelEndDate: end }),
+        ).expect(409);
+        expect(await prisma.lead.count()).toBe(1);
+        expect(await prisma.leadNote.count({ where: { leadId: existing.id } })).toBe(1);
+      }
+    });
+
+    it('AC-12 finished statuses let a duplicate quote request through', async () => {
+      const trip = await createTrip(prisma);
+      const start = daysFromToday(10);
+      const end = daysFromToday(12);
+      const finishedStatuses: LeadStatus[] = [
+        'confirmed',
+        'no_response',
+        'not_interested',
+        'cancelled',
+        'invalid',
+      ];
+
+      for (const status of finishedStatuses) {
+        await prisma.lead.deleteMany({});
+        await createLead(prisma, {
+          status,
+          tripId: trip.id,
+          phone: '+923001234567',
+          travelStartDate: new Date(`${start}T00:00:00.000Z`),
+          travelEndDate: new Date(`${end}T00:00:00.000Z`),
+        });
+
+        await postQuote(
+          quoteBody({ tripId: trip.id, travelStartDate: start, travelEndDate: end }),
+        ).expect(201);
+        expect(await prisma.lead.count()).toBe(2);
+      }
     });
 
     it('AC-8 returns the first response for a retried submission_key', async () => {

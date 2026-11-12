@@ -198,8 +198,9 @@ Duplicate matching uses:
 - the per-type identity,
 - the start date rule.
 
-Open statuses are `new`, `contacted`, `quoted` and `negotiating`. A `won` or
-`lost` lead does not block a new request.
+Open statuses are `new`, `in_discussion`, `quoted` and `postponed`. A
+`confirmed`, `no_response`, `not_interested`, `cancelled` or `invalid` lead does
+not block a new request.
 
 ---
 
@@ -748,14 +749,14 @@ The API checks for an open website quote request with:
    - **transport** — at least one vehicle in common,
 4. the same start date (or both requests have no start date).
 
-If a match is open (`new`, `contacted`, `quoted`, `negotiating`), the API:
+If a match is open (`new`, `in_discussion`, `quoted`, `postponed`), the API:
 
 - returns `409`,
 - saves no new lead,
 - adds one system note to the existing lead.
 
-Contact messages are not duplicate-checked. `won` and `lost` leads do not block
-a new request.
+Contact messages are not duplicate-checked. `confirmed`, `no_response`,
+`not_interested`, `cancelled` and `invalid` leads do not block a new request.
 
 The frontend should show a friendly message for `409`, for example:
 

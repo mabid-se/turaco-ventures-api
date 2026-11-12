@@ -541,13 +541,18 @@ model VehicleRate {
   @@map("vehicle_rate")
 }
 
+/// The inbox statuses. `new`, `in_discussion`, `quoted` and `postponed` are
+/// open (they block a duplicate website request); the rest are finished.
 enum LeadStatus {
   new
-  contacted
+  in_discussion
   quoted
-  negotiating
-  won
-  lost
+  postponed
+  confirmed
+  no_response
+  not_interested
+  cancelled
+  invalid
 
   @@map("lead_status")
 }
@@ -627,11 +632,15 @@ model Lead {
   leadNotes        LeadNote[]
 
   @@index([phone, status])
+  @@index([status])
+  @@index([createdAt])
   @@index([requestType])
   @@index([travelStartDate])
   @@index([source])
   @@index([tripId])
   @@index([destinationId])
+  @@index([assignedToId])
+  @@index([userId])
   @@index([deletedAt])
   @@map("lead")
 }
@@ -676,5 +685,6 @@ model LeadNote {
   author    User?     @relation(fields: [authorId], references: [id])
 
   @@index([leadId])
+  @@index([authorId])
   @@map("lead_note")
 }

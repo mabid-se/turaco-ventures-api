@@ -60,7 +60,7 @@ Hotel rows ship in M1 without `vendor_id`: the column arrives in M3 together wit
 
 Statuses:
 
-- Lead: `new`, `contacted`, `quoted`, `negotiating`, `won`, `lost` (`new` to `negotiating` count as open for the duplicate check on website quote requests; index `lead (phone, status)`)
+- Lead: `new`, `in_discussion`, `quoted`, `postponed`, `confirmed`, `no_response`, `not_interested`, `cancelled`, `invalid` (`new` to `postponed` count as open for the duplicate check on website quote requests; indexes `lead (phone, status)`, `lead (status)`, `lead (created_at)`, `lead (assigned_to_id)`, `lead (user_id)`)
 - Lead preferred contact: `whatsapp` (default), `call`
 - Lead request type: `trip`, `hotel`, `transport` (quote requests) and `general` (contact form and other enquiries)
 - Quotation type: `trip`, `hotel`, `transport`, `custom` (copied from the lead where possible; staff can change it)
