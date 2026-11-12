@@ -1361,6 +1361,686 @@
           "Public Staff Invites"
         ]
       }
+    },
+    "/api/v1/admin/leads": {
+      "get": {
+        "operationId": "listLeads",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "One or more statuses; any of them matches",
+            "schema": {
+              "example": [
+                "new",
+                "in_discussion"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "new",
+                  "in_discussion",
+                  "quoted",
+                  "postponed",
+                  "confirmed",
+                  "no_response",
+                  "not_interested",
+                  "cancelled",
+                  "invalid"
+                ]
+              }
+            }
+          },
+          {
+            "name": "source",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "website",
+              "type": "string",
+              "enum": [
+                "website",
+                "whatsapp",
+                "call",
+                "walk_in",
+                "facebook",
+                "instagram"
+              ]
+            }
+          },
+          {
+            "name": "requestType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "trip",
+              "type": "string",
+              "enum": [
+                "trip",
+                "hotel",
+                "transport",
+                "general"
+              ]
+            }
+          },
+          {
+            "name": "assignee",
+            "required": false,
+            "in": "query",
+            "description": "`me`, `none` or a user id",
+            "schema": {
+              "example": "me",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Matches the lead name or email, case-insensitively, or the phone digits",
+            "schema": {
+              "maxLength": 100,
+              "example": "ayesha",
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "required": false,
+            "in": "query",
+            "description": "The lead's own city (where the customer lives), contains, any case",
+            "schema": {
+              "maxLength": 100,
+              "example": "Lahore",
+              "type": "string"
+            }
+          },
+          {
+            "name": "destination",
+            "required": false,
+            "in": "query",
+            "description": "Where the customer wants to go: destination, trip destinations, a chosen hotel destination or the typed text",
+            "schema": {
+              "maxLength": 100,
+              "example": "Naran",
+              "type": "string"
+            }
+          },
+          {
+            "name": "createdFrom",
+            "required": false,
+            "in": "query",
+            "description": "Lead received on or after this Pakistan day",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "createdTo",
+            "required": false,
+            "in": "query",
+            "description": "Lead received on or before this Pakistan day",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "name": "travelFrom",
+            "required": false,
+            "in": "query",
+            "description": "Travel start date on or after this day",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "travelTo",
+            "required": false,
+            "in": "query",
+            "description": "Travel start date on or before this day",
+            "schema": {
+              "format": "date",
+              "example": "2027-01-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Leads, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter (standard error shape)"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "List leads with filters, search and pagination",
+        "tags": [
+          "Admin Leads"
+        ]
+      }
+    },
+    "/api/v1/admin/leads/{id}": {
+      "get": {
+        "operationId": "getLead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The lead",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lead not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "One lead with items, account and notes",
+        "tags": [
+          "Admin Leads"
+        ]
+      },
+      "patch": {
+        "operationId": "updateLead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLeadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated lead",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty body, unknown status, ineligible assignee or a non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lead not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Change a lead status and/or assignee (one history note per change)",
+        "tags": [
+          "Admin Leads"
+        ]
+      }
+    },
+    "/api/v1/admin/leads/{id}/notes": {
+      "post": {
+        "operationId": "createLeadNote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLeadNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new note",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadNoteResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty or too long text, or a non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lead not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Add a staff note to a lead",
+        "tags": [
+          "Admin Leads"
+        ]
+      }
     }
   },
   "info": {
@@ -3213,6 +3893,692 @@
         "required": [
           "email",
           "role"
+        ]
+      },
+      "LeadTripRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Naran Kaghan 5 Days"
+          },
+          "slug": {
+            "type": "string",
+            "example": "naran-kaghan-5-days"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug"
+        ]
+      },
+      "LeadDestinationRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Naran"
+          },
+          "slug": {
+            "type": "string",
+            "example": "naran"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug"
+        ]
+      },
+      "LeadPersonRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Bilal (Sales)"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "LeadListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+923001234567"
+          },
+          "preferredContact": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "call"
+            ],
+            "example": "whatsapp"
+          },
+          "requestType": {
+            "type": "string",
+            "enum": [
+              "trip",
+              "hotel",
+              "transport",
+              "general"
+            ],
+            "example": "trip"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "website",
+              "whatsapp",
+              "call",
+              "walk_in",
+              "facebook",
+              "instagram"
+            ],
+            "example": "website"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "in_discussion",
+              "quoted",
+              "postponed",
+              "confirmed",
+              "no_response",
+              "not_interested",
+              "cancelled",
+              "invalid"
+            ],
+            "example": "new"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "example": "Lahore"
+          },
+          "trip": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeadTripRefDto"
+              }
+            ]
+          },
+          "destination": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeadDestinationRefDto"
+              }
+            ]
+          },
+          "destinationText": {
+            "type": "string",
+            "nullable": true,
+            "example": "Naran and Kaghan"
+          },
+          "travelStartDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-04"
+          },
+          "adults": {
+            "type": "number",
+            "example": 2
+          },
+          "children": {
+            "type": "number",
+            "example": 1
+          },
+          "assignedTo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeadPersonRefDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-11-12T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone",
+          "preferredContact",
+          "requestType",
+          "source",
+          "status",
+          "city",
+          "trip",
+          "destination",
+          "destinationText",
+          "travelStartDate",
+          "adults",
+          "children",
+          "assignedTo",
+          "createdAt"
+        ]
+      },
+      "LeadListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeadListItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "LeadDepartureRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          }
+        },
+        "required": [
+          "id",
+          "startDate"
+        ]
+      },
+      "LeadHotelRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Pine Park Shogran"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "LeadRoomTypeRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Deluxe Double"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "LeadVehicleRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Toyota Hiace"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "LeadItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "hotel",
+              "vehicle"
+            ],
+            "example": "hotel"
+          },
+          "hotel": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeadHotelRefDto"
+              }
+            ]
+          },
+          "roomType": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeadRoomTypeRefDto"
+              }
+            ]
+          },
+          "rooms": {
+            "type": "number",
+            "nullable": true,
+            "example": 2
+          },
+          "vehicle": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeadVehicleRefDto"
+              }
+            ]
+          },
+          "vehicles": {
+            "type": "number",
+            "nullable": true,
+            "example": 1
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "hotel",
+          "roomType",
+          "rooms",
+          "vehicle",
+          "vehicles"
+        ]
+      },
+      "LeadAccountRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "email": {
+            "type": "string",
+            "example": "ayesha@example.com"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email"
+        ]
+      },
+      "LeadNoteDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string",
+            "example": "Called the customer."
+          },
+          "author": {
+            "nullable": true,
+            "description": "Null for a system note",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeadPersonRefDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-11-12T10:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "author",
+          "createdAt"
+        ]
+      },
+      "LeadDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+923001234567"
+          },
+          "preferredContact": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "call"
+            ],
+            "example": "whatsapp"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "example": "ayesha@example.com"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "example": "Lahore"
+          },
+          "requestType": {
+            "type": "string",
+            "enum": [
+              "trip",
+              "hotel",
+              "transport",
+              "general"
+            ],
+            "example": "trip"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "website",
+              "whatsapp",
+              "call",
+              "walk_in",
+              "facebook",
+              "instagram"
+            ],
+            "example": "website"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "in_discussion",
+              "quoted",
+              "postponed",
+              "confirmed",
+              "no_response",
+              "not_interested",
+              "cancelled",
+              "invalid"
+            ],
+            "example": "in_discussion"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "students",
+              "families",
+              "honeymoon",
+              "friends_and_solo",
+              "corporate",
+              "visitors_from_abroad",
+              "custom"
+            ],
+            "nullable": true,
+            "example": "families"
+          },
+          "trip": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeadTripRefDto"
+              }
+            ]
+          },
+          "departure": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeadDepartureRefDto"
+              }
+            ]
+          },
+          "destination": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeadDestinationRefDto"
+              }
+            ]
+          },
+          "destinationText": {
+            "type": "string",
+            "nullable": true,
+            "example": "Naran and Kaghan"
+          },
+          "startCity": {
+            "type": "string",
+            "nullable": true,
+            "example": "Lahore"
+          },
+          "travelStartDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-04"
+          },
+          "travelEndDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-08"
+          },
+          "days": {
+            "type": "number",
+            "nullable": true,
+            "example": 5
+          },
+          "adults": {
+            "type": "number",
+            "example": 2
+          },
+          "children": {
+            "type": "number",
+            "example": 1
+          },
+          "message": {
+            "type": "string",
+            "nullable": true,
+            "description": "The visitor's own message from the form",
+            "example": "We need a vegetarian meal option."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeadItemDto"
+            }
+          },
+          "account": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeadAccountRefDto"
+              }
+            ]
+          },
+          "assignedTo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeadPersonRefDto"
+              }
+            ]
+          },
+          "notes": {
+            "description": "Oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeadNoteDto"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-11-12T09:30:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-12T10:05:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone",
+          "preferredContact",
+          "email",
+          "city",
+          "requestType",
+          "source",
+          "status",
+          "category",
+          "trip",
+          "departure",
+          "destination",
+          "destinationText",
+          "startCity",
+          "travelStartDate",
+          "travelEndDate",
+          "days",
+          "adults",
+          "children",
+          "message",
+          "items",
+          "account",
+          "assignedTo",
+          "notes",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UpdateLeadDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "in_discussion",
+              "quoted",
+              "postponed",
+              "confirmed",
+              "no_response",
+              "not_interested",
+              "cancelled",
+              "invalid"
+            ],
+            "example": "in_discussion"
+          },
+          "assignedToId": {
+            "type": "object",
+            "description": "A user id to assign, or `null` to unassign",
+            "format": "uuid",
+            "nullable": true,
+            "example": "6f1c2f7e-3b7a-4b2c-9f3e-1d2c3b4a5e6f"
+          }
+        }
+      },
+      "CreateLeadNoteDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "1 to 2000 characters after trimming",
+            "example": "Called, will confirm dates tomorrow.",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "LeadNoteResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string",
+            "example": "Called, will confirm dates tomorrow."
+          },
+          "author": {
+            "$ref": "#/components/schemas/LeadPersonRefDto"
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-11-12T10:05:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "author",
+          "createdAt"
         ]
       }
     }

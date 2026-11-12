@@ -63,7 +63,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Expired quotations (past `valid_until`) show as `expired` automatically.
 - Share token: long random string, not guessable; staff can rotate it to revoke the old link.
 - The public quote response contains no vendor names, internal notes or cost data.
-- When a lead gets a quotation, move it to `quoted` (if it was `new` or `contacted`).
+- When a lead gets a quotation, move it to `quoted` (if it was `new` or `in_discussion`).
 - Quote types are `trip`, `hotel`, `transport` and `custom`; levels are `quick` and `detailed`, both created by staff from leads. A lead can have several quotations; a detailed quote can start as a copy of the quick one.
 - Team members can see customer quote prices, but never vendor cost prices; cost data is owner-only and not returned in public or normal staff responses.
 - Rollout plan: use customer-facing sell prices first; finalize one margin formula in `M4-02-pricing-logic` and then enforce it consistently.

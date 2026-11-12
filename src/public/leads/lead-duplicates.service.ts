@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client.js';
-import { buildDuplicateNoteText } from './public-leads.logic.js';
 import type { LeadRequestTypeValue } from './public-leads.logic.js';
+import { buildDuplicateNoteText } from './public-leads.logic.js';
 
-/** `new` through `negotiating` are open; `won` and `lost` do not block. */
-export const OPEN_LEAD_STATUSES = ['new', 'contacted', 'quoted', 'negotiating'] as const;
+/** `new`, `in_discussion`, `quoted` and `postponed` are open; the rest do not block. */
+export const OPEN_LEAD_STATUSES = ['new', 'in_discussion', 'quoted', 'postponed'] as const;
 
 export type DuplicateLookupInput = {
   phone: string;

@@ -293,7 +293,7 @@ Hotel rows ship in M1 without `vendor_id`: the column arrives in M3 together wit
 
 Statuses:
 
-- Lead: `new`, `contacted`, `quoted`, `negotiating`, `won`, `lost` (`new` to `negotiating` count as open for the duplicate check on website quote requests; index `lead (phone, status)`)
+- Lead: `new`, `in_discussion`, `quoted`, `postponed`, `confirmed`, `no_response`, `not_interested`, `cancelled`, `invalid` (`new` to `postponed` count as open for the duplicate check on website quote requests; indexes `lead (phone, status)`, `lead (status)`, `lead (created_at)`, `lead (assigned_to_id)`, `lead (user_id)`)
 - Lead preferred contact: `whatsapp` (default), `call`
 - Lead request type: `trip`, `hotel`, `transport` (quote requests) and `general` (contact form and other enquiries)
 - Quotation type: `trip`, `hotel`, `transport`, `custom` (copied from the lead where possible; staff can change it)
@@ -513,7 +513,7 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 - If the visitor is logged in, link the lead to their `user_id`.
 - Limit to a small number of submissions per IP per hour.
 - Phone is saved in one standard form (E.164, for example `+923001234567`), built from the country code and the number the form sends, so the same number always matches.
-- Duplicate requests (owner, October 25th, 2026): refuse a quote request with 409 (standard error shape; on this endpoint 409 only means a duplicate) when an open website lead (`new`, `contacted`, `quoted` or `negotiating`) has the same phone and request type and: for a trip, the same `trip_id` (or, without a trip, the same `destination_id`, else the same destination text ignoring case and extra spaces) and the same travel start date, or no start date on both; for a hotel, a chosen hotel in common and the same check-in date; for transport, a chosen vehicle in common and the same start date. Nothing new is saved (no lead, no quotation); the open lead gets a system `lead_note` "The customer sent the same request again on <date>". The message only repeats what the visitor sent and never returns details of the earlier lead. `won` and `lost` leads do not block; contact messages (`general`) and leads staff create are not checked. The check and the insert run in one transaction, locked per phone number, so two identical requests sent at the same moment create one lead.
+- Duplicate requests (owner, October 25th, 2026): refuse a quote request with 409 (standard error shape; on this endpoint 409 only means a duplicate) when an open website lead (`new`, `in_discussion`, `quoted` or `postponed`) has the same phone and request type and: for a trip, the same `trip_id` (or, without a trip, the same `destination_id`, else the same destination text ignoring case and extra spaces) and the same travel start date, or no start date on both; for a hotel, a chosen hotel in common and the same check-in date; for transport, a chosen vehicle in common and the same start date. Nothing new is saved (no lead, no quotation); the open lead gets a system `lead_note` "The customer sent the same request again on <date>". The message only repeats what the visitor sent and never returns details of the earlier lead. `confirmed`, `no_response`, `not_interested`, `cancelled` and `invalid` leads do not block; contact messages (`general`) and leads staff create are not checked. The check and the insert run in one transaction, locked per phone number, so two identical requests sent at the same moment create one lead.
 - Retries: the form sends a `submission_key` (a UUID made once per form fill). A request with a key that is already saved returns the first response (201, the same lead) instead of a new lead or a 409.
 
 **Acceptance criteria**
@@ -675,7 +675,7 @@ Extra endpoints:
 - Expired quotations (past `valid_until`) show as `expired` automatically.
 - Share token: long random string, not guessable; staff can rotate it to revoke the old link.
 - The public quote response contains no vendor names, internal notes or cost data.
-- When a lead gets a quotation, move it to `quoted` (if it was `new` or `contacted`).
+- When a lead gets a quotation, move it to `quoted` (if it was `new` or `in_discussion`).
 - Quote types are `trip`, `hotel`, `transport` and `custom`; levels are `quick` and `detailed`, both created by staff from leads. A lead can have several quotations; a detailed quote can start as a copy of the quick one.
 - Team members can see customer quote prices, but never vendor cost prices; cost data is owner-only and not returned in public or normal staff responses.
 - Rollout plan: use customer-facing sell prices first; finalize one margin formula in `M4-02-pricing-logic` and then enforce it consistently.
