@@ -94,18 +94,53 @@ DNS record Render shows. Put the web app on the same domain
 
 Seeding inserts starter rows and is never part of a deploy. Run it once per
 database from your machine, pointing at the production direct URL only for that
-command (never keep production credentials in `.env` while an agent runs):
+command (never keep production credentials in `.env` while an agent runs).
+
+The seed also creates the first super admin when `SEED_SUPER_ADMIN_EMAIL` and
+`SEED_SUPER_ADMIN_PASSWORD` are set (name optional, default `Super Admin`). It
+never promotes an existing account and never rewrites a password, so running it
+again is safe. Change the password after the first production sign-in.
+
+Local development database (`.env` already points at it, so only the three
+variables are needed):
+
+```powershell
+$env:SEED_SUPER_ADMIN_EMAIL = "you@example.com"
+$env:SEED_SUPER_ADMIN_NAME = "Your Name"
+$secret = Read-Host "Super admin password (8 to 128 characters)" -AsSecureString
+$env:SEED_SUPER_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', $secret).Password
+npm run db:seed
+Remove-Item Env:SEED_SUPER_ADMIN_EMAIL, Env:SEED_SUPER_ADMIN_NAME, Env:SEED_SUPER_ADMIN_PASSWORD
+Remove-Variable secret
+```
+
+Production database (first seed only):
 
 ```powershell
 $env:DIRECT_URL = "postgresql://...production-direct..."
 $env:DATABASE_URL = $env:DIRECT_URL
 $env:NODE_ENV = "production"
 $env:CORS_ORIGINS = "http://localhost:3000"
+$env:SEED_SUPER_ADMIN_EMAIL = "you@yourdomain.pk"
+$env:SEED_SUPER_ADMIN_NAME = "Your Name"
+$secret = Read-Host "Super admin password (8 to 128 characters)" -AsSecureString
+$env:SEED_SUPER_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', $secret).Password
 npm run db:seed
 Remove-Item Env:DIRECT_URL, Env:DATABASE_URL, Env:NODE_ENV, Env:CORS_ORIGINS
+Remove-Item Env:SEED_SUPER_ADMIN_EMAIL, Env:SEED_SUPER_ADMIN_NAME, Env:SEED_SUPER_ADMIN_PASSWORD
+Remove-Variable secret
 ```
 
+Expected last lines: `Super admin: created userId=<id>` the first time,
+`Super admin: unchanged userId=<id>` after that. Sign in and change the password
+after the first production seed, then invite the rest of the staff from
+`/admin/staff` (M2-03).
+
 The seed is idempotent, so running it twice is safe.
+
+Full step-by-step guide (what the seed does, verification, second super admin,
+every error message and the Windows `P1001` workaround):
+`docs/reference/seed-guide.md`.
 
 ## Rollback
 
