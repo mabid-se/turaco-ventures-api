@@ -135,6 +135,8 @@ describe('Route permissions audit (e2e)', () => {
       '/api/v1/admin/staff/invites',
       '/api/v1/admin/staff/invites',
       '/api/v1/admin/staff/invites/:id',
+      '/api/v1/me',
+      '/api/v1/me',
       '/api/v1/me/__probe',
     ]);
     for (const route of guarded) {
