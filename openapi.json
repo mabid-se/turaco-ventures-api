@@ -2274,6 +2274,117 @@
           "Me"
         ]
       }
+    },
+    "/api/v1/admin/dashboard": {
+      "get": {
+        "operationId": "getAdminDashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The dashboard counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDashboardResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Counts for the admin dashboard: new leads, open quotations, upcoming trip runs",
+        "tags": [
+          "Admin dashboard"
+        ]
+      }
     }
   },
   "info": {
@@ -4895,6 +5006,34 @@
             "example": "0300 1234567"
           }
         }
+      },
+      "AdminDashboardResponseDto": {
+        "type": "object",
+        "properties": {
+          "newLeads": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 12,
+            "description": "Leads still in status new (not soft deleted), from every source and assignee"
+          },
+          "openQuotations": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0,
+            "description": "Always 0 until quotations arrive in M4"
+          },
+          "upcomingTripRuns": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0,
+            "description": "Always 0 until trip runs arrive in M6"
+          }
+        },
+        "required": [
+          "newLeads",
+          "openQuotations",
+          "upcomingTripRuns"
+        ]
       }
     }
   }
