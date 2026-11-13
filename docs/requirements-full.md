@@ -562,6 +562,7 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 - New sign-ups are `customer` by default. Only an accepted staff invite grants a staff role.
 - The very first super admin is created by a seed script using an environment variable (never through the public sign-up).
 - Deactivated users are rejected on every request.
+- Only a `new` lead may be unassigned: moving a lead to any later status, or unassigning it while it stays past `new`, is refused (M2-08).
 
 **Acceptance criteria**
 

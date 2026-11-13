@@ -1,6 +1,6 @@
 # M2-04 Leads inbox endpoints
 
-Status: approved
+Status: implemented
 Approved: November 12th, 2026
 Repo: api
 Related spec: web `M2-05-website-leads-inbox` (the `/admin/leads` and `/admin/leads/[id]` pages)
