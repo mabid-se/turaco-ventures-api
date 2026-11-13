@@ -6,6 +6,7 @@ import { AppConfigModule } from './config/config.module.js';
 import { HealthModule } from './health/health.module.js';
 import { LeadsModule } from './leads/leads.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { ProfileModule } from './profile/profile.module.js';
 import { PublicDestinationsModule } from './public/destinations/public-destinations.module.js';
 import { PublicHotelsModule } from './public/hotels/public-hotels.module.js';
 import { PublicLeadsModule } from './public/leads/public-leads.module.js';
@@ -32,6 +33,7 @@ export const DEFAULT_THROTTLE = { name: 'default', ttl: 60_000, limit: 60 } as c
     PublicLeadsModule,
     StaffModule,
     LeadsModule,
+    ProfileModule,
     ThrottlerModule.forRoot([DEFAULT_THROTTLE]),
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

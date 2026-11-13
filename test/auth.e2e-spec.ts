@@ -204,6 +204,42 @@ describe('Better Auth setup (e2e)', () => {
     expect(session.body.user.role).toBe('customer');
   });
 
+  it('AC-10 (M2-05) Better Auth update-user and sign-up refuse a phone; name still works', async () => {
+    const server = app.getHttpServer();
+    const withPhone = emailFor('m2-05-signup-phone');
+
+    const refusedSignup = await request(server).post('/api/auth/sign-up/email').send({
+      name: 'Phone Signup',
+      email: withPhone,
+      password: PASSWORD,
+      phone: '+923001234567',
+    });
+    expect(refusedSignup.status).toBe(400);
+    expect(JSON.stringify(refusedSignup.body)).toContain('phone is not allowed to be set');
+    expect(await prisma.user.count({ where: { email: withPhone } })).toBe(0);
+
+    const email = emailFor('m2-05-update-user');
+    expectSuccess(await signUp(server, email));
+    await verifyEmail(server, email);
+
+    const agent = request.agent(server);
+    const signedIn = await agent
+      .post('/api/auth/sign-in/email')
+      .send({ email, password: PASSWORD });
+    expect(signedIn.status).toBe(200);
+
+    const refusedUpdate = await agent
+      .post('/api/auth/update-user')
+      .send({ phone: '+923001234567' });
+    expect(refusedUpdate.status).toBe(400);
+    expect(JSON.stringify(refusedUpdate.body)).toContain('phone is not allowed to be set');
+    expect((await prisma.user.findUnique({ where: { email } }))?.phone).toBeNull();
+
+    const nameUpdate = await agent.post('/api/auth/update-user').send({ name: 'Ayesha Khan' });
+    expect(nameUpdate.status).toBe(200);
+    expect((await prisma.user.findUnique({ where: { email } }))?.name).toBe('Ayesha Khan');
+  });
+
   it("AC-11 exposes Better Auth's OpenAPI schema and links it from Swagger UI", async () => {
     const schema = await request(app.getHttpServer())
       .get('/api/auth/open-api/generate-schema')

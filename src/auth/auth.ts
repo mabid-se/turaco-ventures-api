@@ -59,7 +59,8 @@ const USER_FIELDS: Record<string, DBFieldAttribute> = {
   phone: {
     type: 'string',
     required: false,
-    input: true,
+    // /me is the only way to set a phone: Better Auth would store it unnormalized.
+    input: false,
   },
 };
 
