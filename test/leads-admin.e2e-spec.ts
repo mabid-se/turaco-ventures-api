@@ -506,7 +506,11 @@ describe('Admin leads inbox (e2e)', () => {
   });
 
   it('AC-6 status changes in any direction, adds a history note and returns the detail', async () => {
-    const lead = await createLead(prisma, { status: 'new' });
+    // Assigned, because a lead past new must have an assignee (M2-08).
+    const lead = await createLead(prisma, {
+      status: 'new',
+      assignedToId: userIds.get('sales') as string,
+    });
 
     const changed = await agent('sales')
       .patch(`/api/v1/admin/leads/${lead.id}`)
@@ -545,7 +549,10 @@ describe('Admin leads inbox (e2e)', () => {
   });
 
   it('AC-6 same status adds no note', async () => {
-    const lead = await createLead(prisma, { status: 'in_discussion' });
+    const lead = await createLead(prisma, {
+      status: 'in_discussion',
+      assignedToId: userIds.get('sales') as string,
+    });
 
     const response = await agent('sales')
       .patch(`/api/v1/admin/leads/${lead.id}`)
@@ -713,7 +720,10 @@ describe('Admin leads inbox (e2e)', () => {
 
     for (const role of Object.keys(matrix) as Role[]) {
       const [listStatus, detailStatus, patchStatus, noteStatus] = matrix[role];
-      const lead = await createLead(prisma, { name: `Role ${role} ${tag('role')}` });
+      const lead = await createLead(prisma, {
+        name: `Role ${role} ${tag('role')}`,
+        assignedToId: userIds.get('sales') as string,
+      });
       const roleAgent = agent(role);
 
       const responses = [
@@ -766,13 +776,14 @@ describe('Admin leads inbox (e2e)', () => {
     const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
 
     try {
-      await agent('sales')
-        .patch(`/api/v1/admin/leads/${lead.id}`)
-        .send({ status: 'in_discussion' })
-        .expect(200);
+      // Assign first: a lead past new must have an assignee (M2-08).
       await agent('sales')
         .patch(`/api/v1/admin/leads/${lead.id}`)
         .send({ assignedToId: bilalId })
+        .expect(200);
+      await agent('sales')
+        .patch(`/api/v1/admin/leads/${lead.id}`)
+        .send({ status: 'in_discussion' })
         .expect(200);
       const note = await agent('sales')
         .post(`/api/v1/admin/leads/${lead.id}/notes`)

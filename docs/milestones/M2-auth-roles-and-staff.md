@@ -22,6 +22,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M2-05-profile-endpoints`
 - `M2-06-first-super-admin-seed`
 - `M2-07-admin-dashboard-counts`: new leads, open quotations, upcoming trip runs
+- `M2-08-lead-assignee-required`: a lead past `new` must have an assignee (owner, November 14th, 2026)
 
 ---
 
@@ -59,6 +60,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - New sign-ups are `customer` by default. Only an accepted staff invite grants a staff role.
 - The very first super admin is created by a seed script using an environment variable (never through the public sign-up).
 - Deactivated users are rejected on every request.
+- Only a `new` lead may be unassigned: moving a lead to any later status, or unassigning it while it stays past `new`, is refused (M2-08).
 
 **Acceptance criteria**
 
