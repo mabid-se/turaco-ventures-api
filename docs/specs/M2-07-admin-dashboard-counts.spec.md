@@ -1,6 +1,6 @@
 # M2-07 Admin dashboard counts
 
-Status: approved
+Status: implemented
 Approved: November 14th, 2026 (owner, in chat: "implement and push both M2-07 and M2-04")
 Repo: api
 Related spec: web `M2-04-admin-dashboard-v1` (admin dashboard cards); API `M2-08-lead-assignee-required` (decision Q1, merged November 14th, 2026)
@@ -119,7 +119,7 @@ There is no `400` (no input) and no `404` (no id in the path).
 
 ## Test evidence
 
-Plan (filled before coding; red and green results come later):
+Plan (filled before coding):
 
 | AC   | Level      | File                                 | Test name                                                                                                               |
 | ---- | ---------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
@@ -132,4 +132,14 @@ Plan (filled before coding; red and green results come later):
 | AC-5 | HTTP (e2e) | `test/route-permissions.e2e-spec.ts` | existing route audit, with `GET /api/v1/admin/dashboard` added to the expected list                                     |
 | AC-7 | HTTP (e2e) | `test/swagger-openapi.e2e-spec.ts`   | `AC-7 (M2-07) the dashboard operation and its integer fields are documented`                                            |
 
-There is no unit test because there is no `*.logic.ts` in this slice (see Affected modules). Users for each role come from `signInAs(app, role)` in `test/helpers/auth-session.ts`, signed in once per file (`beforeAll`). Leads are built with the existing `createLead` factory in `test/factories/public-content.factory.ts`, The file calls `resetDatabase` from `test/helpers/test-database.ts` once in `beforeAll` (it empties every table, users included, so it runs before the role sign-ins), and each test then deletes only the lead rows (notes, items, leads) with the test Prisma client so the counts are exact. The deactivated case sets `isActive = false` with the test Prisma client on a dedicated user.
+There is no unit test because there is no `*.logic.ts` in this slice (see Affected modules). Users for each role come from `signInAs(app, role)` in `test/helpers/auth-session.ts`, signed in once per file (`beforeAll`). Leads are built with the existing `createLead` factory in `test/factories/public-content.factory.ts`. The file calls `resetDatabase` from `test/helpers/test-database.ts` once in `beforeAll` (it empties every table, users included, so it runs before the role sign-ins), and each test then deletes only the lead rows (notes, items, leads) with the test Prisma client so the counts are exact. The deactivated case sets `isActive = false` with the test Prisma client on a dedicated user.
+
+### Red (November 14th, 2026)
+
+- `npx vitest run --config ./vitest.config.e2e.ts test/admin-dashboard.e2e-spec.ts test/swagger-openapi.e2e-spec.ts test/route-permissions.e2e-spec.ts`, run before any `src/dashboard/` code: 11 failed, 7 passed. The 9 dashboard tests failed with `expected 200 "OK", got 404 "Not Found"` (`403`/`401` expected for the customer, signed-out and deactivated cases, also `404`); the route audit failed because `/api/v1/admin/dashboard` was missing from the routes; the Swagger test failed because the operation was not documented.
+
+### Green (November 14th, 2026)
+
+- The same three files: 18 passed.
+- `npm run openapi:export`: `openapi.json` gains `GET /api/v1/admin/dashboard` (`getAdminDashboard`, tag `Admin dashboard`, cookie security, `200`/`401`/`403`) and `AdminDashboardResponseDto` with three required `integer` fields (`minimum: 0`).
+- Full `npm run ci:local`: lint, format check and typecheck clean; unit 27 files, 514 passed; e2e 20 files, 243 passed (9 new dashboard tests, the new Swagger test and the route audit); OpenAPI drift check clean.
