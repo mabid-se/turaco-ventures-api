@@ -11,6 +11,7 @@ import {
   type ListLeadsQueryDto,
 } from './dto/list-leads-query.dto.js';
 import type { UpdateLeadDto } from './dto/update-lead.dto.js';
+import { checkLeadAssignee } from './lead-assignee.logic.js';
 import { buildLeadListWhere } from './lead-filters.js';
 import { toCreatedLeadNote, toLeadDetail, toLeadListItem } from './lead.mapper.js';
 import {
@@ -23,6 +24,7 @@ import {
   normalizeNoteText,
   resolveAssigneeFilter,
   type AssigneeFilter,
+  type LeadStatusValue,
 } from './leads.logic.js';
 
 const PERSON_SELECT = { select: { id: true, name: true } } as const;
@@ -79,6 +81,22 @@ export const DETAIL_SELECT = {
 
 function validationError(field: string, message: string): BadRequestException {
   return new BadRequestException({ message: 'Validation failed', errors: [{ field, message }] });
+}
+
+/** M2-08: refuse a change that leaves a lead past `new` with nobody assigned. */
+function assertLeadAssignee(
+  status: LeadStatusValue,
+  assignee: { id: string } | null,
+  dto: UpdateLeadDto,
+): void {
+  const issue = checkLeadAssignee({
+    status,
+    assigneeId: assignee === null ? null : assignee.id,
+    unassignRequested: dto.assignedToId === null,
+  });
+  if (issue !== null) {
+    throw validationError(issue.field, issue.message);
+  }
 }
 
 @Injectable()
@@ -153,6 +171,7 @@ export class LeadsService {
 
     const nextAssignee = await this.resolveNextAssignee(tx, dto.assignedToId, current.assignedTo);
     const nextStatus = dto.status ?? current.status;
+    assertLeadAssignee(nextStatus, nextAssignee, dto);
 
     // The change and its history notes are one transaction: never a change
     // without its note, or a note without the change.
