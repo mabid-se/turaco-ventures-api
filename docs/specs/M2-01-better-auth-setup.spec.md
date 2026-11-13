@@ -1,6 +1,6 @@
 # M2-01 Better Auth setup
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: none
 Drafted: November 8th, 2026

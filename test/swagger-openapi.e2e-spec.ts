@@ -174,6 +174,24 @@ describe('Swagger UI and OpenAPI JSON (e2e)', () => {
     });
   });
 
+  it('AC-7 (M2-07) the dashboard operation and its integer fields are documented', async () => {
+    const response = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
+    const operation = response.body.paths['/api/v1/admin/dashboard']?.get;
+
+    expect(operation).toBeDefined();
+    expect(operation.operationId).toBe('getAdminDashboard');
+    expect(operation.tags).toEqual(['Admin dashboard']);
+    expect(operation.security).toEqual([{ 'better-auth-session': [] }]);
+    expect(Object.keys(operation.responses)).toEqual(expect.arrayContaining(['200', '401', '403']));
+
+    const schema = response.body.components.schemas.AdminDashboardResponseDto;
+    const fields = ['newLeads', 'openQuotations', 'upcomingTripRuns'];
+    expect([...schema.required].sort()).toEqual(fields);
+    for (const field of fields) {
+      expect(schema.properties[field]).toMatchObject({ type: 'integer', minimum: 0 });
+    }
+  });
+
   it('echoes a request id and logs docs requests', async () => {
     const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
 

@@ -1,6 +1,6 @@
 # M2-08 Lead assignee required after new
 
-Status: approved
+Status: implemented
 Approved: November 14th, 2026 (owner, in chat: "implement and push both M2-07 and M2-04 … with a new task name")
 Repo: api
 Related spec: API `M2-04-leads-inbox-endpoints` (changes its `PATCH /admin/leads/:id`), API `M2-07-admin-dashboard-counts` (asked there, decision Q1); web `M2-05-website-leads-inbox` (lead detail page)
@@ -33,7 +33,7 @@ Make sure every lead that staff have started working on has an owner. Only a `ne
 
 - New `src/leads/lead-assignee.logic.ts` (pure): `checkLeadAssignee({ status, assigneeId, unassignRequested })` returns a field issue or `null`, plus the two messages. A separate file because `leads.logic.ts` is close to the 250-line limit. Unit tested first in `src/leads/lead-assignee.logic.spec.ts`. It reuses `statusLabel` from `leads.logic.ts`.
 - `src/leads/leads.service.ts`: `applyUpdate` works out the final status and assignee, then calls the check inside the existing update transaction, after the assignee eligibility check and before any write.
-- `test/leads-admin.e2e-spec.ts`: new tests for AC-1 to AC-6. The existing tests that move an unassigned lead out of `new` (M2-04 AC-6 status changes, the AC-9 role checks and the AC-10 log line) now send an assignee too, or start from an assigned lead, so they keep testing what they tested before.
+- `test/leads-assignee.e2e-spec.ts` (new file; `test/leads-admin.e2e-spec.ts` is already about 900 lines): tests for AC-1 to AC-6. In `test/leads-admin.e2e-spec.ts`, the existing tests that move an unassigned lead out of `new` (M2-04 AC-6 status changes, the AC-9 role checks and the AC-10 log line) now send an assignee too, or start from an assigned lead, so they keep testing what they tested before.
 - Prisma models: `Lead` (read and update, as before). No migration.
 
 ## API contract
@@ -88,11 +88,22 @@ Plan:
 | AC-1 | Unit       | `src/leads/lead-assignee.logic.spec.ts` | `checkLeadAssignee refuses every status after new without an assignee and passes new` (table-driven, 9 statuses) |
 | AC-3 | Unit       | `src/leads/lead-assignee.logic.spec.ts` | `checkLeadAssignee uses the unassign message when unassigning a lead that stays past new`                        |
 | AC-2 | Unit       | `src/leads/lead-assignee.logic.spec.ts` | `checkLeadAssignee passes every status when there is an assignee`                                                |
-| AC-1 | HTTP (e2e) | `test/leads-admin.e2e-spec.ts`          | `M2-08 AC-1 moving an unassigned new lead to any later status is 400 and changes nothing`                        |
-| AC-2 | HTTP (e2e) | `test/leads-admin.e2e-spec.ts`          | `M2-08 AC-2 a later status with an assignee in the same PATCH, or on an assigned lead, is 200`                   |
-| AC-3 | HTTP (e2e) | `test/leads-admin.e2e-spec.ts`          | `M2-08 AC-3 unassigning a lead past new is 400; unassigning while moving it back to new is 200`                  |
-| AC-4 | HTTP (e2e) | `test/leads-admin.e2e-spec.ts`          | `M2-08 AC-4 a new lead can still be assigned and unassigned; moving back to new keeps the assignee`              |
-| AC-5 | HTTP (e2e) | `test/leads-admin.e2e-spec.ts`          | `M2-08 AC-5 an old unassigned lead past new must get an assignee or go back to new`                              |
-| AC-6 | HTTP (e2e) | `test/leads-admin.e2e-spec.ts`          | `M2-08 AC-6 a refused PATCH writes no Lead updated log line`                                                     |
+| AC-1 | HTTP (e2e) | `test/leads-assignee.e2e-spec.ts`       | `M2-08 AC-1 moving an unassigned new lead to any later status is 400 and changes nothing`                        |
+| AC-2 | HTTP (e2e) | `test/leads-assignee.e2e-spec.ts`       | `M2-08 AC-2 a later status with an assignee in the same PATCH, or on an assigned lead, is 200`                   |
+| AC-3 | HTTP (e2e) | `test/leads-assignee.e2e-spec.ts`       | `M2-08 AC-3 unassigning a lead past new is 400; unassigning while moving it back to new is 200`                  |
+| AC-4 | HTTP (e2e) | `test/leads-assignee.e2e-spec.ts`       | `M2-08 AC-4 a new lead can still be assigned and unassigned; moving back to new keeps the assignee`              |
+| AC-5 | HTTP (e2e) | `test/leads-assignee.e2e-spec.ts`       | `M2-08 AC-5 an old unassigned lead past new must get an assignee or go back to new`                              |
+| AC-6 | HTTP (e2e) | `test/leads-assignee.e2e-spec.ts`       | `M2-08 AC-6 a refused PATCH writes no Lead updated log line`                                                     |
 
-Red and green results are added after implementation.
+### Red (November 14th, 2026)
+
+- `npx vitest run src/leads/lead-assignee.logic.spec.ts`: `Cannot find module './lead-assignee.logic.js'` (the rule did not exist yet).
+- `npx vitest run --config ./vitest.config.e2e.ts test/leads-assignee.e2e-spec.ts`: 4 failed, 2 passed. AC-1, AC-3, AC-5 and AC-6 failed with `expected 400 "Bad Request", got 200 "OK"`; AC-2 and AC-4 passed because they guard behavior that must keep working.
+- After the rule was added, 4 existing tests in `test/leads-admin.e2e-spec.ts` (AC-6 any direction, AC-6 same status, AC-9 matrix, AC-10 log line) failed with `expected 200, got 400`, as planned. They now start from an assigned lead (AC-10 assigns before it changes the status).
+
+### Green (November 14th, 2026)
+
+- `npx vitest run src/leads/lead-assignee.logic.spec.ts`: 3 passed.
+- `test/leads-assignee.e2e-spec.ts` + `test/leads-admin.e2e-spec.ts` together: 24 passed. `test/leads-admin.e2e-spec.ts` alone on `main` after the merge: 18 passed.
+- `npm run lint`, `npm run format:check`, `npm run typecheck`: clean. `openapi.json` unchanged.
+- Full `npm run ci:local`: unit 27 files, 514 passed; e2e 231 passed, 2 failed. The 2 failures were M2-04 `AC-7` and `AC-9` in `test/leads-admin.e2e-spec.ts` answering `500` while every test was running about six times slower than usual (about 12 seconds each against the remote test database). Both pass when the file runs on its own. The suspected cause is the 5-second default limit on the `PATCH` database transaction (Prisma's interactive transaction timeout), which this slice does not change; see `docs/PROGRESS.md` (Decisions and known issues).
