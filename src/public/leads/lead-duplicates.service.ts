@@ -58,7 +58,14 @@ export class LeadDuplicatesService {
       this.applyTripKey(where, input);
     }
     if (input.requestType === 'hotel') {
-      where.items = { some: { kind: 'hotel', hotelId: { in: [...input.hotelIds] } } };
+      if (input.hotelIds.length > 0) {
+        where.items = { some: { kind: 'hotel', hotelId: { in: [...input.hotelIds] } } };
+      } else {
+        // "Let us choose a hotel": match only an open lead that named no hotel,
+        // with the same destination (or its text) and check-in date.
+        where.items = { none: { kind: 'hotel', hotelId: { not: null } } };
+        this.applyDestinationKey(where, input);
+      }
     }
     if (input.requestType === 'transport') {
       where.items = { some: { kind: 'vehicle', vehicleId: { in: [...input.vehicleIds] } } };
@@ -74,7 +81,10 @@ export class LeadDuplicatesService {
     }
 
     where.tripId = null;
+    this.applyDestinationKey(where, input);
+  }
 
+  private applyDestinationKey(where: Prisma.LeadWhereInput, input: DuplicateLookupInput): void {
     if (input.destinationId !== null) {
       where.destinationId = input.destinationId;
       return;

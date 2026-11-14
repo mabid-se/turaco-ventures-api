@@ -3759,6 +3759,12 @@
             "example": 5,
             "minimum": 0
           },
+          "rooms": {
+            "type": "integer",
+            "example": 2,
+            "minimum": 1,
+            "description": "Rooms for a hotel request that names no hotel (\"Let us choose a hotel\"). Send rooms inside hotels[] when a hotel is chosen."
+          },
           "hotels": {
             "type": "array",
             "items": {

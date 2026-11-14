@@ -231,7 +231,12 @@ describe('Public lead capture (e2e)', () => {
 
       const hotelMissing = await postQuote(quoteBody({ requestType: 'hotel' })).expect(400);
       expect(hotelMissing.body.errors).toEqual(
-        expect.arrayContaining([expect.objectContaining({ field: 'hotels' })]),
+        expect.arrayContaining([
+          expect.objectContaining({
+            field: 'destinationId',
+            message: 'Choose a destination or a hotel',
+          }),
+        ]),
       );
 
       const transportMissing = await postQuote(quoteBody({ requestType: 'transport' })).expect(400);

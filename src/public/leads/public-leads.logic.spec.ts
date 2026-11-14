@@ -110,6 +110,7 @@ describe('validateLeadRequestRules', () => {
     travelStartDate: null,
     travelEndDate: null,
     days: null,
+    rooms: null,
     hotels: [],
     vehicles: [],
   } as const;
@@ -149,7 +150,7 @@ describe('validateLeadRequestRules', () => {
     ]);
   });
 
-  it('rejects a hotel request without hotels', () => {
+  it('asks for a destination or a hotel when a hotel request has neither', () => {
     expect(
       validateLeadRequestRules({
         ...base,
@@ -157,7 +158,68 @@ describe('validateLeadRequestRules', () => {
         travelStartDate: '2026-11-10',
         travelEndDate: '2026-11-12',
       }),
-    ).toEqual([{ field: 'hotels', message: 'Choose at least one hotel' }]);
+    ).toEqual([{ field: 'destinationId', message: 'Choose a destination or a hotel' }]);
+  });
+
+  it('accepts a hotel request with a destination and rooms and no hotel', () => {
+    expect(
+      validateLeadRequestRules({
+        ...base,
+        requestType: 'hotel',
+        destinationId: 'destination-1',
+        rooms: 2,
+        travelStartDate: '2026-11-10',
+        travelEndDate: '2026-11-12',
+      }),
+    ).toEqual([]);
+  });
+
+  it('requires rooms when a hotel request names no hotel', () => {
+    expect(
+      validateLeadRequestRules({
+        ...base,
+        requestType: 'hotel',
+        destinationText: 'Fairy Meadows',
+        travelStartDate: '2026-11-10',
+        travelEndDate: '2026-11-12',
+      }),
+    ).toEqual([{ field: 'rooms', message: 'At least one room is required' }]);
+  });
+
+  it('refuses top-level rooms with hotels', () => {
+    expect(
+      validateLeadRequestRules({
+        ...base,
+        requestType: 'hotel',
+        rooms: 2,
+        travelStartDate: '2026-11-10',
+        travelEndDate: '2026-11-12',
+        hotels: [{ roomTypeId: null, rooms: 1 }],
+      }),
+    ).toEqual([{ field: 'rooms', message: 'Send the rooms with each chosen hotel' }]);
+  });
+
+  it('refuses rooms on trip and transport requests', () => {
+    expect(
+      validateLeadRequestRules({
+        ...base,
+        requestType: 'trip',
+        tripId: 'trip-1',
+        days: 4,
+        rooms: 1,
+      }),
+    ).toEqual([{ field: 'rooms', message: 'Rooms are only for a hotel request' }]);
+
+    expect(
+      validateLeadRequestRules({
+        ...base,
+        requestType: 'transport',
+        travelStartDate: '2026-11-10',
+        days: 2,
+        rooms: 1,
+        vehicles: [{ vehicles: 1 }],
+      }),
+    ).toEqual([{ field: 'rooms', message: 'Rooms are only for a hotel request' }]);
   });
 
   it('accepts a hotel item with no room type when rooms are given', () => {

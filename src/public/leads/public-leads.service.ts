@@ -26,6 +26,7 @@ type ValidatedQuoteInput = {
   phone: string;
   destinationText: string | null;
   days: number | null;
+  rooms: number | null;
   startDate: Date | null;
   endDate: Date | null;
 };
@@ -71,7 +72,7 @@ export class PublicLeadsService {
     }
 
     const addOnNote = buildAddOnNote({
-      hotelCount: dto.hotels?.length ?? 0,
+      hotelCount: (dto.hotels?.length ?? 0) + (prepared.rooms === null ? 0 : 1),
       vehicleCount: dto.vehicles?.length ?? 0,
     });
 
@@ -132,6 +133,7 @@ export class PublicLeadsService {
       phone,
       destinationText,
       days,
+      rooms: dto.rooms ?? null,
       startDate: toDateOrNull(dto.travelStartDate),
       endDate: toDateOrNull(dto.travelEndDate),
     };
@@ -152,6 +154,7 @@ export class PublicLeadsService {
       travelStartDate: dto.travelStartDate ?? null,
       travelEndDate: dto.travelEndDate ?? null,
       days,
+      rooms: dto.rooms ?? null,
       hotels: dto.hotels ?? [],
       vehicles: dto.vehicles ?? [],
     });
@@ -245,7 +248,7 @@ export class PublicLeadsService {
           select: { id: true, requestType: true },
         });
 
-        const items = this.buildLeadItems(lead.id, prepared.references);
+        const items = this.buildLeadItems(lead.id, prepared);
         if (items.length > 0) {
           await tx.leadItem.createMany({ data: items });
         }
@@ -258,8 +261,24 @@ export class PublicLeadsService {
 
   private buildLeadItems(
     leadId: string,
-    references: ValidatedLeadReferences,
+    prepared: PreparedQuote,
   ): Prisma.LeadItemCreateManyInput[] {
+    const { references } = prepared;
+    const roomsLine =
+      prepared.requestType === 'hotel' &&
+      references.hotelItems.length === 0 &&
+      prepared.rooms !== null
+        ? [
+            {
+              leadId,
+              kind: 'hotel' as const,
+              hotelId: null,
+              roomTypeId: null,
+              rooms: prepared.rooms,
+            },
+          ]
+        : [];
+
     return [
       ...references.hotelItems.map((item) => ({
         leadId,
@@ -268,6 +287,7 @@ export class PublicLeadsService {
         roomTypeId: item.roomTypeId,
         rooms: item.rooms,
       })),
+      ...roomsLine,
       ...references.vehicleItems.map((item) => ({
         leadId,
         kind: 'vehicle' as const,

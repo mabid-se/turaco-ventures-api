@@ -39,6 +39,8 @@ export type LeadRulesInput = {
   travelStartDate: string | null;
   travelEndDate: string | null;
   days: number | null;
+  /** Top-level rooms, used only by a hotel request that names no hotel. */
+  rooms: number | null;
   hotels: readonly LeadHotelItemInput[];
   vehicles: readonly LeadVehicleItemInput[];
 };
@@ -113,6 +115,9 @@ function validateTripRules(input: LeadRulesInput): LeadRuleIssue[] {
   if (input.days === null && (input.travelStartDate === null || input.travelEndDate === null)) {
     issues.push({ field: 'days', message: 'Add the number of days or both travel dates' });
   }
+  if (input.rooms !== null) {
+    issues.push({ field: 'rooms', message: 'Rooms are only for a hotel request' });
+  }
 
   return issues;
 }
@@ -129,6 +134,32 @@ function validateHotelItem(item: LeadHotelItemInput, index: number): LeadRuleIss
   return issues;
 }
 
+function validateHotelChoice(input: LeadRulesInput): LeadRuleIssue[] {
+  const namesHotel = input.hotels.length > 0;
+  const namesDestination = input.destinationId !== null || input.destinationText !== null;
+
+  // "Let us choose a hotel": a destination and a room count replace the chosen
+  // hotel. A request that names a hotel keeps its per-hotel room count.
+  if (!namesHotel && !namesDestination) {
+    return [{ field: 'destinationId', message: 'Choose a destination or a hotel' }];
+  }
+  if (!namesHotel) {
+    return validateRoomsOnlyHotel(input.rooms);
+  }
+  if (input.rooms !== null) {
+    return [{ field: 'rooms', message: 'Send the rooms with each chosen hotel' }];
+  }
+
+  return [];
+}
+
+function validateRoomsOnlyHotel(rooms: number | null): LeadRuleIssue[] {
+  if (rooms === null || rooms < 1) {
+    return [{ field: 'rooms', message: 'At least one room is required' }];
+  }
+  return [];
+}
+
 function validateHotelRules(input: LeadRulesInput): LeadRuleIssue[] {
   const issues: LeadRuleIssue[] = [];
 
@@ -138,9 +169,7 @@ function validateHotelRules(input: LeadRulesInput): LeadRuleIssue[] {
   if (input.travelEndDate === null) {
     issues.push({ field: 'travelEndDate', message: 'Check-out date is required' });
   }
-  if (input.hotels.length === 0) {
-    issues.push({ field: 'hotels', message: 'Choose at least one hotel' });
-  }
+  issues.push(...validateHotelChoice(input));
   input.hotels.forEach((item, index) => {
     issues.push(...validateHotelItem(item, index));
   });
@@ -169,6 +198,9 @@ function validateTransportRules(input: LeadRulesInput): LeadRuleIssue[] {
   }
   if (input.vehicles.length === 0) {
     issues.push({ field: 'vehicles', message: 'Choose at least one vehicle' });
+  }
+  if (input.rooms !== null) {
+    issues.push({ field: 'rooms', message: 'Rooms are only for a hotel request' });
   }
   input.vehicles.forEach((item, index) => {
     issues.push(...validateVehicleItem(item, index));
