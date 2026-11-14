@@ -186,6 +186,18 @@ export class CreateQuoteRequestDto {
   @Max(365)
   days?: number;
 
+  @ApiPropertyOptional({
+    type: 'integer',
+    example: 2,
+    minimum: 1,
+    description:
+      'Rooms for a hotel request that names no hotel ("Let us choose a hotel"). Send rooms inside hotels[] when a hotel is chosen.',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  rooms?: number;
+
   @ApiPropertyOptional({ type: [QuoteHotelItemDto] })
   @IsOptional()
   @IsArray()
