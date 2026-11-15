@@ -1,6 +1,6 @@
 # M3-01 Vendors CRUD
 
-Status: approved
+Status: implemented
 Approved: November 15th, 2026
 Repo: api
 Related spec: API `M3-01b-vendor-bank-accounts` (next slice, builds on this one); API `M3-03-hotels-room-types-and-rates` and `M3-04-vehicles-and-rates` (they set `vendorId` on hotels and vehicles); web M3 vendors admin page (not written yet)
@@ -285,7 +285,7 @@ Plan and results (red then green, November 15th, 2026):
 
 - `npm run test:unit`: 531 passing (13 new vendor tests plus the moved phone-search test).
 - `npx vitest run --config ./vitest.config.e2e.ts test/vendors-admin.e2e-spec.ts`: 11 passing.
-- `npm run test:e2e`: 246 passing (235 before this slice; 11 new).
+- `npm run test:e2e`: 268 passing in 22 files (11 new in `test/vendors-admin.e2e-spec.ts`; the route audit gained the five vendor routes). One run, about 28 minutes on the remote Neon test database.
 - `npm run lint`, `npm run format:check`, `npm run typecheck`: clean.
 - `npm run openapi:export`: `openapi.json` gains two paths, five operations (`listVendors`, `getVendor`, `createVendor`, `updateVendor`, `archiveVendor`), the `Admin Vendors` tag and six schemas. A key-by-key comparison with the committed document shows no other added, removed or changed leaf.
 - Migration `20261115145328_m3_01_vendors` applies to the development and the test database. `SELECT` on `vendor` shows `name` with collation `en-US-x-icu`, so the A to Z ordering holds even though both databases default to `C.UTF-8`.
