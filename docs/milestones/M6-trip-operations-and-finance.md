@@ -37,19 +37,19 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 | Method    | Path                                     | Who                                                           | Purpose                                          |
 | --------- | ---------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------ |
-| GET/POST  | `/admin/trip-runs`                       | operations, accounts, super_admin                             | List / create                                    |
+| GET/POST  | `/admin/trip-runs`                       | operations, accounts, super_admin (admin: GET only)           | List / create                                    |
 | GET/PATCH | `/admin/trip-runs/:id`                   | same                                                          | Read / update (status, dates)                    |
-| GET       | `/admin/trip-runs/:id/expenses`          | operations, accounts, super_admin                             | List expenses (filters)                          |
+| GET       | `/admin/trip-runs/:id/expenses`          | operations, accounts, super_admin, admin                      | List expenses (filters)                          |
 | POST      | `/admin/trip-runs/:id/expenses`          | operations, accounts, super_admin                             | Add expense                                      |
 | PATCH     | `/admin/expenses/:id`                    | author (operations) within edit window, accounts, super_admin | Edit                                             |
 | DELETE    | `/admin/expenses/:id`                    | accounts, super_admin                                         | Archive                                          |
-| GET       | `/admin/trip-runs/:id/payments`          | accounts, super_admin, sales (read)                           | List payments                                    |
+| GET       | `/admin/trip-runs/:id/payments`          | accounts, super_admin, admin and sales (read)                 | List payments                                    |
 | POST      | `/admin/trip-runs/:id/payments`          | accounts, super_admin                                         | Record a payment                                 |
 | GET       | `/admin/payments/:id/receipt`            | accounts, super_admin                                         | Receipt PDF                                      |
-| GET       | `/admin/trip-runs/:id/summary`           | operations, accounts, super_admin                             | Totals: received, spent by category, profit/loss |
-| GET       | `/admin/reports/trip-runs?from=&to=`     | accounts, super_admin                                         | Range report                                     |
-| GET       | `/admin/reports/trip-runs.csv?from=&to=` | accounts, super_admin                                         | CSV export                                       |
-| GET/POST  | `/admin/expense-categories`              | accounts, super_admin (operations read)                       | List and add expense categories                  |
+| GET       | `/admin/trip-runs/:id/summary`           | operations, accounts, super_admin, admin                      | Totals: received, spent by category, profit/loss |
+| GET       | `/admin/reports/trip-runs?from=&to=`     | accounts, super_admin, admin                                  | Range report                                     |
+| GET       | `/admin/reports/trip-runs.csv?from=&to=` | accounts, super_admin, admin                                  | CSV export                                       |
+| GET/POST  | `/admin/expense-categories`              | accounts, super_admin (operations and admin read)             | List and add expense categories                  |
 | PATCH     | `/admin/expense-categories/:id`          | accounts, super_admin                                         | Rename or deactivate a category                  |
 | GET       | `/admin/payments/:id/whatsapp-text`      | accounts, super_admin                                         | Receipt summary as copyable WhatsApp text        |
 

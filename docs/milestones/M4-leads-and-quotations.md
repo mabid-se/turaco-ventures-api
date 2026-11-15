@@ -30,7 +30,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 **Features covered**
 
 - Manual lead creation (calls, WhatsApp, walk-ins, social)
-- Lead tracker filters, assignment, activity timeline
+- Lead tracker filters, assignment (by `super_admin` and `admin`), activity timeline; `sales` sees only the leads assigned to them and those leads' quotations (decision 32)
 - Quotation creation from a lead; server-side price calculation; price snapshot
 - Quote numbering (`QT-2026-0001`)
 - Quotation statuses and validity dates
@@ -40,24 +40,25 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 **Endpoints**
 
-| Method | Path                                                        | Purpose                                                                                                               |
-| ------ | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| POST   | `/admin/leads`                                              | Create a lead manually                                                                                                |
-| GET    | `/admin/quotations`                                         | List quotations (filters)                                                                                             |
-| POST   | `/admin/quotations`                                         | Create from a lead (`leadId`, `type`, `level` and items); staff choose `quick` or `detailed`                          |
-| GET    | `/admin/quotations/:id`                                     | Read one                                                                                                              |
-| PATCH  | `/admin/quotations/:id`                                     | Update items, discount, status, validity                                                                              |
-| POST   | `/admin/quotations/preview`                                 | Calculate totals without saving (for live totals in the UI)                                                           |
-| GET    | `/admin/quotations/:id/pdf`                                 | Download branded PDF                                                                                                  |
-| POST   | `/admin/quotations/:id/share-link`                          | Create or rotate the share token                                                                                      |
-| GET    | `/admin/quotations/:id/whatsapp-text?lang=en` or `?lang=ur` | Generated highlights text                                                                                             |
-| GET    | `/public/quotes/:token`                                     | Read-only public quote data (no staff-only fields)                                                                    |
-| GET    | `/admin/staff/options`                                      | Active staff for assigning leads (id, name, role); sales and super_admin. `GET /admin/staff` stays super_admin only   |
-| POST   | `/admin/quotations/:id/duplicate`                           | Copy a quotation into a new `draft` with its own number (a detailed quote from a quick one, or a change after `sent`) |
+| Method | Path                                                        | Purpose                                                                                                                                                  |
+| ------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/admin/leads`                                              | Create a lead manually (phone required; by `sales`: assigned to the creator; by `admin` or `super_admin`: unassigned or the chosen assignee)             |
+| GET    | `/admin/quotations`                                         | List quotations (filters)                                                                                                                                |
+| POST   | `/admin/quotations`                                         | Create from a lead (`leadId`, `type`, `level` and items); staff choose `quick` or `detailed`                                                             |
+| GET    | `/admin/quotations/:id`                                     | Read one                                                                                                                                                 |
+| PATCH  | `/admin/quotations/:id`                                     | Update items, discount, status, validity                                                                                                                 |
+| POST   | `/admin/quotations/preview`                                 | Calculate totals without saving (for live totals in the UI)                                                                                              |
+| GET    | `/admin/quotations/:id/pdf`                                 | Download branded PDF                                                                                                                                     |
+| POST   | `/admin/quotations/:id/share-link`                          | Create or rotate the share token                                                                                                                         |
+| GET    | `/admin/quotations/:id/whatsapp-text?lang=en` or `?lang=ur` | Generated highlights text                                                                                                                                |
+| GET    | `/public/quotes/:token`                                     | Read-only public quote data (no staff-only fields)                                                                                                       |
+| GET    | `/admin/staff/options`                                      | Active staff for assigning leads (id, name, role); super_admin and admin (the people who assign, decision 32). `GET /admin/staff` stays super_admin only |
+| POST   | `/admin/quotations/:id/duplicate`                           | Copy a quotation into a new `draft` with its own number (a detailed quote from a quick one, or a change after `sent`)                                    |
 
 **Business rules**
 
 - Totals are always calculated on the server (section 10). The client sends choices and quantities, never totals.
+- Quotations follow their lead (decision 32): `sales` lists, reads and changes only the quotations of leads assigned to them (another person's quotation answers `404`); `super_admin` and `admin` see all.
 - Items copy the rate, name and quantity at creation time (snapshot).
 - Only `draft` quotations can have their items edited. After `sent`, create a new version (`POST /admin/quotations/:id/duplicate`) instead of silently changing prices.
 - Expired quotations (past `valid_until`) show as `expired` automatically.
