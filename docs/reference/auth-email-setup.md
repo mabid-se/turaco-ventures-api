@@ -99,7 +99,7 @@ Open `.env` and add or update these values:
 ```env
 # --- Better Auth ---
 BETTER_AUTH_SECRET=the-value-from-step-3.3
-BETTER_AUTH_URL=http://localhost:4000
+BETTER_AUTH_URL=http://localhost:3000
 
 # --- Resend sandbox ---
 RESEND_API_KEY=re_your_api_key_here
@@ -127,8 +127,13 @@ FACEBOOK_CLIENT_SECRET=
 
 Notes:
 
-- `BETTER_AUTH_URL` must match the port the API listens on (`4000` here). If it
-  points somewhere else, verification and reset links open the wrong address.
+- `BETTER_AUTH_URL` is the address people use to reach auth. With the web
+  running, that is the website (`http://localhost:3000`, which rewrites
+  `/api/auth/*` to this API on port 4000), the same as production
+  (`https://turacoventures.vercel.app` on Render since November 16th, 2026).
+  Testing the API alone (Swagger or curl, no web)? Use
+  `http://localhost:4000` instead. If it points somewhere else, verification
+  and reset links open the wrong address.
 - Empty optional values count as “not configured”. The app still boots, but
   Google/Facebook stay disabled.
 - Quotes around `EMAIL_FROM` are safe in `.env`. In a hosting dashboard, enter

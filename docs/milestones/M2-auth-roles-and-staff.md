@@ -23,6 +23,8 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M2-06-first-super-admin-seed`
 - `M2-07-admin-dashboard-counts`: new leads, open quotations, upcoming trip runs
 - `M2-08-lead-assignee-required`: a lead past `new` must have an assignee (owner, November 14th, 2026)
+- `M2-09-admin-role-requirements-alignment`: decision 32 written into the requirements (documentation only)
+- `M2-10-admin-role-and-lead-visibility`: `admin` in the `UserRole` enum (one migration) and in `ROLES`/`STAFF_ROLES`; the matrix row in `permissions.ts`; the staff invite and role-change role lists (only `super_admin` invites or promotes an `admin`); assignees `sales`, `admin` and `super_admin` (the M2-08 rule stays); `GET /admin/leads` and `GET /admin/leads/:id` scoped to the assignee for `sales` (`404` for someone else's lead); `PATCH /admin/leads/:id` refusing an assignee change from `sales` (`403`); `403` on lead routes for `operations` and `accounts`; `GET /admin/dashboard` counting only the caller's leads for `sales`; export `openapi.json`
 
 ---
 
@@ -40,24 +42,26 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 **Endpoints** (Better Auth also exposes its own `/api/auth/*` routes for login, logout and OAuth callbacks.)
 
-| Method | Path                                  | Who                | Purpose                                                                                                         |
-| ------ | ------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------- |
-| GET    | `/me`                                 | any logged-in      | Current user and role                                                                                           |
-| PATCH  | `/me`                                 | any logged-in      | Update name, phone                                                                                              |
-| GET    | `/admin/staff`                        | super_admin        | List staff                                                                                                      |
-| POST   | `/admin/staff/invites`                | super_admin        | Invite staff by email and role                                                                                  |
-| PATCH  | `/admin/staff/:id`                    | super_admin        | Change role or deactivate                                                                                       |
-| GET    | `/admin/leads`                        | staff (see matrix) | List leads (filters, search, pagination)                                                                        |
-| GET    | `/admin/leads/:id`                    | staff              | Lead detail with notes                                                                                          |
-| PATCH  | `/admin/leads/:id`                    | sales, super_admin | Change status, assignee                                                                                         |
-| POST   | `/admin/leads/:id/notes`              | sales, super_admin | Add a note                                                                                                      |
-| GET    | `/admin/dashboard`                    | staff              | Counts for the admin dashboard: new leads, open quotations, upcoming trip runs (zero until those modules exist) |
-| GET    | `/public/staff-invites/:token`        | public             | Check an invite (email, role, expired or not) before the person sets a password                                 |
-| POST   | `/public/staff-invites/:token/accept` | public             | Accept the invite: set name and password; the user gets the invited role                                        |
+| Method | Path                                  | Who                                                             | Purpose                                                                                                         |
+| ------ | ------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| GET    | `/me`                                 | any logged-in                                                   | Current user and role                                                                                           |
+| PATCH  | `/me`                                 | any logged-in                                                   | Update name, phone                                                                                              |
+| GET    | `/admin/staff`                        | super_admin                                                     | List staff                                                                                                      |
+| POST   | `/admin/staff/invites`                | super_admin                                                     | Invite staff by email and role                                                                                  |
+| PATCH  | `/admin/staff/:id`                    | super_admin                                                     | Change role or deactivate                                                                                       |
+| GET    | `/admin/leads`                        | super_admin, admin (all); sales (assigned to them)              | List leads (filters, search, pagination)                                                                        |
+| GET    | `/admin/leads/:id`                    | super_admin, admin; sales (own leads, else 404)                 | Lead detail with notes                                                                                          |
+| PATCH  | `/admin/leads/:id`                    | super_admin, admin; sales (own leads, status only, no assignee) | Change status, assignee                                                                                         |
+| POST   | `/admin/leads/:id/notes`              | super_admin, admin; sales (own leads)                           | Add a note                                                                                                      |
+| GET    | `/admin/dashboard`                    | staff (sales: their own leads)                                  | Counts for the admin dashboard: new leads, open quotations, upcoming trip runs (zero until those modules exist) |
+| GET    | `/public/staff-invites/:token`        | public                                                          | Check an invite (email, role, expired or not) before the person sets a password                                 |
+| POST   | `/public/staff-invites/:token/accept` | public                                                          | Accept the invite: set name and password; the user gets the invited role                                        |
 
 **Business rules**
 
 - New sign-ups are `customer` by default. Only an accepted staff invite grants a staff role.
+- Only `super_admin` invites staff or changes a role, including making someone an `admin` (decision 32).
+- `sales` sees and manages only the leads assigned to them; `super_admin` and `admin` see every lead and assign; `operations` and `accounts` have no lead access (decision 32).
 - The very first super admin is created by a seed script using an environment variable (never through the public sign-up).
 - Deactivated users are rejected on every request.
 - Only a `new` lead may be unassigned: moving a lead to any later status, or unassigning it while it stays past `new`, is refused (M2-08).
@@ -66,5 +70,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 - A customer calling any `/admin/*` endpoint gets 403
 - A sales user cannot change staff roles
+- A sales user gets 404 for a lead assigned to someone else and 403 when changing an assignee; operations and accounts get 403 on lead routes (M2-10)
+- An admin can assign a lead but cannot list, invite or change staff
 - Google and Facebook login create a `customer` user
 - The first super admin can log in after seeding

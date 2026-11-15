@@ -56,24 +56,25 @@ Better Auth is mounted at `/api/auth` and builds callbacks as:
 
 Write down the ones that apply to you:
 
-| Environment                    | `BETTER_AUTH_URL`                   | Google callback                                              | Facebook callback                                              |
-| ------------------------------ | ----------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
-| Local                          | `http://localhost:4000`             | `http://localhost:4000/api/auth/callback/google`             | `http://localhost:4000/api/auth/callback/facebook`             |
-| Production (today)             | `https://<service>.onrender.com`    | `https://<service>.onrender.com/api/auth/callback/google`    | `https://<service>.onrender.com/api/auth/callback/facebook`    |
-| Production (after decision 26) | `https://turacoventures.vercel.app` | `https://turacoventures.vercel.app/api/auth/callback/google` | `https://turacoventures.vercel.app/api/auth/callback/facebook` |
+| Environment                               | `BETTER_AUTH_URL`                   | Google callback                                              | Facebook callback                                              |
+| ----------------------------------------- | ----------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
+| Local, with the web running (recommended) | `http://localhost:3000`             | `http://localhost:3000/api/auth/callback/google`             | `http://localhost:3000/api/auth/callback/facebook`             |
+| Local, API only (Swagger or curl)         | `http://localhost:4000`             | `http://localhost:4000/api/auth/callback/google`             | `http://localhost:4000/api/auth/callback/facebook`             |
+| Production (since November 16th, 2026)    | `https://turacoventures.vercel.app` | `https://turacoventures.vercel.app/api/auth/callback/google` | `https://turacoventures.vercel.app/api/auth/callback/facebook` |
 
-Use the exact value of `BETTER_AUTH_URL` you have set on Render. Replace
-`<service>` with your Render service's hostname.
+Use the exact value of `BETTER_AUTH_URL` you have set on Render.
 
-Which production row is live today? The Render one. The web's Next.js
-rewrites for `/api/auth/*` (decision 26) are not built yet: `next.config.ts`
-in `turaco-web` has no `rewrites`, so `turacoventures.vercel.app/api/auth/...`
-does not reach the API. Until the web's M2 auth spec ships them, production
-`BETTER_AUTH_URL` stays the Render URL.
+Production uses the web origin since November 16th, 2026 (decision 26, web
+spec M2-00): the web's Next.js rewrites forward `/api/auth/*` to this API, so
+the provider returns the user to `turacoventures.vercel.app`, the session
+cookie lands on the website's own domain, and email links open there too.
+Start social sign-in through the website as well (section 6): the state
+cookie Better Auth sets at the start must be on the same domain as the
+callback.
 
-Tip: both providers accept several callback URLs. Add the local URL and both
-production URLs now. Then the decision 26 switch (see `docs/PROGRESS.md`)
-will not break login.
+Tip: both providers accept several callback URLs. Add the local and production
+URLs above. Old `https://<service>.onrender.com/api/auth/callback/...` entries
+can be removed once production sign-in works.
 
 ---
 
@@ -172,7 +173,6 @@ You need a personal Facebook account. It becomes the app's admin.
    - **Enforce HTTPS**: Yes.
    - **Valid OAuth Redirect URIs**: add **both production Facebook callback
      URLs** from section 2 (they must be `https://`):
-     - `https://<service>.onrender.com/api/auth/callback/facebook`
      - `https://turacoventures.vercel.app/api/auth/callback/facebook`
        `http://localhost` callbacks are allowed automatically **only while the
        app is unpublished**. After you publish, local login needs a test app
@@ -290,7 +290,7 @@ never write the values there. Never commit secrets: `.env` is git-ignored.
 Ask the API to start a Google login. It returns the provider URL to open:
 
 ```bash
-curl -X POST https://<service>.onrender.com/api/auth/sign-in/social \
+curl -X POST https://turacoventures.vercel.app/api/auth/sign-in/social \
   -H "Content-Type: application/json" \
   -H "Origin: https://turacoventures.vercel.app" \
   -d '{"provider":"google","callbackURL":"https://turacoventures.vercel.app"}'

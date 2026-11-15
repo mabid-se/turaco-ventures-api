@@ -4,24 +4,26 @@
 
 Legend: C = create, R = read, U = update, D = archive/delete, - = no access.
 
-| Feature                               | super_admin     | sales         | operations                   | accounts | customer                            |
-| ------------------------------------- | --------------- | ------------- | ---------------------------- | -------- | ----------------------------------- |
-| Staff and roles                       | CRUD            | -             | -                            | -        | -                                   |
-| Destinations, trips, hotels, vehicles | CRUD            | R             | CRUD                         | R        | -                                   |
-| Vendors and rates                     | CRUD            | R             | CRUD                         | R        | -                                   |
-| Vendor bank accounts                  | RU              | -             | R                            | RU       | -                                   |
-| Leads                                 | CRUD            | CRUD          | R                            | R        | -                                   |
-| Quotations                            | CRUD            | CRUD          | R                            | R        | R (own only)                        |
-| Booking requests                      | CRUD            | CRU           | CRU                          | R        | CR (own only)                       |
-| Reviews                               | CRUD (moderate) | RU (moderate) | R                            | -        | CR (own); U and D own while pending |
-| Trip runs                             | CRUD            | R             | CRUD                         | R        | -                                   |
-| Expenses                              | CRUD            | -             | CRU (own entries; no delete) | CRUD     | -                                   |
-| Payments                              | CRUD            | R             | -                            | CRUD     | R (own only)                        |
-| Reports                               | R               | -             | R (trip level)               | R        | -                                   |
-| Audit log                             | R               | -             | -                            | -        | -                                   |
+| Feature                               | super_admin     | admin         | sales                                         | operations                   | accounts | customer                            |
+| ------------------------------------- | --------------- | ------------- | --------------------------------------------- | ---------------------------- | -------- | ----------------------------------- |
+| Staff and roles                       | CRUD            | -             | -                                             | -                            | -        | -                                   |
+| Destinations, trips, hotels, vehicles | CRUD            | R             | R                                             | CRUD                         | R        | -                                   |
+| Vendors and rates                     | CRUD            | R             | R                                             | CRUD                         | R        | -                                   |
+| Vendor bank accounts                  | RU              | -             | -                                             | R                            | RU       | -                                   |
+| Leads                                 | CRUD, assigns   | CRUD, assigns | CRUD on leads assigned to them; cannot assign | -                            | -        | -                                   |
+| Quotations                            | CRUD            | CRUD          | CRUD on quotations of leads assigned to them  | R                            | R        | R (own only)                        |
+| Booking requests                      | CRUD            | CRU           | CRU                                           | CRU                          | R        | CR (own only)                       |
+| Reviews                               | CRUD (moderate) | RU (moderate) | RU (moderate)                                 | R                            | -        | CR (own); U and D own while pending |
+| Trip runs                             | CRUD            | R             | R                                             | CRUD                         | R        | -                                   |
+| Expenses                              | CRUD            | R             | -                                             | CRU (own entries; no delete) | CRUD     | -                                   |
+| Payments                              | CRUD            | R             | R                                             | -                            | CRUD     | R (own only)                        |
+| Reports                               | R               | R             | -                                             | R (trip level)               | R        | -                                   |
+| Audit log                             | R               | R             | -                                             | -                            | -        | -                                   |
 
 Owner decisions of November 9th, 2026: operations has no access to payments (decision 29), and the vendor `cost_price` on rates is `super_admin` only, although sales and accounts read rates and operations edits them (decision 30).
 
-Owner decision of November 15th, 2026 (M3-01b): vendor bank accounts have their own permission pair. `vendor-bank-accounts:read` is for `super_admin`, `operations` and `accounts`, and `vendor-bank-accounts:update` only for `super_admin` and `accounts`, because changing where money is sent is a fraud risk. Sales never sees a vendor's bank accounts.
+Owner decision of November 15th, 2026 (decision 33, M3-01b): vendor bank accounts have their own permission pair. `vendor-bank-accounts:read` is for `super_admin`, `operations` and `accounts`, and `vendor-bank-accounts:update` only for `super_admin` and `accounts`, because changing where money is sent is a fraud risk. Sales never sees a vendor's bank accounts.
+
+Owner decision of November 16th, 2026 (decision 32): the `admin` role is an office manager without the owner's powers. Only `super_admin` invites staff or changes a role, including making someone an `admin`; staff accounts still come only from invites. `sales` sees a lead (and its quotations) only while it is assigned to them: another person's lead answers `404`, and `sales` cannot change an assignee (`403`). A lead created by `sales` is assigned to its creator. `operations` and `accounts` get `403` on every lead route. Assignees are `sales`, `admin` and `super_admin`.
 
 This is an assumption. Keep the rules in ONE file (`permissions.ts`) so changing them later is easy.

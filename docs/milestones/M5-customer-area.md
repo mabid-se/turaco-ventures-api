@@ -39,28 +39,28 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 **Endpoints**
 
-| Method | Path                               | Who                            | Purpose                                                                                      |
-| ------ | ---------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------- |
-| GET    | `/me/quotes`                       | customer                       | Own quotations                                                                               |
-| GET    | `/me/quotes/:id`                   | customer                       | One own quotation                                                                            |
-| GET    | `/me/itineraries`                  | customer                       | Day-by-day plan for own confirmed trips                                                      |
-| GET    | `/me/payments`                     | customer                       | Own payment history                                                                          |
-| GET    | `/me/payments/:id/receipt`         | customer                       | Download own receipt PDF                                                                     |
-| POST   | `/me/booking-requests`             | customer                       | Create a request (trip, hotel or vehicle)                                                    |
-| GET    | `/me/booking-requests`             | customer                       | List own requests                                                                            |
-| PATCH  | `/me/booking-requests/:id/cancel`  | customer                       | Cancel while pending                                                                         |
-| GET    | `/admin/booking-requests`          | staff                          | List all                                                                                     |
-| PATCH  | `/admin/booking-requests/:id`      | sales, operations, super_admin | Confirm, cancel, link to quotation                                                           |
-| POST   | `/me/reviews`                      | customer                       | Post a review (it starts as `pending`)                                                       |
-| GET    | `/me/reviews`                      | customer                       | Own reviews with their status                                                                |
-| PATCH  | `/me/reviews/:id`                  | customer                       | Edit while pending                                                                           |
-| DELETE | `/me/reviews/:id`                  | customer                       | Delete while pending                                                                         |
-| GET    | `/public/reviews`                  | public                         | Published reviews (trip and featured filters, newest first) and the average rating of a trip |
-| GET    | `/admin/reviews`                   | super_admin, sales, operations | List with a status filter                                                                    |
-| PATCH  | `/admin/reviews/:id`               | super_admin, sales             | Publish, reject (with a reason) or feature on the landing page                               |
-| GET    | `/me/booking-requests/:id`         | customer                       | One own request                                                                              |
-| GET    | `/admin/leads/:id/account-matches` | sales, super_admin             | Customer accounts whose phone or email matches the lead                                      |
-| POST   | `/admin/leads/:id/link-user`       | sales, super_admin             | Link the lead and its quotations to a customer account after staff confirm the match         |
+| Method | Path                               | Who                                   | Purpose                                                                                      |
+| ------ | ---------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------- |
+| GET    | `/me/quotes`                       | customer                              | Own quotations                                                                               |
+| GET    | `/me/quotes/:id`                   | customer                              | One own quotation                                                                            |
+| GET    | `/me/itineraries`                  | customer                              | Day-by-day plan for own confirmed trips                                                      |
+| GET    | `/me/payments`                     | customer                              | Own payment history                                                                          |
+| GET    | `/me/payments/:id/receipt`         | customer                              | Download own receipt PDF                                                                     |
+| POST   | `/me/booking-requests`             | customer                              | Create a request (trip, hotel or vehicle)                                                    |
+| GET    | `/me/booking-requests`             | customer                              | List own requests                                                                            |
+| PATCH  | `/me/booking-requests/:id/cancel`  | customer                              | Cancel while pending                                                                         |
+| GET    | `/admin/booking-requests`          | staff                                 | List all                                                                                     |
+| PATCH  | `/admin/booking-requests/:id`      | sales, admin, operations, super_admin | Confirm, cancel, link to quotation                                                           |
+| POST   | `/me/reviews`                      | customer                              | Post a review (it starts as `pending`)                                                       |
+| GET    | `/me/reviews`                      | customer                              | Own reviews with their status                                                                |
+| PATCH  | `/me/reviews/:id`                  | customer                              | Edit while pending                                                                           |
+| DELETE | `/me/reviews/:id`                  | customer                              | Delete while pending                                                                         |
+| GET    | `/public/reviews`                  | public                                | Published reviews (trip and featured filters, newest first) and the average rating of a trip |
+| GET    | `/admin/reviews`                   | super_admin, admin, sales, operations | List with a status filter                                                                    |
+| PATCH  | `/admin/reviews/:id`               | super_admin, admin, sales             | Publish, reject (with a reason) or feature on the landing page                               |
+| GET    | `/me/booking-requests/:id`         | customer                              | One own request                                                                              |
+| GET    | `/admin/leads/:id/account-matches` | super_admin, admin, sales (own leads) | Customer accounts whose phone or email matches the lead                                      |
+| POST   | `/admin/leads/:id/link-user`       | super_admin, admin, sales (own leads) | Link the lead and its quotations to a customer account after staff confirm the match         |
 
 **Business rules**
 

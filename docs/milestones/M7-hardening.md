@@ -27,7 +27,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 **Features covered**
 
-- Audit log for sensitive actions (role changes, payments, expense edits and deletes, quotation status changes), read by `super_admin` through `GET /admin/audit-log` (filters: entity, actor, dates)
+- Audit log for sensitive actions (role changes, payments, expense edits and deletes, quotation status changes), read by `super_admin` and `admin` through `GET /admin/audit-log` (filters: entity, actor, dates)
 - Automated database backups and a documented restore test
 - Review tests against the coverage floors and the list of critical flows (section 16.2); fill any gap in money rules, permissions and concurrency
 - Error tracking (Sentry free tier) and uptime check on `/health`
