@@ -6,6 +6,7 @@ Related spec: web `M2-09-admin-role-requirements-alignment` (same decision, web 
 Drafted: November 16th, 2026
 Approved: November 16th, 2026 (owner)
 Implemented: November 16th, 2026
+Revision 1 (owner, November 16th, 2026): also align vendor bank accounts (decision 33 in the API, web decision 30; built in API M3-01b) and the settled auth production setup (Render `BETTER_AUTH_URL` on the web origin since November 16th, 2026) in the requirements of both repos. See "Revision 1 evidence" under Test evidence.
 Tests: n/a (documentation only; no code, schema, endpoint or test changes in this slice)
 
 ## Goal
@@ -137,3 +138,16 @@ Done (November 16th, 2026):
 | AC-6 | `PROGRESS.md`: `M2-10` listed under M3 before `M3-02`, decision 32 under "Decisions and known issues", and the auth production check line updated (Render `BETTER_AUTH_URL` on the web origin since November 16th, 2026; what is still open); `reference/database.md` notes `admin` as a planned `user_role` value                                                                                |
 
 Changed files: `docs/requirements-full.md`, `docs/reference/overview-and-decisions.md`, `docs/reference/roles-and-permissions.md`, `docs/reference/database.md`, `docs/milestones/M2` to `M7`, `docs/PROGRESS.md`. `npx prettier --check` on every changed Markdown file: "All matched files use Prettier code style!" Q2 also changed M7 (the audit log), which the spec's AC-5 did not list.
+
+Revision 1 evidence (November 16th, 2026):
+
+| Change                                                                                                                                                                                                            | Files                                                                                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Decision 33 (vendor bank accounts, web decision 30) after 32, identical in both decision tables; the section 7 note now cites it                                                                                  | `requirements-full.md` sections 2 and 7, `reference/overview-and-decisions.md`, `reference/roles-and-permissions.md` (section 7 still identical) |
+| M3: slice `M3-01b-vendor-bank-accounts`, the features line and a business rule with both routes and roles                                                                                                         | `milestones/M3-content-management.md`, `requirements-full.md` section 9                                                                          |
+| Auth production settled: Render `BETTER_AUTH_URL` is the web origin; still open: the provider redirect URIs (web M2-02) and `render.yaml`                                                                         | `reference/open-items.md`, `requirements-full.md` section 14 (identical)                                                                         |
+| Callback table (local with the web, local API only, production on the web origin), the explanation of why social sign-in starts on the website, the Facebook redirect list and the test command on the web origin | `reference/oauth-setup.md`                                                                                                                       |
+| Local `BETTER_AUTH_URL=http://localhost:3000` with the web running, `4000` for the API alone                                                                                                                      | `reference/auth-email-setup.md`                                                                                                                  |
+| Decision 33 line; the auth production line names what is now aligned and what is still open                                                                                                                       | `PROGRESS.md`                                                                                                                                    |
+
+`npx prettier --check` on every changed Markdown file: "All matched files use Prettier code style!"

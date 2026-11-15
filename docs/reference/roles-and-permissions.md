@@ -22,7 +22,7 @@ Legend: C = create, R = read, U = update, D = archive/delete, - = no access.
 
 Owner decisions of November 9th, 2026: operations has no access to payments (decision 29), and the vendor `cost_price` on rates is `super_admin` only, although sales and accounts read rates and operations edits them (decision 30).
 
-Owner decision of November 15th, 2026 (M3-01b): vendor bank accounts have their own permission pair. `vendor-bank-accounts:read` is for `super_admin`, `operations` and `accounts`, and `vendor-bank-accounts:update` only for `super_admin` and `accounts`, because changing where money is sent is a fraud risk. Sales never sees a vendor's bank accounts.
+Owner decision of November 15th, 2026 (decision 33, M3-01b): vendor bank accounts have their own permission pair. `vendor-bank-accounts:read` is for `super_admin`, `operations` and `accounts`, and `vendor-bank-accounts:update` only for `super_admin` and `accounts`, because changing where money is sent is a fraud risk. Sales never sees a vendor's bank accounts.
 
 Owner decision of November 16th, 2026 (decision 32): the `admin` role is an office manager without the owner's powers. Only `super_admin` invites staff or changes a role, including making someone an `admin`; staff accounts still come only from invites. `sales` sees a lead (and its quotations) only while it is assigned to them: another person's lead answers `404`, and `sales` cannot change an assignee (`403`). A lead created by `sales` is assigned to its creator. `operations` and `accounts` get `403` on every lead route. Assignees are `sales`, `admin` and `super_admin`.
 

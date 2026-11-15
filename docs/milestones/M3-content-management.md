@@ -16,6 +16,7 @@
 Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 - `M3-01-vendors-crud`
+- `M3-01b-vendor-bank-accounts`: several bank accounts or mobile wallets per vendor, read and whole-list replace (decision 33)
 - `M3-02-destinations-crud-and-images`: attractions (ordered), captions, season months, travel tips
 - `M3-03-hotels-room-types-and-rates`: overlap rule, owner-only cost price
 - `M3-04-vehicles-and-rates`
@@ -29,13 +30,14 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 **Features covered**
 
-- CRUD for destinations (+ images, attractions), trips (+ days, inclusions, images, departures), hotels (+ images, room types and rates), vehicles (+ images, rates), vendors
+- CRUD for destinations (+ images, attractions), trips (+ days, inclusions, images, departures), hotels (+ images, room types and rates), vehicles (+ images, rates), vendors (+ bank accounts and mobile wallets, decision 33)
 - Publish/unpublish and archive
 - Image upload via presigned URLs
 - Slug generation and uniqueness
 - Public price visibility flags (trips, hotels, vehicles) and featured flags (destinations, trips)
 - Website content fields (owner, November 9th, 2026; returned publicly from M1-08): image captions, timed stops per trip day, destination season months and travel tips list, attraction order
 - Owner-only vendor cost price on hotel and vehicle rates (decision 30)
+- Vendor bank accounts and mobile wallets (decision 33): `GET /admin/vendors/:id/bank-accounts` for `super_admin`, `operations` and `accounts`; `PUT /admin/vendors/:id/bank-accounts` (replace the whole ordered list; removed rows are archived) for `super_admin` and `accounts`; `sales` and `admin` have no access
 
 **Endpoints (pattern repeated per resource)**
 
