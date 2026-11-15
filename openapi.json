@@ -3083,6 +3083,266 @@
           "Admin Vendors"
         ]
       }
+    },
+    "/api/v1/admin/vendors/{id}/bank-accounts": {
+      "get": {
+        "operationId": "listVendorBankAccounts",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active accounts in their saved order; the first one is the default",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorBankAccountListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vendor not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "List where a vendor is paid, in display order",
+        "tags": [
+          "Admin Vendors"
+        ]
+      },
+      "put": {
+        "operationId": "replaceVendorBankAccounts",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceVendorBankAccountsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The list as saved, in the order it was sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorBankAccountListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing fields, more than 10 rows, a bad number or an id from another vendor"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vendor not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Replace the whole bank account list for a vendor",
+        "tags": [
+          "Admin Vendors"
+        ]
+      }
     }
   },
   "info": {
@@ -6140,6 +6400,134 @@
             "maxLength": 2000
           }
         }
+      },
+      "VendorBankAccountDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bankName": {
+            "type": "string",
+            "example": "Meezan Bank"
+          },
+          "accountNumber": {
+            "type": "string",
+            "example": "PK36MEZN0001234567890123"
+          },
+          "accountTitle": {
+            "type": "string",
+            "example": "Karim Baig"
+          },
+          "branch": {
+            "type": "string",
+            "nullable": true,
+            "example": "Skardu Main"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "id",
+          "bankName",
+          "accountNumber",
+          "accountTitle",
+          "branch",
+          "notes"
+        ]
+      },
+      "VendorBankAccountListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VendorBankAccountDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "VendorBankAccountInputDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "An existing active account of this vendor; omit to add a new one"
+          },
+          "bankName": {
+            "type": "string",
+            "description": "A bank or a wallet, trimmed, 1 to 100 characters",
+            "example": "Meezan Bank",
+            "maxLength": 100
+          },
+          "accountNumber": {
+            "type": "string",
+            "description": "Account number, IBAN or wallet mobile number; spaces and dashes are removed, then 6 to 34 letters or digits",
+            "example": "PK36 MEZN 0001 2345 6789 0123"
+          },
+          "accountTitle": {
+            "type": "string",
+            "description": "The name on the account, trimmed, 1 to 120 characters",
+            "example": "Karim Baig",
+            "maxLength": 120
+          },
+          "branch": {
+            "type": "object",
+            "description": "Trimmed, up to 100 characters",
+            "example": "Skardu Main",
+            "maxLength": 100
+          },
+          "notes": {
+            "type": "object",
+            "description": "Trimmed, up to 500 characters",
+            "example": "Use for trip payments.",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "bankName",
+          "accountNumber",
+          "accountTitle"
+        ]
+      },
+      "ReplaceVendorBankAccountsDto": {
+        "type": "object",
+        "properties": {
+          "bankAccounts": {
+            "description": "0 to 10 rows; the order is the display order",
+            "maxItems": 10,
+            "example": [
+              {
+                "id": "3f1b2c3d-0000-4000-8000-000000000001",
+                "bankName": "Meezan Bank",
+                "accountNumber": "PK36 MEZN 0001 2345 6789 0123",
+                "accountTitle": "Karim Baig",
+                "branch": "Skardu Main",
+                "notes": null
+              },
+              {
+                "bankName": "JazzCash",
+                "accountNumber": "0300 1234567",
+                "accountTitle": "Karim Baig"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VendorBankAccountInputDto"
+            }
+          }
+        },
+        "required": [
+          "bankAccounts"
+        ]
       }
     }
   }

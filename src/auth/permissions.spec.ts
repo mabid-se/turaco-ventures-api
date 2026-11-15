@@ -23,6 +23,8 @@ const EXPECTED: Record<string, Role[]> = {
   'vendors:create': ['super_admin', 'operations'],
   'vendors:update': ['super_admin', 'operations'],
   'vendors:delete': ['super_admin', 'operations'],
+  'vendor-bank-accounts:read': ['super_admin', 'operations', 'accounts'],
+  'vendor-bank-accounts:update': ['super_admin', 'accounts'],
   'rates:cost-price': ['super_admin'],
 
   // Leads
