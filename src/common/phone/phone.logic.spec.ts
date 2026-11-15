@@ -1,4 +1,4 @@
-import { normalizePhone } from './phone.logic.js';
+import { normalizePhone, phoneSearchDigits } from './phone.logic.js';
 
 describe('normalizePhone (pure E.164 normalization)', () => {
   it('turns a Pakistani local number into one E.164 value', () => {
@@ -41,5 +41,22 @@ describe('normalizePhone (pure E.164 normalization)', () => {
       ok: false,
       message: 'Phone number is too long',
     });
+  });
+});
+
+describe('phoneSearchDigits (search over stored E.164 numbers)', () => {
+  it('strips spaces, plus and leading zeros; null below 4 digits', () => {
+    const cases: Array<[string, string | null]> = [
+      ['0300 1234567', '3001234567'],
+      ['+923001234567', '923001234567'],
+      ['0300-123-4567', '3001234567'],
+      ['3001234', '3001234'],
+      ['123', null],
+      ['no digits here', null],
+    ];
+
+    for (const [input, expected] of cases) {
+      expect(phoneSearchDigits(input)).toBe(expected);
+    }
   });
 });

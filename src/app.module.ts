@@ -14,6 +14,7 @@ import { PublicLeadsModule } from './public/leads/public-leads.module.js';
 import { PublicTripsModule } from './public/trips/public-trips.module.js';
 import { PublicVehiclesModule } from './public/vehicles/public-vehicles.module.js';
 import { StaffModule } from './staff/staff.module.js';
+import { VendorsModule } from './vendors/vendors.module.js';
 
 /**
  * Global default: 60 requests per minute per IP and per route. Public forms get
@@ -36,6 +37,7 @@ export const DEFAULT_THROTTLE = { name: 'default', ttl: 60_000, limit: 60 } as c
     LeadsModule,
     ProfileModule,
     DashboardModule,
+    VendorsModule,
     ThrottlerModule.forRoot([DEFAULT_THROTTLE]),
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

@@ -7,7 +7,6 @@ import {
   historyNoteTexts,
   normalizeNoteText,
   pakistanDayRange,
-  phoneSearchDigits,
   resolveAssigneeFilter,
   statusLabel,
   type LeadStatusValue,
@@ -28,21 +27,6 @@ describe('lead inbox logic (pure)', () => {
 
     for (const { input, expected } of cases) {
       expect(resolveAssigneeFilter(input)).toEqual(expected);
-    }
-  });
-
-  it('phoneSearchDigits strips spaces, plus and leading zeros; null below 4 digits', () => {
-    const cases = [
-      { input: '0300 1234567', expected: '3001234567' },
-      { input: '+923001234567', expected: '923001234567' },
-      { input: '0300-123-4567', expected: '3001234567' },
-      { input: '3001234', expected: '3001234' },
-      { input: '123', expected: null },
-      { input: 'no digits here', expected: null },
-    ];
-
-    for (const { input, expected } of cases) {
-      expect(phoneSearchDigits(input)).toBe(expected);
     }
   });
 

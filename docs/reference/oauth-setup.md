@@ -1,6 +1,7 @@
 # OAuth setup: Google and Facebook client IDs and secrets
 
-Status: ready to follow (November 14th, 2026)
+Status: ready to follow (updated November 15th, 2026: Meta's new "Review →
+Publish" flow, real website URLs, local testing after going live)
 Applies to: `turaco-api`
 Related: M2-01 Better Auth, `src/auth/auth.ts`, `src/config/config.readers.ts`,
 `docs/reference/auth-email-setup.md`, `render.yaml`
@@ -54,7 +55,6 @@ Better Auth is mounted at `/api/auth` and builds callbacks as:
 ```
 
 Write down the ones that apply to you:
-\
 
 | Environment                    | `BETTER_AUTH_URL`                   | Google callback                                              | Facebook callback                                              |
 | ------------------------------ | ----------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
@@ -65,10 +65,15 @@ Write down the ones that apply to you:
 Use the exact value of `BETTER_AUTH_URL` you have set on Render. Replace
 `<service>` with your Render service's hostname.
 
-Tip: both providers accept several callback URLs. Add the local URL and every
-production URL you might use. Then the decision 26 switch (production
-`BETTER_AUTH_URL` moving to the web origin, see `docs/PROGRESS.md`) will not
-break login.
+Which production row is live today? The Render one. The web's Next.js
+rewrites for `/api/auth/*` (decision 26) are not built yet: `next.config.ts`
+in `turaco-web` has no `rewrites`, so `turacoventures.vercel.app/api/auth/...`
+does not reach the API. Until the web's M2 auth spec ships them, production
+`BETTER_AUTH_URL` stays the Render URL.
+
+Tip: both providers accept several callback URLs. Add the local URL and both
+production URLs now. Then the decision 26 switch (see `docs/PROGRESS.md`)
+will not break login.
 
 ---
 
@@ -165,10 +170,13 @@ You need a personal Facebook account. It becomes the app's admin.
    - **Client OAuth login**: Yes.
    - **Web OAuth login**: Yes.
    - **Enforce HTTPS**: Yes.
-   - **Valid OAuth Redirect URIs**: add the **production Facebook callback
-     URLs** from section 2 (they must be `https://`).
-     `http://localhost` callbacks are allowed automatically while the app is
-     in Development mode, so you usually don't need to add them.
+   - **Valid OAuth Redirect URIs**: add **both production Facebook callback
+     URLs** from section 2 (they must be `https://`):
+     - `https://<service>.onrender.com/api/auth/callback/facebook`
+     - `https://turacoventures.vercel.app/api/auth/callback/facebook`
+       `http://localhost` callbacks are allowed automatically **only while the
+       app is unpublished**. After you publish, local login needs a test app
+       (section 4.6).
 4. **Save changes**.
 
 ### 4.4 Copy the App ID and App Secret
@@ -178,27 +186,72 @@ You need a personal Facebook account. It becomes the app's admin.
 3. **App secret** → click **Show**, re-enter your password, copy it
    → `FACEBOOK_CLIENT_SECRET`.
 
-While you are on **Basic**, also fill in:
+While you are on **Basic**, also fill in (Meta needs these before it lets you
+publish):
 
-- **App domains**: e.g. `onrender.com` host and `turacoventures.vercel.app`.
-- **Privacy policy URL** and **Terms of service URL** (pages on the website).
-- **User data deletion**: a URL or instructions page explaining how a user
-  asks you to delete their data.
-- **App icon** (1024 × 1024) and **Category** (e.g. Travel).
+| Field                    | Value                                                                                                |
+| ------------------------ | ---------------------------------------------------------------------------------------------------- |
+| **App domains**          | `turacoventures.vercel.app` and `<service>.onrender.com` (full hostnames, see note below)            |
+| **Contact email**        | an inbox the business reads                                                                          |
+| **Privacy policy URL**   | `https://turacoventures.vercel.app/privacy`                                                          |
+| **Terms of service URL** | `https://turacoventures.vercel.app/terms`                                                            |
+| **User data deletion**   | choose **Data deletion instructions URL** → `https://turacoventures.vercel.app/privacy#your-choices` |
+| **App icon**             | 1024 × 1024 PNG or JPG                                                                               |
+| **Category**             | Travel                                                                                               |
 
-Meta needs these before the app can go live.
+Notes:
 
-### 4.5 Go live (so anyone can log in)
+- **App domains** must be the full hostnames. `vercel.app` and `onrender.com`
+  on their own are shared domains that Meta rejects.
+- The **"Your choices"** section of the privacy page (`#your-choices`) already
+  explains how to ask for deletion (WhatsApp, phone or email). That is all
+  Meta needs, so no deletion callback endpoint is required in the API.
+- Click **Save changes** at the bottom of the page. Meta silently keeps the
+  old values if you leave without saving.
 
-A new app is in **Development** mode: only people with a role on the app
-(**App roles → Roles**: admins, developers, testers) can log in.
+### 4.5 Publish (so anyone can log in)
 
-- While developing, log in with your own account (you are the admin), or add
-  testers.
-- Before real customers use it: switch the top-bar toggle from
-  **Development** to **Live** (some dashboards call this **Publish**). Meta
-  checks the fields from 4.4 first. Basic `email` and `public_profile` login
-  normally does not need App Review.
+An unpublished app only lets people with a role on the app (**App roles →
+Roles**: admins, developers, testers) log in. Everyone else sees "App not
+active".
+
+Meta's dashboard (2026) does this from the left menu, not a top-bar toggle:
+
+1. **Review → Testing**: expand **Authenticate and request data from users
+   with Facebook Login**. If it lists `email` or `public_profile` as needing a
+   test, make one successful call. The simplest way: **Open Graph API
+   Explorer** → pick the Turaco Ventures app → **Generate Access Token**
+   (tick `email`) → run `me?fields=id,name,email` → **Submit**. A real login
+   through `/api/auth/sign-in/social` also counts. Meta can take up to 24
+   hours to record the test.
+2. **Review → Verification**: not needed. Business verification is only
+   required for advanced permissions or business features, not for
+   `email` and `public_profile`.
+3. **Review → App Review**: not needed, for the same reason. Do not add
+   other permissions, or Meta will ask for a review.
+4. **Publish**: the page shows a checklist. When every item is green, click
+   **Publish**. The sidebar badge changes from **Unpublished** to
+   **Published**.
+
+If **Publish** stays greyed out, the checklist on that page names the
+missing item; see the troubleshooting table (section 7).
+
+Before real customers see a "Continue with Facebook" button, add a line to
+the website's privacy policy saying that Google or Facebook login gives us
+your name, email and profile photo, used only to create your account. That is
+a `turaco-web` change (its own spec), not something Meta checks today.
+
+### 4.6 Local login after publishing (test app)
+
+A published app no longer accepts `http://localhost` callbacks, and
+**Enforce HTTPS** stops you adding them. Use a separate test app for local
+work:
+
+1. Top-left app picker → **Create test app** (a child of Turaco Ventures;
+   it stays unpublished, so localhost callbacks keep working).
+2. Copy the test app's own **App ID** and **App secret** into your local
+   `.env` as `FACEBOOK_CLIENT_ID` and `FACEBOOK_CLIENT_SECRET`.
+3. Keep the main app's values on Render only.
 
 ---
 
@@ -221,12 +274,14 @@ A new app is in **Development** mode: only people with a role on the app
    `ConfigValidationError`. Then open
    `https://<service>.onrender.com/api/v1/health/live`.
 
-Optional, for local testing: put the same four lines in your local `.env` and
-restart `npm run start:dev`. The Google client already lists the localhost
-callback; Facebook allows localhost in Development mode.
+Optional, for local testing: put the Google values and the Facebook **test
+app** values (4.6) in your local `.env` and restart `npm run start:dev`. The
+Google client already lists the localhost callback.
 
-Never commit secrets: `.env` is git-ignored, and `render.yaml` should only
-ever list these keys with `sync: false`, never their values.
+`render.yaml` does not list these four keys today, so they live only in the
+Render dashboard. That is fine: Render keeps dashboard variables across
+Blueprint syncs. If you ever add them to `render.yaml`, use `sync: false` and
+never write the values there. Never commit secrets: `.env` is git-ignored.
 
 ---
 
@@ -256,7 +311,11 @@ instead.
 | Google: "Access blocked: app has not completed verification" / only some users can log in | App still in **Testing**                                                                                                   | Add test users, or **Publish app** (3.4)              |
 | Google: `invalid_client`                                                                  | Wrong or deleted secret, or ID/secret from different clients                                                               | Copy both again from the same client                  |
 | Facebook: "URL blocked: this redirect failed because the redirect URI is not whitelisted" | Callback not in **Valid OAuth Redirect URIs**                                                                              | Add the exact `https://` callback (4.3)               |
-| Facebook: "App not active" / "feature unavailable"                                        | App in **Development** and you are not an app role                                                                         | Add yourself as tester, or switch to **Live** (4.5)   |
+| Facebook: "App not active" / "feature unavailable"                                        | App is **Unpublished** and you are not an app role                                                                         | Add yourself as tester, or **Publish** (4.5)          |
+| Facebook: **Publish** greyed out, nothing under **Required actions**                      | An item on the **Publish** page checklist is open, usually the use case test (4.5 step 1) or an unsaved **Basic** field    | Read the checklist on **Publish**; fix that item      |
+| Facebook: "Invalid privacy policy URL" / "data deletion URL"                              | Page not public, redirects, or its host is missing from **App domains**                                                    | Open the URL logged out; add the host (4.4)           |
+| Facebook: "Can't load URL: the domain isn't included in the app's domains"                | Host of `BETTER_AUTH_URL` missing from **App domains**                                                                     | Add the full hostname (4.4)                           |
+| Facebook: login works on Render but not on `localhost` after publishing                   | Published apps reject `http://localhost`                                                                                   | Use a test app locally (4.6)                          |
 | Login works but email missing                                                             | `email` permission not added, or user's Facebook has no confirmed email                                                    | Add `email` permission (4.3)                          |
 | Login returns to the wrong site                                                           | `BETTER_AUTH_URL` points elsewhere                                                                                         | Fix it on Render and update both providers' callbacks |
 

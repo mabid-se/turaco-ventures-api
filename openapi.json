@@ -2385,6 +2385,704 @@
           "Admin dashboard"
         ]
       }
+    },
+    "/api/v1/admin/vendors": {
+      "get": {
+        "operationId": "listVendors",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "One vendor type; matches vendors that have it",
+            "schema": {
+              "example": "guide",
+              "type": "string",
+              "enum": [
+                "hotel",
+                "transport",
+                "guide",
+                "restaurant",
+                "campsite",
+                "activity",
+                "porter",
+                "tour_operator",
+                "other"
+              ]
+            }
+          },
+          {
+            "name": "city",
+            "required": false,
+            "in": "query",
+            "description": "Any part of the city name, any case",
+            "schema": {
+              "maxLength": 100,
+              "example": "Skardu",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Vendor code (exact), any part of the name, or either phone by its digits",
+            "schema": {
+              "maxLength": 100,
+              "example": "karim",
+              "type": "string"
+            }
+          },
+          {
+            "name": "archived",
+            "required": false,
+            "in": "query",
+            "description": "`true` lists only archived vendors; default `false`",
+            "schema": {
+              "default": false,
+              "example": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vendors sorted by name, A to Z",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter (standard error shape)"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "List vendors with type, city, search and archived filters",
+        "tags": [
+          "Admin Vendors"
+        ]
+      },
+      "post": {
+        "operationId": "createVendor",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVendorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new vendor, with its VN- code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing name, types or phone, or a bad value"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Add a vendor to the address book",
+        "tags": [
+          "Admin Vendors"
+        ]
+      }
+    },
+    "/api/v1/admin/vendors/{id}": {
+      "get": {
+        "operationId": "getVendor",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The vendor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vendor not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "One vendor with its linked hotels and vehicles",
+        "tags": [
+          "Admin Vendors"
+        ]
+      },
+      "patch": {
+        "operationId": "updateVendor",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVendorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated vendor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty body, a value that cannot be cleared, or a non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vendor not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Change one or more vendor fields",
+        "tags": [
+          "Admin Vendors"
+        ]
+      },
+      "delete": {
+        "operationId": "archiveVendor",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The archived vendor, with archivedAt set",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vendor not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Archive a vendor (soft delete)",
+        "tags": [
+          "Admin Vendors"
+        ]
+      }
     }
   },
   "info": {
@@ -5040,6 +5738,408 @@
           "openQuotations",
           "upcomingTripRuns"
         ]
+      },
+      "VendorListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "VN-0001"
+          },
+          "name": {
+            "type": "string",
+            "example": "Karim Hotel Skardu"
+          },
+          "types": {
+            "type": "array",
+            "example": [
+              "hotel",
+              "restaurant"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "hotel",
+                "transport",
+                "guide",
+                "restaurant",
+                "campsite",
+                "activity",
+                "porter",
+                "tour_operator",
+                "other"
+              ]
+            }
+          },
+          "contactPerson": {
+            "type": "string",
+            "nullable": true,
+            "example": "Karim Baig"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+923001234567"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "example": "Skardu"
+          },
+          "archivedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-15T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "types",
+          "contactPerson",
+          "phone",
+          "city",
+          "archivedAt",
+          "updatedAt"
+        ]
+      },
+      "VendorListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VendorListItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "VendorLinkDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Karim Inn Skardu"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "VendorDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "VN-0001"
+          },
+          "name": {
+            "type": "string",
+            "example": "Karim Hotel Skardu"
+          },
+          "types": {
+            "type": "array",
+            "example": [
+              "hotel",
+              "restaurant"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "hotel",
+                "transport",
+                "guide",
+                "restaurant",
+                "campsite",
+                "activity",
+                "porter",
+                "tour_operator",
+                "other"
+              ]
+            }
+          },
+          "contactPerson": {
+            "type": "string",
+            "nullable": true,
+            "example": "Karim Baig"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+923001234567"
+          },
+          "secondaryContactName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Ali (manager)"
+          },
+          "secondaryPhone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+923451234567"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "example": "Skardu"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true,
+            "example": "Near Shangrila Chowk, Skardu Road"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "example": "Prefers WhatsApp."
+          },
+          "hotels": {
+            "example": [
+              {
+                "id": "uuid",
+                "name": "Karim Inn Skardu"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VendorLinkDto"
+            }
+          },
+          "vehicles": {
+            "example": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VendorLinkDto"
+            }
+          },
+          "archivedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-11-15T09:30:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-15T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "types",
+          "contactPerson",
+          "phone",
+          "secondaryContactName",
+          "secondaryPhone",
+          "city",
+          "address",
+          "notes",
+          "hotels",
+          "vehicles",
+          "archivedAt",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateVendorDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Required, trimmed, 1 to 120 characters",
+            "example": "Karim Hotel Skardu",
+            "maxLength": 120
+          },
+          "types": {
+            "type": "array",
+            "description": "One or more vendor types; duplicates are removed",
+            "example": [
+              "hotel",
+              "restaurant"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "hotel",
+                "transport",
+                "guide",
+                "restaurant",
+                "campsite",
+                "activity",
+                "porter",
+                "tour_operator",
+                "other"
+              ]
+            }
+          },
+          "countryCode": {
+            "type": "string",
+            "description": "Country code, for example +92. Required with phoneNumber.",
+            "example": "+92"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Local number, for example 0300 1234567. Required with countryCode.",
+            "example": "0300 1234567"
+          },
+          "contactPerson": {
+            "type": "string",
+            "description": "Trimmed, up to 120 characters",
+            "example": "Karim Baig",
+            "maxLength": 120
+          },
+          "secondaryContactName": {
+            "type": "string",
+            "description": "Trimmed, up to 120 characters",
+            "example": "Ali (manager)",
+            "maxLength": 120
+          },
+          "secondaryCountryCode": {
+            "type": "string",
+            "description": "Country code of the second phone; send both halves or neither",
+            "example": "+92"
+          },
+          "secondaryPhoneNumber": {
+            "type": "string",
+            "description": "Local number of the second phone; send both halves or neither",
+            "example": "0345 1234567"
+          },
+          "city": {
+            "type": "string",
+            "description": "Trimmed, up to 100 characters",
+            "example": "Skardu",
+            "maxLength": 100
+          },
+          "address": {
+            "type": "string",
+            "description": "Trimmed, up to 300 characters",
+            "example": "Near Shangrila Chowk, Skardu Road",
+            "maxLength": 300
+          },
+          "notes": {
+            "type": "string",
+            "description": "Staff-only note, trimmed, up to 2000 characters",
+            "example": "Prefers WhatsApp.",
+            "maxLength": 2000
+          }
+        }
+      },
+      "UpdateVendorDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Trimmed, 1 to 120 characters; cannot be cleared",
+            "example": "Karim Hotel Skardu",
+            "maxLength": 120
+          },
+          "types": {
+            "type": "array",
+            "description": "One or more vendor types; cannot be emptied",
+            "example": [
+              "hotel",
+              "guide"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "hotel",
+                "transport",
+                "guide",
+                "restaurant",
+                "campsite",
+                "activity",
+                "porter",
+                "tour_operator",
+                "other"
+              ]
+            }
+          },
+          "countryCode": {
+            "type": "string",
+            "description": "Country code, for example +92. Required with phoneNumber.",
+            "example": "+92"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Local number. Required with countryCode; cannot be cleared.",
+            "example": "0300 1234567"
+          },
+          "contactPerson": {
+            "type": "string",
+            "description": "Trimmed, up to 120 characters. `null` clears it.",
+            "nullable": true,
+            "example": "Karim Baig",
+            "maxLength": 120
+          },
+          "secondaryContactName": {
+            "type": "string",
+            "description": "Trimmed, up to 120 characters. `null` clears it.",
+            "nullable": true,
+            "example": "Ali (manager)",
+            "maxLength": 120
+          },
+          "secondaryCountryCode": {
+            "type": "string",
+            "description": "Send both halves of the second phone, or both as `null` to clear it.",
+            "nullable": true,
+            "example": "+92"
+          },
+          "secondaryPhoneNumber": {
+            "type": "string",
+            "description": "Send both halves of the second phone, or both as `null` to clear it.",
+            "nullable": true,
+            "example": "0345 1234567"
+          },
+          "city": {
+            "type": "string",
+            "description": "Trimmed, up to 100 characters. `null` clears it.",
+            "nullable": true,
+            "example": "Skardu",
+            "maxLength": 100
+          },
+          "address": {
+            "type": "string",
+            "description": "Trimmed, up to 300 characters. `null` clears it.",
+            "nullable": true,
+            "example": "Near Shangrila Chowk, Skardu Road",
+            "maxLength": 300
+          },
+          "notes": {
+            "type": "string",
+            "description": "Staff-only note, trimmed, up to 2000 characters. `null` clears it.",
+            "nullable": true,
+            "example": "Prefers WhatsApp.",
+            "maxLength": 2000
+          }
+        }
       }
     }
   }

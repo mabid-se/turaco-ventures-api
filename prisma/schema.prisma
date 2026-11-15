@@ -219,10 +219,11 @@ model Attraction {
   @@map("attraction")
 }
 
-/// A hotel we can offer. The vendor link arrives with the vendor table in M3.
+/// A hotel we can offer. `vendorId` links it to the address-book entry (M3-01).
 model Hotel {
   id            String          @id @default(uuid()) @db.Uuid
   destinationId String          @map("destination_id") @db.Uuid
+  vendorId      String?         @map("vendor_id") @db.Uuid
   name          String
   address       String
   starRating    Int?            @map("star_rating")
@@ -233,11 +234,13 @@ model Hotel {
   updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt     DateTime?       @map("deleted_at") @db.Timestamptz(3)
   destination   Destination     @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  vendor        Vendor?         @relation(fields: [vendorId], references: [id], onDelete: Restrict)
   images        HotelImage[]
   roomTypes     HotelRoomType[]
   leadItems     LeadItem[]
 
   @@index([destinationId])
+  @@index([vendorId])
   @@index([isPublished])
   @@index([deletedAt])
   @@map("hotel")
@@ -486,9 +489,10 @@ enum VehicleType {
   @@map("vehicle_type")
 }
 
-/// A vehicle type we can book. The vendor link arrives with the vendor table in M3.
+/// A vehicle type we can book. `vendorId` links it to the address-book entry (M3-01).
 model Vehicle {
   id            String         @id @default(uuid()) @db.Uuid
+  vendorId      String?        @map("vendor_id") @db.Uuid
   name          String
   type          VehicleType
   capacity      Int
@@ -499,10 +503,12 @@ model Vehicle {
   createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt     DateTime?      @map("deleted_at") @db.Timestamptz(3)
+  vendor        Vendor?        @relation(fields: [vendorId], references: [id], onDelete: Restrict)
   images        VehicleImage[]
   rates         VehicleRate[]
   leadItems     LeadItem[]
 
+  @@index([vendorId])
   @@index([type])
   @@index([isPublished])
   @@index([deletedAt])
@@ -687,4 +693,47 @@ model LeadNote {
   @@index([leadId])
   @@index([authorId])
   @@map("lead_note")
+}
+
+/// What an address-book entry does for us. One vendor may carry several.
+enum VendorType {
+  hotel
+  transport
+  guide
+  restaurant
+  campsite
+  activity
+  porter
+  tour_operator
+  other
+
+  @@map("vendor_type")
+}
+
+/// An outside person or business we buy from (hotel owner, transporter, guide,
+/// restaurant, campsite, activity provider, porter, other agency). Staff only:
+/// no public endpoint reads this table. `code_number` comes from a database
+/// sequence, so two staff saving at the same moment never share a code.
+/// `name` carries the `en-US-x-icu` collation (set in migration m3_01_vendors),
+/// so the list sorts A to Z in any case; Prisma cannot express a collation.
+model Vendor {
+  id                   String       @id @default(uuid()) @db.Uuid
+  codeNumber           Int          @unique @default(autoincrement()) @map("code_number")
+  name                 String
+  types                VendorType[]
+  contactPerson        String?      @map("contact_person")
+  phone                String
+  secondaryContactName String?      @map("secondary_contact_name")
+  secondaryPhone       String?      @map("secondary_phone")
+  city                 String?
+  address              String?
+  notes                String?
+  createdAt            DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt            DateTime?    @map("deleted_at") @db.Timestamptz(3)
+  hotels               Hotel[]
+  vehicles             Vehicle[]
+
+  @@index([deletedAt])
+  @@map("vendor")
 }
