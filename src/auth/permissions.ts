@@ -51,6 +51,11 @@ export const PERMISSIONS = {
   'vendors:create': OPS_AND_SA,
   'vendors:update': OPS_AND_SA,
   'vendors:delete': OPS_AND_SA,
+
+  // Vendor bank accounts: changing where money is sent is a fraud risk
+  // (owner, November 15th, 2026)
+  'vendor-bank-accounts:read': ['super_admin', 'operations', 'accounts'],
+  'vendor-bank-accounts:update': FINANCE,
   'rates:cost-price': SA,
 
   // Leads

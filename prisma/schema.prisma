@@ -717,23 +717,46 @@ enum VendorType {
 /// `name` carries the `en-US-x-icu` collation (set in migration m3_01_vendors),
 /// so the list sorts A to Z in any case; Prisma cannot express a collation.
 model Vendor {
-  id                   String       @id @default(uuid()) @db.Uuid
-  codeNumber           Int          @unique @default(autoincrement()) @map("code_number")
+  id                   String              @id @default(uuid()) @db.Uuid
+  codeNumber           Int                 @unique @default(autoincrement()) @map("code_number")
   name                 String
   types                VendorType[]
-  contactPerson        String?      @map("contact_person")
+  contactPerson        String?             @map("contact_person")
   phone                String
-  secondaryContactName String?      @map("secondary_contact_name")
-  secondaryPhone       String?      @map("secondary_phone")
+  secondaryContactName String?             @map("secondary_contact_name")
+  secondaryPhone       String?             @map("secondary_phone")
   city                 String?
   address              String?
   notes                String?
-  createdAt            DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt            DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt            DateTime?    @map("deleted_at") @db.Timestamptz(3)
+  createdAt            DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt            DateTime?           @map("deleted_at") @db.Timestamptz(3)
   hotels               Hotel[]
   vehicles             Vehicle[]
+  bankAccounts         VendorBankAccount[]
 
   @@index([deletedAt])
   @@map("vendor")
+}
+
+/// One place a vendor gets paid: a bank account (account number or IBAN) or a
+/// mobile wallet (JazzCash, Easypaisa) saved with the same fields. Soft deleted
+/// rows stay, so a later M6 payment can still point at "the account we paid".
+/// `sort_order` is the list position; the first account is the default one.
+model VendorBankAccount {
+  id            String    @id @default(uuid()) @db.Uuid
+  vendorId      String    @map("vendor_id") @db.Uuid
+  bankName      String    @map("bank_name")
+  accountNumber String    @map("account_number")
+  accountTitle  String    @map("account_title")
+  branch        String?
+  notes         String?
+  sortOrder     Int       @default(0) @map("sort_order")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(3)
+  vendor        Vendor    @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+
+  @@index([vendorId, deletedAt])
+  @@map("vendor_bank_account")
 }

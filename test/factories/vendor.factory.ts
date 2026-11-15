@@ -45,6 +45,39 @@ export async function createVendor(prisma: PrismaClient, overrides: VendorOverri
   return prisma.vendor.create({ data: { ...defaults, ...overrides } });
 }
 
+export interface VendorBankAccountOverrides {
+  bankName?: string;
+  accountNumber?: string;
+  accountTitle?: string;
+  branch?: string | null;
+  notes?: string | null;
+  sortOrder?: number;
+  deletedAt?: Date | null;
+}
+
+/** One row of the vendor's bank account list, saved the way the API saves it. */
+export async function createVendorBankAccount(
+  prisma: PrismaClient,
+  vendorId: string,
+  overrides: VendorBankAccountOverrides = {},
+) {
+  const number = nextNumber();
+  const digits = String(number).padStart(4, '0');
+
+  const defaults: Prisma.VendorBankAccountUncheckedCreateInput = {
+    vendorId,
+    bankName: 'Meezan Bank',
+    accountNumber: `PK36MEZN000000000000${digits}`,
+    accountTitle: 'Karim Baig',
+    branch: null,
+    notes: null,
+    sortOrder: 0,
+    deletedAt: null,
+  };
+
+  return prisma.vendorBankAccount.create({ data: { ...defaults, ...overrides } });
+}
+
 /** A published hotel linked to a vendor, for the detail and public-parity tests. */
 export async function linkHotelToVendor(
   prisma: PrismaClient,

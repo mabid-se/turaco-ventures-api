@@ -1,4 +1,5 @@
 import type { Prisma } from '../generated/prisma/client.js';
+import type { VendorBankAccountDto } from './dto/vendor-bank-account-response.dto.js';
 import type { VendorDetailResponseDto, VendorListItemDto } from './dto/vendor-response.dto.js';
 import { formatVendorCode } from './vendors.logic.js';
 
@@ -94,3 +95,28 @@ export const VENDOR_SNAPSHOT_SELECT = {
 } satisfies Prisma.VendorSelect;
 
 export type VendorSnapshotRow = Prisma.VendorGetPayload<{ select: typeof VENDOR_SNAPSHOT_SELECT }>;
+
+/** One bank account row; the list order comes from `sort_order` in the query. */
+export const BANK_ACCOUNT_SELECT = {
+  id: true,
+  bankName: true,
+  accountNumber: true,
+  accountTitle: true,
+  branch: true,
+  notes: true,
+} satisfies Prisma.VendorBankAccountSelect;
+
+export type VendorBankAccountRow = Prisma.VendorBankAccountGetPayload<{
+  select: typeof BANK_ACCOUNT_SELECT;
+}>;
+
+export function toVendorBankAccount(row: VendorBankAccountRow): VendorBankAccountDto {
+  return {
+    id: row.id,
+    bankName: row.bankName,
+    accountNumber: row.accountNumber,
+    accountTitle: row.accountTitle,
+    branch: row.branch,
+    notes: row.notes,
+  };
+}
