@@ -1,6 +1,7 @@
+import { phoneSearchDigits } from '../common/phone/phone.logic.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { ListLeadsQueryDto } from './dto/list-leads-query.dto.js';
-import { pakistanDayRange, phoneSearchDigits, type AssigneeFilter } from './leads.logic.js';
+import { pakistanDayRange, type AssigneeFilter } from './leads.logic.js';
 
 /**
  * Prisma `where` for the inbox list. Kept out of the service so each filter is

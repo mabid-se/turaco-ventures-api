@@ -49,3 +49,13 @@ export function normalizePhone(countryCode: string, phoneNumber: string): PhoneN
 
   return { ok: true, phone: `+${country}${national}` };
 }
+
+/**
+ * The digits a phone search looks for: spaces, dashes, `+` and the leading zero
+ * are dropped. Fewer than four digits would match almost every row, so those
+ * searches only look at the other fields (`null` means "not a phone search").
+ */
+export function phoneSearchDigits(value: string): string | null {
+  const digits = value.replace(/\D/g, '').replace(/^0+/, '');
+  return digits.length >= 4 ? digits : null;
+}

@@ -63,14 +63,9 @@ export function resolveAssigneeFilter(value: string | undefined): AssigneeFilter
 }
 
 /**
- * The digits a phone search looks for: spaces, dashes, `+` and the leading zero
- * are dropped. Fewer than four digits would match almost every lead, so those
- * searches only look at the name and email.
+ * Phone search digits now live in `src/common/phone/phone.logic.ts`, because
+ * vendors search phones the same way leads do (M3-01).
  */
-export function phoneSearchDigits(value: string): string | null {
-  const digits = value.replace(/\D/g, '').replace(/^0+/, '');
-  return digits.length >= 4 ? digits : null;
-}
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Pakistan is UTC+5 all year, so local midnight is 19:00 UTC the day before. */
