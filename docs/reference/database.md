@@ -108,3 +108,5 @@ user --< review (optional trip and trip_run)
 ```
 
 The links between lead, quotation, booking and trip_run are **optional** (nullable) on purpose. Today each module works on its own. Later you connect them without changing the tables.
+
+Planned (decision 32, built by `M2-10-admin-role-and-lead-visibility`): the `user_role` enum gains `admin` (one migration, `ALTER TYPE ... ADD VALUE`, no data change).

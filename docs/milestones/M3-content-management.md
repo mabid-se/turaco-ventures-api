@@ -81,5 +81,5 @@ Extra endpoints:
 
 - An operations user can create and publish a full trip (5-day itinerary, inclusions, 2 departures) using only the API
 - Overlapping rate dates are rejected with a clear message
-- A sales user can read but not change these resources
+- A sales or admin user can read but not change these resources
 - No response to a non-`super_admin` user contains `cost_price`
