@@ -1,6 +1,6 @@
 # M3-02 Destinations CRUD, attractions and images
 
-Status: draft
+Status: approved
 Repo: api
 Related spec: API `M1-01-public-destinations` and `M1-08-public-listing-and-quote-parity` (the public side reads what this slice writes); API `M3-03`, `M3-04`, `M3-05` (reuse the shared slug and image-list rules from this slice); API `M3-07-uploads-presign` (later, gives the image URLs); web M3 destinations admin page (not written yet)
 Drafted: November 16th, 2026
@@ -17,7 +17,7 @@ This slice also adds two shared helpers that M3-03 to M3-05 reuse: the slug rule
 ## Non-goals
 
 - No image upload. Staff send plain `https://` image URLs until `M3-07-uploads-presign` ships.
-- No redirect from an old slug to the new one after staff change it (no slug history table). See Open questions.
+- No redirect from an old slug to the new one after staff change it (no slug history table). See Open question 1 (resolved).
 - No restoring (un-archiving) of an archived destination (same as vendors, a later task).
 - No changes to the public destination endpoints. They already read every field this slice writes (M1-01, M1-08).
 - No hotel or trip linking from the destination side. Hotels pick their destination in M3-03, trips in M3-05.
@@ -313,22 +313,56 @@ Archives (soft delete). No body. `200`: `AdminDestinationDetailDto` with `archiv
 ## Assumptions
 
 - Admin routes use the destination `id` in the path, not the slug, because the slug can change.
-- Archiving a destination that still has active hotels or trips is allowed, with no warning from the API (the web can warn). See Open question 2.
-- Publishing has no extra checks beyond the fields already required on create. See Open question 3.
+- Archiving a destination that still has active hotels or trips is allowed, with no warning from the API (the web can warn). See Open question 2 (resolved).
+- Publishing has no extra checks beyond the fields already required on create. See Open question 3 (resolved).
 - `sortOrder` is entered by staff as a number (lower first), as the public list already uses it; there is no drag-and-drop reorder endpoint for destinations.
 - Images and attractions accept any `https://` URL until M3-07; M3-07 may later restrict them to our storage domain.
 
 ## Open questions
 
-1. **Old links after a slug change.** When staff change a slug on purpose, the old address stops working (`404`). Is that fine for now (suggested: yes, and the web warns "Old links will stop working"), or do you want a slug history table so old links redirect? That would need a migration and is better as its own small task.
-2. **Archiving with linked content.** Should the API refuse to archive a destination that still has active hotels or published trips (`409`), or allow it (suggested: allow; its hotels disappear from the public site and trips stop showing it)?
-3. **Publish checks.** Should publishing need at least one image (so the public card is never without a picture), or is no extra check fine (suggested)?
-4. **Limits.** Are these limits right: name 100, summary 300, description 10000, 20 travel tips of 200 characters, 30 attractions (name 120, description 1000), 20 images (caption 200)?
-5. **Slice size.** This spec has 13 criteria. Keep it as one slice (suggested, matches `docs/PROGRESS.md`), or split attractions and images into `M3-02b`?
+None. Resolved by the owner on November 16th, 2026:
+
+1. **Old links after a slug change.** Accepted: the old address answers `404`; the web warns "Old links will stop working". No slug history table (a later task if needed).
+2. **Archiving with linked content.** Allowed, with no `409`. Its hotels disappear from the public site and trips stop showing it; the web can warn.
+3. **Publish checks.** No extra check in the API. A destination with no images shows the web's placeholder (`coverImageUrl: null`, as in M1); the admin web warns "This destination has no images" next to the publish switch.
+4. **Limits.** Confirmed as written in the API contract.
+5. **Slice size.** One slice, as planned in `docs/PROGRESS.md`. Images and attractions already live in their own tables (`destination_image`, `attraction`, from M1).
 
 ## Test evidence
 
-Plan (results come with Prompt B):
+Built over two agent sessions on November 16th, 2026. The first session wrote the tests and
+code but ran out of quota before recording its red run, so only the second session's red run
+is shown here.
+
+Implementation notes:
+
+- The pure rules are split over more files than the module list above names, to stay under
+  the 250-line limit: `destination-validation.logic.ts` (field readers),
+  `destination-audit.logic.ts` (changed field names for the log line), `attractions.logic.ts`
+  (attraction rows) and `destination.types.ts`. All are pure and covered by
+  `destinations.logic.spec.ts` and `attractions.logic.spec.ts`.
+- `cleanImageList` and `isHttpsUrl` moved into `src/common/images/image-list.logic.ts` so
+  M3-03 to M3-05 reuse them. This also fixed a wrong row number: a duplicate URL that came
+  after an invalid row was reported one position too early.
+
+Red run (second session, before the refactor):
+
+- `npx vitest run src/common/images/image-list.logic.spec.ts` → `Tests 2 failed | 3 passed (5)`,
+  `TypeError: cleanImageList is not a function` and `isHttpsUrl is not a function`.
+
+Green run:
+
+- `npm run test:unit` → `34 files, 579 passed` (24 new: slug 5, ordered list 3, image list 5,
+  attractions 2, destinations 9).
+- `npm run test:e2e` (whole suite, before the refactor) → `25 files, 290 passed` (14 new:
+  11 in `test/destinations-admin.e2e-spec.ts`, 3 in `test/destination-content.e2e-spec.ts`).
+- After the refactor, `npm run test:e2e -- test/destinations-admin.e2e-spec.ts
+test/destination-content.e2e-spec.ts test/route-permissions.e2e-spec.ts
+test/swagger-openapi.e2e-spec.ts test/public-destinations.e2e-spec.ts` → `5 files, 39 passed`.
+- `npm run lint`, `npm run format:check` and `npm run typecheck` clean; `npm run openapi:export`
+  adds four paths, seven operations and 13 schemas, and changes or removes nothing else.
+
+Plan:
 
 | AC    | Level | File                                           | Test name                                                                                                                                                                                                     |
 | ----- | ----- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
