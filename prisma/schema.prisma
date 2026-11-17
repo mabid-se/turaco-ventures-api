@@ -29,6 +29,7 @@ model SystemSetting {
 enum UserRole {
   customer
   super_admin
+  admin
   sales
   operations
   accounts

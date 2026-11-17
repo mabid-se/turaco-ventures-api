@@ -2,6 +2,7 @@ import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from 
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
+  ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -10,12 +11,13 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { RequestId } from '../profile/request-id.decorator.js';
 import { CreateLeadNoteDto, LeadNoteResponseDto } from './dto/create-lead-note.dto.js';
 import { LeadDetailResponseDto } from './dto/lead-detail-response.dto.js';
 import { LeadListResponseDto } from './dto/lead-response.dto.js';
 import { ListLeadsQueryDto } from './dto/list-leads-query.dto.js';
 import { UpdateLeadDto } from './dto/update-lead.dto.js';
-import { LEAD_NOT_FOUND_MESSAGE } from './leads.logic.js';
+import { ASSIGN_NOT_ALLOWED_MESSAGE, LEAD_NOT_FOUND_MESSAGE } from './leads.logic.js';
 import { LeadsService } from './leads.service.js';
 
 @ApiTags('Admin Leads')
@@ -44,8 +46,11 @@ export class AdminLeadsController {
   @ApiOkResponse({ description: 'The lead', type: LeadDetailResponseDto })
   @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: LEAD_NOT_FOUND_MESSAGE })
-  getOne(@Param('id', new ParseUUIDPipe()) id: string): Promise<LeadDetailResponseDto> {
-    return this.leadsService.findOne(id);
+  getOne(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: SessionUser,
+  ): Promise<LeadDetailResponseDto> {
+    return this.leadsService.findOne(id, user);
   }
 
   @Patch(':id')
@@ -58,13 +63,17 @@ export class AdminLeadsController {
   @ApiBadRequestResponse({
     description: 'Empty body, unknown status, ineligible assignee or a non-UUID id',
   })
+  @ApiForbiddenResponse({
+    description: `A sales user sending \`assignedToId\`: ${ASSIGN_NOT_ALLOWED_MESSAGE}`,
+  })
   @ApiNotFoundResponse({ description: LEAD_NOT_FOUND_MESSAGE })
   update(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() dto: UpdateLeadDto,
     @CurrentUser() user: SessionUser,
+    @RequestId() requestId: string,
   ): Promise<LeadDetailResponseDto> {
-    return this.leadsService.update(id, dto, user);
+    return this.leadsService.update(id, dto, user, requestId);
   }
 
   @Post(':id/notes')

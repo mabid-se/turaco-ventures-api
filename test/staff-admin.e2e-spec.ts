@@ -6,6 +6,7 @@ import { AppModule } from '../src/app.module.js';
 import { STAFF_ROLES, type Role } from '../src/auth/permissions.js';
 import { configureApp } from '../src/common/setup-app.js';
 import { SELF_CHANGE_MESSAGE, STAFF_NOT_FOUND_MESSAGE } from '../src/staff/staff.logic.js';
+import { createLead } from './factories/public-content.factory.js';
 import { signInAs, TEST_PASSWORD } from './helpers/auth-session.js';
 import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 
@@ -147,6 +148,144 @@ describe('Admin staff (e2e)', () => {
     await salesAgent.get('/api/v1/admin/staff').expect(200);
   });
 
+  it('AC-1 super admin changes a role to admin; the staff list filters by admin; /me shows admin', async () => {
+    const superAdmin = await signInAs(app, 'super_admin');
+    const target = await createMember({ name: 'Office Manager', role: 'sales' });
+
+    const changed = await superAdmin
+      .patch(`/api/v1/admin/staff/${target.id}`)
+      .send({ role: 'admin' })
+      .expect(200);
+    expect(changed.body).toMatchObject({ id: target.id, role: 'admin' });
+
+    const listed = await superAdmin
+      .get('/api/v1/admin/staff')
+      .query({ q: target.email, role: 'admin' })
+      .expect(200);
+    expect(listed.body.data.map((member: { id: string }) => member.id)).toEqual([target.id]);
+
+    const adminAgent = await signInAs(app, 'admin');
+    const me = await adminAgent.get('/api/v1/me').expect(200);
+    expect(me.body.role).toBe('admin');
+  });
+
+  it('AC-2 an admin gets 403 on every staff and invite route', async () => {
+    const adminAgent = await signInAs(app, 'admin');
+    const target = await createMember({ name: 'Admin target', role: 'sales' });
+
+    const responses = await Promise.all([
+      adminAgent.get('/api/v1/admin/staff'),
+      adminAgent.patch(`/api/v1/admin/staff/${target.id}`).send({ role: 'operations' }),
+      adminAgent.get('/api/v1/admin/staff/invites'),
+      adminAgent
+        .post('/api/v1/admin/staff/invites')
+        .send({ email: uniqueEmail('ac2-admin'), role: 'sales' }),
+      adminAgent.delete(`/api/v1/admin/staff/invites/${randomUUID()}`),
+    ]);
+
+    for (const response of responses) {
+      expect(response.status).toBe(403);
+      expect(response.body).toEqual({
+        statusCode: 403,
+        message: FORBIDDEN_MESSAGE,
+        errors: [],
+      });
+    }
+
+    const stored = await prisma.user.findUniqueOrThrow({ where: { id: target.id } });
+    expect(stored.role).toBe('sales');
+  });
+
+  it('AC-11 deactivating or re-roling a sales user unassigns their leads with a history note', async () => {
+    const superAdmin = await signInAs(app, 'super_admin');
+    const superSession = await superAdmin.get('/api/auth/get-session').expect(200);
+    const superAdminId = superSession.body.user.id as string;
+
+    // Deactivation: every open lead is unassigned, closed leads keep the person.
+    const salesAgent = await signInAs(app, 'sales', { name: 'Ayesha Khan' });
+    const salesSession = await salesAgent.get('/api/auth/get-session').expect(200);
+    const salesId = salesSession.body.user.id as string;
+
+    const openIds: string[] = [];
+    for (const status of ['new', 'in_discussion', 'quoted', 'postponed', 'no_response'] as const) {
+      openIds.push((await createLead(prisma, { status, assignedToId: salesId })).id);
+    }
+    const closed = await createLead(prisma, {
+      status: 'confirmed',
+      assignedToId: salesId,
+    });
+
+    await superAdmin.patch(`/api/v1/admin/staff/${salesId}`).send({ isActive: false }).expect(200);
+
+    for (const id of openIds) {
+      const lead = await prisma.lead.findUniqueOrThrow({
+        where: { id },
+        select: { assignedToId: true },
+      });
+      expect(lead.assignedToId).toBeNull();
+      const notes = await prisma.leadNote.findMany({
+        where: { leadId: id },
+        select: { text: true, authorId: true },
+      });
+      expect(notes).toEqual([
+        { text: 'Unassigned from Ayesha Khan (deactivated)', authorId: superAdminId },
+      ]);
+    }
+
+    const closedRow = await prisma.lead.findUniqueOrThrow({
+      where: { id: closed.id },
+      select: { assignedToId: true },
+    });
+    expect(closedRow.assignedToId).toBe(salesId);
+    expect(await prisma.leadNote.count({ where: { leadId: closed.id } })).toBe(0);
+
+    // Role change to a role that cannot hold leads.
+    const secondAgent = await signInAs(app, 'sales', { name: 'Bilal Ahmed' });
+    const secondSession = await secondAgent.get('/api/auth/get-session').expect(200);
+    const secondId = secondSession.body.user.id as string;
+    const roleLead = await createLead(prisma, { status: 'new', assignedToId: secondId });
+
+    await superAdmin
+      .patch(`/api/v1/admin/staff/${secondId}`)
+      .send({ role: 'accounts' })
+      .expect(200);
+
+    expect(
+      (await prisma.lead.findUniqueOrThrow({ where: { id: roleLead.id } })).assignedToId,
+    ).toBeNull();
+    expect(
+      await prisma.leadNote.findMany({
+        where: { leadId: roleLead.id },
+        select: { text: true, authorId: true },
+      }),
+    ).toEqual([
+      { text: 'Unassigned from Bilal Ahmed (role changed to accounts)', authorId: superAdminId },
+    ]);
+
+    // sales -> admin keeps the leads (both roles can hold them).
+    const thirdAgent = await signInAs(app, 'sales', { name: 'Sara Malik' });
+    const thirdSession = await thirdAgent.get('/api/auth/get-session').expect(200);
+    const thirdId = thirdSession.body.user.id as string;
+    const keptLead = await createLead(prisma, { status: 'new', assignedToId: thirdId });
+
+    await superAdmin.patch(`/api/v1/admin/staff/${thirdId}`).send({ role: 'admin' }).expect(200);
+    expect((await prisma.lead.findUniqueOrThrow({ where: { id: keptLead.id } })).assignedToId).toBe(
+      thirdId,
+    );
+    expect(await prisma.leadNote.count({ where: { leadId: keptLead.id } })).toBe(0);
+
+    // A refused staff change writes nothing.
+    const ownLead = await createLead(prisma, { status: 'new', assignedToId: superAdminId });
+    const refused = await superAdmin
+      .patch(`/api/v1/admin/staff/${superAdminId}`)
+      .send({ isActive: false })
+      .expect(409);
+    expect(refused.body.message).toBe(SELF_CHANGE_MESSAGE);
+    expect((await prisma.lead.findUniqueOrThrow({ where: { id: ownLead.id } })).assignedToId).toBe(
+      superAdminId,
+    );
+  });
+
   it('AC-8 deactivate revokes sessions and blocks sign-in; reactivate allows it', async () => {
     const superAdmin = await signInAs(app, 'super_admin');
     const operationsAgent = await signInAs(app, 'operations');
@@ -236,7 +375,7 @@ describe('Admin staff (e2e)', () => {
       .expect(201);
     await superAdmin.delete(`/api/v1/admin/staff/invites/${created.body.id}`).expect(204);
 
-    const forbidden: Role[] = ['sales', 'operations', 'accounts', 'customer'];
+    const forbidden: Role[] = ['admin', 'sales', 'operations', 'accounts', 'customer'];
     for (const role of forbidden) {
       const agent = await signInAs(app, role);
       const responses = await Promise.all([

@@ -1,4 +1,4 @@
-import type { Role } from '../auth/permissions.js';
+import { hasPermission, type Role } from '../auth/permissions.js';
 import { formatDate } from '../common/format/format-date.logic.js';
 
 /**
@@ -42,6 +42,45 @@ export type StaffChangeIssue = {
   status: 404 | 409;
   message: string;
 };
+
+/** Why a staff change takes a person's open leads away (M2-10, AC-11). */
+export type LeadEligibilityLoss = { kind: 'deactivated' } | { kind: 'role'; role: Role };
+
+export type StaffLeadEligibilityInput = {
+  targetRole: Role;
+  targetIsActive: boolean;
+  requestedRole?: Role;
+  requestedIsActive?: boolean;
+};
+
+/**
+ * True when the change leaves a person who could hold leads unable to hold them
+ * (deactivated, or moved to a role without `leads:update`). A change that keeps
+ * the person assignable, or one that starts from a role without lead access,
+ * unassigns nothing.
+ */
+export function losesLeadEligibility(input: StaffLeadEligibilityInput): boolean {
+  return leadEligibilityLoss(input) !== null;
+}
+
+export function leadEligibilityLoss(input: StaffLeadEligibilityInput): LeadEligibilityLoss | null {
+  const before = input.targetIsActive && hasPermission(input.targetRole, 'leads:update');
+  const nextIsActive = input.requestedIsActive ?? input.targetIsActive;
+  const nextRole = input.requestedRole ?? input.targetRole;
+  const after = nextIsActive && hasPermission(nextRole, 'leads:update');
+
+  if (!before || after) {
+    return null;
+  }
+  return nextIsActive ? { kind: 'role', role: nextRole } : { kind: 'deactivated' };
+}
+
+/** The one history note written on each unassigned lead. */
+export function unassignNoteText(name: string, loss: LeadEligibilityLoss): string {
+  return loss.kind === 'deactivated'
+    ? `Unassigned from ${name} (deactivated)`
+    : `Unassigned from ${name} (role changed to ${loss.role})`;
+}
 
 /** The moment an invite created at `now` stops working. */
 export function inviteExpiry(now: Date): Date {

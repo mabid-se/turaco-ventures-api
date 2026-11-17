@@ -29,7 +29,7 @@ type Prisma = ReturnType<typeof createTestPrismaClient>;
 const FORBIDDEN_MESSAGE = 'You do not have permission to do this';
 const SIGN_IN_MESSAGE = 'Please sign in to continue';
 const LEAD_NOT_FOUND_MESSAGE = 'Lead not found';
-const ASSIGNEE_INELIGIBLE_MESSAGE = 'Choose an active sales or super admin user';
+const ASSIGNEE_INELIGIBLE_MESSAGE = 'Choose an active sales, admin or super admin user';
 
 const LIST_KEYS = [
   'adults',
@@ -105,7 +105,14 @@ describe('Admin leads inbox (e2e)', () => {
     configureApp(app);
     await app.init();
 
-    for (const role of ['super_admin', 'sales', 'operations', 'accounts', 'customer'] as Role[]) {
+    for (const role of [
+      'super_admin',
+      'admin',
+      'sales',
+      'operations',
+      'accounts',
+      'customer',
+    ] as Role[]) {
       const agent = await signInAs(app, role);
       const session = await agent.get('/api/auth/get-session').expect(200);
       agents.set(role, agent);
@@ -137,11 +144,11 @@ describe('Admin leads inbox (e2e)', () => {
     return found;
   }
 
-  function list(query: Record<string, unknown> = {}) {
-    return agent('sales').get('/api/v1/admin/leads').query(query);
+  function list(query: Record<string, unknown> = {}, role: Role = 'super_admin') {
+    return agent(role).get('/api/v1/admin/leads').query(query);
   }
 
-  function detail(id: string, role: Role = 'sales') {
+  function detail(id: string, role: Role = 'super_admin') {
     return agent(role).get(`/api/v1/admin/leads/${id}`);
   }
 
@@ -214,7 +221,7 @@ describe('Admin leads inbox (e2e)', () => {
 
   it('AC-2 filters by one or several statuses, source, requestType and assignee', async () => {
     const marker = tag('acf');
-    const salesId = userIds.get('sales') as string;
+    const superAdminId = userIds.get('super_admin') as string;
     const otherSalesId = await createMember({ name: `Other ${marker}`, role: 'sales' });
 
     const newWebsite = await createLead(prisma, {
@@ -222,7 +229,7 @@ describe('Admin leads inbox (e2e)', () => {
       status: 'new',
       source: 'website',
       requestType: 'trip',
-      assignedToId: salesId,
+      assignedToId: superAdminId,
     });
     const quotedWhatsApp = await createLead(prisma, {
       name: `Quoted ${marker}`,
@@ -402,7 +409,7 @@ describe('Admin leads inbox (e2e)', () => {
       deletedAt: new Date('2026-11-12T12:00:00.000Z'),
     });
 
-    const response = await detail(lead.id).expect(200);
+    const response = await detail(lead.id, 'admin').expect(200);
     const body = response.body;
 
     expect(Object.keys(body).sort()).toEqual(DETAIL_KEYS);
@@ -580,23 +587,23 @@ describe('Admin leads inbox (e2e)', () => {
 
   it('AC-7 assign, reassign and unassign add history notes; ineligible users change nothing and add no note', async () => {
     const lead = await createLead(prisma);
-    const salesAgent = agent('sales');
+    const assignAgent = agent('admin');
     const bilalId = await createMember({ name: 'Bilal Ahmed', role: 'sales' });
     const saraId = await createMember({ name: 'Sara Malik', role: 'super_admin' });
 
-    const assigned = await salesAgent
+    const assigned = await assignAgent
       .patch(`/api/v1/admin/leads/${lead.id}`)
       .send({ assignedToId: bilalId })
       .expect(200);
     expect(assigned.body.assignedTo).toEqual({ id: bilalId, name: 'Bilal Ahmed' });
 
-    const reassigned = await salesAgent
+    const reassigned = await assignAgent
       .patch(`/api/v1/admin/leads/${lead.id}`)
       .send({ assignedToId: saraId })
       .expect(200);
     expect(reassigned.body.assignedTo).toEqual({ id: saraId, name: 'Sara Malik' });
 
-    const unassigned = await salesAgent
+    const unassigned = await assignAgent
       .patch(`/api/v1/admin/leads/${lead.id}`)
       .send({ assignedToId: null })
       .expect(200);
@@ -618,7 +625,7 @@ describe('Admin leads inbox (e2e)', () => {
     });
 
     for (const assignedToId of [randomUUID(), customerId, operationsId, accountsId, inactiveId]) {
-      const response = await salesAgent
+      const response = await assignAgent
         .patch(`/api/v1/admin/leads/${lead.id}`)
         .send({ assignedToId })
         .expect(400);
@@ -638,7 +645,7 @@ describe('Admin leads inbox (e2e)', () => {
     expect(await noteTexts(lead.id)).toHaveLength(3);
 
     // A valid status with an ineligible assignee changes neither part.
-    await salesAgent
+    await assignAgent
       .patch(`/api/v1/admin/leads/${lead.id}`)
       .send({ status: 'quoted', assignedToId: customerId })
       .expect(400);
@@ -652,7 +659,7 @@ describe('Admin leads inbox (e2e)', () => {
     const lead = await createLead(prisma);
     const bilalId = await createMember({ name: 'Bilal Ahmed', role: 'sales' });
 
-    const response = await agent('sales')
+    const response = await agent('admin')
       .patch(`/api/v1/admin/leads/${lead.id}`)
       .send({ status: 'in_discussion', assignedToId: bilalId })
       .expect(200);
@@ -669,7 +676,7 @@ describe('Admin leads inbox (e2e)', () => {
     const lead = await createLead(prisma);
     const otherId = await createMember({ name: 'Someone Else', role: 'sales' });
 
-    const created = await agent('sales')
+    const created = await agent('admin')
       .post(`/api/v1/admin/leads/${lead.id}/notes`)
       .send({ text: '  Called, will confirm dates tomorrow.  ', authorId: otherId })
       .expect(201);
@@ -677,14 +684,14 @@ describe('Admin leads inbox (e2e)', () => {
     expect(created.body).toEqual({
       id: expect.any(String),
       text: 'Called, will confirm dates tomorrow.',
-      author: { id: userIds.get('sales') as string, name: expect.any(String) },
+      author: { id: userIds.get('admin') as string, name: expect.any(String) },
       createdAt: expect.any(String),
     });
 
     const body = (await detail(lead.id).expect(200)).body;
     expect(body.notes).toHaveLength(1);
     expect(body.notes[0].id).toBe(created.body.id);
-    expect(body.notes[0].author.id).toBe(userIds.get('sales') as string);
+    expect(body.notes[0].author.id).toBe(userIds.get('admin') as string);
   });
 
   it('AC-8 400 for empty or long text', async () => {
@@ -709,12 +716,136 @@ describe('Admin leads inbox (e2e)', () => {
     expect(await noteTexts(lead.id)).toEqual([]);
   });
 
-  it('AC-9 each role is allowed or forbidden on the four routes as the matrix says', async () => {
+  it('AC-4 super admin and admin list, open, change, assign and note any lead', async () => {
+    const marker = tag('ac4');
+    const salesA = await createMember({ name: 'Sales A', role: 'sales' });
+    const salesB = await createMember({ name: 'Sales B', role: 'sales' });
+    const adminAssignee = await createMember({ name: 'Office Manager', role: 'admin' });
+    const leadA = await createLead(prisma, { name: `Owned by A ${marker}`, assignedToId: salesA });
+    const leadB = await createLead(prisma, { name: `Owned by B ${marker}`, assignedToId: salesB });
+    const unassigned = await createLead(prisma, { name: `Unassigned ${marker}` });
+
+    for (const role of ['super_admin', 'admin'] as Role[]) {
+      const roleAgent = agent(role);
+
+      const listed = await roleAgent.get('/api/v1/admin/leads').query({ q: marker }).expect(200);
+      expect(listed.body.meta.total).toBe(3);
+      expect((listed.body.data as Array<{ id: string }>).map((row) => row.id).sort()).toEqual(
+        [leadA.id, leadB.id, unassigned.id].sort(),
+      );
+
+      const opened = await roleAgent.get(`/api/v1/admin/leads/${leadB.id}`).expect(200);
+      expect(opened.body.id).toBe(leadB.id);
+
+      const changed = await roleAgent
+        .patch(`/api/v1/admin/leads/${leadB.id}`)
+        .send({ status: 'in_discussion' })
+        .expect(200);
+      expect(changed.body.status).toBe('in_discussion');
+
+      const assigned = await roleAgent
+        .patch(`/api/v1/admin/leads/${unassigned.id}`)
+        .send({ assignedToId: salesA })
+        .expect(200);
+      expect(assigned.body.assignedTo).toEqual({ id: salesA, name: 'Sales A' });
+
+      const noted = await roleAgent
+        .post(`/api/v1/admin/leads/${unassigned.id}/notes`)
+        .send({ text: `Note by ${role}` })
+        .expect(201);
+      expect(noted.body.author.id).toBe(userIds.get(role) as string);
+    }
+
+    const toAdmin = await agent('super_admin')
+      .patch(`/api/v1/admin/leads/${leadA.id}`)
+      .send({ assignedToId: adminAssignee })
+      .expect(200);
+    expect(toAdmin.body.assignedTo).toEqual({ id: adminAssignee, name: 'Office Manager' });
+  });
+
+  it('AC-5 sales lists only their assigned leads, combined with filters and total', async () => {
+    const marker = tag('ac5');
+    const salesAId = userIds.get('sales') as string;
+    const salesBId = await createMember({ name: 'Other Sales', role: 'sales' });
+
+    const mineNew = await createLead(prisma, {
+      name: `Mine new ${marker}`,
+      status: 'new',
+      source: 'website',
+      assignedToId: salesAId,
+    });
+    const mineQuoted = await createLead(prisma, {
+      name: `Mine quoted ${marker}`,
+      status: 'quoted',
+      source: 'whatsapp',
+      assignedToId: salesAId,
+    });
+    await createLead(prisma, { name: `Theirs ${marker}`, status: 'new', assignedToId: salesBId });
+    await createLead(prisma, { name: `Nobody ${marker}`, status: 'new' });
+
+    const all = await list({ q: marker }, 'sales').expect(200);
+    expect(all.body.meta.total).toBe(2);
+    expect((all.body.data as Array<{ id: string }>).map((row) => row.id).sort()).toEqual(
+      [mineNew.id, mineQuoted.id].sort(),
+    );
+
+    const filtered = await list({ q: marker, status: 'new' }, 'sales').expect(200);
+    expect((filtered.body.data as Array<{ id: string }>).map((row) => row.id)).toEqual([
+      mineNew.id,
+    ]);
+    expect(filtered.body.meta.total).toBe(1);
+
+    const none = await list({ q: marker, assignee: 'none' }, 'sales').expect(200);
+    expect(none.body.data).toEqual([]);
+    expect(none.body.meta.total).toBe(0);
+
+    const theirs = await list({ q: marker, assignee: salesBId }, 'sales').expect(200);
+    expect(theirs.body.data).toEqual([]);
+    expect(theirs.body.meta.total).toBe(0);
+
+    const me = await list({ q: marker, assignee: 'me' }, 'sales').expect(200);
+    expect(me.body.meta.total).toBe(2);
+  });
+
+  it('AC-6 sales gets 404 on detail, status change and note for a lead not assigned to them', async () => {
+    const salesBId = await createMember({ name: 'Other Sales', role: 'sales' });
+    const theirs = await createLead(prisma, {
+      name: `Theirs ${tag('ac6')}`,
+      assignedToId: salesBId,
+    });
+    const nobody = await createLead(prisma, { name: `Nobody ${tag('ac6b')}` });
+    const salesAgent = agent('sales');
+
+    for (const id of [theirs.id, nobody.id]) {
+      const get = await salesAgent.get(`/api/v1/admin/leads/${id}`).expect(404);
+      expect(get.body.message).toBe(LEAD_NOT_FOUND_MESSAGE);
+
+      const patch = await salesAgent
+        .patch(`/api/v1/admin/leads/${id}`)
+        .send({ status: 'in_discussion' })
+        .expect(404);
+      expect(patch.body.message).toBe(LEAD_NOT_FOUND_MESSAGE);
+
+      const note = await salesAgent
+        .post(`/api/v1/admin/leads/${id}/notes`)
+        .send({ text: 'Hello' })
+        .expect(404);
+      expect(note.body.message).toBe(LEAD_NOT_FOUND_MESSAGE);
+    }
+
+    expect((await prisma.lead.findUniqueOrThrow({ where: { id: theirs.id } })).status).toBe('new');
+    expect((await prisma.lead.findUniqueOrThrow({ where: { id: nobody.id } })).status).toBe('new');
+    expect(await noteTexts(theirs.id)).toEqual([]);
+    expect(await noteTexts(nobody.id)).toEqual([]);
+  });
+
+  it('AC-8 each of the six roles is allowed or forbidden on the four lead routes', async () => {
     const matrix: Record<Role, [number, number, number, number]> = {
       super_admin: [200, 200, 200, 201],
+      admin: [200, 200, 200, 201],
       sales: [200, 200, 200, 201],
-      operations: [200, 200, 403, 403],
-      accounts: [200, 200, 403, 403],
+      operations: [403, 403, 403, 403],
+      accounts: [403, 403, 403, 403],
       customer: [403, 403, 403, 403],
     };
 
@@ -750,6 +881,39 @@ describe('Admin leads inbox (e2e)', () => {
     }
   });
 
+  it('AC-9 an admin can be assigned; ineligible users get the new message', async () => {
+    const lead = await createLead(prisma);
+    const adminId = await createMember({ name: 'Office Manager', role: 'admin' });
+
+    const assigned = await agent('admin')
+      .patch(`/api/v1/admin/leads/${lead.id}`)
+      .send({ assignedToId: adminId })
+      .expect(200);
+    expect(assigned.body.assignedTo).toEqual({ id: adminId, name: 'Office Manager' });
+    expect(await noteTexts(lead.id)).toEqual(['Assigned to Office Manager']);
+
+    const ineligible = [
+      { name: 'Customer Person', role: 'customer' },
+      { name: 'Operations Person', role: 'operations' },
+      { name: 'Accounts Person', role: 'accounts' },
+      { name: 'Inactive Sales', role: 'sales', isActive: false },
+    ] as const;
+
+    for (const member of ineligible) {
+      const id = await createMember(member);
+      const response = await agent('admin')
+        .patch(`/api/v1/admin/leads/${lead.id}`)
+        .send({ assignedToId: id })
+        .expect(400);
+      expect(response.body.errors).toEqual([
+        { field: 'assignedToId', message: ASSIGNEE_INELIGIBLE_MESSAGE },
+      ]);
+    }
+
+    const stored = await prisma.lead.findUniqueOrThrow({ where: { id: lead.id } });
+    expect(stored.assignedToId).toBe(adminId);
+  });
+
   it('AC-9 signed out gets 401 on all four routes', async () => {
     const id = randomUUID();
     const responses = [
@@ -777,15 +941,15 @@ describe('Admin leads inbox (e2e)', () => {
 
     try {
       // Assign first: a lead past new must have an assignee (M2-08).
-      await agent('sales')
+      await agent('admin')
         .patch(`/api/v1/admin/leads/${lead.id}`)
         .send({ assignedToId: bilalId })
         .expect(200);
-      await agent('sales')
+      await agent('admin')
         .patch(`/api/v1/admin/leads/${lead.id}`)
         .send({ status: 'in_discussion' })
         .expect(200);
-      const note = await agent('sales')
+      const note = await agent('admin')
         .post(`/api/v1/admin/leads/${lead.id}/notes`)
         .send({ text: 'A private note about the customer.' })
         .expect(201);
@@ -801,7 +965,7 @@ describe('Admin leads inbox (e2e)', () => {
       expect(joined).toContain('status=new->in_discussion');
       expect(joined).toContain(`assignedTo=none->${bilalId}`);
       expect(joined).toContain(`noteId=${note.body.id}`);
-      expect(joined).toContain(`by=${userIds.get('sales') as string}`);
+      expect(joined).toContain(`by=${userIds.get('admin') as string}`);
 
       expect(joined).not.toContain(`Secret Name ${marker}`);
       expect(joined).not.toContain('+923004445566');

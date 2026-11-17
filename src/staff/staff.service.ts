@@ -9,6 +9,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { STAFF_ROLES, type StaffRole } from '../auth/permissions.js';
 import type { Prisma, UserRole } from '../generated/prisma/client.js';
+import { OPEN_LEAD_STATUSES } from '../leads/leads.logic.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   DEFAULT_PAGE,
@@ -20,7 +21,13 @@ import type {
   StaffMemberResponseDto,
 } from './dto/staff-member-response.dto.js';
 import type { UpdateStaffDto } from './dto/update-staff.dto.js';
-import { checkStaffChange, STAFF_NOT_FOUND_MESSAGE, type StaffChangeIssue } from './staff.logic.js';
+import {
+  checkStaffChange,
+  leadEligibilityLoss,
+  STAFF_NOT_FOUND_MESSAGE,
+  unassignNoteText,
+  type StaffChangeIssue,
+} from './staff.logic.js';
 
 export const STAFF_SELECT = {
   id: true,
@@ -94,12 +101,12 @@ export class StaffService {
   ): Promise<StaffMemberResponseDto> {
     this.assertSomethingToChange(dto);
 
-    const { target, updated, sessionsRevoked } = await this.prisma.$transaction((tx) =>
-      this.applyChange(tx, id, dto, actor),
+    const { target, updated, sessionsRevoked, leadsUnassigned } = await this.prisma.$transaction(
+      (tx) => this.applyChange(tx, id, dto, actor),
     );
 
     this.logger.log(
-      `Staff updated userId=${id} role=${target.role}->${updated.role} isActive=${target.isActive}->${updated.isActive} by=${actor.id} sessionsRevoked=${sessionsRevoked}`,
+      `Staff updated userId=${id} role=${target.role}->${updated.role} isActive=${target.isActive}->${updated.isActive} by=${actor.id} sessionsRevoked=${sessionsRevoked} leadsUnassigned=${leadsUnassigned}`,
     );
 
     return toStaffMember(updated);
@@ -123,7 +130,7 @@ export class StaffService {
   ) {
     const target = await tx.user.findUnique({
       where: { id },
-      select: { id: true, role: true, isActive: true },
+      select: { id: true, name: true, role: true, isActive: true },
     });
     if (target === null) {
       throw new NotFoundException(STAFF_NOT_FOUND_MESSAGE);
@@ -159,7 +166,53 @@ export class StaffService {
       sessionsRevoked = deleted.count;
     }
 
-    return { target, updated, sessionsRevoked };
+    const leadsUnassigned = await this.unassignOpenLeads(tx, target, dto, actor);
+
+    return { target, updated, sessionsRevoked, leadsUnassigned };
+  }
+
+  /**
+   * M2-10 AC-11: a person who can no longer hold leads gives up their open ones
+   * in the same transaction as the staff change. Closed leads keep them for
+   * later sales reports; an admin picks the new assignee.
+   */
+  private async unassignOpenLeads(
+    tx: Prisma.TransactionClient,
+    target: { id: string; name: string; role: UserRole; isActive: boolean },
+    dto: UpdateStaffDto,
+    actor: SessionUser,
+  ): Promise<number> {
+    const loss = leadEligibilityLoss({
+      targetRole: target.role,
+      targetIsActive: target.isActive,
+      requestedRole: dto.role,
+      requestedIsActive: dto.isActive,
+    });
+    if (loss === null) {
+      return 0;
+    }
+
+    const leads = await tx.lead.findMany({
+      where: {
+        assignedToId: target.id,
+        deletedAt: null,
+        status: { in: [...OPEN_LEAD_STATUSES] },
+      },
+      select: { id: true },
+    });
+    if (leads.length === 0) {
+      return 0;
+    }
+
+    const text = unassignNoteText(target.name, loss);
+    await tx.lead.updateMany({
+      where: { id: { in: leads.map((lead) => lead.id) } },
+      data: { assignedToId: null },
+    });
+    await tx.leadNote.createMany({
+      data: leads.map((lead) => ({ leadId: lead.id, authorId: actor.id, text })),
+    });
+    return leads.length;
   }
 
   private buildWhere(query: ListStaffQueryDto): Prisma.UserWhereInput {
