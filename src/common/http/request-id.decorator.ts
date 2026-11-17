@@ -1,6 +1,6 @@
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
 import type { Response } from 'express';
-import { REQUEST_ID_HEADER } from '../common/http/request-id.logic.js';
+import { REQUEST_ID_HEADER } from './request-id.logic.js';
 
 /**
  * The request id M0-04 put on the response, for log lines that must be traced

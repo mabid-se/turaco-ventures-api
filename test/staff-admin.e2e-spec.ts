@@ -214,6 +214,12 @@ describe('Admin staff (e2e)', () => {
       status: 'confirmed',
       assignedToId: salesId,
     });
+    // An archived lead is not touched, even though its status is open.
+    const archived = await createLead(prisma, {
+      status: 'quoted',
+      assignedToId: salesId,
+      deletedAt: new Date('2026-11-01T00:00:00.000Z'),
+    });
 
     await superAdmin.patch(`/api/v1/admin/staff/${salesId}`).send({ isActive: false }).expect(200);
 
@@ -239,6 +245,13 @@ describe('Admin staff (e2e)', () => {
     expect(closedRow.assignedToId).toBe(salesId);
     expect(await prisma.leadNote.count({ where: { leadId: closed.id } })).toBe(0);
 
+    const archivedRow = await prisma.lead.findUniqueOrThrow({
+      where: { id: archived.id },
+      select: { assignedToId: true },
+    });
+    expect(archivedRow.assignedToId).toBe(salesId);
+    expect(await prisma.leadNote.count({ where: { leadId: archived.id } })).toBe(0);
+
     // Role change to a role that cannot hold leads.
     const secondAgent = await signInAs(app, 'sales', { name: 'Bilal Ahmed' });
     const secondSession = await secondAgent.get('/api/auth/get-session').expect(200);
@@ -259,7 +272,7 @@ describe('Admin staff (e2e)', () => {
         select: { text: true, authorId: true },
       }),
     ).toEqual([
-      { text: 'Unassigned from Bilal Ahmed (role changed to accounts)', authorId: superAdminId },
+      { text: 'Unassigned from Bilal Ahmed (role changed to Accounts)', authorId: superAdminId },
     ]);
 
     // sales -> admin keeps the leads (both roles can hold them).

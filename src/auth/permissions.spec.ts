@@ -70,8 +70,9 @@ const EXPECTED: Record<string, Role[]> = {
   // Expenses (super_admin already has the full keys, so it gets no :own key)
   'expenses:create': ['super_admin', 'accounts', 'operations'],
   'expenses:read': ['super_admin', 'admin', 'accounts'],
-  'expenses:update': ['super_admin', 'admin', 'accounts'],
-  'expenses:delete': ['super_admin', 'admin', 'accounts'],
+  // admin reads expenses only (section 7: Expenses R)
+  'expenses:update': ['super_admin', 'accounts'],
+  'expenses:delete': ['super_admin', 'accounts'],
   'expenses:read:own': ['operations'],
   'expenses:update:own': ['operations'],
 

@@ -192,12 +192,15 @@ export class StaffService {
       return 0;
     }
 
-    const leads = await tx.lead.findMany({
+    // One statement finds and unassigns, so a lead an admin reassigns at the
+    // same moment is never wiped, and only the leads really changed get a note.
+    const leads = await tx.lead.updateManyAndReturn({
       where: {
         assignedToId: target.id,
         deletedAt: null,
         status: { in: [...OPEN_LEAD_STATUSES] },
       },
+      data: { assignedToId: null },
       select: { id: true },
     });
     if (leads.length === 0) {
@@ -205,10 +208,6 @@ export class StaffService {
     }
 
     const text = unassignNoteText(target.name, loss);
-    await tx.lead.updateMany({
-      where: { id: { in: leads.map((lead) => lead.id) } },
-      data: { assignedToId: null },
-    });
     await tx.leadNote.createMany({
       data: leads.map((lead) => ({ leadId: lead.id, authorId: actor.id, text })),
     });

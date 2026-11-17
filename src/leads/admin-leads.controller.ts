@@ -11,7 +11,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
-import { RequestId } from '../profile/request-id.decorator.js';
+import { RequestId } from '../common/http/request-id.decorator.js';
 import { CreateLeadNoteDto, LeadNoteResponseDto } from './dto/create-lead-note.dto.js';
 import { LeadDetailResponseDto } from './dto/lead-detail-response.dto.js';
 import { LeadListResponseDto } from './dto/lead-response.dto.js';

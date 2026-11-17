@@ -247,12 +247,15 @@ describe('staff invite logic (pure)', () => {
     ).toBe(false);
   });
 
-  it('unassignNoteText names the person and the reason', () => {
+  it('unassignNoteText names the person and the reason, with the role as a label', () => {
     expect(unassignNoteText('Ayesha Khan', { kind: 'deactivated' })).toBe(
       'Unassigned from Ayesha Khan (deactivated)',
     );
     expect(unassignNoteText('Ayesha Khan', { kind: 'role', role: 'operations' })).toBe(
-      'Unassigned from Ayesha Khan (role changed to operations)',
+      'Unassigned from Ayesha Khan (role changed to Operations)',
+    );
+    expect(unassignNoteText('Bilal Ahmed', { kind: 'role', role: 'accounts' })).toBe(
+      'Unassigned from Bilal Ahmed (role changed to Accounts)',
     );
   });
 });

@@ -7,6 +7,7 @@ Drafted: November 17th, 2026
 Approved: November 18th, 2026 (owner)
 Implemented: November 18th, 2026
 Notes: `docs/specs/m2-10-admin-role-and-lead-visibility.notes.md` (owner Q&A)
+Revision 1 (owner, November 18th, 2026, review fixes): `admin` reads expenses only (`expenses:update` and `expenses:delete` had wrongly included `admin`); the AC-11 unassign is one statement that only touches leads still assigned to the person; the role in the AC-11 note is a label (`Operations`, `Accounts`); the request id decorator moves to `src/common/http/`; the dashboard reuses the lead scope helper; `docs/reference/database.md` records `admin` as built. See "Revision 1 evidence" under Test evidence.
 Tests: first (unit + HTTP e2e), see Test evidence
 
 ## Goal
@@ -77,7 +78,7 @@ Then `newLeads` is the count of every `new` lead for `super_admin` and `admin`, 
 AC-11 Leads are unassigned when their assignee can no longer hold them (owner, November 18th, 2026)
 Given sales user A has assigned leads, some open (`new`, `in_discussion`, `quoted`, `postponed`, `no_response`) and some closed (`confirmed`, `not_interested`, `cancelled`, `invalid`)
 When a `super_admin` deactivates A (`PATCH /admin/staff/:id` with `isActive: false`), or changes A's role to one that cannot be assigned leads (`operations` or `accounts`)
-Then in the same transaction as the staff change, each open lead (not soft-deleted) gets `assignedToId = null` and one history note `Unassigned from <A's name> (deactivated)` or `Unassigned from <A's name> (role changed to <Role>)`, written by the super admin. The leads then show under `assignee=none` for admins. Closed leads keep A as assignee and get no note. An unassigned lead past `new` cannot change status until someone is assigned (the M2-08 check, unchanged). A role change that keeps A assignable (`sales` to `admin`, `admin` to `sales`) unassigns nothing. If the staff change is refused (`409`, for example a self-change), no lead changes.
+Then in the same transaction as the staff change, each open lead (not soft-deleted) gets `assignedToId = null` and one history note `Unassigned from <A's name> (deactivated)` or `Unassigned from <A's name> (role changed to <Role label>)` (`Operations` or `Accounts`), written by the super admin. Archived (soft-deleted) leads are left alone. The leads then show under `assignee=none` for admins. Closed leads keep A as assignee and get no note. An unassigned lead past `new` cannot change status until someone is assigned (the M2-08 check, unchanged). A role change that keeps A assignable (`sales` to `admin`, `admin` to `sales`) unassigns nothing. If the staff change is refused (`409`, for example a self-change), no lead changes.
 
 ## Affected modules
 
@@ -88,7 +89,8 @@ Plan, because this slice touches more than one module:
 3. `src/leads/`: list where-clause scope, detail/update/note scope, assignee-change refusal, assignee message.
 4. `src/dashboard/`: the per-person new-leads count.
 5. `src/staff/`: `staff.service.ts` unassigns the person's leads inside the existing staff-change transaction (AC-11), with a pure helper in `staff.logic.ts` that answers "does this change remove lead eligibility?" (deactivated, or the new role lacks `leads:update`). Its DTOs already use `STAFF_ROLES`, so `admin` appears in their enums and lists automatically.
-6. `openapi.json`: exported again.
+6. Revision 1: `src/common/http/request-id.decorator.ts` (moved from `src/profile/`, which now imports it from there, as does the leads controller); `docs/reference/database.md` (`admin` built, not planned).
+7. `openapi.json`: exported again.
 
 Details:
 
@@ -126,7 +128,7 @@ Swagger: every lead route already documents `403` through `@RequirePermission`. 
 - Scope is applied inside the queries, not after them. The list adds `assignedToId = <caller>` to the same `where` used for `count` and `findMany` (one read transaction as today), so `meta.total` never counts leads a sales user cannot see. Detail, update and note look up the lead with `{ id, deletedAt: null, assignedToId: <caller> }` for sales. A lead outside scope is simply "not found".
 - The update stays one transaction (change and history notes together, M2-08 check inside). The assignee-change refusal happens before the transaction, so a refused request writes nothing.
 - Dashboard: one `count` with `{ status: 'new', deletedAt: null }` plus `assignedToId = <caller>` for sales. No count at all for roles without `leads:read`.
-- Staff change (AC-11): inside the existing `PATCH /admin/staff/:id` transaction, after the staff checks pass, the service loads the person's open, not soft-deleted leads, sets `assignedToId = null` on them in one `updateMany`, and writes one history note per lead with `createMany`. Deactivation, sessions removed, leads unassigned and notes are all saved together or not at all. Uses the existing index on `lead.assigned_to_id`; no new index.
+- Staff change (AC-11): inside the existing `PATCH /admin/staff/:id` transaction, after the staff checks pass, the service unassigns the person's open, not soft-deleted leads in one `updateManyAndReturn` whose `where` is "still assigned to this person, open, not archived", and writes one history note per returned lead with `createMany`. In plain words: finding and changing the leads is one database statement, so a lead that an admin reassigns at the same moment is never wiped, and notes are written only for leads that really changed (Revision 1; it was a find followed by an update by id). Deactivation, sessions removed, leads unassigned and notes are all saved together or not at all. Uses the existing index on `lead.assigned_to_id`; no new index.
 
 ## Authorization behavior
 
@@ -257,3 +259,17 @@ Green (after the code):
 | AC-11 | unit  | `src/staff/staff.logic.spec.ts`                    | `losesLeadEligibility is true for deactivation and for a move to operations or accounts`     |
 | AC-11 | e2e   | `test/staff-admin.e2e-spec.ts`                     | `AC-11 deactivating or re-roling a sales user unassigns their leads with a history note`     |
 | all   | e2e   | `test/swagger-openapi.e2e-spec.ts` (existing test) | `openapi.json` matches the code after `npm run openapi:export` (`admin` in each role enum)   |
+
+Revision 1 evidence (November 18th, 2026, review fixes):
+
+| Gap                                                     | Test first                                                                                                                                 | Red (real output)                                                                                     | Fix                                                                                                                          |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `admin` could update and delete expenses (spec: R only) | `src/auth/permissions.spec.ts`: expected `expenses:update` and `expenses:delete` back to `super_admin`, `accounts`                         | `× ... 'admin' / 'expenses:update'`, `× ... 'admin' / 'expenses:delete'`: `expected true to be false` | `src/auth/permissions.ts`: both keys use `FINANCE_WRITE`                                                                     |
+| Role in the AC-11 note was the raw value                | `src/staff/staff.logic.spec.ts` (`Operations`, `Accounts`); `test/staff-admin.e2e-spec.ts` AC-11 (`Accounts`)                              | unit: `Received: "... (role changed to operations)"`; e2e: `+ "... (role changed to accounts)"`       | `src/staff/staff.logic.ts`: `ROLE_LABELS` used by `unassignNoteText`                                                         |
+| Archived open lead not covered by AC-11                 | `test/staff-admin.e2e-spec.ts` AC-11: an archived `quoted` lead keeps its assignee and gets no note                                        | Not red: the code already filtered `deletedAt: null`; this is a coverage test                         | None                                                                                                                         |
+| Find-then-update race in the AC-11 unassign             | No deterministic test: the race needs a second request between two statements of one transaction; the AC-11 e2e keeps the behavior covered | n/a                                                                                                   | `src/staff/staff.service.ts`: one `updateManyAndReturn` filtered by "still assigned to this person", notes per returned lead |
+| Request id decorator lived in `src/profile/`            | Existing tests (`profile`, `leads-assignee` log lines)                                                                                     | n/a (move only)                                                                                       | Moved to `src/common/http/request-id.decorator.ts`; both controllers import it from there                                    |
+| Dashboard repeated the scope condition                  | Existing `test/admin-dashboard.e2e-spec.ts`                                                                                                | n/a (refactor)                                                                                        | `src/dashboard/dashboard.service.ts` uses `leadScopeWhere(leadScope(user))`                                                  |
+| `docs/reference/database.md` said "planned"             | n/a (docs)                                                                                                                                 | n/a                                                                                                   | Now "built" with the migration name and the six values                                                                       |
+
+Green after the fixes: unit 34 files, 656 tests passing; e2e for the 9 affected files (`staff-admin`, `staff-invites`, `leads-admin`, `leads-assignee`, `admin-dashboard`, `profile`, `roles-guard`, `route-permissions`, `swagger-openapi`) 99 of 99 passing; `npm run lint`, `npm run typecheck`, `npm run format:check` clean; `npm run openapi:export` produces no change to `openapi.json` (no contract change). The full e2e suite was not rerun.

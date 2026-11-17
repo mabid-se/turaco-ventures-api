@@ -110,9 +110,10 @@ export const PERMISSIONS = {
 
   // Expenses (operations may only add, read and update their own)
   'expenses:create': ['super_admin', 'accounts', 'operations'],
+  // admin reads expenses but never changes them (section 7: Expenses R)
   'expenses:read': FINANCE_READ,
-  'expenses:update': FINANCE_READ,
-  'expenses:delete': FINANCE_READ,
+  'expenses:update': FINANCE_WRITE,
+  'expenses:delete': FINANCE_WRITE,
   'expenses:read:own': ['operations'],
   'expenses:update:own': ['operations'],
 

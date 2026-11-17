@@ -75,11 +75,21 @@ export function leadEligibilityLoss(input: StaffLeadEligibilityInput): LeadEligi
   return nextIsActive ? { kind: 'role', role: nextRole } : { kind: 'deactivated' };
 }
 
+/** Role names as people read them, for history notes (like the lead status labels). */
+const ROLE_LABELS: Record<Role, string> = {
+  super_admin: 'Super admin',
+  admin: 'Admin',
+  sales: 'Sales',
+  operations: 'Operations',
+  accounts: 'Accounts',
+  customer: 'Customer',
+};
+
 /** The one history note written on each unassigned lead. */
 export function unassignNoteText(name: string, loss: LeadEligibilityLoss): string {
   return loss.kind === 'deactivated'
     ? `Unassigned from ${name} (deactivated)`
-    : `Unassigned from ${name} (role changed to ${loss.role})`;
+    : `Unassigned from ${name} (role changed to ${ROLE_LABELS[loss.role]})`;
 }
 
 /** The moment an invite created at `now` stops working. */
