@@ -13,13 +13,19 @@ services:
     # Deploy only after the GitHub `ci` workflow passes on main.
     autoDeployTrigger: checksPass
     # --include=dev: the Nest and Prisma CLIs are dev dependencies and
-    # NODE_ENV=production would otherwise skip them. Migrations run last, so a
-    # failed migration fails the deploy and the previous version keeps serving.
+    # NODE_ENV=production would otherwise skip them. Migrations run after the
+    # build, so a failed migration fails the deploy and the previous version
+    # keeps serving. The prune runs last (the Prisma CLI is needed until then)
+    # and removes build and test tooling, so the server never runs with it
+    # installed. --omit=optional is needed too: better-auth lists vitest as an
+    # optional peer, so --omit=dev alone keeps vitest, vite and picomatch
+    # (M0-10).
     buildCommand: >-
       npm ci --include=dev &&
       npx prisma generate &&
       npm run build &&
-      npx prisma migrate deploy
+      npx prisma migrate deploy &&
+      npm prune --omit=dev --omit=optional
     startCommand: node dist/main.js
     # Liveness only (no database query), so health checks never keep Neon awake.
     healthCheckPath: /api/v1/health/live
