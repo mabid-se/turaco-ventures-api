@@ -1,3 +1,4 @@
+import type { Role } from '../auth/permissions.js';
 import {
   ACCOUNT_EXISTS_MESSAGE,
   INVITE_EXPIRED_MESSAGE,
@@ -11,7 +12,9 @@ import {
   inviteEmailText,
   inviteExpiry,
   inviteStatus,
+  losesLeadEligibility,
   normalizeEmail,
+  unassignNoteText,
   type StaffChangeInput,
 } from './staff.logic.js';
 
@@ -210,5 +213,49 @@ describe('staff invite logic (pure)', () => {
     expect(INVITE_INVALID_MESSAGE).toBe('This invite link is not valid');
     expect(INVITE_EXPIRED_MESSAGE).toBe('This invite has expired. Ask for a new one.');
     expect(ACCOUNT_EXISTS_MESSAGE).toBe('An account with this email already exists');
+  });
+
+  it('losesLeadEligibility is true for deactivation and for a move to operations or accounts', () => {
+    const activeSales = { targetRole: 'sales' as Role, targetIsActive: true };
+
+    expect(losesLeadEligibility({ ...activeSales, requestedIsActive: false })).toBe(true);
+    expect(losesLeadEligibility({ ...activeSales, requestedRole: 'operations' })).toBe(true);
+    expect(losesLeadEligibility({ ...activeSales, requestedRole: 'accounts' })).toBe(true);
+
+    // Moving between assignable roles, or not changing anything, keeps the leads.
+    expect(losesLeadEligibility({ ...activeSales, requestedRole: 'admin' })).toBe(false);
+    expect(losesLeadEligibility({ ...activeSales, requestedRole: 'sales' })).toBe(false);
+    expect(losesLeadEligibility({ ...activeSales, requestedIsActive: true })).toBe(false);
+    expect(
+      losesLeadEligibility({ targetRole: 'admin', targetIsActive: true, requestedRole: 'sales' }),
+    ).toBe(false);
+
+    // A person who already cannot hold leads loses nothing.
+    expect(
+      losesLeadEligibility({
+        targetRole: 'operations',
+        targetIsActive: true,
+        requestedIsActive: false,
+      }),
+    ).toBe(false);
+    expect(
+      losesLeadEligibility({
+        targetRole: 'sales',
+        targetIsActive: false,
+        requestedRole: 'sales',
+      }),
+    ).toBe(false);
+  });
+
+  it('unassignNoteText names the person and the reason, with the role as a label', () => {
+    expect(unassignNoteText('Ayesha Khan', { kind: 'deactivated' })).toBe(
+      'Unassigned from Ayesha Khan (deactivated)',
+    );
+    expect(unassignNoteText('Ayesha Khan', { kind: 'role', role: 'operations' })).toBe(
+      'Unassigned from Ayesha Khan (role changed to Operations)',
+    );
+    expect(unassignNoteText('Bilal Ahmed', { kind: 'role', role: 'accounts' })).toBe(
+      'Unassigned from Bilal Ahmed (role changed to Accounts)',
+    );
   });
 });

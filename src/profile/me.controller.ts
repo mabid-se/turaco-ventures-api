@@ -3,10 +3,10 @@ import { ApiBadRequestResponse, ApiOkResponse, ApiOperation, ApiTags } from '@ne
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { RequestId } from '../common/http/request-id.decorator.js';
 import { MeResponseDto } from './dto/me-response.dto.js';
 import { UpdateMeDto } from './dto/update-me.dto.js';
 import { ProfileService } from './profile.service.js';
-import { RequestId } from './request-id.decorator.js';
 
 /** The signed-in user's own profile; the web uses `GET /me` as its session. */
 @ApiTags('Me')

@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import type { Role } from '../src/auth/permissions.js';
@@ -14,7 +15,7 @@ vi.setConfig({ testTimeout: 180_000, hookTimeout: 300_000 });
 type Prisma = ReturnType<typeof createTestPrismaClient>;
 
 const PATH = '/api/v1/admin/dashboard';
-const STAFF_ROLES: Role[] = ['super_admin', 'sales', 'operations', 'accounts'];
+const STAFF_ROLES: Role[] = ['super_admin', 'admin', 'sales', 'operations', 'accounts'];
 
 describe('Admin dashboard counts (e2e)', () => {
   let app: INestApplication;
@@ -69,7 +70,7 @@ describe('Admin dashboard counts (e2e)', () => {
     return found;
   }
 
-  function dashboard(role: Role = 'sales') {
+  function dashboard(role: Role = 'super_admin') {
     return agent(role).get(PATH);
   }
 
@@ -79,6 +80,21 @@ describe('Admin dashboard counts (e2e)', () => {
       ids.push((await createLead(prisma, overrides)).id);
     }
     return ids;
+  }
+
+  async function createSalesMember(): Promise<string> {
+    const user = await prisma.user.create({
+      data: {
+        id: randomUUID(),
+        name: 'Dashboard Sales',
+        email: `dashboard-${randomUUID()}@example.com`,
+        role: 'sales',
+        isActive: true,
+        emailVerified: true,
+      },
+      select: { id: true },
+    });
+    return user.id;
   }
 
   it('AC-1 counts only new, not deleted leads; quotations and trip runs are 0', async () => {
@@ -100,36 +116,71 @@ describe('Admin dashboard counts (e2e)', () => {
     expect(response.body).toEqual({ newLeads: 0, openQuotations: 0, upcomingTripRuns: 0 });
   });
 
-  it('AC-3 new leads from every source, request type and assignee are counted, the same for every caller', async () => {
-    await createLead(prisma, { source: 'website', requestType: 'trip' });
-    await createLead(prisma, { source: 'whatsapp', requestType: 'general' });
-    await createLead(prisma, { assignedToId: userIds.get('sales') as string });
-    await createLead(prisma, { assignedToId: userIds.get('super_admin') as string });
+  it('AC-10 newLeads per role: all for super admin and admin, own for sales, 0 for ops/accounts', async () => {
+    const salesId = userIds.get('sales') as string;
+    const otherSalesId = await createSalesMember();
+    const adminId = userIds.get('admin') as string;
+
+    await createLeads(2, { status: 'new', assignedToId: salesId });
+    await createLeads(1, { status: 'new', assignedToId: otherSalesId });
+    await createLeads(3, { status: 'new' });
+    await createLeads(1, { status: 'new', assignedToId: adminId });
+    await createLeads(1, { status: 'in_discussion', assignedToId: salesId });
+
+    const expected: Record<Role, number> = {
+      super_admin: 7,
+      admin: 7,
+      sales: 2,
+      operations: 0,
+      accounts: 0,
+      customer: 0,
+    };
 
     for (const role of STAFF_ROLES) {
       const response = await dashboard(role).expect(200);
-      expect(response.body.newLeads).toBe(4);
+      expect({ role, newLeads: response.body.newLeads }).toEqual({
+        role,
+        newLeads: expected[role],
+      });
+      expect(response.body.openQuotations).toBe(0);
+      expect(response.body.upcomingTripRuns).toBe(0);
     }
   });
 
   it('AC-4 moving a lead out of new lowers the next count', async () => {
-    const [first] = await createLeads(2);
+    const salesId = userIds.get('sales') as string;
+    const [first] = await createLeads(2, { assignedToId: salesId });
     expect((await dashboard().expect(200)).body.newLeads).toBe(2);
 
-    await agent('sales')
+    await agent('super_admin')
       .patch(`/api/v1/admin/leads/${first}`)
-      .send({ status: 'in_discussion', assignedToId: userIds.get('sales') as string })
+      .send({ status: 'in_discussion', assignedToId: salesId })
       .expect(200);
 
     expect((await dashboard().expect(200)).body.newLeads).toBe(1);
+    expect((await dashboard('sales').expect(200)).body.newLeads).toBe(1);
+    expect((await dashboard('admin').expect(200)).body.newLeads).toBe(1);
   });
 
-  it('AC-5 every staff role gets 200', async () => {
-    await createLeads(1);
+  it('AC-5 every staff role gets 200 with its own count', async () => {
+    const salesId = userIds.get('sales') as string;
+    await createLeads(2, { status: 'new', assignedToId: salesId });
+
+    const expected: Record<string, number> = {
+      super_admin: 2,
+      admin: 2,
+      sales: 2,
+      operations: 0,
+      accounts: 0,
+    };
 
     for (const role of STAFF_ROLES) {
       const response = await dashboard(role).expect(200);
-      expect(response.body).toEqual({ newLeads: 1, openQuotations: 0, upcomingTripRuns: 0 });
+      expect(response.body).toEqual({
+        newLeads: expected[role],
+        openQuotations: 0,
+        upcomingTripRuns: 0,
+      });
     }
   });
 

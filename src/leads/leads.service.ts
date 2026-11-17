@@ -1,5 +1,12 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import type { SessionUser } from '../auth/auth.types.js';
+import { hasPermission } from '../auth/permissions.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateLeadNoteDto, LeadNoteResponseDto } from './dto/create-lead-note.dto.js';
@@ -12,18 +19,21 @@ import {
 } from './dto/list-leads-query.dto.js';
 import type { UpdateLeadDto } from './dto/update-lead.dto.js';
 import { checkLeadAssignee } from './lead-assignee.logic.js';
-import { buildLeadListWhere } from './lead-filters.js';
+import { buildLeadListWhere, leadScopeWhere } from './lead-filters.js';
 import { toCreatedLeadNote, toLeadDetail, toLeadListItem } from './lead.mapper.js';
 import {
   ASSIGNEE_INELIGIBLE_MESSAGE,
+  ASSIGN_NOT_ALLOWED_MESSAGE,
   LEAD_NOT_FOUND_MESSAGE,
   checkAssignee,
   checkDateFilters,
   describeLeadChange,
   historyNoteTexts,
+  leadScope,
   normalizeNoteText,
   resolveAssigneeFilter,
   type AssigneeFilter,
+  type LeadScope,
   type LeadStatusValue,
 } from './leads.logic.js';
 
@@ -108,7 +118,12 @@ export class LeadsService {
   async findAll(query: ListLeadsQueryDto, actor: SessionUser): Promise<LeadListResponseDto> {
     this.assertValidDates(query);
     const assignee = this.resolveAssignee(query.assignee);
-    const where = buildLeadListWhere({ query, actorId: actor.id, assignee });
+    const where = buildLeadListWhere({
+      query,
+      actorId: actor.id,
+      assignee,
+      scope: leadScope(actor),
+    });
     const page = query.page ?? DEFAULT_PAGE;
     const pageSize = query.pageSize ?? DEFAULT_PAGE_SIZE;
 
@@ -127,9 +142,9 @@ export class LeadsService {
     return { data: rows.map((row) => toLeadListItem(row)), meta: { page, pageSize, total } };
   }
 
-  async findOne(id: string): Promise<LeadDetailResponseDto> {
+  async findOne(id: string, actor: SessionUser): Promise<LeadDetailResponseDto> {
     const row = await this.prisma.lead.findFirst({
-      where: { id, deletedAt: null },
+      where: { id, deletedAt: null, ...leadScopeWhere(leadScope(actor)) },
       select: DETAIL_SELECT,
     });
     if (row === null) {
@@ -138,10 +153,24 @@ export class LeadsService {
     return toLeadDetail(row);
   }
 
-  async update(id: string, dto: UpdateLeadDto, actor: SessionUser): Promise<LeadDetailResponseDto> {
+  async update(
+    id: string,
+    dto: UpdateLeadDto,
+    actor: SessionUser,
+    requestId: string,
+  ): Promise<LeadDetailResponseDto> {
     this.assertSomethingToChange(dto);
+    // Before any database read: a caller without `leads:assign` learns nothing
+    // about whether the lead exists from this refusal (M2-10, AC-7).
+    if (dto.assignedToId !== undefined && !hasPermission(actor.role, 'leads:assign')) {
+      this.logger.warn(`Lead assign refused leadId=${id} by=${actor.id} requestId=${requestId}`);
+      throw new ForbiddenException(ASSIGN_NOT_ALLOWED_MESSAGE);
+    }
 
-    const result = await this.prisma.$transaction((tx) => this.applyUpdate(tx, id, dto, actor));
+    const scope = leadScope(actor);
+    const result = await this.prisma.$transaction((tx) =>
+      this.applyUpdate(tx, id, dto, { actor, scope }),
+    );
 
     if (result.changed.length > 0) {
       this.logger.log(`Lead updated leadId=${id} ${result.changed.join(' ')} by=${actor.id}`);
@@ -154,10 +183,10 @@ export class LeadsService {
     tx: Prisma.TransactionClient,
     id: string,
     dto: UpdateLeadDto,
-    actor: SessionUser,
+    context: { actor: SessionUser; scope: LeadScope },
   ): Promise<{ detail: LeadDetailResponseDto; changed: string[] }> {
     const current = await tx.lead.findFirst({
-      where: { id, deletedAt: null },
+      where: { id, deletedAt: null, ...leadScopeWhere(context.scope) },
       select: {
         id: true,
         status: true,
@@ -188,7 +217,7 @@ export class LeadsService {
     });
     if (texts.length > 0) {
       await tx.leadNote.createMany({
-        data: texts.map((text) => ({ leadId: id, authorId: actor.id, text })),
+        data: texts.map((text) => ({ leadId: id, authorId: context.actor.id, text })),
       });
     }
 
@@ -215,7 +244,7 @@ export class LeadsService {
     }
 
     const lead = await this.prisma.lead.findFirst({
-      where: { id, deletedAt: null },
+      where: { id, deletedAt: null, ...leadScopeWhere(leadScope(actor)) },
       select: { id: true },
     });
     if (lead === null) {

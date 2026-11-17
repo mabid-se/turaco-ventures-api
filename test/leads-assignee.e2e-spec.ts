@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { AppModule } from '../src/app.module.js';
 import type { Role } from '../src/auth/permissions.js';
 import { configureApp } from '../src/common/setup-app.js';
+import { ASSIGN_NOT_ALLOWED_MESSAGE } from '../src/leads/leads.logic.js';
 import { createLead } from './factories/public-content.factory.js';
 import type { SignedInAgent } from './helpers/auth-session.js';
 import { signInAs } from './helpers/auth-session.js';
@@ -34,6 +35,7 @@ function requiredMessage(label: string): string {
 describe('M2-08 lead assignee required after new (e2e)', () => {
   let app: INestApplication;
   let prisma: Prisma;
+  let salesId: string;
   const agents = new Map<Role, SignedInAgent>();
 
   beforeAll(async () => {
@@ -47,6 +49,9 @@ describe('M2-08 lead assignee required after new (e2e)', () => {
     for (const role of ['super_admin', 'sales'] as Role[]) {
       agents.set(role, await signInAs(app, role));
     }
+
+    const session = await agent('sales').get('/api/auth/get-session').expect(200);
+    salesId = session.body.user.id as string;
   });
 
   afterAll(async () => {
@@ -69,7 +74,7 @@ describe('M2-08 lead assignee required after new (e2e)', () => {
     return found;
   }
 
-  function patch(id: string, body: Record<string, unknown>, role: Role = 'sales') {
+  function patch(id: string, body: Record<string, unknown>, role: Role = 'super_admin') {
     return agent(role).patch(`/api/v1/admin/leads/${id}`).send(body);
   }
 
@@ -175,7 +180,7 @@ describe('M2-08 lead assignee required after new (e2e)', () => {
     const bilalId = await createSalesUser('Bilal Ahmed');
     const lead = await createLead(prisma, { status: 'in_discussion' });
 
-    const detail = await agent('sales').get(`/api/v1/admin/leads/${lead.id}`).expect(200);
+    const detail = await agent('super_admin').get(`/api/v1/admin/leads/${lead.id}`).expect(200);
     expect(detail.body).toMatchObject({ status: 'in_discussion', assignedTo: null });
 
     const same = await patch(lead.id, { status: 'in_discussion' }).expect(400);
@@ -203,5 +208,49 @@ describe('M2-08 lead assignee required after new (e2e)', () => {
     } finally {
       log.mockRestore();
     }
+  });
+
+  it('AC-7 sales gets 403 for any assignedToId and nothing changes; status-only still works', async () => {
+    const otherSalesId = await createSalesUser('Sara Malik');
+    const lead = await createLead(prisma, { assignedToId: salesId });
+    const salesAgent = agent('sales');
+    const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+
+    try {
+      // Any assignedToId is refused, even the caller's own id or `null`, and
+      // even with a status alongside it. The refusal reads no lead, so a
+      // random id answers the same.
+      const attempts: Array<[string, Record<string, unknown>]> = [
+        [lead.id, { assignedToId: otherSalesId }],
+        [lead.id, { assignedToId: salesId }],
+        [lead.id, { assignedToId: null }],
+        [lead.id, { status: 'in_discussion', assignedToId: otherSalesId }],
+        [randomUUID(), { assignedToId: otherSalesId }],
+      ];
+
+      for (const [id, body] of attempts) {
+        const response = await salesAgent.patch(`/api/v1/admin/leads/${id}`).send(body).expect(403);
+        expect(response.body.message).toBe(ASSIGN_NOT_ALLOWED_MESSAGE);
+      }
+
+      expect(await stored(lead.id)).toEqual({ status: 'new', assignedToId: salesId });
+      expect(await noteCount(lead.id)).toBe(0);
+
+      const warnLines = warn.mock.calls.map((call) => String(call[0]));
+      const refusals = warnLines.filter((line) => line.includes('Lead assign refused'));
+      expect(refusals.length).toBeGreaterThan(0);
+      expect(refusals.join('\n')).toContain(`by=${salesId}`);
+      expect(refusals.join('\n')).not.toContain('Sara Malik');
+    } finally {
+      warn.mockRestore();
+    }
+
+    // A status-only change on the lead assigned to them still works.
+    const changed = await salesAgent
+      .patch(`/api/v1/admin/leads/${lead.id}`)
+      .send({ status: 'in_discussion' })
+      .expect(200);
+    expect(changed.body.status).toBe('in_discussion');
+    expect(await stored(lead.id)).toEqual({ status: 'in_discussion', assignedToId: salesId });
   });
 });

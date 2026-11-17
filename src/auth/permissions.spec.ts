@@ -3,7 +3,8 @@ import { hasPermission, PERMISSIONS, ROLES, type Role } from './permissions.js';
 /**
  * The section 7 matrix, written out by hand from the approved spec so this test
  * is an independent check of `permissions.ts` and not a copy of its code.
- * SA = super_admin, S = sales, O = operations, A = accounts, C = customer.
+ * SA = super_admin, AD = admin, S = sales, O = operations, A = accounts,
+ * C = customer.
  */
 const EXPECTED: Record<string, Role[]> = {
   // Staff and roles
@@ -13,13 +14,13 @@ const EXPECTED: Record<string, Role[]> = {
   'staff:delete': ['super_admin'],
 
   // Destinations, trips, hotels, vehicles
-  'content:read': ['super_admin', 'sales', 'operations', 'accounts'],
+  'content:read': ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
   'content:create': ['super_admin', 'operations'],
   'content:update': ['super_admin', 'operations'],
   'content:delete': ['super_admin', 'operations'],
 
   // Vendors and rates
-  'vendors:read': ['super_admin', 'sales', 'operations', 'accounts'],
+  'vendors:read': ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
   'vendors:create': ['super_admin', 'operations'],
   'vendors:update': ['super_admin', 'operations'],
   'vendors:delete': ['super_admin', 'operations'],
@@ -28,29 +29,31 @@ const EXPECTED: Record<string, Role[]> = {
   'rates:cost-price': ['super_admin'],
 
   // Leads
-  'leads:read': ['super_admin', 'sales', 'operations', 'accounts'],
-  'leads:create': ['super_admin', 'sales'],
-  'leads:update': ['super_admin', 'sales'],
-  'leads:delete': ['super_admin', 'sales'],
+  'leads:read': ['super_admin', 'admin', 'sales'],
+  'leads:create': ['super_admin', 'admin', 'sales'],
+  'leads:update': ['super_admin', 'admin', 'sales'],
+  'leads:delete': ['super_admin', 'admin', 'sales'],
+  'leads:read:all': ['super_admin', 'admin'],
+  'leads:assign': ['super_admin', 'admin'],
 
   // Quotations
-  'quotations:read': ['super_admin', 'sales', 'operations', 'accounts'],
-  'quotations:create': ['super_admin', 'sales'],
-  'quotations:update': ['super_admin', 'sales'],
-  'quotations:delete': ['super_admin', 'sales'],
+  'quotations:read': ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
+  'quotations:create': ['super_admin', 'admin', 'sales'],
+  'quotations:update': ['super_admin', 'admin', 'sales'],
+  'quotations:delete': ['super_admin', 'admin', 'sales'],
   'quotations:read:own': ['customer'],
 
   // Booking requests
-  'booking-requests:read': ['super_admin', 'sales', 'operations', 'accounts'],
-  'booking-requests:create': ['super_admin', 'sales', 'operations'],
-  'booking-requests:update': ['super_admin', 'sales', 'operations'],
+  'booking-requests:read': ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
+  'booking-requests:create': ['super_admin', 'admin', 'sales', 'operations'],
+  'booking-requests:update': ['super_admin', 'admin', 'sales', 'operations'],
   'booking-requests:delete': ['super_admin'],
   'booking-requests:create:own': ['customer'],
   'booking-requests:read:own': ['customer'],
 
   // Reviews
-  'reviews:read': ['super_admin', 'sales', 'operations'],
-  'reviews:update': ['super_admin', 'sales'],
+  'reviews:read': ['super_admin', 'admin', 'sales', 'operations'],
+  'reviews:update': ['super_admin', 'admin', 'sales'],
   'reviews:create': ['super_admin'],
   'reviews:delete': ['super_admin'],
   'reviews:create:own': ['customer'],
@@ -59,37 +62,38 @@ const EXPECTED: Record<string, Role[]> = {
   'reviews:delete:own': ['customer'],
 
   // Trip runs
-  'trip-runs:read': ['super_admin', 'sales', 'operations', 'accounts'],
+  'trip-runs:read': ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
   'trip-runs:create': ['super_admin', 'operations'],
   'trip-runs:update': ['super_admin', 'operations'],
   'trip-runs:delete': ['super_admin', 'operations'],
 
   // Expenses (super_admin already has the full keys, so it gets no :own key)
   'expenses:create': ['super_admin', 'accounts', 'operations'],
-  'expenses:read': ['super_admin', 'accounts'],
+  'expenses:read': ['super_admin', 'admin', 'accounts'],
+  // admin reads expenses only (section 7: Expenses R)
   'expenses:update': ['super_admin', 'accounts'],
   'expenses:delete': ['super_admin', 'accounts'],
   'expenses:read:own': ['operations'],
   'expenses:update:own': ['operations'],
 
   // Payments
-  'payments:read': ['super_admin', 'sales', 'accounts'],
+  'payments:read': ['super_admin', 'admin', 'sales', 'accounts'],
   'payments:create': ['super_admin', 'accounts'],
   'payments:update': ['super_admin', 'accounts'],
   'payments:delete': ['super_admin', 'accounts'],
   'payments:read:own': ['customer'],
 
   // Reports
-  'reports:read': ['super_admin', 'accounts'],
-  'reports:read:trip': ['super_admin', 'operations', 'accounts'],
+  'reports:read': ['super_admin', 'admin', 'accounts'],
+  'reports:read:trip': ['super_admin', 'admin', 'operations', 'accounts'],
 
   // Audit log
-  'audit-log:read': ['super_admin'],
+  'audit-log:read': ['super_admin', 'admin'],
 
   // Extra keys (milestone M2: /me is any logged-in user, dashboard is staff)
-  'profile:read:own': ['super_admin', 'sales', 'operations', 'accounts', 'customer'],
-  'profile:update:own': ['super_admin', 'sales', 'operations', 'accounts', 'customer'],
-  'dashboard:read': ['super_admin', 'sales', 'operations', 'accounts'],
+  'profile:read:own': ['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer'],
+  'profile:update:own': ['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer'],
+  'dashboard:read': ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
 };
 
 const CELLS = ROLES.flatMap((role) =>
@@ -103,6 +107,17 @@ const CELLS = ROLES.flatMap((role) =>
 describe('permission matrix', () => {
   it('has exactly the keys in the section 7 matrix', () => {
     expect(Object.keys(PERMISSIONS).sort()).toEqual(Object.keys(EXPECTED).sort());
+  });
+
+  it('has the six documented roles, admin second after super admin', () => {
+    expect([...ROLES]).toEqual([
+      'super_admin',
+      'admin',
+      'sales',
+      'operations',
+      'accounts',
+      'customer',
+    ]);
   });
 
   it.each(CELLS)(

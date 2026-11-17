@@ -28,7 +28,9 @@ ENV PORT=4000
 COPY package.json package-lock.json ./
 # No postinstall step is needed at runtime (the Prisma client is generated in the
 # build stage) and `prepare` would call Husky, which is a dev dependency.
-RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+# --omit=optional keeps test tooling out: better-auth lists vitest as an optional
+# peer, so --omit=dev alone would still install vitest, vite and picomatch (M0-10).
+RUN npm ci --omit=dev --omit=optional --ignore-scripts && npm cache clean --force
 COPY --from=build /app/dist ./dist
 USER node
 EXPOSE 4000

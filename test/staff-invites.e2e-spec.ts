@@ -118,6 +118,35 @@ describe('Staff invites (e2e)', () => {
     expect(mail?.text).toContain(formatDate(row.expiresAt));
   });
 
+  it('AC-1 super admin invites an admin and the accepted invite creates an admin user', async () => {
+    const agent = await signInAs(app, 'super_admin');
+    const email = uniqueEmail('ac1-admin');
+
+    const created = await agent
+      .post('/api/v1/admin/staff/invites')
+      .send({ email, role: 'admin' })
+      .expect(201);
+    expect(created.body).toMatchObject({ email, role: 'admin', status: 'pending' });
+
+    const token = new URL(created.body.inviteUrl as string).searchParams.get('token') ?? '';
+    const check = await server().get(`/api/v1/public/staff-invites/${token}`).expect(200);
+    expect(check.body.role).toBe('admin');
+
+    const accepted = await accept(token, ACCEPT_BODY, '203.0.113.10').expect(201);
+    expect(accepted.body).toEqual({ email, role: 'admin' });
+
+    const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+    expect(user.role).toBe('admin');
+
+    const signedIn = request.agent(app.getHttpServer());
+    await signedIn
+      .post('/api/auth/sign-in/email')
+      .send({ email, password: TEST_PASSWORD })
+      .expect(200);
+    const me = await signedIn.get('/api/v1/me').expect(200);
+    expect(me.body.role).toBe('admin');
+  });
+
   it('AC-2 re-invite revokes the old link', async () => {
     const agent = await signInAs(app, 'super_admin');
     const email = uniqueEmail('ac2-reinvite');

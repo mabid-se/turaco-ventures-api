@@ -998,6 +998,7 @@
               "type": "string",
               "enum": [
                 "super_admin",
+                "admin",
                 "sales",
                 "operations",
                 "accounts"
@@ -1850,7 +1851,7 @@
             }
           },
           "403": {
-            "description": "You do not have permission to do this",
+            "description": "A sales user sending `assignedToId`: You do not have permission to change who a lead is assigned to\n\nYou do not have permission to do this",
             "content": {
               "application/json": {
                 "schema": {
@@ -5842,6 +5843,7 @@
             "type": "string",
             "enum": [
               "super_admin",
+              "admin",
               "sales",
               "operations",
               "accounts"
@@ -5942,6 +5944,7 @@
             "description": "A staff role; `customer` and unknown values are refused",
             "enum": [
               "super_admin",
+              "admin",
               "sales",
               "operations",
               "accounts"
@@ -5969,6 +5972,7 @@
             "type": "string",
             "enum": [
               "super_admin",
+              "admin",
               "sales",
               "operations",
               "accounts"
@@ -6034,6 +6038,7 @@
             "type": "string",
             "enum": [
               "super_admin",
+              "admin",
               "sales",
               "operations",
               "accounts"
@@ -6085,6 +6090,7 @@
             "description": "A staff role. `customer` is refused; only invites grant that.",
             "enum": [
               "super_admin",
+              "admin",
               "sales",
               "operations",
               "accounts"
@@ -6109,6 +6115,7 @@
             "type": "string",
             "enum": [
               "super_admin",
+              "admin",
               "sales",
               "operations",
               "accounts"
@@ -6164,6 +6171,7 @@
             "type": "string",
             "enum": [
               "super_admin",
+              "admin",
               "sales",
               "operations",
               "accounts"
@@ -6895,6 +6903,7 @@
             "type": "string",
             "enum": [
               "super_admin",
+              "admin",
               "sales",
               "operations",
               "accounts",

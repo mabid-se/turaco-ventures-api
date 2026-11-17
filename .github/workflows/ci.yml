@@ -56,6 +56,8 @@ jobs:
       - run: npm run db:migrate:test
       - run: npm run test:e2e
       - run: npm run openapi:check
-      # Dev-only tooling (`@nestjs/mau` -> `undici`) carries advisories that never
-      # ship to production. Production dependencies must stay clean.
-      - run: npm audit --omit=dev --audit-level=high
+      # Audit exactly what production installs: Render prunes and the Docker
+      # runtime installs with --omit=dev --omit=optional (M0-10). Build and test
+      # tooling (`@nestjs/mau` -> `undici`; vitest -> picomatch, an optional peer
+      # of better-auth) never ships. Production dependencies must stay clean.
+      - run: npm audit --omit=dev --omit=optional --audit-level=high

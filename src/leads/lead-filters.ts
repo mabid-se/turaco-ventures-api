@@ -1,7 +1,7 @@
 import { phoneSearchDigits } from '../common/phone/phone.logic.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { ListLeadsQueryDto } from './dto/list-leads-query.dto.js';
-import { pakistanDayRange, type AssigneeFilter } from './leads.logic.js';
+import { pakistanDayRange, type AssigneeFilter, type LeadScope } from './leads.logic.js';
 
 /**
  * Prisma `where` for the inbox list. Kept out of the service so each filter is
@@ -103,11 +103,22 @@ export type LeadListWhereInput = {
   query: ListLeadsQueryDto;
   actorId: string;
   assignee: AssigneeFilter;
+  scope: LeadScope;
 };
+
+/**
+ * The caller's lead scope as a `where` fragment: `{}` for "every lead", or the
+ * caller's own id. Detail, update and note queries spread it in, so a lead
+ * outside the scope is simply "not found".
+ */
+export function leadScopeWhere(scope: LeadScope): Prisma.LeadWhereInput {
+  return scope.kind === 'assigned' ? { assignedToId: scope.userId } : {};
+}
 
 /** Every filter combines with AND; soft-deleted leads never appear. */
 export function buildLeadListWhere(input: LeadListWhereInput): Prisma.LeadWhereInput {
   const candidates: Array<Prisma.LeadWhereInput | null> = [
+    leadScopeWhere(input.scope),
     input.query.status === undefined ? null : { status: { in: input.query.status } },
     input.query.source === undefined ? null : { source: input.query.source },
     input.query.requestType === undefined ? null : { requestType: input.query.requestType },

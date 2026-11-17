@@ -6,11 +6,18 @@
  * tested in a millisecond.
  */
 
-export const ROLES = ['super_admin', 'sales', 'operations', 'accounts', 'customer'] as const;
+export const ROLES = [
+  'super_admin',
+  'admin',
+  'sales',
+  'operations',
+  'accounts',
+  'customer',
+] as const;
 export type Role = (typeof ROLES)[number];
 
 /** Everyone who may open the admin area (everyone except customers). */
-export const STAFF_ROLES = ['super_admin', 'sales', 'operations', 'accounts'] as const;
+export const STAFF_ROLES = ['super_admin', 'admin', 'sales', 'operations', 'accounts'] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
 /**
@@ -20,12 +27,15 @@ export type StaffRole = (typeof STAFF_ROLES)[number];
 export const PERMISSION_METADATA_KEY = 'required-permission';
 
 const SA: readonly Role[] = ['super_admin'];
+const ADMIN_AND_SA: readonly Role[] = ['super_admin', 'admin'];
+const SALES_ADMIN_AND_SA: readonly Role[] = ['super_admin', 'admin', 'sales'];
 const OPS_AND_SA: readonly Role[] = ['super_admin', 'operations'];
-const SALES_AND_SA: readonly Role[] = ['super_admin', 'sales'];
-const BOOKING_WRITERS: readonly Role[] = ['super_admin', 'sales', 'operations'];
-const ALL_STAFF: readonly Role[] = ['super_admin', 'sales', 'operations', 'accounts'];
-const FINANCE: readonly Role[] = ['super_admin', 'accounts'];
+const BOOKING_WRITERS: readonly Role[] = ['super_admin', 'admin', 'sales', 'operations'];
+const ALL_STAFF: readonly Role[] = ['super_admin', 'admin', 'sales', 'operations', 'accounts'];
+const FINANCE_READ: readonly Role[] = ['super_admin', 'admin', 'accounts'];
+const FINANCE_WRITE: readonly Role[] = ['super_admin', 'accounts'];
 const CUSTOMER: readonly Role[] = ['customer'];
+const EVERYONE: readonly Role[] = [...ROLES];
 
 /**
  * Permission key (`<resource>:<action>`, `:own` when a later service checks
@@ -55,20 +65,23 @@ export const PERMISSIONS = {
   // Vendor bank accounts: changing where money is sent is a fraud risk
   // (owner, November 15th, 2026)
   'vendor-bank-accounts:read': ['super_admin', 'operations', 'accounts'],
-  'vendor-bank-accounts:update': FINANCE,
+  'vendor-bank-accounts:update': FINANCE_WRITE,
   'rates:cost-price': SA,
 
-  // Leads
-  'leads:read': ALL_STAFF,
-  'leads:create': SALES_AND_SA,
-  'leads:update': SALES_AND_SA,
-  'leads:delete': SALES_AND_SA,
+  // Leads. `leads:read:all` sees every lead; `leads:read` without it sees only
+  // the leads assigned to the caller. `leads:assign` may send `assignedToId`.
+  'leads:read': SALES_ADMIN_AND_SA,
+  'leads:create': SALES_ADMIN_AND_SA,
+  'leads:update': SALES_ADMIN_AND_SA,
+  'leads:delete': SALES_ADMIN_AND_SA,
+  'leads:read:all': ADMIN_AND_SA,
+  'leads:assign': ADMIN_AND_SA,
 
   // Quotations
   'quotations:read': ALL_STAFF,
-  'quotations:create': SALES_AND_SA,
-  'quotations:update': SALES_AND_SA,
-  'quotations:delete': SALES_AND_SA,
+  'quotations:create': SALES_ADMIN_AND_SA,
+  'quotations:update': SALES_ADMIN_AND_SA,
+  'quotations:delete': SALES_ADMIN_AND_SA,
   'quotations:read:own': CUSTOMER,
 
   // Booking requests
@@ -80,8 +93,8 @@ export const PERMISSIONS = {
   'booking-requests:read:own': CUSTOMER,
 
   // Reviews (moderate = reviews:update)
-  'reviews:read': ['super_admin', 'sales', 'operations'],
-  'reviews:update': SALES_AND_SA,
+  'reviews:read': ['super_admin', 'admin', 'sales', 'operations'],
+  'reviews:update': SALES_ADMIN_AND_SA,
   'reviews:create': SA,
   'reviews:delete': SA,
   'reviews:create:own': CUSTOMER,
@@ -97,35 +110,36 @@ export const PERMISSIONS = {
 
   // Expenses (operations may only add, read and update their own)
   'expenses:create': ['super_admin', 'accounts', 'operations'],
-  'expenses:read': FINANCE,
-  'expenses:update': FINANCE,
-  'expenses:delete': FINANCE,
+  // admin reads expenses but never changes them (section 7: Expenses R)
+  'expenses:read': FINANCE_READ,
+  'expenses:update': FINANCE_WRITE,
+  'expenses:delete': FINANCE_WRITE,
   'expenses:read:own': ['operations'],
   'expenses:update:own': ['operations'],
 
   // Payments (operations has none, decision 29)
-  'payments:read': ['super_admin', 'sales', 'accounts'],
-  'payments:create': FINANCE,
-  'payments:update': FINANCE,
-  'payments:delete': FINANCE,
+  'payments:read': ['super_admin', 'admin', 'sales', 'accounts'],
+  'payments:create': FINANCE_WRITE,
+  'payments:update': FINANCE_WRITE,
+  'payments:delete': FINANCE_WRITE,
   'payments:read:own': CUSTOMER,
 
   // Reports
-  'reports:read': FINANCE,
-  'reports:read:trip': ['super_admin', 'operations', 'accounts'],
+  'reports:read': FINANCE_READ,
+  'reports:read:trip': ['super_admin', 'admin', 'operations', 'accounts'],
 
   // Audit log
-  'audit-log:read': SA,
+  'audit-log:read': ADMIN_AND_SA,
 
   // Extra keys from the M2 milestone: /me is any logged-in user, dashboard is staff
-  'profile:read:own': ['super_admin', 'sales', 'operations', 'accounts', 'customer'],
-  'profile:update:own': ['super_admin', 'sales', 'operations', 'accounts', 'customer'],
+  'profile:read:own': EVERYONE,
+  'profile:update:own': EVERYONE,
   'dashboard:read': ALL_STAFF,
 } as const satisfies Record<string, readonly Role[]>;
 
 export type PermissionKey = keyof typeof PERMISSIONS;
 
-/** True for one of the five known role names. */
+/** True for one of the six known role names. */
 export function isRole(value: unknown): value is Role {
   return typeof value === 'string' && (ROLES as readonly string[]).includes(value);
 }

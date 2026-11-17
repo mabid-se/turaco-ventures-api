@@ -34,13 +34,13 @@ const PROBES: Probe[] = [
     name: 'admin/__probe/leads (leads:read)',
     path: '/api/v1/admin/__probe/leads',
     method: 'get',
-    allowed: ['super_admin', 'sales', 'operations', 'accounts'],
+    allowed: ['super_admin', 'admin', 'sales'],
   },
   {
     name: 'admin/__probe/leads (leads:update)',
     path: '/api/v1/admin/__probe/leads',
     method: 'patch',
-    allowed: ['super_admin', 'sales'],
+    allowed: ['super_admin', 'admin', 'sales'],
   },
   {
     name: 'me/__probe (profile:read:own)',
@@ -140,7 +140,7 @@ describe('Roles guard and permissions (e2e)', () => {
   }
 
   it('AC-6 only super_admin passes staff:update', async () => {
-    for (const role of ['sales', 'operations', 'accounts'] as const) {
+    for (const role of ['admin', 'sales', 'operations', 'accounts'] as const) {
       const agent = await signInAs(app, role);
       await agent.get('/api/v1/admin/__probe/staff').expect(403);
     }

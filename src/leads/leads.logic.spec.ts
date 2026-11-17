@@ -1,10 +1,15 @@
 import {
+  ASSIGNEE_INELIGIBLE_MESSAGE,
+  ASSIGN_NOT_ALLOWED_MESSAGE,
+  CLOSED_LEAD_STATUSES,
   LEAD_STATUSES,
+  OPEN_LEAD_STATUSES,
   checkAssignee,
   checkDateFilters,
   checkDateRange,
   describeLeadChange,
   historyNoteTexts,
+  leadScope,
   normalizeNoteText,
   pakistanDayRange,
   resolveAssigneeFilter,
@@ -111,14 +116,52 @@ describe('lead inbox logic (pure)', () => {
     ]);
   });
 
-  it('checkAssignee accepts active sales and super admin; refuses customer, operations, accounts and inactive users', () => {
+  it('checkAssignee accepts active sales, admin and super admin; refuses customer, operations, accounts and inactive users', () => {
     expect(checkAssignee({ role: 'sales', isActive: true })).toBe(true);
+    expect(checkAssignee({ role: 'admin', isActive: true })).toBe(true);
     expect(checkAssignee({ role: 'super_admin', isActive: true })).toBe(true);
     expect(checkAssignee({ role: 'customer', isActive: true })).toBe(false);
     expect(checkAssignee({ role: 'operations', isActive: true })).toBe(false);
     expect(checkAssignee({ role: 'accounts', isActive: true })).toBe(false);
     expect(checkAssignee({ role: 'sales', isActive: false })).toBe(false);
+    expect(checkAssignee({ role: 'admin', isActive: false })).toBe(false);
     expect(checkAssignee(null)).toBe(false);
+  });
+
+  it('leadScope returns all for leads:read:all and assigned-to-self otherwise', () => {
+    expect(leadScope({ id: 'user-1', role: 'super_admin' })).toEqual({ kind: 'all' });
+    expect(leadScope({ id: 'user-1', role: 'admin' })).toEqual({ kind: 'all' });
+    expect(leadScope({ id: 'user-1', role: 'sales' })).toEqual({
+      kind: 'assigned',
+      userId: 'user-1',
+    });
+    // Roles without lead access are still scoped to themselves; the guard refuses them first.
+    expect(leadScope({ id: 'user-1', role: 'operations' })).toEqual({
+      kind: 'assigned',
+      userId: 'user-1',
+    });
+    expect(leadScope({ id: 'user-1', role: null })).toEqual({ kind: 'assigned', userId: 'user-1' });
+  });
+
+  it('the open and closed lists together cover every lead status', () => {
+    expect(OPEN_LEAD_STATUSES).toEqual([
+      'new',
+      'in_discussion',
+      'quoted',
+      'postponed',
+      'no_response',
+    ]);
+    expect(CLOSED_LEAD_STATUSES).toEqual(['confirmed', 'not_interested', 'cancelled', 'invalid']);
+    expect([...OPEN_LEAD_STATUSES, ...CLOSED_LEAD_STATUSES].sort()).toEqual(
+      [...LEAD_STATUSES].sort(),
+    );
+  });
+
+  it('keeps the fixed assignee messages the API documents', () => {
+    expect(ASSIGNEE_INELIGIBLE_MESSAGE).toBe('Choose an active sales, admin or super admin user');
+    expect(ASSIGN_NOT_ALLOWED_MESSAGE).toBe(
+      'You do not have permission to change who a lead is assigned to',
+    );
   });
 
   it('normalizeNoteText trims and rejects empty text', () => {

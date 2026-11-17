@@ -19,6 +19,26 @@ export const LEAD_STATUSES = [
 
 export type LeadStatusValue = (typeof LEAD_STATUSES)[number];
 
+/**
+ * Open leads still need someone to work them, so they are unassigned when their
+ * assignee can no longer hold leads (M2-10, AC-11). Closed leads keep the person
+ * who handled them for later sales reports.
+ */
+export const OPEN_LEAD_STATUSES = [
+  'new',
+  'in_discussion',
+  'quoted',
+  'postponed',
+  'no_response',
+] as const satisfies readonly LeadStatusValue[];
+
+export const CLOSED_LEAD_STATUSES = [
+  'confirmed',
+  'not_interested',
+  'cancelled',
+  'invalid',
+] as const satisfies readonly LeadStatusValue[];
+
 const STATUS_LABELS: Record<LeadStatusValue, string> = {
   new: 'New',
   in_discussion: 'In discussion',
@@ -32,7 +52,9 @@ const STATUS_LABELS: Record<LeadStatusValue, string> = {
 };
 
 export const LEAD_NOT_FOUND_MESSAGE = 'Lead not found';
-export const ASSIGNEE_INELIGIBLE_MESSAGE = 'Choose an active sales or super admin user';
+export const ASSIGNEE_INELIGIBLE_MESSAGE = 'Choose an active sales, admin or super admin user';
+export const ASSIGN_NOT_ALLOWED_MESSAGE =
+  'You do not have permission to change who a lead is assigned to';
 export const NOTE_TEXT_MAX_LENGTH = 2000;
 
 export type FieldIssue = { field: string; message: string };
@@ -157,6 +179,18 @@ export function checkAssignee(candidate: AssigneeCandidate): boolean {
     return false;
   }
   return candidate.isActive && hasPermission(candidate.role, 'leads:update');
+}
+
+/**
+ * Which leads a caller may see. `leads:read:all` sees every lead; every other
+ * caller sees only the leads assigned to them (today only `sales`).
+ */
+export type LeadScope = { kind: 'all' } | { kind: 'assigned'; userId: string };
+
+export function leadScope(user: { id: string; role: string | null }): LeadScope {
+  return hasPermission(user.role, 'leads:read:all')
+    ? { kind: 'all' }
+    : { kind: 'assigned', userId: user.id };
 }
 
 /** Trimmed note text, or `null` when only spaces were sent. */
