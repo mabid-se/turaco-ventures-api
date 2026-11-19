@@ -44,25 +44,40 @@ the business has its own domain.
 
 ## 2. Choose the sending Gmail account
 
-1. Create a dedicated Gmail account, for example `turacoventures.mail@gmail.com`.
-   Using your personal Gmail also works, but a dedicated one keeps your inbox
-   and the business's sent emails apart, and its sent folder becomes a record
-   of every auth email.
+1. Pick one of:
+   - **The business contact address `turacoventures@gmail.com`** (already shown
+     on the website and named as "Gmail (Google)" on the privacy page). A
+     customer who replies to a verification email reaches the business.
+   - **A new dedicated account**, for example `turacoventures.mail@gmail.com`.
+     Keeps auth emails out of the business inbox.
+
+   Not your personal Gmail: customers would see it as the sender.
+
 2. Turn on **2-Step Verification** for it (myaccount.google.com → Security).
 3. Keep the password somewhere safe. **Changing this account's password later
    cancels the refresh token** (section 9 says how to make a new one).
 
 Every step below that asks you to sign in to Google means this account,
-unless it says otherwise. The Google Cloud project itself can belong to your
-usual account; the sending account only signs in at step 5.
+unless it says otherwise.
 
 ---
 
-## 3. Turn on the Gmail API
+## 3. Create a separate Google Cloud project and turn on the Gmail API
 
-1. Open <https://console.cloud.google.com>.
-2. In the project picker at the top, choose the project you already use for
-   Google sign-in (or **New project** → name it `turaco-ventures` → Create).
+Use a **new project**, not the one Google sign-in uses
+(`docs/reference/oauth-setup.md`).
+
+Why: the consent screen and its scopes belong to the whole project. The
+sign-in project keeps only non-sensitive scopes (`openid`, email, profile), so
+Google never needs to review it. `gmail.send` is a sensitive scope; adding it
+there could make Google ask for a review of the sign-in app and apply the
+100-user limit for unverified apps to customers signing in with Google. A
+separate project keeps the two apart.
+
+1. Open <https://console.cloud.google.com> (signed in as the sending account is
+   simplest; any account you control works).
+2. Top bar → project picker → **New project** → name it `turaco-mail` →
+   **Create**, then make sure it is the selected project.
 3. Go to **APIs & Services → Library**.
 4. Search for **Gmail API**, open it and click **Enable**.
 
@@ -70,14 +85,15 @@ usual account; the sending account only signs in at step 5.
 
 ## 4. Set up the consent screen and create the OAuth client
 
-Google renamed this area in 2025. If you see **Google Auth Platform** in the
-menu, use the steps as written; older projects may call it **APIs & Services
-→ OAuth consent screen**, with the same fields.
+All of section 4 happens in the `turaco-mail` project. Google renamed this
+area in 2025. If you see **Google Auth Platform** in the menu, use the steps as
+written; older projects may call it **APIs & Services → OAuth consent
+screen**, with the same fields.
 
-### 4.1 Branding (skip if sign-in already set this up)
+### 4.1 Branding
 
 1. Go to **Google Auth Platform → Branding** (or click **Get started**).
-2. App name: `Turaco Ventures`. User support email: your email.
+2. App name: `Turaco Ventures Mail`. User support email: your email.
 3. Audience: **External**. Contact email: your email. Agree and **Create**.
 
 ### 4.2 Add the Gmail permission
@@ -110,7 +126,7 @@ needed when more than 100 outside people would approve the app.
    (older menu: **APIs & Services → Credentials → Create credentials → OAuth
    client ID**).
 2. Application type: **Web application**.
-3. Name: `turaco-api-gmail` (keep it separate from the sign-in client).
+3. Name: `turaco-api-gmail`.
 4. Under **Authorized redirect URIs**, click **Add URI** and paste exactly:
 
    ```text
@@ -145,7 +161,7 @@ The OAuth Playground is Google's own page for creating tokens by hand.
    and click **Authorize APIs**.
 
 4. Sign in as the **sending Gmail account**. Google shows **"Google hasn't
-   verified this app"**: click **Advanced → Go to Turaco Ventures (unsafe)**.
+   verified this app"**: click **Advanced → Go to Turaco Ventures Mail (unsafe)**.
    It is your own app, so this is safe. Then click **Continue** / **Allow**.
 5. Back in the Playground, **Step 2** opens. Click **Exchange authorization
    code for tokens**.
@@ -153,7 +169,7 @@ The OAuth Playground is Google's own page for creating tokens by hand.
    `GMAIL_REFRESH_TOKEN`. You can ignore the access token; the API makes its own.
 
 No refresh token? Go to <https://myaccount.google.com/permissions> as the
-sending account, remove **Turaco Ventures**, and repeat this section. Google
+sending account, remove **Turaco Ventures Mail**, and repeat this section. Google
 only hands out a refresh token the first time an app is approved.
 
 ---
@@ -254,7 +270,7 @@ The API logs one line per failed email: `Auth email failed to send (<kind>): <re
   in `.env` (git-ignored) and Render's environment. Never in git, docs, tickets
   or chat.
 - If either leaks: in the sending account open
-  <https://myaccount.google.com/permissions>, remove **Turaco Ventures** (this
+  <https://myaccount.google.com/permissions>, remove **Turaco Ventures Mail** (this
   cancels the refresh token), then in **Clients** reset the client secret, and
   redo sections 5 and 7.
 - The scope is `gmail.send` only. Never add read or modify scopes to this client.

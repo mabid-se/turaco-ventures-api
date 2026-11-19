@@ -25,6 +25,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M2-08-lead-assignee-required`: a lead past `new` must have an assignee (owner, November 14th, 2026)
 - `M2-09-admin-role-requirements-alignment`: decision 32 written into the requirements (documentation only)
 - `M2-10-admin-role-and-lead-visibility`: `admin` in the `UserRole` enum (one migration) and in `ROLES`/`STAFF_ROLES`; the matrix row in `permissions.ts`; the staff invite and role-change role lists (only `super_admin` invites or promotes an `admin`); assignees `sales`, `admin` and `super_admin` (the M2-08 rule stays); `GET /admin/leads` and `GET /admin/leads/:id` scoped to the assignee for `sales` (`404` for someone else's lead); `PATCH /admin/leads/:id` refusing an assignee change from `sales` (`403`); `403` on lead routes for `operations` and `accounts`; `GET /admin/dashboard` counting only the caller's leads for `sales`; export `openapi.json`
+- `M2-11-gmail-api-auth-email`: verification, reset and staff-invite emails sent from one Gmail account through the Gmail API instead of Resend, so they reach any address without a domain (owner, November 19th, 2026); every failed send is logged with a reason; `resend` removed; setup in `docs/reference/gmail-api-email-setup.md`
 
 ---
 
@@ -33,6 +34,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 **Features covered**
 
 - Better Auth: email + password, Google, Facebook; email verification and password reset
+- Auth emails (verification, reset, staff invite) are sent through the Gmail API from one Gmail account until the business has a domain (decision 34, M2-11)
 - Auth lives in this API (owner, November 9th, 2026; decision 26): Better Auth, mounted at `/api/auth/*` as Express middleware (built in M2-01), owns `user`, `session`, `account` and `verification`; `staff_invite` is added in M2-03. The web is a Better Auth client; it reaches `/api/auth/*` and logged-in `/api/v1/*` through Next.js rewrites, so the session cookie is first-party on the web's domain (Vercel and Render are different sites). Better Auth's trusted origins and `CORS_ORIGINS` list the web origins, and `GET /me` is the web's session source (user, role, active)
 - `role` on users; `RolesGuard` and `@Roles()` decorator; permissions file (section 7)
 - Staff invitations: super admin invites by email with a role; invite expires
