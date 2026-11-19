@@ -38,6 +38,8 @@ Lint, typecheck and tests must pass before you say a task is done.
    "Status: approved". If it is missing, draft it from
    docs/specs/_TEMPLATE.spec.md (all required sections; extras allowed) and
    stop for approval.
+   Keep specs short and plain (60 to 120 lines, say each thing once, what not
+   how): the writing rules in docs/specs/README.md.
 2. Strict TDD: write the failing test, run it and confirm it fails for the
    right reason, write the minimum code to pass, then refactor. Skills:
    tdd-cycle, new-nest-feature-module. A bug fix starts with a test that

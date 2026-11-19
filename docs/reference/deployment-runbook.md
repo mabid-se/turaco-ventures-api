@@ -44,12 +44,24 @@ Migrations are automatic. **Seeding is always manual** (see below).
 2. **New → Blueprint**, choose the repo and branch `main`. Render reads
    `render.yaml` and asks for the secret values:
 
-   | Variable               | Value                                                                                      |
-   | ---------------------- | ------------------------------------------------------------------------------------------ |
-   | `DATABASE_URL`         | Neon pooled connection string                                                              |
-   | `DIRECT_URL`           | Neon direct connection string                                                              |
-   | `CORS_ORIGINS`         | the web app's origin(s), comma-separated, for example `https://turaco-ventures.vercel.app` |
-   | `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile secret key for the public forms                                       |
+   | Variable                                                        | Value                                                                                                       |
+   | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+   | `DATABASE_URL`                                                  | Neon pooled connection string                                                                               |
+   | `DIRECT_URL`                                                    | Neon direct connection string                                                                               |
+   | `CORS_ORIGINS`                                                  | the web app's origin(s), comma-separated, for example `https://turacoventures.vercel.app`                   |
+   | `TURNSTILE_SECRET_KEY`                                          | Cloudflare Turnstile secret key for the public forms                                                        |
+   | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | Auth email sender, from `docs/reference/gmail-api-email-setup.md`                                           |
+   | `EMAIL_FROM`                                                    | The sending Gmail address, for example `Turaco Ventures <turacoventures@gmail.com>` (no surrounding quotes) |
+
+   `render.yaml` does not list the sign-in variables yet. Add them by hand under
+   **Environment** (production refuses to start without them):
+
+   | Variable                                       | Value                                                                         |
+   | ---------------------------------------------- | ----------------------------------------------------------------------------- |
+   | `BETTER_AUTH_SECRET`                           | 32 random bytes, base64 (`openssl rand -base64 32`); never reused locally     |
+   | `BETTER_AUTH_URL`                              | `https://turacoventures.vercel.app` (the website forwards `/api/auth/*` here) |
+   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`     | From `docs/reference/oauth-setup.md`                                          |
+   | `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET` | From `docs/reference/oauth-setup.md`                                          |
 
    `NODE_ENV`, `HUSKY` and `NODE_VERSION` are already set by `render.yaml`.
    `PORT` is provided by Render and the app reads it. `WEB_URL` is set there too

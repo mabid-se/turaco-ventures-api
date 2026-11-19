@@ -6,9 +6,11 @@ description: Draft a spec file from docs/specs/_TEMPLATE.spec.md before any test
 # Write a spec (API)
 
 ## When to use
+
 Every new task, and every behavior change. No spec, no work.
 
 ## Steps
+
 1. Read AGENTS.md, docs/STANDARDS.md, the milestone file named in the task and docs/specs/_TEMPLATE.spec.md.
 2. Create docs/specs/<id>-<slug>.spec.md (for example M3-02-hotels-admin.spec.md). Title line: `# <id> <short title>`.
 3. Under the title add metadata lines: `Status: draft`, `Repo: api`, `Related spec: <web spec id or none>`.
@@ -28,10 +30,15 @@ Every new task, and every behavior change. No spec, no work.
 8. Stop. Do not write tests or code. The owner changes the status to `approved`.
 
 ## Rules / Do not
+
+- Follow the writing rules in docs/specs/README.md (owner, November 20th, 2026): 60 to 120 lines of text, plain short sentences, say each thing once, what not how, small tables over prose, no research trail (that goes in `<id>-notes.md`), one-line decisions.
 - Do not drop, rename or reorder required headings.
 - One slice per spec; split if it needs more than about ten criteria.
 - Dates in the spec are written like May 12th, 2026.
 
 ## Checklist before finishing
+
 - All ten headings present, Test evidence last
 - Every AC is testable; every role is mentioned in Authorization behavior
+- 120 lines of text or fewer (blank lines not counted); no fact or message repeated in two sections
+- Read as the owner: Goal, criteria and questions make sense in about 5 minutes

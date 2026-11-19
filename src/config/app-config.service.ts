@@ -52,8 +52,16 @@ export class AppConfigService {
     return this.config.get<string>('BETTER_AUTH_URL');
   }
 
-  get resendApiKey(): string | undefined {
-    return this.config.get<string>('RESEND_API_KEY');
+  get gmailClientId(): string | undefined {
+    return this.config.get<string>('GMAIL_CLIENT_ID');
+  }
+
+  get gmailClientSecret(): string | undefined {
+    return this.config.get<string>('GMAIL_CLIENT_SECRET');
+  }
+
+  get gmailRefreshToken(): string | undefined {
+    return this.config.get<string>('GMAIL_REFRESH_TOKEN');
   }
 
   get emailFrom(): string | undefined {
