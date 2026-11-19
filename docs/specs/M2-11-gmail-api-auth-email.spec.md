@@ -127,3 +127,10 @@ Errors are never shown to the user, so sign-up cannot reveal whether an address 
 | AC-8 | e2e   | `auth.e2e-spec.ts`, `staff-invites.e2e-spec.ts` | stay green unchanged                        |
 
 Manual: sign up on the live site with an address other than the sender; the email arrives.
+
+Results (November 20th, 2026):
+
+- Red: `gmail-message.logic.spec.ts` 14 of 15 failed against an empty stub; config tests 3 failed (Gmail settings not read, Resend still required); `auth-email.spec.ts` 18 of 19 failed (no call to Google). The one passing sender test is AC-8 (unchanged behavior).
+- Green: 15 logic, 19 sender and 2 new config tests pass (65 in the three files). `npm run test:unit` 691 passed.
+- Lint, format check and typecheck clean; `openapi:check` clean (`openapi.json` unchanged); `resend` removed from `package.json`.
+- HTTP tests: full run 291 of 299; the 8 failures are `500`s in `leads-admin`, `leads-assignee`, `public-hotel-by-destination` and `public-lead-capture` (untouched files). `auth` and `staff-invites` (AC-8) passed. Rerun of the four files alone: the lead files pass; 3 destination-text tests still answer `500` with Prisma's "Unable to start a transaction in the given time" (2-second wait for a connection to the remote test database). Not caused by M2-11 (no database code changed); the GitHub CI run decides.

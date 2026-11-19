@@ -95,6 +95,16 @@ screen**, with the same fields.
 1. Go to **Google Auth Platform → Branding** (or click **Get started**).
 2. App name: `Turaco Ventures Mail`. User support email: your email.
 3. Audience: **External**. Contact email: your email. Agree and **Create**.
+4. Open **Branding** again and complete it, or **Publish app** (4.3) stays
+   greyed out with "configure the branding page":
+   - App logo: **leave empty** (a logo makes Google require a brand review).
+   - Application home page: `https://turacoventures.vercel.app`
+   - Privacy policy link: `https://turacoventures.vercel.app/privacy`
+   - Terms of service link: `https://turacoventures.vercel.app/terms`
+   - Authorized domains → **Add domain**: `turacoventures.vercel.app`
+   - Developer contact information: your email. Click **Save**.
+
+   Only you ever see this app's consent screen, so these are formalities.
 
 ### 4.2 Add the Gmail permission
 
