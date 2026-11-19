@@ -4,7 +4,7 @@ Status: ready to follow (updated November 15th, 2026: Meta's new "Review →
 Publish" flow, real website URLs, local testing after going live)
 Applies to: `turaco-api`
 Related: M2-01 Better Auth, `src/auth/auth.ts`, `src/config/config.readers.ts`,
-`docs/reference/auth-email-setup.md`, `render.yaml`
+`docs/reference/gmail-api-email-setup.md`, `render.yaml`
 
 This guide creates the four values production needs to boot:
 
@@ -101,7 +101,10 @@ throwaway), because whoever owns the project controls the login.
 3. Agree to the policy and **Create**.
 4. **Data access** (or **Scopes**): add only `openid`, `.../auth/userinfo.email`
    and `.../auth/userinfo.profile`. These are "non-sensitive", so Google does
-   not need to review the app.
+   not need to review the app. Keep this project to these three scopes: auth
+   email uses its own project (`turaco-mail`, see `gmail-api-email-setup.md`),
+   because its sensitive `gmail.send` scope here could bring a Google review
+   to sign-in.
 5. **Branding**: optionally add the website home page, privacy policy and
    terms links. You will need them to publish (step 3.4).
 

@@ -1,8 +1,8 @@
 # Auth email setup: Gmail API (no domain needed)
 
-Status: draft, for spec `M2-11-gmail-api-auth-email` (November 19th, 2026)
+Status: ready (spec `M2-11-gmail-api-auth-email`, built November 20th, 2026)
 Applies to: `turaco-api` (local `.env` and Render)
-Replaces: `docs/reference/auth-email-setup.md` (Resend), once M2-11 is built
+Replaces: `docs/reference/auth-email-setup.md` (Resend)
 
 This guide makes the API send verification, password-reset and staff-invite
 emails from one Gmail account, through the Gmail API. It reaches any email
@@ -207,7 +207,7 @@ GMAIL_REFRESH_TOKEN=1//0g...
 EMAIL_FROM="Turaco Ventures <turacoventures.mail@gmail.com>"
 ```
 
-Remove `RESEND_API_KEY` once M2-11 is built. Restart `npm run start:dev`.
+Remove `RESEND_API_KEY`; the API no longer reads it. Restart `npm run start:dev`.
 
 Using the same refresh token locally and on Render is fine (it is one sender),
 but local test emails then count toward the same 500-a-day limit.

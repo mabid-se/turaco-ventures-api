@@ -21,7 +21,9 @@ export type ConfigRequirements = {
 export type AuthEnv = {
   BETTER_AUTH_SECRET?: string;
   BETTER_AUTH_URL?: string;
-  RESEND_API_KEY?: string;
+  GMAIL_CLIENT_ID?: string;
+  GMAIL_CLIENT_SECRET?: string;
+  GMAIL_REFRESH_TOKEN?: string;
   EMAIL_FROM?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
@@ -225,7 +227,19 @@ export function readAuthEnv(
       requirements.authRequired,
     ),
     BETTER_AUTH_URL: readHttpUrl(env, 'BETTER_AUTH_URL', issues, requirements.authRequired),
-    RESEND_API_KEY: readRequiredString(env, 'RESEND_API_KEY', issues, integrationRequired),
+    GMAIL_CLIENT_ID: readRequiredString(env, 'GMAIL_CLIENT_ID', issues, integrationRequired),
+    GMAIL_CLIENT_SECRET: readRequiredString(
+      env,
+      'GMAIL_CLIENT_SECRET',
+      issues,
+      integrationRequired,
+    ),
+    GMAIL_REFRESH_TOKEN: readRequiredString(
+      env,
+      'GMAIL_REFRESH_TOKEN',
+      issues,
+      integrationRequired,
+    ),
     EMAIL_FROM: readRequiredString(env, 'EMAIL_FROM', issues, integrationRequired),
     GOOGLE_CLIENT_ID: readRequiredString(env, 'GOOGLE_CLIENT_ID', issues, integrationRequired),
     GOOGLE_CLIENT_SECRET: readRequiredString(

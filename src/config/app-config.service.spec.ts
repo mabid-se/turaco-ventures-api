@@ -61,6 +61,22 @@ describe('AppConfigService', () => {
     expect(service.isProduction).toBe(true);
   });
 
+  it('exposes the Gmail sender settings (M2-11)', async () => {
+    const service = await build({
+      NODE_ENV: 'production',
+      PORT: 4000,
+      GMAIL_CLIENT_ID: 'gmail-client-id',
+      GMAIL_CLIENT_SECRET: 'gmail-client-secret',
+      GMAIL_REFRESH_TOKEN: 'gmail-refresh-token',
+      EMAIL_FROM: 'Turaco Ventures <turacoventures@gmail.com>',
+    });
+
+    expect(service.gmailClientId).toBe('gmail-client-id');
+    expect(service.gmailClientSecret).toBe('gmail-client-secret');
+    expect(service.gmailRefreshToken).toBe('gmail-refresh-token');
+    expect(service.emailFrom).toBe('Turaco Ventures <turacoventures@gmail.com>');
+  });
+
   it('returns database URLs when they are configured and undefined otherwise', async () => {
     const service = await build({
       NODE_ENV: 'test',

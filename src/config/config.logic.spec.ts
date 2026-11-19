@@ -170,12 +170,15 @@ describe('parseEnv (pure env validation)', () => {
     expect(messageOf(error)).toContain('- BETTER_AUTH_URL: must be a valid http(s) URL');
   });
 
-  it('requires the Resend and OAuth settings in production', () => {
+  it('requires the Gmail and OAuth settings in production', () => {
     const error = capture(() => parseEnv({ ...validDevelopmentEnv(), NODE_ENV: 'production' }));
     const message = messageOf(error);
 
-    expect(message).toContain('- RESEND_API_KEY: required');
+    expect(message).toContain('- GMAIL_CLIENT_ID: required');
+    expect(message).toContain('- GMAIL_CLIENT_SECRET: required');
+    expect(message).toContain('- GMAIL_REFRESH_TOKEN: required');
     expect(message).toContain('- EMAIL_FROM: required');
+    expect(message).not.toContain('RESEND_API_KEY');
     expect(message).toContain('- GOOGLE_CLIENT_ID: required');
     expect(message).toContain('- GOOGLE_CLIENT_SECRET: required');
     expect(message).toContain('- FACEBOOK_CLIENT_ID: required');
@@ -187,7 +190,8 @@ describe('parseEnv (pure env validation)', () => {
 
     expect(config.BETTER_AUTH_SECRET).toBeUndefined();
     expect(config.BETTER_AUTH_URL).toBeUndefined();
-    expect(config.RESEND_API_KEY).toBeUndefined();
+    expect(config.GMAIL_REFRESH_TOKEN).toBeUndefined();
+    expect('RESEND_API_KEY' in config).toBe(false);
   });
 
   it('defaults WEB_URL to http://localhost:3000 outside production', () => {
@@ -211,8 +215,10 @@ describe('parseEnv (pure env validation)', () => {
       parseEnv({
         ...validDevelopmentEnv(),
         NODE_ENV: 'production',
-        RESEND_API_KEY: 'resend-key',
-        EMAIL_FROM: 'Turaco Ventures <no-reply@turaco.pk>',
+        GMAIL_CLIENT_ID: 'gmail-client-id',
+        GMAIL_CLIENT_SECRET: 'gmail-client-secret',
+        GMAIL_REFRESH_TOKEN: 'gmail-refresh-token',
+        EMAIL_FROM: 'Turaco Ventures <turacoventures@gmail.com>',
         GOOGLE_CLIENT_ID: 'google-id',
         GOOGLE_CLIENT_SECRET: 'google-secret',
         FACEBOOK_CLIENT_ID: 'facebook-id',

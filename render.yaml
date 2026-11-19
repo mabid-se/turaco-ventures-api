@@ -54,3 +54,15 @@ services:
       # Neon direct connection string (migrations).
       - key: DIRECT_URL
         sync: false
+      # Auth email through the Gmail API (M2-11). Production refuses to start
+      # without them. Setup: docs/reference/gmail-api-email-setup.md.
+      - key: GMAIL_CLIENT_ID
+        sync: false
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false
+      # The sending Gmail address, for example
+      # Turaco Ventures <turacoventures@gmail.com> (no surrounding quotes).
+      - key: EMAIL_FROM
+        sync: false

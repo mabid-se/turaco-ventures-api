@@ -98,7 +98,7 @@ Why this matters for you: the frontend must never be trusted. For example, the b
 | Testing         | Vitest + Supertest (Nest 12's default) against a real test database      | Strict TDD (section 16.2). Verified: Nest 12 scaffolds Vitest, and dependency injection works under it             |
 | PDF             | PDFKit or Puppeteer/React-PDF based renderer                             | Quote PDF and payment receipt PDF                                                                                  |
 | File upload     | Presigned URLs to object storage                                         | Browser uploads directly; API stays light                                                                          |
-| Email           | Resend (free tier) or SMTP                                               | Verification, reset password; later notifications                                                                  |
+| Email           | Gmail API, one Gmail account, until there is a domain (decision 34)      | Verification, reset password, staff invites (about 500 a day); later notifications                                 |
 | Rate limiting   | @nestjs/throttler                                                        | Protects public forms                                                                                              |
 | Spam protection | Cloudflare Turnstile verification                                        | On public forms                                                                                                    |
 | Logging         | Pino or Nest logger                                                      | Find problems fast                                                                                                 |
@@ -927,7 +927,7 @@ Testing is not optional and not an afterthought: **development is strictly test 
 - **Better Auth + NestJS:** resolved in M2-01 (November 9th, 2026): no integration package; Better Auth 1.7.18 is mounted as Express middleware at `/api/auth/*` with the Prisma adapter, Google and Facebook. Production `BETTER_AUTH_URL` settled November 16th, 2026: `https://turacoventures.vercel.app` on Render, because the web's Next.js rewrites (web spec M2-00) forward `/api/auth/*` and `/api/v1/*` to this API. Still open: the Google and Facebook redirect URIs on the web origin (web M2-02), and `render.yaml` listing the auth variables.
 - **File storage:** choose Supabase Storage or Cloudflare R2 and confirm free limits.
 - **PDF generation approach:** pick a library that renders on the chosen host (headless-browser approaches can be heavy on free tiers; PDFKit is lighter).
-- **Email provider:** confirm Resend's free limits and sender domain requirements.
+- **Email provider:** resolved November 20th, 2026 by M2-11 (decision 34): auth email goes through the Gmail API from one Gmail account (about 500 a day). Still open: a domain-based provider (for example Resend with a verified domain) once the business has a domain.
 - **WhatsApp automation (later):** the WhatsApp Cloud API could push incoming messages into leads; it needs Meta business verification and a dedicated number. Leave a `source = whatsapp` value and a `notifications` module placeholder now.
 - **Urdu text in PDFs:** if Urdu ever needs to appear inside PDFs, a suitable font and right-to-left support will be required. For now Urdu is only in the copyable WhatsApp text.
 

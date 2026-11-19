@@ -1,9 +1,10 @@
 # M2-11 Auth emails through the Gmail API
 
-Status: draft
+Status: approved
 Repo: api
 Related spec: API `M2-01-better-auth-setup`, API `M2-03-staff-invites-and-deactivation`
 Drafted: November 19th, 2026
+Approved: November 20th, 2026 (owner, in chat: "approve spec m2-11 and run prompt b")
 Notes: `docs/specs/m2-11-gmail-api-auth-email.notes.md`. Setup guide: `docs/reference/gmail-api-email-setup.md`
 
 ## Goal
@@ -103,13 +104,9 @@ Errors are never shown to the user, so sign-up cannot reveal whether an address 
 - The Google app is "In production" and unverified; only the owner ever approves it.
 - About 500 emails a day is enough until the business has a domain.
 
-## Open questions
+## Decisions
 
-Q1 Which Gmail account sends? Example: a customer replies to their verification email.
-
-- A: `turacoventures@gmail.com`: the reply reaches the business inbox.
-- B: a new dedicated account: auth emails stay out of the business inbox.
-- Recommendation: A.
+- Q1: the sending account is chosen at setup; the code reads it only from `EMAIL_FROM` (recommended: `turacoventures@gmail.com`).
 
 ## Rollout
 

@@ -23,8 +23,9 @@ readable companion to that schema.
 - Sign-up and update-user cannot set `role` or `isActive`; those are app-owned.
 - Better Auth's own rate limiter is enabled outside tests. The global Nest
   throttler does not see these routes.
-- Auth email uses Resend. Local sandbox delivery only reaches the Resend account
-  owner; see `docs/reference/auth-email-setup.md`.
+- Auth email is sent through the Gmail API from one Gmail account (M2-11). A
+  failed send is logged as `Auth email failed to send (<kind>): <reason>`; setup
+  and troubleshooting in `docs/reference/gmail-api-email-setup.md`.
 
 ---
 

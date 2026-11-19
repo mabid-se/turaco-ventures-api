@@ -14,7 +14,7 @@
 | Testing         | Vitest + Supertest (Nest 12's default) against a real test database      | Strict TDD (section 16.2). Verified: Nest 12 scaffolds Vitest, and dependency injection works under it             |
 | PDF             | PDFKit or Puppeteer/React-PDF based renderer                             | Quote PDF and payment receipt PDF                                                                                  |
 | File upload     | Presigned URLs to object storage                                         | Browser uploads directly; API stays light                                                                          |
-| Email           | Resend (free tier) or SMTP                                               | Verification, reset password; later notifications                                                                  |
+| Email           | Gmail API, one Gmail account, until there is a domain (decision 34)      | Verification, reset password, staff invites (about 500 a day); later notifications                                 |
 | Rate limiting   | @nestjs/throttler                                                        | Protects public forms                                                                                              |
 | Spam protection | Cloudflare Turnstile verification                                        | On public forms                                                                                                    |
 | Logging         | Pino or Nest logger                                                      | Find problems fast                                                                                                 |

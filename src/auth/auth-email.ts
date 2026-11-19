@@ -1,7 +1,8 @@
 import { Logger } from '@nestjs/common';
-import { Resend } from 'resend';
 import type { AppConfigService } from '../config/app-config.service.js';
 import { inviteEmailText, STAFF_INVITE_SUBJECT } from '../staff/staff.logic.js';
+import { createGmailClient, type GmailClient, type GmailClientOptions } from './gmail-client.js';
+import { buildGmailRaw, describeSendFailure } from './gmail-message.logic.js';
 
 export type AuthEmailKind = 'verification' | 'reset' | 'staff-invite';
 
@@ -36,7 +37,7 @@ type SendInput =
 
 /**
  * Test-only outbox. In `NODE_ENV=test` the sender records messages here instead
- * of calling Resend, which keeps the HTTP tests off the network while still
+ * of calling Gmail, which keeps the HTTP tests off the network while still
  * exercising Better Auth's real verification and reset flows.
  */
 const outbox: AuthEmailMessage[] = [];
@@ -67,8 +68,32 @@ function renderText(input: SendInput): string {
     : textFor(input.kind, input.url);
 }
 
-export function createAuthEmailSender(config: AppConfigService): AuthEmailSender {
+export type AuthEmailSenderOptions = GmailClientOptions;
+
+const SKIPPED_WARNING =
+  'Auth email skipped: GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN or EMAIL_FROM is not configured';
+
+/**
+ * Sends auth email from one Gmail account through the Gmail API (spec M2-11).
+ * A failed send is logged with a reason and never thrown, so sign-up and
+ * "Forgot password" answer the same whether or not the email went out.
+ */
+export function createAuthEmailSender(
+  config: AppConfigService,
+  options: AuthEmailSenderOptions = {},
+): AuthEmailSender {
   const logger = new Logger('AuthEmail');
+  let client: GmailClient | undefined;
+
+  function gmailClient(): GmailClient | undefined {
+    const { gmailClientId: clientId, gmailClientSecret: clientSecret } = config;
+    const refreshToken = config.gmailRefreshToken;
+    if (clientId === undefined || clientSecret === undefined || refreshToken === undefined) {
+      return undefined;
+    }
+    client ??= createGmailClient({ clientId, clientSecret, refreshToken }, options);
+    return client;
+  }
 
   async function send(input: SendInput): Promise<void> {
     const message: AuthEmailMessage = {
@@ -84,23 +109,20 @@ export function createAuthEmailSender(config: AppConfigService): AuthEmailSender
       return;
     }
 
-    const apiKey = config.resendApiKey;
     const from = config.emailFrom;
-    if (apiKey === undefined || from === undefined) {
-      logger.warn('Auth email skipped: RESEND_API_KEY or EMAIL_FROM is not configured');
+    const gmail = gmailClient();
+    if (gmail === undefined || from === undefined) {
+      logger.warn(SKIPPED_WARNING);
       return;
     }
 
     try {
-      await new Resend(apiKey).emails.send({
-        from,
-        to: message.to,
-        subject: SUBJECTS[input.kind],
-        text: message.text,
-      });
-    } catch {
-      // Never log the token or the full URL: both are single-use credentials.
-      logger.error(`Auth email failed to send (${input.kind})`);
+      const subject = SUBJECTS[input.kind];
+      await gmail.send(buildGmailRaw({ from, to: message.to, subject, text: message.text }));
+      logger.debug(`Auth email sent (${input.kind})`);
+    } catch (error) {
+      // The reason names the failure only: never the token, the link or the address.
+      logger.error(`Auth email failed to send (${input.kind}): ${describeSendFailure(error)}`);
     }
   }
 
