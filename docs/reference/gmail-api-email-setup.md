@@ -1,6 +1,6 @@
 # Auth email setup: Gmail API (no domain needed)
 
-Status: ready (spec `M2-11-gmail-api-auth-email`, built November 20th, 2026)
+Status: implemented (spec `M2-11-gmail-api-auth-email`, merged in PR #39 on November 20th, 2026)
 Applies to: `turaco-api` (local `.env` and Render)
 Replaces: `docs/reference/auth-email-setup.md` (Resend)
 

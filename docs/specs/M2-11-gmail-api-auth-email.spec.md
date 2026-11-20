@@ -1,10 +1,11 @@
 # M2-11 Auth emails through the Gmail API
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: API `M2-01-better-auth-setup`, API `M2-03-staff-invites-and-deactivation`
 Drafted: November 19th, 2026
 Approved: November 20th, 2026 (owner, in chat: "approve spec m2-11 and run prompt b")
+Implemented: November 20th, 2026 (PR #39)
 Notes: `docs/specs/m2-11-gmail-api-auth-email.notes.md`. Setup guide: `docs/reference/gmail-api-email-setup.md`
 
 ## Goal
@@ -134,3 +135,5 @@ Results (November 20th, 2026):
 - Green: 15 logic, 19 sender and 2 new config tests pass (65 in the three files). `npm run test:unit` 691 passed.
 - Lint, format check and typecheck clean; `openapi:check` clean (`openapi.json` unchanged); `resend` removed from `package.json`.
 - HTTP tests: full run 291 of 299; the 8 failures are `500`s in `leads-admin`, `leads-assignee`, `public-hotel-by-destination` and `public-lead-capture` (untouched files). `auth` and `staff-invites` (AC-8) passed. Rerun of the four files alone: the lead files pass; 3 destination-text tests still answer `500` with Prisma's "Unable to start a transaction in the given time" (2-second wait for a connection to the remote test database). Not caused by M2-11 (no database code changed); the GitHub CI run decides.
+- CI (PR #39, local Postgres): both checks passed; merged into `main` on November 20th, 2026. A later local run against the remote test database: 296 of 299 (3 failures, same slow-database cause).
+- Manual (November 21st, 2026, owner): the Gmail values are in Render, the deploy runs and live sign-up emails arrive. Still to do: remove `RESEND_API_KEY` (Rollout step 2).
