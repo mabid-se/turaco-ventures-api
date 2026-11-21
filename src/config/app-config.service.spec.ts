@@ -77,6 +77,13 @@ describe('AppConfigService', () => {
     expect(service.emailFrom).toBe('Turaco Ventures <turacoventures@gmail.com>');
   });
 
+  it('exposes the web proxy secret (M2-12)', async () => {
+    const secret = 'web-proxy-secret-at-least-32-characters';
+    const service = await build({ NODE_ENV: 'production', PORT: 4000, WEB_PROXY_SECRET: secret });
+
+    expect(service.webProxySecret).toBe(secret);
+  });
+
   it('returns database URLs when they are configured and undefined otherwise', async () => {
     const service = await build({
       NODE_ENV: 'test',

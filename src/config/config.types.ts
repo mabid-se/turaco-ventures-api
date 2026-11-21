@@ -33,6 +33,7 @@ export type AppConfig = {
   CORS_ORIGINS: string[];
   WEB_URL: string;
   TURNSTILE_SECRET_KEY?: string;
+  WEB_PROXY_SECRET?: string;
   BETTER_AUTH_SECRET?: string;
   BETTER_AUTH_URL?: string;
   GMAIL_CLIENT_ID?: string;

@@ -44,6 +44,10 @@ services:
       # the site moves to its own domain.
       - key: WEB_URL
         value: https://turacoventures.vercel.app
+      # Shared with the website's proxy (same value in Vercel) to prove its
+      # visitor-IP header (M2-12). Production refuses to start without it.
+      - key: WEB_PROXY_SECRET
+        sync: false
       # Cloudflare Turnstile secret for the public quote and contact forms.
       # Production fails closed: without it every public form returns 400.
       - key: TURNSTILE_SECRET_KEY

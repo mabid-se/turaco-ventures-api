@@ -229,6 +229,34 @@ describe('parseEnv (pure env validation)', () => {
     expect(messageOf(error)).toContain('- WEB_URL: required');
   });
 
+  it('requires WEB_PROXY_SECRET in production (M2-12 AC-7)', () => {
+    const error = capture(() => parseEnv({ ...validDevelopmentEnv(), NODE_ENV: 'production' }));
+
+    expect(messageOf(error)).toContain('- WEB_PROXY_SECRET: required');
+  });
+
+  it('rejects a WEB_PROXY_SECRET shorter than 32 characters without leaking it (M2-12 AC-7)', () => {
+    const error = capture(() =>
+      parseEnv({ ...validDevelopmentEnv(), WEB_PROXY_SECRET: 'short-proxy-secret' }),
+    );
+
+    expect(messageOf(error)).toContain('- WEB_PROXY_SECRET: must be at least 32 characters');
+    expect(messageOf(error)).not.toContain('short-proxy-secret');
+  });
+
+  it('reads WEB_PROXY_SECRET and allows it to be absent outside production (M2-12 AC-7)', () => {
+    const secret = 'web-proxy-secret-at-least-32-characters';
+
+    expect(
+      parseOrFail({ ...validDevelopmentEnv(), WEB_PROXY_SECRET: ` ${secret} ` }),
+    ).toMatchObject({ WEB_PROXY_SECRET: secret });
+    expect(parseOrFail(validDevelopmentEnv()).WEB_PROXY_SECRET).toBeUndefined();
+    expect(
+      parseEnv({ NODE_ENV: 'test', TEST_DATABASE_URL: postgresUrl('turaco_test') })
+        .WEB_PROXY_SECRET,
+    ).toBeUndefined();
+  });
+
   it('rejects a WEB_URL that is not an http(s) URL', () => {
     const error = capture(() => parseEnv({ ...validDevelopmentEnv(), WEB_URL: 'not-a-url' }));
 

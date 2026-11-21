@@ -52,6 +52,7 @@ Migrations are automatic. **Seeding is always manual** (see below).
    | `TURNSTILE_SECRET_KEY`                                          | Cloudflare Turnstile secret key for the public forms                                                        |
    | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | Auth email sender, from `docs/reference/gmail-api-email-setup.md`                                           |
    | `EMAIL_FROM`                                                    | The sending Gmail address, for example `Turaco Ventures <turacoventures@gmail.com>` (no surrounding quotes) |
+   | `WEB_PROXY_SECRET`                                              | 32+ random characters (`openssl rand -base64 32`); the same value as `WEB_PROXY_SECRET` in Vercel (M2-12)   |
 
    `render.yaml` does not list the sign-in variables yet. Add them by hand under
    **Environment** (production refuses to start without them):
