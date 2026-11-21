@@ -1,10 +1,11 @@
 # M2-12 Client IP behind the Vercel rewrite and Render's proxy
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: API `M2-01-better-auth-setup`; a small web slice (the web's `proxy.ts` sends the headers below), drafted after this one is approved
 Drafted: November 21st, 2026
 Approved: November 21st, 2026 (owner, in chat: "keep suggestions and specs approved")
+Implemented: November 22nd, 2026 (PR #42). Changed November 22nd, 2026: the Render assumption, AC-2 and Rollout, after the live check (owner, in chat: "ok go ahead")
 Notes: `docs/specs/m2-12-client-ip-behind-proxies.notes.md`
 
 ## Goal
@@ -28,7 +29,7 @@ Then sessions, Better Auth's rate limits, the Nest throttler and Turnstile all u
 AC-2 A forged header straight to Render is ignored
 Given a request without the secret, or with a wrong one, carrying any `x-forwarded-for` or client-IP header
 When it reaches the API
-Then the API uses the last `x-forwarded-for` address (the one Render adds: the real caller).
+Then the API ignores both and uses the last `x-forwarded-for` address. On Render that is its own internal address, so direct callers share one limit.
 
 AC-3 A bad client-IP value
 Given the right secret, but the client-IP header is empty, a list or not an IP address
@@ -94,7 +95,7 @@ No new error answers. A wrong secret or a bad address never fails the request; i
 
 ## Assumptions
 
-- Render adds exactly one address, the caller's, at the end of `x-forwarded-for` (the current `trust proxy` setting already relies on this).
+- Render's own internal address (`10.x`) comes last in `x-forwarded-for`, not the caller's (live check, November 22nd, 2026). Only the website's header can carry the visitor.
 - Vercel gives the web the visitor's real address and replaces any value the visitor sends.
 
 ## Decisions
@@ -105,8 +106,8 @@ No new error answers. A wrong secret or a bad address never fails the request; i
 ## Rollout
 
 1. The owner makes a random 32+ character secret and adds `WEB_PROXY_SECRET` in Render and in Vercel.
-2. Deploy the API. Until the web slice ships, every website request is counted by Vercel's address (no worse than today).
-3. Ship the web slice. Live check: sign in, the newest session has your public IP. A direct call to Render with a fake `x-forwarded-for` is counted by your real IP.
+2. Deploy the API. Until the web slice ships, every website request is counted by Render's internal address (no worse than today).
+3. Ship the web slice. Live check: sign in, the newest session has your public IP. A direct call to Render with a fake `x-forwarded-for` is not counted by the fake address.
 
 ## Test evidence
 
@@ -123,6 +124,8 @@ No new error answers. A wrong secret or a bad address never fails the request; i
 | AC-7 | unit  | `config.logic.spec.ts`    | production requires a 32+ character secret  |
 
 Manual: Rollout step 3.
+
+Live (November 22nd, 2026, owner): `WEB_PROXY_SECRET` in Render and Vercel, the deploy runs and sign-in works. The newest session stores `10.27.173.133` (Render's internal address, not the owner's) instead of `""`. Rollout step 3 waits for the web slice.
 
 Results (November 22nd, 2026):
 
