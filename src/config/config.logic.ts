@@ -6,6 +6,7 @@ import {
   readPort,
   readString,
   readTestDatabaseUrl,
+  readWebProxySecret,
   readWebUrl,
   type ConfigRequirements,
 } from './config.readers.js';
@@ -107,6 +108,7 @@ export function parseEnv(env: EnvSource, options: ParseEnvOptions = {}): AppConf
   const corsOrigins = readCorsOrigins(env, issues, requirements.databaseRequired);
   const webUrl = readWebUrl(env, issues, requirements.webUrlRequired);
   const turnstileSecretKey = readString(env, 'TURNSTILE_SECRET_KEY');
+  const webProxySecret = readWebProxySecret(env, issues, requirements.integrationsRequired);
 
   if (nodeEnv === undefined || port === undefined || issues.length > 0) {
     throw new ConfigValidationError(issues);
@@ -121,6 +123,7 @@ export function parseEnv(env: EnvSource, options: ParseEnvOptions = {}): AppConf
     CORS_ORIGINS: corsOrigins,
     WEB_URL: webUrl,
     TURNSTILE_SECRET_KEY: turnstileSecretKey,
+    WEB_PROXY_SECRET: webProxySecret,
     ...auth,
   };
 }

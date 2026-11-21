@@ -208,6 +208,27 @@ export function readWebUrl(env: EnvSource, issues: ConfigIssue[], required: bool
   return value.replace(/\/+$/, '');
 }
 
+export const MIN_WEB_PROXY_SECRET_LENGTH = 32;
+
+/**
+ * The secret the website's proxy sends with the visitor's IP (spec M2-12).
+ * Required in production so the per-visitor rate limits cannot silently turn
+ * off; long enough that it cannot be guessed. The value is never reported.
+ */
+export function readWebProxySecret(
+  env: EnvSource,
+  issues: ConfigIssue[],
+  required: boolean,
+): string | undefined {
+  const value = readRequiredString(env, 'WEB_PROXY_SECRET', issues, required);
+  if (value !== undefined && value.length < MIN_WEB_PROXY_SECRET_LENGTH) {
+    const reason = `must be at least ${MIN_WEB_PROXY_SECRET_LENGTH} characters`;
+    issues.push({ name: 'WEB_PROXY_SECRET', reason });
+    return undefined;
+  }
+  return value;
+}
+
 /**
  * Better Auth's secret and base URL are required wherever the app runs, while
  * the email and OAuth provider credentials are required only in production.

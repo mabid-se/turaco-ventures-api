@@ -21,3 +21,7 @@ process.env.GOOGLE_CLIENT_ID = 'test-google-client-id';
 process.env.GOOGLE_CLIENT_SECRET = 'test-google-client-secret';
 process.env.FACEBOOK_CLIENT_ID = 'test-facebook-client-id';
 process.env.FACEBOOK_CLIENT_SECRET = 'test-facebook-client-secret';
+
+// The shared secret the website's proxy sends with the visitor's IP (M2-12).
+export const TEST_WEB_PROXY_SECRET = 'test-web-proxy-secret-at-least-32-characters';
+process.env.WEB_PROXY_SECRET = TEST_WEB_PROXY_SECRET;

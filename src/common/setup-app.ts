@@ -1,10 +1,11 @@
-import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
+import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import helmet from 'helmet';
-import { AuthService } from '../auth/auth.service.js';
 import { mountAuthRoutes } from '../auth/auth.routes.js';
+import { AuthService } from '../auth/auth.service.js';
 import { AppConfigService } from '../config/app-config.service.js';
 import { HttpExceptionFilter } from './errors/http-exception.filter.js';
+import { createClientIpMiddleware } from './http/client-ip.middleware.js';
 import { requestIdMiddleware } from './http/request-id.middleware.js';
 import { docsRequestLoggingMiddleware } from './logging/docs-request-logging.middleware.js';
 import { RequestLoggingInterceptor } from './logging/request-logging.interceptor.js';
@@ -21,9 +22,9 @@ export const API_PREFIX = 'api/v1';
 export function configureApp(app: INestApplication): void {
   const config = app.get(AppConfigService);
 
-  // Render terminates TLS at its proxy and forwards the visitor address in
-  // X-Forwarded-For. Trust one proxy hop so `req.ip` (throttler and Turnstile)
-  // is the visitor, not the proxy.
+  // Render terminates TLS at its proxy. Trusting one hop keeps `req.protocol`
+  // (secure cookies) right. The visitor's address itself is decided by the
+  // client-IP middleware below (spec M2-12).
   const httpInstance = app.getHttpAdapter().getInstance() as {
     set: (setting: string, value: unknown) => void;
   };
@@ -32,6 +33,7 @@ export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix(API_PREFIX);
   app.use(helmet());
   app.use(requestIdMiddleware);
+  app.use(createClientIpMiddleware(config.webProxySecret));
   app.use(docsRequestLoggingMiddleware);
   app.enableCors({ origin: config.corsOrigins, credentials: true });
   mountAuthRoutes(app, app.get(AuthService).auth);

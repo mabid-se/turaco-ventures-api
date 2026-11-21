@@ -44,6 +44,11 @@ export class AppConfigService {
     return this.config.get<string>('TURNSTILE_SECRET_KEY');
   }
 
+  /** Shared with the website's proxy; proves its client-IP header (M2-12). */
+  get webProxySecret(): string | undefined {
+    return this.config.get<string>('WEB_PROXY_SECRET');
+  }
+
   get betterAuthSecret(): string | undefined {
     return this.config.get<string>('BETTER_AUTH_SECRET');
   }

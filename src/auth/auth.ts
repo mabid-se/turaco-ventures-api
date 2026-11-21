@@ -3,6 +3,7 @@ import { betterAuth, type DBFieldAttribute } from 'better-auth';
 import { APIError } from 'better-auth/api';
 import { openAPI } from 'better-auth/plugins';
 import { randomUUID } from 'node:crypto';
+import { CLIENT_IP_HEADER } from '../common/http/client-ip.logic.js';
 import type { AppConfigService } from '../config/app-config.service.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { AuthEmailSender } from './auth-email.js';
@@ -100,6 +101,10 @@ export function createAuth({ prisma, config, emailSender }: CreateAuthOptions) {
       database: {
         generateId: () => randomUUID(),
       },
+      // The client-IP middleware writes the visitor's address into this header
+      // on every request, so sessions and the rate limiter count each visitor
+      // (spec M2-12). A forged value never reaches Better Auth.
+      ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
     },
     // Better Auth has its own limiter; the app's global throttler does not see
     // these middleware routes. Keep it off in tests so a suite cannot throttle
