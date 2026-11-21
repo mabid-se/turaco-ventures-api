@@ -22,7 +22,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M7-05-security-review`
 - `M7-06-notification-module-scaffold`
 - `M7-07-docs-and-readme`
-- `M7-08-visitor-log` (logged November 21st, 2026, owner; not built yet; details in `docs/reference/open-items.md`; web counterpart is the web `M7-08-visitor-log`)
+- `M7-08-visitor-log` (logged November 21st, 2026, owner; not built yet; decisions in `docs/reference/open-items.md`, questions and research in `docs/specs/m7-08-visitor-log.notes.md`; web counterpart is the web `M7-08-visitor-log`)
 - `M7-09-refused-requests-and-ip-blocks` (logged November 21st, 2026, owner; not built yet; after `M7-08`; web counterpart is the web `M7-09-refused-requests-and-ip-blocks`)
 
 ---
