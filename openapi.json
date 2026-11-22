@@ -4317,6 +4317,1636 @@
           "Admin Destinations"
         ]
       }
+    },
+    "/api/v1/admin/hotels": {
+      "get": {
+        "operationId": "listAdminHotels",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Any part of the name",
+            "schema": {
+              "maxLength": 100,
+              "example": "serena",
+              "type": "string"
+            }
+          },
+          {
+            "name": "destinationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "vendorId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "published",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "archived",
+            "required": false,
+            "in": "query",
+            "description": "true lists only archived hotels",
+            "schema": {
+              "example": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paged hotels",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHotelListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "List and filter hotels",
+        "tags": [
+          "Admin Hotels"
+        ]
+      },
+      "post": {
+        "operationId": "createHotel",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateHotelDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created hotel detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHotelDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields, destination or vendor"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Create a hotel",
+        "tags": [
+          "Admin Hotels"
+        ]
+      }
+    },
+    "/api/v1/admin/hotels/{id}": {
+      "get": {
+        "operationId": "getAdminHotel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hotel detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHotelDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Hotel not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Read one hotel with its images, room types and rates",
+        "tags": [
+          "Admin Hotels"
+        ]
+      },
+      "patch": {
+        "operationId": "updateHotel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateHotelDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated hotel detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHotelDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or an empty body"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Hotel not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Update, publish or unpublish a hotel",
+        "tags": [
+          "Admin Hotels"
+        ]
+      },
+      "delete": {
+        "operationId": "archiveHotel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archived hotel detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHotelDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Hotel not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Archive a hotel",
+        "tags": [
+          "Admin Hotels"
+        ]
+      }
+    },
+    "/api/v1/admin/hotels/{id}/images": {
+      "put": {
+        "operationId": "replaceHotelImages",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceHotelImagesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Active images in their new order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HotelImageListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid image list or row"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Hotel not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Replace ordered hotel images",
+        "tags": [
+          "Admin Hotels"
+        ]
+      }
+    },
+    "/api/v1/admin/hotels/{id}/room-types": {
+      "post": {
+        "operationId": "createHotelRoomType",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateHotelRoomTypeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new room type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHotelRoomTypeDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid room type fields"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Hotel not found"
+          },
+          "409": {
+            "description": "The hotel already has a room type with this name"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Add a room type to a hotel",
+        "tags": [
+          "Admin Hotels"
+        ]
+      }
+    },
+    "/api/v1/admin/room-types/{id}": {
+      "patch": {
+        "operationId": "updateHotelRoomType",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateHotelRoomTypeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated room type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHotelRoomTypeDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or an empty body"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Room type not found"
+          },
+          "409": {
+            "description": "The hotel already has a room type with this name"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Rename a room type or change its capacity",
+        "tags": [
+          "Admin Hotels"
+        ]
+      },
+      "delete": {
+        "operationId": "archiveHotelRoomType",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archived room type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHotelRoomTypeDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Room type not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Archive a room type and its rates",
+        "tags": [
+          "Admin Hotels"
+        ]
+      }
+    },
+    "/api/v1/admin/room-types/{id}/rates": {
+      "post": {
+        "operationId": "createHotelRate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateHotelRateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new rate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHotelRateDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid price or dates"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Room type not found"
+          },
+          "409": {
+            "description": "A second always-valid rate, or dates that share a day with another rate"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Add a nightly rate to a room type",
+        "tags": [
+          "Admin Hotels"
+        ]
+      }
+    },
+    "/api/v1/admin/hotel-rates/{id}": {
+      "patch": {
+        "operationId": "updateHotelRate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateHotelRateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated rate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHotelRateDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid price or dates, or an empty body"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Rate not found"
+          },
+          "409": {
+            "description": "A second always-valid rate, or dates that share a day with another rate"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Change a rate",
+        "tags": [
+          "Admin Hotels"
+        ]
+      },
+      "delete": {
+        "operationId": "archiveHotelRate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archived rate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHotelRateDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Rate not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Archive a rate",
+        "tags": [
+          "Admin Hotels"
+        ]
+      }
     }
   },
   "info": {
@@ -8086,6 +9716,636 @@
         "required": [
           "data"
         ]
+      },
+      "HotelDestinationRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Gilgit"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "HotelVendorRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Serena Hotels"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdminHotelListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Serena Gilgit"
+          },
+          "address": {
+            "type": "string",
+            "example": "Jutial, Gilgit"
+          },
+          "starRating": {
+            "type": "number",
+            "nullable": true,
+            "example": 4
+          },
+          "destination": {
+            "$ref": "#/components/schemas/HotelDestinationRefDto"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": false
+          },
+          "isPricePublic": {
+            "type": "boolean",
+            "example": false
+          },
+          "archivedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-23T09:30:00.000Z"
+          },
+          "vendor": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HotelVendorRefDto"
+              }
+            ]
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://images.example.com/serena.jpg"
+          },
+          "roomTypeCount": {
+            "type": "number",
+            "example": 3,
+            "description": "Active room types"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "starRating",
+          "destination",
+          "isPublished",
+          "isPricePublic",
+          "archivedAt",
+          "updatedAt",
+          "vendor",
+          "coverImageUrl",
+          "roomTypeCount"
+        ]
+      },
+      "AdminHotelListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminHotelListItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "HotelVendorDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Serena Hotels"
+          },
+          "code": {
+            "type": "string",
+            "example": "VN-0007"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code"
+        ]
+      },
+      "AdminHotelImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://images.example.com/serena.jpg"
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "example": "Lobby"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "caption",
+          "sortOrder"
+        ]
+      },
+      "AdminHotelRateDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pricePerNight": {
+            "type": "number",
+            "example": 12000,
+            "description": "Sell price per room per night, PKR"
+          },
+          "costPrice": {
+            "type": "number",
+            "nullable": true,
+            "example": 9000,
+            "description": "Only present for the super admin; the key is missing for everyone else"
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-06-01"
+          },
+          "validTo": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-08-31"
+          },
+          "seasonLabel": {
+            "type": "string",
+            "nullable": true,
+            "example": "Summer peak"
+          },
+          "archivedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-23T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "pricePerNight",
+          "validFrom",
+          "validTo",
+          "seasonLabel",
+          "archivedAt",
+          "updatedAt"
+        ]
+      },
+      "AdminHotelRoomTypeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Deluxe"
+          },
+          "capacity": {
+            "type": "number",
+            "example": 2,
+            "description": "Guests per room"
+          },
+          "rates": {
+            "description": "Active rates: always-valid first, then by start date",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminHotelRateDto"
+            }
+          },
+          "archivedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-23T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "capacity",
+          "rates",
+          "archivedAt",
+          "updatedAt"
+        ]
+      },
+      "AdminHotelDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Serena Gilgit"
+          },
+          "address": {
+            "type": "string",
+            "example": "Jutial, Gilgit"
+          },
+          "starRating": {
+            "type": "number",
+            "nullable": true,
+            "example": 4
+          },
+          "destination": {
+            "$ref": "#/components/schemas/HotelDestinationRefDto"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": false
+          },
+          "isPricePublic": {
+            "type": "boolean",
+            "example": false
+          },
+          "archivedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-23T09:30:00.000Z"
+          },
+          "amenities": {
+            "example": [
+              "Wi-Fi",
+              "Parking"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "vendor": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HotelVendorDetailDto"
+              }
+            ]
+          },
+          "images": {
+            "description": "Active images; the first is the cover",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminHotelImageDto"
+            }
+          },
+          "roomTypes": {
+            "description": "Active room types by name",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminHotelRoomTypeDto"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-11-23T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "starRating",
+          "destination",
+          "isPublished",
+          "isPricePublic",
+          "archivedAt",
+          "updatedAt",
+          "amenities",
+          "vendor",
+          "images",
+          "roomTypes",
+          "createdAt"
+        ]
+      },
+      "CreateHotelDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Serena Gilgit",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "address": {
+            "type": "string",
+            "example": "Jutial, Gilgit",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "destinationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "An active destination (published or not)"
+          },
+          "vendorId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "An active vendor with the hotel type"
+          },
+          "starRating": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 5,
+            "example": 4
+          },
+          "amenities": {
+            "maxItems": 30,
+            "example": [
+              "Wi-Fi",
+              "Parking"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": false,
+            "default": false
+          },
+          "isPricePublic": {
+            "type": "boolean",
+            "example": false,
+            "default": false,
+            "description": "Show the \"From\" price"
+          }
+        },
+        "required": [
+          "name",
+          "address",
+          "destinationId"
+        ]
+      },
+      "UpdateHotelDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Serena Gilgit",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "address": {
+            "type": "string",
+            "example": "Jutial, Gilgit",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "destinationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vendorId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "starRating": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 5,
+            "example": 4
+          },
+          "amenities": {
+            "maxItems": 30,
+            "example": [
+              "Wi-Fi",
+              "Parking"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": true
+          },
+          "isPricePublic": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "ReplaceHotelImagesDto": {
+        "type": "object",
+        "properties": {
+          "images": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImageInputDto"
+            }
+          }
+        },
+        "required": [
+          "images"
+        ]
+      },
+      "HotelImageListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminHotelImageDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateHotelRoomTypeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Deluxe",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "capacity": {
+            "type": "number",
+            "example": 2,
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Guests per room"
+          }
+        },
+        "required": [
+          "name",
+          "capacity"
+        ]
+      },
+      "UpdateHotelRoomTypeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Deluxe",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "capacity": {
+            "type": "number",
+            "example": 3,
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Guests per room"
+          }
+        }
+      },
+      "CreateHotelRateDto": {
+        "type": "object",
+        "properties": {
+          "pricePerNight": {
+            "type": "number",
+            "example": 12000,
+            "minimum": 1,
+            "maximum": 10000000,
+            "description": "Sell price, PKR"
+          },
+          "costPrice": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 10000000,
+            "description": "What the hotel charges us. Only the super admin may send it; anyone else gets 403."
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-06-01",
+            "description": "Pakistan calendar day. Send both dates, or neither for an always-valid rate."
+          },
+          "validTo": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-08-31",
+            "description": "Pakistan calendar day. Send both dates, or neither for an always-valid rate."
+          },
+          "seasonLabel": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 60,
+            "example": "Summer peak"
+          }
+        },
+        "required": [
+          "pricePerNight"
+        ]
+      },
+      "UpdateHotelRateDto": {
+        "type": "object",
+        "properties": {
+          "pricePerNight": {
+            "type": "number",
+            "example": 12000,
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "costPrice": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 10000000,
+            "description": "What the hotel charges us. Only the super admin may send it; anyone else gets 403."
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-06-01"
+          },
+          "validTo": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-08-31"
+          },
+          "seasonLabel": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 60,
+            "example": "Summer peak"
+          }
+        }
       }
     }
   }
