@@ -1,9 +1,10 @@
 # M3-03 Hotels, room types and rates
 
-Status: draft
+Status: approved
 Repo: api
 Related spec: API `M1-03` and `M1-08` (public hotel cards read what this slice writes), `M3-02` (image list rule reused), `M3-04-vehicles-and-rates` (reuses the rate date rule); web M3 hotels admin page (not written yet)
 Drafted: November 22nd, 2026
+Approved: November 23rd, 2026 (owner, in chat: "spec approved. run prompt b.")
 Tests: first (unit + HTTP e2e), see Test evidence
 Notes: `docs/specs/m3-03-hotels-room-types-and-rates.notes.md`
 
@@ -132,9 +133,9 @@ Plan:
 | AC         | Level | File                                          | Test                                                                             |
 | ---------- | ----- | --------------------------------------------- | -------------------------------------------------------------------------------- |
 | AC-8       | unit  | `src/common/rates/rate-periods.logic.spec.ts` | both dates or neither; start before end; overlap and second always-valid refused |
-| AC-2       | unit  | `src/hotels/hotels.logic.spec.ts`             | trims text, applies defaults, cleans amenities                                   |
-| AC-5       | unit  | `src/hotels/hotels.logic.spec.ts`             | builds update data, clears with `null`, refuses empty                            |
-| AC-10      | unit  | `src/hotels/hotels.logic.spec.ts`             | removes `costPrice` for every role but super admin                               |
+| AC-2       | unit  | `src/hotels/hotels.logic.spec.ts`             | trims text and applies the documented defaults                                   |
+| AC-5       | unit  | `src/hotels/hotels.logic.spec.ts`             | keeps only sent fields, null clears, refuses empty                               |
+| AC-10      | unit  | `src/hotels/hotels.logic.spec.ts`             | cost price shown to, and accepted from, the super admin only                     |
 | AC-1       | e2e   | `test/hotels-admin.e2e-spec.ts`               | lists, hides archived, filters with AND                                          |
 | AC-2, AC-3 | e2e   | `test/hotels-admin.e2e-spec.ts`               | creates; refuses bad destination and vendor links                                |
 | AC-4       | e2e   | `test/hotels-admin.e2e-spec.ts`               | detail with ordered images, room types and rates                                 |
@@ -143,5 +144,5 @@ Plan:
 | AC-7       | e2e   | `test/hotel-rates.e2e-spec.ts`                | adds, renames, archives room types; duplicate name 409                           |
 | AC-8, AC-9 | e2e   | `test/hotel-rates.e2e-spec.ts`                | adds, changes, archives rates; overlaps 409                                      |
 | AC-10      | e2e   | `test/hotel-rates.e2e-spec.ts`                | cost price for super admin only, never public                                    |
-| AC-11      | e2e   | `test/hotels-admin.e2e-spec.ts`, route audit  | each role allowed or refused on all twelve routes                                |
+| AC-11      | e2e   | both files above, route audit                 | each of six roles allowed or refused on all twelve routes; signed out 401        |
 | AC-12      | e2e   | `test/hotel-rates.e2e-spec.ts`                | log lines carry no prices or text                                                |

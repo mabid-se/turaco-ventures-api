@@ -265,10 +265,13 @@ model HotelRoomType {
 }
 
 /// Price per room per night. An empty date range means "always valid".
+/// `costPrice` is what the hotel charges us: read and written only by the
+/// super admin (decision 30), never returned to other roles or the public.
 model HotelRate {
   id            String        @id @default(uuid()) @db.Uuid
   roomTypeId    String        @map("room_type_id") @db.Uuid
   pricePerNight Int           @map("price_per_night")
+  costPrice     Int?          @map("cost_price")
   validFrom     DateTime?     @map("valid_from") @db.Date
   validTo       DateTime?     @map("valid_to") @db.Date
   seasonLabel   String?       @map("season_label")
