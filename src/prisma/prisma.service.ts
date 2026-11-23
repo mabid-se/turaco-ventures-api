@@ -2,7 +2,7 @@ import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@ne
 import { PrismaPg } from '@prisma/adapter-pg';
 import { AppConfigService } from '../config/app-config.service.js';
 import { PrismaClient } from '../generated/prisma/client.js';
-import { resolveDatabaseUrl } from './prisma.logic.js';
+import { resolveDatabaseUrl, TRANSACTION_LIMITS } from './prisma.logic.js';
 
 /**
  * The app's single database entry point. Prisma 7 talks to Postgres through a
@@ -24,7 +24,10 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
       testDatabaseUrl: config.testDatabaseUrl,
     });
 
-    super({ adapter: new PrismaPg({ connectionString: databaseUrl }) });
+    super({
+      adapter: new PrismaPg({ connectionString: databaseUrl }),
+      transactionOptions: TRANSACTION_LIMITS,
+    });
     this.databaseUrl = databaseUrl;
   }
 

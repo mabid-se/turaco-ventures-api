@@ -80,3 +80,12 @@ export function withConnectTimeout(url: string, seconds = 60): string {
   const separator = url.includes('?') ? '&' : '?';
   return `${url}${separator}connect_timeout=${seconds}`;
 }
+
+/**
+ * The limits every `$transaction` gets (M0-11). Prisma's own defaults are 2
+ * seconds to start and 5 to run. Starting needs a database connection, and the
+ * first one can take longer than 2 seconds to open (a slow network, or Neon
+ * waking from sleep), so a transaction that ran no query before it failed with
+ * "Unable to start a transaction in the given time".
+ */
+export const TRANSACTION_LIMITS = { maxWait: 10_000, timeout: 15_000 } as const;

@@ -199,14 +199,11 @@ export class StaffInvitesService {
     let lastError: unknown;
     for (let attempt = 0; attempt < MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
       try {
-        return await this.prisma.$transaction(
-          async (tx) => {
-            const invite = await this.claimInvite(tx, input.tokenHash, input.now);
-            const userId = await this.createAcceptedUser(tx, invite, input);
-            return { email: invite.email, role: invite.role, inviteId: invite.id, userId };
-          },
-          { timeout: 10_000 },
-        );
+        return await this.prisma.$transaction(async (tx) => {
+          const invite = await this.claimInvite(tx, input.tokenHash, input.now);
+          const userId = await this.createAcceptedUser(tx, invite, input);
+          return { email: invite.email, role: invite.role, inviteId: invite.id, userId };
+        });
       } catch (error) {
         lastError = error;
         if (!isRetryableTransactionError(error)) {
