@@ -58,4 +58,15 @@ describe('Prisma integration (e2e)', () => {
 
     expect(rows).toHaveLength(1);
   });
+
+  // M0-11 AC-3: Prisma's own limit is 5 seconds; the app's shared limit is 15.
+  it('commits a transaction that runs for 6 seconds', async () => {
+    await prisma.$transaction(async (tx) => {
+      await tx.systemSetting.create({ data: { key: 'e2e_long_transaction', value: 'started' } });
+      await tx.$executeRaw`SELECT pg_sleep(6)`;
+    });
+
+    const found = await prisma.systemSetting.findUnique({ where: { key: 'e2e_long_transaction' } });
+    expect(found?.value).toBe('started');
+  }, 60_000);
 });

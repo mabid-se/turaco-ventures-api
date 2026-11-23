@@ -34,9 +34,6 @@ type Tx = Prisma.TransactionClient;
 
 const RATE_FIELDS = ['pricePerNight', 'costPrice', 'validFrom', 'validTo', 'seasonLabel'] as const;
 
-/** The remote test and dev databases are slow; give the locked save some room. */
-const RATE_TRANSACTION = { maxWait: 10_000, timeout: 20_000 };
-
 function toDate(value: string | null): Date | null {
   return value === null ? null : new Date(`${value}T00:00:00.000Z`);
 }
@@ -89,7 +86,7 @@ export class HotelRatesService {
         },
         select: RATE_SELECT,
       });
-    }, RATE_TRANSACTION);
+    });
     this.logger.log(
       `Hotel rate created rateId=${row.id} roomTypeId=${roomTypeId} dated=${String(period.validFrom !== null)} costPrice=${row.costPrice === null ? 'none' : 'set'} by=${actor.id}`,
     );
@@ -116,7 +113,7 @@ export class HotelRatesService {
         data: toRateData(changes.data),
         select: RATE_SELECT,
       });
-    }, RATE_TRANSACTION);
+    });
     this.logger.log(
       `Hotel rate updated rateId=${id} fields=<${changes.fields.join(',')}> by=${actor.id}`,
     );

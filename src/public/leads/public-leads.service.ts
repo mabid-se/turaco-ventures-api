@@ -216,47 +216,44 @@ export class PublicLeadsService {
     | { kind: 'duplicate' }
     | { kind: 'created'; lead: { id: string; requestType: LeadRequestType } }
   > {
-    return this.prisma.$transaction(
-      async (tx) => {
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${prepared.phone})::bigint)`;
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${prepared.phone})::bigint)`;
 
-        const existing = await tx.lead.findUnique({
-          where: { submissionKey },
-          select: { id: true, requestType: true },
-        });
-        if (existing !== null) {
-          return { kind: 'existing' as const, lead: existing };
-        }
+      const existing = await tx.lead.findUnique({
+        where: { submissionKey },
+        select: { id: true, requestType: true },
+      });
+      if (existing !== null) {
+        return { kind: 'existing' as const, lead: existing };
+      }
 
-        const duplicateId = await this.duplicates.findOpenLeadId(tx, {
-          phone: prepared.phone,
-          requestType: prepared.requestType,
-          tripId: prepared.references.tripId,
-          destinationId: prepared.references.destinationId,
-          destinationText: prepared.destinationText,
-          travelStartDate: prepared.startDate,
-          hotelIds: prepared.references.hotelItems.map((item) => item.hotelId),
-          vehicleIds: prepared.references.vehicleItems.map((item) => item.vehicleId),
-        });
-        if (duplicateId !== null) {
-          await this.duplicates.addDuplicateNote(tx, duplicateId, new Date());
-          return { kind: 'duplicate' as const };
-        }
+      const duplicateId = await this.duplicates.findOpenLeadId(tx, {
+        phone: prepared.phone,
+        requestType: prepared.requestType,
+        tripId: prepared.references.tripId,
+        destinationId: prepared.references.destinationId,
+        destinationText: prepared.destinationText,
+        travelStartDate: prepared.startDate,
+        hotelIds: prepared.references.hotelItems.map((item) => item.hotelId),
+        vehicleIds: prepared.references.vehicleItems.map((item) => item.vehicleId),
+      });
+      if (duplicateId !== null) {
+        await this.duplicates.addDuplicateNote(tx, duplicateId, new Date());
+        return { kind: 'duplicate' as const };
+      }
 
-        const lead = await tx.lead.create({
-          data: prepared.leadData,
-          select: { id: true, requestType: true },
-        });
+      const lead = await tx.lead.create({
+        data: prepared.leadData,
+        select: { id: true, requestType: true },
+      });
 
-        const items = this.buildLeadItems(lead.id, prepared);
-        if (items.length > 0) {
-          await tx.leadItem.createMany({ data: items });
-        }
+      const items = this.buildLeadItems(lead.id, prepared);
+      if (items.length > 0) {
+        await tx.leadItem.createMany({ data: items });
+      }
 
-        return { kind: 'created' as const, lead };
-      },
-      { timeout: 10_000 },
-    );
+      return { kind: 'created' as const, lead };
+    });
   }
 
   private buildLeadItems(

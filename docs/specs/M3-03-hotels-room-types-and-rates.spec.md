@@ -1,10 +1,11 @@
 # M3-03 Hotels, room types and rates
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: API `M1-03` and `M1-08` (public hotel cards read what this slice writes), `M3-02` (image list rule reused), `M3-04-vehicles-and-rates` (reuses the rate date rule); web M3 hotels admin page (not written yet)
 Drafted: November 22nd, 2026
 Approved: November 23rd, 2026 (owner, in chat: "spec approved. run prompt b.")
+Implemented: November 23rd, 2026
 Tests: first (unit + HTTP e2e), see Test evidence
 Notes: `docs/specs/m3-03-hotels-room-types-and-rates.notes.md`
 
@@ -146,3 +147,16 @@ Plan:
 | AC-10      | e2e   | `test/hotel-rates.e2e-spec.ts`                | cost price for super admin only, never public                                    |
 | AC-11      | e2e   | both files above, route audit                 | each of six roles allowed or refused on all twelve routes; signed out 401        |
 | AC-12      | e2e   | `test/hotel-rates.e2e-spec.ts`                | log lines carry no prices or text                                                |
+
+Results (November 23rd, 2026):
+
+- Red: unit 12 of 14 failed on assertions against empty stubs (the 2 "no clash" cases passed by chance); HTTP 14 of 14 failed (`404`, routes missing, and the route audit missed the 12 routes).
+- Green: the same 28 pass. `npm run test:unit` 722 passed. Lint, format check and typecheck clean. `openapi.json` adds 12 operations and 17 schemas and changes nothing else.
+- HTTP full run: 314 of 318; 4 `500`s in untouched files (`leads-admin`, `public-hotel-by-destination`, `public-lead-capture`), the slow remote test database pattern in `docs/PROGRESS.md`. Rerun of those files: `leads-admin` passes; the same 3 destination-text tests logged on November 20th, 2026 still answer `500` (66 of 69). The GitHub CI run decides.
+
+## Implementation notes
+
+- Four thin controllers (hotels, hotel images and room types, room types, rates) keep each under 150 lines.
+- Field rules live in the DTOs; a PATCH field that cannot be cleared refuses `null`. The pure rules are `hotels.logic.ts` and `src/common/rates/rate-periods.logic.ts`.
+- A rate save locks its room type row (`FOR UPDATE`), so of two parallel saves for the same days one gets `409` (tested). Its own transaction limits were replaced by the shared ones in `M0-11-prisma-transaction-wait`.
+- The shared image planner's "does not belong to this destination" message is rewritten to "this hotel" here; `src/common/images/` is unchanged.
