@@ -56,6 +56,7 @@ Then they use the shared limits and behave as before (their existing tests stay 
 - `src/public/leads/public-leads.service.ts`, `src/staff/staff-invites.service.ts`, `src/hotels/hotel-rates.service.ts`: their own limits removed.
 - `test/prisma-database.e2e-spec.ts`: one new test (AC-3).
 - `docs/PROGRESS.md`: the "slow remote test database" note gets the real cause and this fix.
+- `docs/milestones/M0-foundations.md` (slice list), `docs/STANDARDS.md` 16.6 and the same lines in `docs/requirements-full.md`: the shared limit is the rule.
 
 ## API contract
 

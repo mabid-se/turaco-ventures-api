@@ -228,6 +228,7 @@ Note: `typescript/no-floating-promises` needs type-aware linting in oxlint; if i
 - Never edit an applied migration; create a new one. A destructive migration (drop column, drop table) needs a line in the spec and an explicit owner OK.
 - Seed scripts are idempotent (safe to run twice).
 - Money-changing writes run in one `prisma.$transaction`. Sequence numbers (`QT-`, `RC-`) are generated inside the transaction with a unique constraint and a retry on conflict.
+- Transactions use the shared limits set once in `PrismaService` (`TRANSACTION_LIMITS`: 10 seconds to start, 15 to run; M0-11). Do not pass `maxWait` or `timeout` to a single `$transaction` unless its spec says why.
 
 ### 16.7 API conventions to enforce in tests
 
