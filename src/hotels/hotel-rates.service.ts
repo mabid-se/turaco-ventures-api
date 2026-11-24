@@ -9,6 +9,11 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { toDateOnly } from '../common/listing/public-listing.logic.js';
 import {
+  canSeeCostPrice,
+  COST_PRICE_FORBIDDEN_MESSAGE,
+  costPriceForbidden,
+} from '../common/rates/cost-price.logic.js';
+import {
   checkRatePeriod,
   findRateClash,
   mergeRatePeriod,
@@ -20,9 +25,6 @@ import type { CreateHotelRateDto, UpdateHotelRateDto } from './dto/hotel-rate-in
 import type { AdminHotelRateDto } from './dto/hotel-response.dto.js';
 import { RATE_SELECT } from './hotel.mapper.js';
 import {
-  canSeeCostPrice,
-  COST_PRICE_FORBIDDEN_MESSAGE,
-  costPriceForbidden,
   pickChanges,
   presentRate,
   RATE_NOT_FOUND_MESSAGE,

@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type { SessionUser } from '../auth/auth.types.js';
+import { canSeeCostPrice } from '../common/rates/cost-price.logic.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateHotelDto } from './dto/create-hotel.dto.js';
@@ -18,7 +19,6 @@ import {
 } from './hotel.mapper.js';
 import {
   buildCreateHotelData,
-  canSeeCostPrice,
   DESTINATION_LINK_MESSAGE,
   HOTEL_NOT_FOUND_MESSAGE,
   pickChanges,

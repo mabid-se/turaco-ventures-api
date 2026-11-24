@@ -11,6 +11,7 @@ import {
   planOrderedListReplace,
   type OrderedListPlan,
 } from '../common/images/ordered-list.logic.js';
+import { canSeeCostPrice } from '../common/rates/cost-price.logic.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { AdminHotelRoomTypeDto, HotelImageListResponseDto } from './dto/hotel-response.dto.js';
@@ -18,7 +19,6 @@ import type { ReplaceHotelImagesDto } from './dto/replace-hotel-images.dto.js';
 import type { CreateHotelRoomTypeDto, UpdateHotelRoomTypeDto } from './dto/room-type-input.dto.js';
 import { ROOM_TYPE_SELECT, toHotelImage, toRoomType } from './hotel.mapper.js';
 import {
-  canSeeCostPrice,
   HOTEL_NOT_FOUND_MESSAGE,
   NOT_THIS_HOTEL_MESSAGE,
   pickChanges,

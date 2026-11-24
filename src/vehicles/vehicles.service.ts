@@ -1,0 +1,146 @@
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import type { SessionUser } from '../auth/auth.types.js';
+import { canSeeCostPrice } from '../common/rates/cost-price.logic.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import type { CreateVehicleDto } from './dto/create-vehicle.dto.js';
+import {
+  DEFAULT_VEHICLE_PAGE,
+  DEFAULT_VEHICLE_PAGE_SIZE,
+  type ListAdminVehiclesQueryDto,
+} from './dto/list-admin-vehicles-query.dto.js';
+import type { UpdateVehicleDto } from './dto/update-vehicle.dto.js';
+import type {
+  AdminVehicleDetailDto,
+  AdminVehicleListResponseDto,
+} from './dto/vehicle-response.dto.js';
+import {
+  toVehicleDetail,
+  toVehicleListItem,
+  VEHICLE_DETAIL_SELECT,
+  VEHICLE_LIST_SELECT,
+} from './vehicle.mapper.js';
+import {
+  buildCreateVehicleData,
+  pickChanges,
+  VEHICLE_NOT_FOUND_MESSAGE,
+  VENDOR_LINK_MESSAGE,
+} from './vehicles.logic.js';
+
+/** The PATCH fields in a fixed order, so log lines list them the same way every time. */
+const VEHICLE_FIELDS = [
+  'name',
+  'type',
+  'capacity',
+  'description',
+  'features',
+  'vendorId',
+  'isPublished',
+  'isPricePublic',
+] as const;
+
+function buildListWhere(query: ListAdminVehiclesQueryDto): Prisma.VehicleWhereInput {
+  const filters: Prisma.VehicleWhereInput[] = [
+    { deletedAt: query.archived === true ? { not: null } : null },
+  ];
+  if (query.type !== undefined) filters.push({ type: query.type });
+  if (query.vendorId !== undefined) filters.push({ vendorId: query.vendorId });
+  if (query.published !== undefined) filters.push({ isPublished: query.published });
+  const search = query.q?.trim();
+  if (search !== undefined && search.length > 0)
+    filters.push({ name: { contains: search, mode: 'insensitive' } });
+  return { AND: filters };
+}
+
+@Injectable()
+export class VehiclesService {
+  private readonly logger = new Logger(VehiclesService.name);
+
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findAll(query: ListAdminVehiclesQueryDto): Promise<AdminVehicleListResponseDto> {
+    const where = buildListWhere(query);
+    const page = query.page ?? DEFAULT_VEHICLE_PAGE;
+    const pageSize = query.pageSize ?? DEFAULT_VEHICLE_PAGE_SIZE;
+    const [total, rows] = await this.prisma.$transaction([
+      this.prisma.vehicle.count({ where }),
+      this.prisma.vehicle.findMany({
+        where,
+        select: VEHICLE_LIST_SELECT,
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+    ]);
+    return { data: rows.map(toVehicleListItem), meta: { page, pageSize, total } };
+  }
+
+  async findOne(id: string, actor: SessionUser): Promise<AdminVehicleDetailDto> {
+    const row = await this.prisma.vehicle.findFirst({
+      where: { id, deletedAt: null },
+      select: VEHICLE_DETAIL_SELECT,
+    });
+    if (row === null) throw new NotFoundException(VEHICLE_NOT_FOUND_MESSAGE);
+    return toVehicleDetail(row, canSeeCostPrice(actor.role));
+  }
+
+  async create(dto: CreateVehicleDto, actor: SessionUser): Promise<AdminVehicleDetailDto> {
+    const data = buildCreateVehicleData(dto);
+    await this.checkVendor(data.vendorId);
+    const row = await this.prisma.vehicle.create({ data, select: VEHICLE_DETAIL_SELECT });
+    this.logger.log(
+      `Vehicle created vehicleId=${row.id} type=${data.type} vendor=${data.vendorId === null ? 'none' : 'set'} published=${String(data.isPublished)} by=${actor.id}`,
+    );
+    return toVehicleDetail(row, canSeeCostPrice(actor.role));
+  }
+
+  async update(
+    id: string,
+    dto: UpdateVehicleDto,
+    actor: SessionUser,
+  ): Promise<AdminVehicleDetailDto> {
+    const changes = pickChanges({ ...dto }, VEHICLE_FIELDS);
+    if (!changes.ok) throw new BadRequestException(changes.message);
+    await this.ensureActive(id);
+    await this.checkVendor(dto.vendorId);
+    const row = await this.prisma.vehicle.update({
+      where: { id },
+      data: changes.data as Prisma.VehicleUncheckedUpdateInput,
+      select: VEHICLE_DETAIL_SELECT,
+    });
+    this.logger.log(
+      `Vehicle updated vehicleId=${id} fields=<${changes.fields.join(',')}> by=${actor.id}`,
+    );
+    return toVehicleDetail(row, canSeeCostPrice(actor.role));
+  }
+
+  /** Soft delete: the row, its images and its rates stay; every route then answers 404. */
+  async archive(id: string, actor: SessionUser): Promise<AdminVehicleDetailDto> {
+    await this.ensureActive(id);
+    const row = await this.prisma.vehicle.update({
+      where: { id },
+      data: { deletedAt: new Date() },
+      select: VEHICLE_DETAIL_SELECT,
+    });
+    this.logger.log(`Vehicle archived vehicleId=${id} by=${actor.id}`);
+    return toVehicleDetail(row, canSeeCostPrice(actor.role));
+  }
+
+  private async ensureActive(id: string): Promise<void> {
+    const found = await this.prisma.vehicle.count({ where: { id, deletedAt: null } });
+    if (found === 0) throw new NotFoundException(VEHICLE_NOT_FOUND_MESSAGE);
+  }
+
+  /** A linked vendor must be active and have the `transport` type (decision Q1). */
+  private async checkVendor(vendorId: string | null | undefined): Promise<void> {
+    if (vendorId === undefined || vendorId === null) return;
+    const found = await this.prisma.vendor.count({
+      where: { id: vendorId, deletedAt: null, types: { has: 'transport' } },
+    });
+    if (found === 0)
+      throw new BadRequestException({
+        message: 'Validation failed',
+        errors: [{ field: 'vendorId', message: VENDOR_LINK_MESSAGE }],
+      });
+  }
+}
