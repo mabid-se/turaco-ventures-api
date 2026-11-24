@@ -4,7 +4,6 @@
  * tested on their own.
  */
 
-import { hasPermission } from '../auth/permissions.js';
 import { formatDate } from '../common/format/format-date.logic.js';
 import type { RateClash } from '../common/rates/rate-periods.logic.js';
 
@@ -14,7 +13,6 @@ export const RATE_NOT_FOUND_MESSAGE = 'Rate not found';
 export const NO_CHANGES_MESSAGE = 'Send at least one field to change';
 export const DESTINATION_LINK_MESSAGE = 'Choose an active destination';
 export const VENDOR_LINK_MESSAGE = 'Choose an active hotel vendor';
-export const COST_PRICE_FORBIDDEN_MESSAGE = 'Only the super admin can set the cost price';
 export const ALWAYS_VALID_RATE_CONFLICT_MESSAGE = 'This room type already has an always-valid rate';
 export const NOT_THIS_HOTEL_MESSAGE = 'This item does not belong to this hotel';
 
@@ -92,21 +90,6 @@ export function pickChanges(input: Record<string, unknown>, keys: readonly strin
   return fields.length === 0
     ? { ok: false, message: NO_CHANGES_MESSAGE }
     : { ok: true, data, fields };
-}
-
-/** Only the super admin may see or send a vendor cost price (decision 30). */
-export function canSeeCostPrice(role: string): boolean {
-  return hasPermission(role, 'rates:cost-price');
-}
-
-/**
- * A body that carries `costPrice` at all (even `null`) needs the permission.
- * DTO instances can hold the key as `undefined` when it was not sent, so the
- * check is on the value, not on the key.
- */
-export function costPriceForbidden(role: string, body: object): boolean {
-  const sent = (body as { costPrice?: unknown }).costPrice !== undefined;
-  return sent && !canSeeCostPrice(role);
 }
 
 function dateOnly(value: Date | null): string | null {

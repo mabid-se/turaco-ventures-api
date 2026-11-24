@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   ALWAYS_VALID_RATE_CONFLICT_MESSAGE,
   buildCreateHotelData,
-  costPriceForbidden,
   NO_CHANGES_MESSAGE,
   pickChanges,
   presentRate,
@@ -77,14 +76,6 @@ describe('cost price visibility', () => {
     });
     const hidden = presentRate(RATE_ROW, false);
     expect(Object.keys(hidden)).not.toContain('costPrice');
-  });
-
-  it('forbids a cost price in the body for every role but the super admin', () => {
-    for (const role of ['admin', 'sales', 'operations', 'accounts', 'customer']) {
-      expect(costPriceForbidden(role, { costPrice: null })).toBe(true);
-      expect(costPriceForbidden(role, { pricePerNight: 1 })).toBe(false);
-    }
-    expect(costPriceForbidden('super_admin', { costPrice: 14_000 })).toBe(false);
   });
 });
 

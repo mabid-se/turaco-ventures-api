@@ -539,6 +539,7 @@ model VehicleRate {
   id          String    @id @default(uuid()) @db.Uuid
   vehicleId   String    @map("vehicle_id") @db.Uuid
   pricePerDay Int       @map("price_per_day")
+  costPrice   Int?      @map("cost_price")
   validFrom   DateTime? @map("valid_from") @db.Date
   validTo     DateTime? @map("valid_to") @db.Date
   seasonLabel String?   @map("season_label")
