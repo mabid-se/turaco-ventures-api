@@ -1,10 +1,11 @@
 # M3-04 Vehicles and rates
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: API `M1-03` and `M1-08` (public vehicle cards read what this slice writes), `M3-02` (image list rule), `M3-03` (rate date and cost-price rules reused); web M3 vehicles admin page (not written yet)
 Drafted: November 25th, 2026
 Approved: November 25th, 2026 (owner, in chat: "keep suggestions and specs approved if no more questions.")
+Implemented: November 25th, 2026
 Notes: `docs/specs/m3-04-vehicles-and-rates.notes.md`
 
 ## Goal
@@ -130,3 +131,15 @@ Plan:
 | AC-9       | e2e   | `test/vehicle-rates.e2e-spec.ts`      | cost price for super admin only, never public                     |
 | AC-10      | e2e   | both files above, route audit         | each of six roles allowed or refused on all nine routes; 401      |
 | AC-11      | e2e   | `test/vehicle-rates.e2e-spec.ts`      | log lines carry no prices or text                                 |
+
+Results (November 25th, 2026):
+
+- Red: the 2 unit files failed on the missing modules; HTTP 13 of 13 failed (`404`, routes missing, and the route audit missed the 9 routes).
+- Green: the same tests pass. Full run: unit 727 of 727, HTTP 331 of 331. Lint, format check and typecheck clean. `openapi.json` adds 9 operations and 14 schemas and changes nothing else.
+- Migration `20261124223057_m3_04_vehicle_rate_cost_price` applied to the development and test databases.
+
+## Implementation notes
+
+- Two thin controllers (vehicles with images, rates) and three services (vehicles, images, rates), the same split as hotels.
+- A rate save locks the vehicle row (`FOR UPDATE`), so of two parallel saves for the same days one gets `409` (tested).
+- The list row also carries `rateCount` (active rates), like `roomTypeCount` on hotels, so staff see a vehicle with no price.
