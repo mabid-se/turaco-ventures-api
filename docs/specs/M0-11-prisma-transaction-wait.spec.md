@@ -107,7 +107,8 @@ Results (November 24th, 2026):
 
 - Red: the 2 destination-text tests in `public-hotel-by-destination` answered `500`; the new 6-second test failed with "A commit cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms".
 - Green: `prisma-database`, `public-hotel-by-destination`, `public-lead-capture`, `staff-invites` and `hotel-rates`: 5 files, 75 of 75 passed (the 3 former failures included). `npm run test:unit` 722 passed. Lint, format check and typecheck clean; `openapi.json` unchanged.
-- The full HTTP suite is left to CI.
+- The full HTTP suite passed in CI on PRs #45 and #46.
+- Live (November 25th, 2026): a hotel quote request with the typed destination "Fairy Meadows" saved on the live site.
 
 ## Implementation notes
 

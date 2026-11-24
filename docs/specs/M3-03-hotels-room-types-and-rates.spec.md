@@ -152,7 +152,8 @@ Results (November 23rd, 2026):
 
 - Red: unit 12 of 14 failed on assertions against empty stubs (the 2 "no clash" cases passed by chance); HTTP 14 of 14 failed (`404`, routes missing, and the route audit missed the 12 routes).
 - Green: the same 28 pass. `npm run test:unit` 722 passed. Lint, format check and typecheck clean. `openapi.json` adds 12 operations and 17 schemas and changes nothing else.
-- HTTP full run: 314 of 318; 4 `500`s in untouched files (`leads-admin`, `public-hotel-by-destination`, `public-lead-capture`), the slow remote test database pattern in `docs/PROGRESS.md`. Rerun of those files: `leads-admin` passes; the same 3 destination-text tests logged on November 20th, 2026 still answer `500` (66 of 69). The GitHub CI run decides.
+- HTTP full run: 314 of 318; 4 `500`s in untouched files (`leads-admin`, `public-hotel-by-destination`, `public-lead-capture`), the slow remote test database pattern in `docs/PROGRESS.md`. Rerun of those files: `leads-admin` passes; the same 3 destination-text tests logged on November 20th, 2026 still answer `500` (66 of 69). CI passed on PR #44; the 3 failures were a real bug, fixed in `M0-11-prisma-transaction-wait`.
+- Live (November 25th, 2026): the migration is applied on production, and a signed-in staff call to `GET /api/v1/admin/hotels` through the website answered `200`.
 
 ## Implementation notes
 
