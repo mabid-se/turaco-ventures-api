@@ -5948,6 +5948,855 @@
         ]
       }
     },
+    "/api/v1/admin/trips": {
+      "get": {
+        "operationId": "listAdminTrips",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Any part of the title or slug",
+            "schema": {
+              "maxLength": 100,
+              "example": "naran",
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TripCategory"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TripType"
+            }
+          },
+          {
+            "name": "destinationId",
+            "required": false,
+            "in": "query",
+            "description": "Trips linked to this destination",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "published",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "featured",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "archived",
+            "required": false,
+            "in": "query",
+            "description": "true lists only archived trips",
+            "schema": {
+              "example": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paged trips",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTripListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "List and filter trips",
+        "tags": [
+          "Admin Trips"
+        ]
+      },
+      "post": {
+        "operationId": "createTrip",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTripDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created trip detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTripDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields, categories, cities or destinations"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This slug is already used by another trip"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Create a trip",
+        "tags": [
+          "Admin Trips"
+        ]
+      }
+    },
+    "/api/v1/admin/trips/{id}": {
+      "get": {
+        "operationId": "getAdminTrip",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trip detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTripDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Read one trip with destinations and images",
+        "tags": [
+          "Admin Trips"
+        ]
+      },
+      "patch": {
+        "operationId": "updateTrip",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTripDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated trip detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTripDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or destinations, or an empty body"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found"
+          },
+          "409": {
+            "description": "This slug is already used by another trip"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Update, publish or unpublish a trip",
+        "tags": [
+          "Admin Trips"
+        ]
+      },
+      "delete": {
+        "operationId": "archiveTrip",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archived trip detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTripDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Archive a trip",
+        "tags": [
+          "Admin Trips"
+        ]
+      }
+    },
+    "/api/v1/admin/trips/{id}/images": {
+      "put": {
+        "operationId": "replaceTripImages",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceTripImagesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Active images in their new order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripImageListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid image list or row"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Replace ordered trip images",
+        "tags": [
+          "Admin Trips"
+        ]
+      }
+    },
     "/api/v1/admin/vehicles": {
       "get": {
         "operationId": "listAdminVehicles",
@@ -7752,9 +8601,22 @@
             "type": "number",
             "example": 3
           },
+          "departureCities": {
+            "example": [
+              "Lahore",
+              "Islamabad"
+            ],
+            "description": "Pickup cities in order; the first is the main one",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "startCity": {
             "type": "string",
-            "example": "Islamabad"
+            "example": "Lahore",
+            "deprecated": true,
+            "description": "The first of departureCities; use departureCities instead"
           },
           "scheduleLabel": {
             "type": "string",
@@ -7847,6 +8709,7 @@
           "categories",
           "type",
           "durationDays",
+          "departureCities",
           "startCity",
           "scheduleLabel",
           "highlights",
@@ -8152,9 +9015,22 @@
             "type": "number",
             "example": 5
           },
+          "departureCities": {
+            "example": [
+              "Lahore",
+              "Islamabad"
+            ],
+            "description": "Pickup cities in order; the first is the main one",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "startCity": {
             "type": "string",
-            "example": "Islamabad"
+            "example": "Lahore",
+            "deprecated": true,
+            "description": "The first of departureCities; use departureCities instead"
           },
           "scheduleLabel": {
             "type": "string",
@@ -8236,6 +9112,7 @@
           "categories",
           "type",
           "durationDays",
+          "departureCities",
           "startCity",
           "scheduleLabel",
           "highlights",
@@ -11573,6 +12450,636 @@
             "example": "Summer peak"
           }
         }
+      },
+      "TripCategory": {
+        "type": "string",
+        "enum": [
+          "students",
+          "families",
+          "honeymoon",
+          "friends_and_solo",
+          "corporate",
+          "visitors_from_abroad",
+          "custom"
+        ]
+      },
+      "TripType": {
+        "type": "string",
+        "enum": [
+          "scheduled",
+          "flexible",
+          "both"
+        ]
+      },
+      "TripDestinationRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Naran & Kaghan"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdminTripListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Naran Kaghan Family Getaway"
+          },
+          "slug": {
+            "type": "string",
+            "example": "naran-kaghan-family-getaway"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripCategory"
+            }
+          },
+          "type": {
+            "example": "scheduled",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripType"
+              }
+            ]
+          },
+          "durationDays": {
+            "type": "number",
+            "example": 4
+          },
+          "basePrice": {
+            "type": "number",
+            "example": 45000,
+            "description": "Default sell price, whole PKR"
+          },
+          "isPricePublic": {
+            "type": "boolean",
+            "example": false
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": false
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "example": false
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          },
+          "archivedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-26T09:30:00.000Z"
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://images.example.com/naran.jpg"
+          },
+          "destinations": {
+            "description": "Active linked destinations",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripDestinationRefDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "categories",
+          "type",
+          "durationDays",
+          "basePrice",
+          "isPricePublic",
+          "isPublished",
+          "isFeatured",
+          "sortOrder",
+          "archivedAt",
+          "updatedAt",
+          "coverImageUrl",
+          "destinations"
+        ]
+      },
+      "AdminTripListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTripListItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "TripDestinationDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Naran & Kaghan"
+          },
+          "slug": {
+            "type": "string",
+            "example": "naran-kaghan"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "isPublished"
+        ]
+      },
+      "AdminTripImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://images.example.com/naran.jpg"
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "example": "Saif-ul-Malook at dawn"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "caption",
+          "sortOrder"
+        ]
+      },
+      "AdminTripDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Naran Kaghan Family Getaway"
+          },
+          "slug": {
+            "type": "string",
+            "example": "naran-kaghan-family-getaway"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripCategory"
+            }
+          },
+          "type": {
+            "example": "scheduled",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripType"
+              }
+            ]
+          },
+          "durationDays": {
+            "type": "number",
+            "example": 4
+          },
+          "basePrice": {
+            "type": "number",
+            "example": 45000,
+            "description": "Default sell price, whole PKR"
+          },
+          "isPricePublic": {
+            "type": "boolean",
+            "example": false
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": false
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "example": false
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          },
+          "archivedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-26T09:30:00.000Z"
+          },
+          "departureCities": {
+            "example": [
+              "Lahore",
+              "Islamabad"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string",
+            "example": "Four days by the lakes of Naran."
+          },
+          "scheduleLabel": {
+            "type": "string",
+            "nullable": true,
+            "example": "Every Thursday"
+          },
+          "bestSeason": {
+            "type": "string",
+            "nullable": true,
+            "example": "May to Sep"
+          },
+          "cardNote": {
+            "type": "string",
+            "nullable": true,
+            "example": "Custom groups of 10 or more"
+          },
+          "highlights": {
+            "example": [
+              "Saif-ul-Malook",
+              "Babusar"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "destinations": {
+            "description": "Active linked destinations, by name",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripDestinationDetailDto"
+            }
+          },
+          "images": {
+            "description": "Active images; the first is the cover",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTripImageDto"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-11-26T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "categories",
+          "type",
+          "durationDays",
+          "basePrice",
+          "isPricePublic",
+          "isPublished",
+          "isFeatured",
+          "sortOrder",
+          "archivedAt",
+          "updatedAt",
+          "departureCities",
+          "description",
+          "scheduleLabel",
+          "bestSeason",
+          "cardNote",
+          "highlights",
+          "destinations",
+          "images",
+          "createdAt"
+        ]
+      },
+      "CreateTripDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Naran Kaghan Family Getaway",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "slug": {
+            "type": "string",
+            "example": "naran-kaghan-family-getaway",
+            "maxLength": 80,
+            "description": "Made from the title when left out"
+          },
+          "categories": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "example": [
+              "families",
+              "visitors_from_abroad"
+            ],
+            "description": "`custom` is for leads only and is refused",
+            "items": {
+              "$ref": "#/components/schemas/TripCategory"
+            }
+          },
+          "type": {
+            "example": "scheduled",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripType"
+              }
+            ]
+          },
+          "durationDays": {
+            "type": "number",
+            "example": 4,
+            "minimum": 1,
+            "maximum": 30
+          },
+          "departureCities": {
+            "minItems": 1,
+            "maxItems": 5,
+            "example": [
+              "Lahore",
+              "Islamabad"
+            ],
+            "description": "Pickup cities in order; the first is the main one; each city once",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string",
+            "example": "Four days by the lakes of Naran.",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "basePrice": {
+            "type": "number",
+            "example": 45000,
+            "minimum": 1,
+            "description": "Default sell price, whole PKR"
+          },
+          "destinationIds": {
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "Active destinations (unpublished allowed)",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "scheduleLabel": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80,
+            "example": "Every Thursday"
+          },
+          "bestSeason": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40,
+            "example": "May to Sep"
+          },
+          "cardNote": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120,
+            "example": "Custom groups of 10 or more"
+          },
+          "highlights": {
+            "maxItems": 10,
+            "example": [
+              "Saif-ul-Malook",
+              "Babusar"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": false,
+            "default": false
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "example": false,
+            "default": false
+          },
+          "isPricePublic": {
+            "type": "boolean",
+            "example": false,
+            "default": false,
+            "description": "Show the price publicly"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0,
+            "minimum": 0,
+            "maximum": 9999,
+            "default": 0
+          }
+        },
+        "required": [
+          "title",
+          "categories",
+          "type",
+          "durationDays",
+          "departureCities",
+          "description",
+          "basePrice",
+          "destinationIds"
+        ]
+      },
+      "UpdateTripDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Naran Kaghan Family Getaway",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "slug": {
+            "type": "string",
+            "example": "naran-kaghan-family-getaway",
+            "maxLength": 80
+          },
+          "categories": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "$ref": "#/components/schemas/TripCategory"
+            }
+          },
+          "type": {
+            "example": "flexible",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripType"
+              }
+            ]
+          },
+          "durationDays": {
+            "type": "number",
+            "example": 4,
+            "minimum": 1,
+            "maximum": 30
+          },
+          "departureCities": {
+            "minItems": 1,
+            "maxItems": 5,
+            "example": [
+              "Lahore"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string",
+            "example": "Four days by the lakes.",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "basePrice": {
+            "type": "number",
+            "example": 45000,
+            "minimum": 1
+          },
+          "destinationIds": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "scheduleLabel": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80
+          },
+          "bestSeason": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40
+          },
+          "cardNote": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "highlights": {
+            "maxItems": 10,
+            "description": "[] clears the list",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": true
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "example": true
+          },
+          "isPricePublic": {
+            "type": "boolean",
+            "example": true
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0,
+            "minimum": 0,
+            "maximum": 9999
+          }
+        }
+      },
+      "ReplaceTripImagesDto": {
+        "type": "object",
+        "properties": {
+          "images": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImageInputDto"
+            }
+          }
+        },
+        "required": [
+          "images"
+        ]
+      },
+      "TripImageListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTripImageDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
       },
       "VehicleType": {
         "type": "string",

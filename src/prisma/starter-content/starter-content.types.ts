@@ -58,7 +58,8 @@ export interface SeedTrip {
   readonly categories: readonly TripCategory[];
   readonly type: TripType;
   readonly durationDays: number;
-  readonly startCity: string;
+  /** Pickup cities in order; the first is where day 1 starts. */
+  readonly departureCities: readonly string[];
   readonly scheduleLabel: string;
   readonly highlights: readonly string[];
   readonly description: string;

@@ -12,7 +12,7 @@ export const TRIP_SEEDS: readonly SeedTrip[] = [
     categories: ['families', 'honeymoon'],
     type: 'scheduled',
     durationDays: 5,
-    startCity: 'Islamabad',
+    departureCities: ['Islamabad'],
     scheduleLabel: 'Fixed departures from Islamabad',
     highlights: ['Attabad Lake', 'Passu Cones', 'Baltit Fort', 'Karimabad bazaar'],
     description:
@@ -39,7 +39,7 @@ export const TRIP_SEEDS: readonly SeedTrip[] = [
     categories: ['friends_and_solo', 'students'],
     type: 'scheduled',
     durationDays: 6,
-    startCity: 'Islamabad',
+    departureCities: ['Islamabad'],
     scheduleLabel: 'Two departures each month',
     highlights: ['Shangrila Lake', 'Deosai National Park', 'Shigar Fort'],
     description:
@@ -66,7 +66,7 @@ export const TRIP_SEEDS: readonly SeedTrip[] = [
     categories: ['families'],
     type: 'both',
     durationDays: 4,
-    startCity: 'Islamabad',
+    departureCities: ['Lahore', 'Islamabad'],
     scheduleLabel: 'Weekend and custom dates',
     highlights: ['Saif-ul-Malook', 'Lulusar Lake', 'Babusar Top'],
     description:
@@ -93,7 +93,7 @@ export const TRIP_SEEDS: readonly SeedTrip[] = [
     categories: ['friends_and_solo'],
     type: 'flexible',
     durationDays: 3,
-    startCity: 'Islamabad',
+    departureCities: ['Islamabad'],
     scheduleLabel: 'Flexible dates',
     highlights: ['Malam Jabba', 'Fizagat Park', 'Mingora bazaar'],
     description:
@@ -120,7 +120,7 @@ export const TRIP_SEEDS: readonly SeedTrip[] = [
     categories: ['honeymoon'],
     type: 'scheduled',
     durationDays: 5,
-    startCity: 'Islamabad',
+    departureCities: ['Islamabad'],
     scheduleLabel: 'Monthly departures',
     highlights: ['Ratti Gali Lake', 'Sharda', 'Neelum riverside'],
     description:
@@ -147,7 +147,7 @@ export const TRIP_SEEDS: readonly SeedTrip[] = [
     categories: ['families', 'corporate'],
     type: 'both',
     durationDays: 3,
-    startCity: 'Islamabad',
+    departureCities: ['Islamabad'],
     scheduleLabel: 'Any weekend',
     highlights: ['Mall Road', 'Patriata chairlift', 'Nathia Gali trails'],
     description:
@@ -174,7 +174,7 @@ export const TRIP_SEEDS: readonly SeedTrip[] = [
     categories: ['students', 'friends_and_solo'],
     type: 'scheduled',
     durationDays: 4,
-    startCity: 'Islamabad',
+    departureCities: ['Islamabad'],
     scheduleLabel: 'Fixed student departures',
     highlights: ['Jahaz Banda', 'Katora Lake', 'Kumrat riverside'],
     description:
@@ -201,7 +201,7 @@ export const TRIP_SEEDS: readonly SeedTrip[] = [
     categories: ['friends_and_solo'],
     type: 'scheduled',
     durationDays: 4,
-    startCity: 'Islamabad',
+    departureCities: ['Islamabad'],
     scheduleLabel: 'Coming soon',
     highlights: ['Nanga Parbat viewpoint', 'Raikot jeep track'],
     description:
