@@ -22,7 +22,7 @@ function tripData(seed: SeedTrip) {
     categories: [...seed.categories],
     type: seed.type,
     durationDays: seed.durationDays,
-    startCity: seed.startCity,
+    departureCities: [...seed.departureCities],
     scheduleLabel: seed.scheduleLabel,
     highlights: [...seed.highlights],
     description: seed.description,

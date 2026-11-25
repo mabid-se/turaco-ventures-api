@@ -62,7 +62,18 @@ export class PublicTripListItemDto {
   @ApiProperty({ example: 3 })
   durationDays!: number;
 
-  @ApiProperty({ example: 'Islamabad' })
+  @ApiProperty({
+    type: [String],
+    example: ['Lahore', 'Islamabad'],
+    description: 'Pickup cities in order; the first is the main one',
+  })
+  departureCities!: string[];
+
+  @ApiProperty({
+    example: 'Lahore',
+    deprecated: true,
+    description: 'The first of departureCities; use departureCities instead',
+  })
   startCity!: string;
 
   @ApiProperty({ type: String, nullable: true, example: 'Every Thursday' })
@@ -240,7 +251,18 @@ export class PublicTripDetailDto {
   @ApiProperty({ example: 5 })
   durationDays!: number;
 
-  @ApiProperty({ example: 'Islamabad' })
+  @ApiProperty({
+    type: [String],
+    example: ['Lahore', 'Islamabad'],
+    description: 'Pickup cities in order; the first is the main one',
+  })
+  departureCities!: string[];
+
+  @ApiProperty({
+    example: 'Lahore',
+    deprecated: true,
+    description: 'The first of departureCities; use departureCities instead',
+  })
   startCity!: string;
 
   @ApiProperty({ type: String, nullable: true, example: 'Every Thursday' })

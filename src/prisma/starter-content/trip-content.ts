@@ -5,6 +5,7 @@ import type { SeedTrip, SeedTripDay, SeedTripInclusion } from './starter-content
  * without repeating five near-identical day objects for every trip.
  */
 export function buildTripDays(trip: SeedTrip): SeedTripDay[] {
+  const startCity = trip.departureCities[0] ?? 'Islamabad';
   return Array.from({ length: trip.durationDays }, (_, position) => {
     const dayNumber = position + 1;
     const isFirst = dayNumber === 1;
@@ -12,13 +13,13 @@ export function buildTripDays(trip: SeedTrip): SeedTripDay[] {
 
     if (isFirst) {
       return {
-        title: `Depart from ${trip.startCity}`,
-        details: `Meet the group in ${trip.startCity} and travel towards ${trip.overnightPlace} with rest stops on the way.`,
+        title: `Depart from ${startCity}`,
+        details: `Meet the group in ${startCity} and travel towards ${trip.overnightPlace} with rest stops on the way.`,
         meals: ['breakfast'],
         overnightPlace: trip.overnightPlace,
         travelTime: '6-8 hours',
         stops: [
-          { time: '07:00', label: `Depart from ${trip.startCity}` },
+          { time: '07:00', label: `Depart from ${startCity}` },
           { time: '11:00', label: 'Rest stop on the way' },
           { time: '17:00', label: `Arrive in ${trip.overnightPlace}` },
         ],
@@ -28,14 +29,14 @@ export function buildTripDays(trip: SeedTrip): SeedTripDay[] {
     if (isLast) {
       return {
         title: 'Return journey',
-        details: `Drive back to ${trip.startCity} with photo stops and a lunch break.`,
+        details: `Drive back to ${startCity} with photo stops and a lunch break.`,
         meals: ['breakfast'],
-        overnightPlace: trip.startCity,
+        overnightPlace: startCity,
         travelTime: '6-8 hours',
         stops: [
           { time: '08:00', label: 'Breakfast and check-out' },
-          { time: '10:00', label: `Drive back to ${trip.startCity}` },
-          { time: '17:00', label: `Arrive in ${trip.startCity}` },
+          { time: '10:00', label: `Drive back to ${startCity}` },
+          { time: '17:00', label: `Arrive in ${startCity}` },
         ],
       };
     }

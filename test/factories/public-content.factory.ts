@@ -276,7 +276,7 @@ export interface TripOverrides {
   categories?: TripCategory[];
   type?: TripType;
   durationDays?: number;
-  startCity?: string;
+  departureCities?: string[];
   scheduleLabel?: string | null;
   highlights?: string[];
   description?: string;
@@ -299,7 +299,7 @@ export async function createTrip(prisma: PrismaClient, overrides: TripOverrides 
     categories: ['families'] as TripCategory[],
     type: 'scheduled' as TripType,
     durationDays: 3,
-    startCity: 'Islamabad',
+    departureCities: ['Islamabad'],
     scheduleLabel: null,
     highlights: [] as string[],
     description: `Trip description ${number}`,

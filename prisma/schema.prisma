@@ -347,32 +347,33 @@ enum DepartureStatus {
 /// A sellable package. Public pages read only published rows that are not
 /// archived, and they hide the price when `isPricePublic` is false.
 model Trip {
-  id            String            @id @default(uuid()) @db.Uuid
-  title         String
-  slug          String            @unique
-  categories    TripCategory[]
-  type          TripType
-  durationDays  Int               @map("duration_days")
-  startCity     String            @map("start_city")
-  scheduleLabel String?           @map("schedule_label")
-  highlights    String[]          @default([])
-  description   String
-  bestSeason    String?           @map("best_season")
-  cardNote      String?           @map("card_note")
-  basePrice     Int               @map("base_price")
-  isPricePublic Boolean           @default(false) @map("is_price_public")
-  isFeatured    Boolean           @default(false) @map("is_featured")
-  isPublished   Boolean           @default(false) @map("is_published")
-  sortOrder     Int               @default(0) @map("sort_order")
-  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt     DateTime?         @map("deleted_at") @db.Timestamptz(3)
-  destinations  TripDestination[]
-  days          TripDay[]
-  inclusions    TripInclusion[]
-  images        TripImage[]
-  departures    Departure[]
-  leads         Lead[]
+  id              String            @id @default(uuid()) @db.Uuid
+  title           String
+  slug            String            @unique
+  categories      TripCategory[]
+  type            TripType
+  durationDays    Int               @map("duration_days")
+  /// Pickup cities in staff order; the first is the main one (M3-05).
+  departureCities String[]          @map("departure_cities")
+  scheduleLabel   String?           @map("schedule_label")
+  highlights      String[]          @default([])
+  description     String
+  bestSeason      String?           @map("best_season")
+  cardNote        String?           @map("card_note")
+  basePrice       Int               @map("base_price")
+  isPricePublic   Boolean           @default(false) @map("is_price_public")
+  isFeatured      Boolean           @default(false) @map("is_featured")
+  isPublished     Boolean           @default(false) @map("is_published")
+  sortOrder       Int               @default(0) @map("sort_order")
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt       DateTime?         @map("deleted_at") @db.Timestamptz(3)
+  destinations    TripDestination[]
+  days            TripDay[]
+  inclusions      TripInclusion[]
+  images          TripImage[]
+  departures      Departure[]
+  leads           Lead[]
 
   @@index([isPublished])
   @@index([isFeatured])

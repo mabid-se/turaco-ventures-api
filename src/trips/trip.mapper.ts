@@ -1,0 +1,117 @@
+/** Prisma selects and row-to-response mapping for the admin trip routes (M3-05). */
+
+import { pickCoverImageUrl } from '../common/listing/public-listing.logic.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import type {
+  AdminTripDetailDto,
+  AdminTripImageDto,
+  AdminTripListItemDto,
+} from './dto/trip-response.dto.js';
+
+const ACTIVE = { deletedAt: null } as const;
+const IMAGE_ORDER = [{ sortOrder: 'asc' }, { id: 'asc' }] as const;
+/** Links to archived destinations stay in the table but are not shown. */
+const LINK_WHERE = { destination: ACTIVE } as const;
+const LINK_ORDER = [{ destination: { name: 'asc' } }, { destinationId: 'asc' }] as const;
+
+const BASE_SELECT = {
+  id: true,
+  title: true,
+  slug: true,
+  categories: true,
+  type: true,
+  durationDays: true,
+  basePrice: true,
+  isPricePublic: true,
+  isPublished: true,
+  isFeatured: true,
+  sortOrder: true,
+  deletedAt: true,
+  updatedAt: true,
+} satisfies Prisma.TripSelect;
+
+export const TRIP_LIST_SELECT = {
+  ...BASE_SELECT,
+  images: { where: ACTIVE, select: { url: true, sortOrder: true }, orderBy: [...IMAGE_ORDER] },
+  destinations: {
+    where: LINK_WHERE,
+    orderBy: [...LINK_ORDER],
+    select: { destination: { select: { id: true, name: true } } },
+  },
+} satisfies Prisma.TripSelect;
+
+export const TRIP_DETAIL_SELECT = {
+  ...BASE_SELECT,
+  departureCities: true,
+  description: true,
+  scheduleLabel: true,
+  bestSeason: true,
+  cardNote: true,
+  highlights: true,
+  createdAt: true,
+  images: {
+    where: ACTIVE,
+    select: { id: true, url: true, caption: true, sortOrder: true },
+    orderBy: [...IMAGE_ORDER],
+  },
+  destinations: {
+    where: LINK_WHERE,
+    orderBy: [...LINK_ORDER],
+    select: {
+      destination: { select: { id: true, name: true, slug: true, isPublished: true } },
+    },
+  },
+} satisfies Prisma.TripSelect;
+
+type TripBaseRow = Prisma.TripGetPayload<{ select: typeof BASE_SELECT }>;
+type TripListRow = Prisma.TripGetPayload<{ select: typeof TRIP_LIST_SELECT }>;
+export type TripDetailRow = Prisma.TripGetPayload<{ select: typeof TRIP_DETAIL_SELECT }>;
+
+function iso(value: Date | null): string | null {
+  return value === null ? null : value.toISOString();
+}
+
+function toBase(row: TripBaseRow) {
+  return {
+    id: row.id,
+    title: row.title,
+    slug: row.slug,
+    categories: row.categories,
+    type: row.type,
+    durationDays: row.durationDays,
+    basePrice: row.basePrice,
+    isPricePublic: row.isPricePublic,
+    isPublished: row.isPublished,
+    isFeatured: row.isFeatured,
+    sortOrder: row.sortOrder,
+    archivedAt: iso(row.deletedAt),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+export function toTripImage(row: AdminTripImageDto): AdminTripImageDto {
+  return { id: row.id, url: row.url, caption: row.caption, sortOrder: row.sortOrder };
+}
+
+export function toTripListItem(row: TripListRow): AdminTripListItemDto {
+  return {
+    ...toBase(row),
+    coverImageUrl: pickCoverImageUrl(row.images),
+    destinations: row.destinations.map(({ destination }) => destination),
+  };
+}
+
+export function toTripDetail(row: TripDetailRow): AdminTripDetailDto {
+  return {
+    ...toBase(row),
+    departureCities: row.departureCities,
+    description: row.description,
+    scheduleLabel: row.scheduleLabel,
+    bestSeason: row.bestSeason,
+    cardNote: row.cardNote,
+    highlights: row.highlights,
+    destinations: row.destinations.map(({ destination }) => destination),
+    images: row.images.map(toTripImage),
+    createdAt: row.createdAt.toISOString(),
+  };
+}
