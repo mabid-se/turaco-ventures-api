@@ -15,13 +15,14 @@
 
 Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
-- `M4-01-manual-leads-and-filters`: plus `GET /admin/staff/options` for assignment
+- `M4-01-manual-leads-and-filters`: manual leads (`GET /admin/staff/options` moved forward to `M2-13-leads-inbox-support`, owner, November 26th, 2026)
 - `M4-02-pricing-logic`: pure functions, worked example as tests (section 10)
 - `M4-03-quotation-crud-and-preview`: plus duplicate
 - `M4-04-quotation-numbering-and-status`: QT numbers in a transaction, expiry
 - `M4-05-quotation-pdf`
 - `M4-06-share-link-and-public-quote`
 - `M4-07-whatsapp-text`: English and Urdu templates
+- `M4-08-dashboard-insights`: per staff member and team insights for the web's `/admin` (owner, November 26th, 2026)
 
 ---
 
@@ -33,6 +34,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Lead tracker filters, assignment (by `super_admin` and `admin`), activity timeline; `sales` sees only the leads assigned to them and those leads' quotations (decision 32)
 - Quotation creation from a lead; server-side price calculation; price snapshot
 - Quote numbering (`QT-2026-0001`)
+- Dashboard insights (owner, November 26th, 2026; `M4-08-dashboard-insights`): per staff member and team numbers for `/admin` (leads handled, confirmed, success rate; month, trip, source and city breakdowns), scoped like leads (decision 32); the web never counts them
 - Quotation statuses and validity dates
 - Branded PDF generation
 - Public share link by secret token
