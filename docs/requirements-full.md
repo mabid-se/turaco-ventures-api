@@ -385,7 +385,7 @@ This is an assumption. Keep the rules in ONE file (`permissions.ts`) so changing
 - **Money:** whole PKR integers (for example `12500`).
 - **Dates:** ISO 8601 in UTC (for example `2026-11-05T09:30:00Z`). Date-only values (travel dates, departure dates, rate validity) are `YYYY-MM-DD` Pakistan calendar days (for example `2026-05-12`) and never shift with time zones; times of day without a date (itinerary stops) are `HH:mm` Pakistan local time.
 - **Pagination:** `?page=1&pageSize=20`. Responses: `{ "data": [...], "meta": { "page": 1, "pageSize": 20, "total": 134 } }`.
-- **Filtering and search:** query parameters such as `?status=new&q=hunza`.
+- **Filtering and search:** query parameters such as `?status=new&q=hunza`. Admin list filters take several values and an exclude form, so staff can include or exclude any filter value (owner, November 26th, 2026; first built for leads in `M2-13-leads-inbox-support`, which sets the parameter style).
 - **Errors:** one shape everywhere: `{ "statusCode": 400, "message": "...", "errors": [{ "field": "phone", "message": "..." }] }`.
 - **Status codes:** 200 OK, 201 created, 400 invalid input, 401 not logged in, 403 not allowed, 404 not found, 409 conflict, 429 too many requests.
 - **Validation:** global `ValidationPipe` with `whitelist: true` (extra fields are stripped).
@@ -547,7 +547,7 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 - `role` on users; `RolesGuard` and `@Roles()` decorator; permissions file (section 7)
 - Staff invitations: super admin invites by email with a role; invite expires
 - Deactivate a staff user (cannot log in)
-- Leads inbox endpoints (read, status change, notes)
+- Leads inbox endpoints (read, status change, notes). Added by `M2-13-leads-inbox-support` (owner, November 26th, 2026): a lead number `TV YYMM.serial` on every lead, sorting (received on, name, expected dates), several values and an exclude form for every filter, search by lead number, `travelEndDate` on the list rows, and `GET /admin/staff/options` for the super admin and admins
 - User profile endpoints
 
 **Endpoints** (Better Auth also exposes its own `/api/auth/*` routes for login, logout and OAuth callbacks.)
@@ -661,6 +661,7 @@ Extra endpoints:
 - Lead tracker filters, assignment (by `super_admin` and `admin`), activity timeline; `sales` sees only the leads assigned to them and those leads' quotations (decision 32)
 - Quotation creation from a lead; server-side price calculation; price snapshot
 - Quote numbering (`QT-2026-0001`)
+- Dashboard insights (owner, November 26th, 2026; `M4-08-dashboard-insights`): per staff member and team numbers for `/admin` (leads handled, confirmed, success rate; month, trip, source and city breakdowns), scoped like leads (decision 32); the web never counts them
 - Quotation statuses and validity dates
 - Branded PDF generation
 - Public share link by secret token

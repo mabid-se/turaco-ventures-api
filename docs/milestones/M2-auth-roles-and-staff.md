@@ -27,6 +27,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M2-10-admin-role-and-lead-visibility`: `admin` in the `UserRole` enum (one migration) and in `ROLES`/`STAFF_ROLES`; the matrix row in `permissions.ts`; the staff invite and role-change role lists (only `super_admin` invites or promotes an `admin`); assignees `sales`, `admin` and `super_admin` (the M2-08 rule stays); `GET /admin/leads` and `GET /admin/leads/:id` scoped to the assignee for `sales` (`404` for someone else's lead); `PATCH /admin/leads/:id` refusing an assignee change from `sales` (`403`); `403` on lead routes for `operations` and `accounts`; `GET /admin/dashboard` counting only the caller's leads for `sales`; export `openapi.json`
 - `M2-11-gmail-api-auth-email`: verification, reset and staff-invite emails sent from one Gmail account through the Gmail API instead of Resend, so they reach any address without a domain (owner, November 19th, 2026); every failed send is logged with a reason; `resend` removed; setup in `docs/reference/gmail-api-email-setup.md`
 - `M2-12-client-ip-behind-proxies`: read the visitor's real IP behind the Vercel rewrite and Render's proxy, so sessions record it and Better Auth's rate limits count per visitor; a forged header sent straight to Render is not trusted (owner, November 21st, 2026; found by the web's M2-01 live check)
+- `M2-13-leads-inbox-support`: lead number, sorting, multi-value include and exclude filters, search by lead number, `travelEndDate` on list rows, `GET /admin/staff/options` (owner, November 26th, 2026; from the web's M2-08 round 3 review; after `M3-05`)
 
 ---
 
@@ -40,7 +41,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `role` on users; `RolesGuard` and `@Roles()` decorator; permissions file (section 7)
 - Staff invitations: super admin invites by email with a role; invite expires
 - Deactivate a staff user (cannot log in)
-- Leads inbox endpoints (read, status change, notes)
+- Leads inbox endpoints (read, status change, notes). Added by `M2-13-leads-inbox-support` (owner, November 26th, 2026): a lead number `TV YYMM.serial` on every lead, sorting (received on, name, expected dates), several values and an exclude form for every filter, search by lead number, `travelEndDate` on the list rows, and `GET /admin/staff/options` for the super admin and admins
 - User profile endpoints
 
 **Endpoints** (Better Auth also exposes its own `/api/auth/*` routes for login, logout and OAuth callbacks.)
