@@ -1,9 +1,11 @@
 # M3-06 Trip itinerary, inclusions and departures
 
-Status: draft
+Status: implemented
 Repo: api
 Related spec: API `M3-05` (trips admin, extended here), `M1-02` and `M1-08` (public trip detail reads what this slice writes); web M3 trips admin page (not written yet)
 Drafted: November 26th, 2026
+Approved: November 26th, 2026 (owner, in chat: "approved run prompt b")
+Implemented: November 26th, 2026
 
 ## Goal
 
@@ -33,10 +35,10 @@ Operations and the super admin write a trip's day-by-day itinerary (with timed s
 
 ## Affected modules
 
-- `src/trips/`: new controller for `/admin/departures/:id`, routes on the trips controller (or a second one), services for itinerary and departures, DTOs, rules in `trips.logic.ts` (or a new `trip-content.logic.ts`).
+- `src/trips/`: a second controller for the four routes, two services (itinerary and inclusions, departures), DTOs, a mapper, and the rules in a new `trip-content.logic.ts`.
 - `AdminTripDetailDto` gains the three lists (AC-1).
 - Reused unchanged: `src/auth/permissions.ts`, the Pakistan "today" helper used by the public trips.
-- Tests: `test/trips-admin.e2e-spec.ts` (or `test/trip-content-admin.e2e-spec.ts`), the route audit list. `openapi.json` regenerated.
+- Tests: `test/trip-content-admin.e2e-spec.ts` (new), the detail keys in `test/trips-admin.e2e-spec.ts`, the route audit list. `openapi.json` regenerated.
 
 ## API contract
 
@@ -111,14 +113,26 @@ A departure answers `{ id, tripId, startDate, seatsTotal, seatsTaken, priceOverr
 
 Plan:
 
-| AC               | Level | File                            | Test                                                            |
-| ---------------- | ----- | ------------------------------- | --------------------------------------------------------------- |
-| AC-2, AC-3, AC-5 | unit  | `src/trips/trips.logic.spec.ts` | numbers days; day count rule; repeat inclusion in a kind        |
-| AC-4, AC-7, AC-9 | unit  | `src/trips/trips.logic.spec.ts` | time format; past date; seats taken above total                 |
-| AC-1             | e2e   | `test/trips-admin.e2e-spec.ts`  | detail returns days with stops, inclusions, all departures      |
-| AC-2, AC-3, AC-4 | e2e   | `test/trips-admin.e2e-spec.ts`  | replaces and clears days; refuses wrong count and bad time      |
-| AC-5             | e2e   | `test/trips-admin.e2e-spec.ts`  | replaces and clears inclusions; refuses a repeat                |
-| AC-6, AC-7       | e2e   | `test/trips-admin.e2e-spec.ts`  | adds a departure; refuses past date, same date, flexible trip   |
-| AC-8, AC-9       | e2e   | `test/trips-admin.e2e-spec.ts`  | updates a subset; refuses seats above total either way          |
-| AC-10            | e2e   | `test/public-trips.e2e-spec.ts` | public detail and next departure follow the writes              |
-| AC-11            | e2e   | same file, route audit          | six roles allowed or refused on the four routes; 401; log lines |
+| AC               | Level | File                                   | Test                                                            |
+| ---------------- | ----- | -------------------------------------- | --------------------------------------------------------------- |
+| AC-2, AC-3, AC-5 | unit  | `src/trips/trip-content.logic.spec.ts` | numbers days; day count rule; repeat inclusion in a kind        |
+| AC-4, AC-7, AC-9 | unit  | `src/trips/trip-content.logic.spec.ts` | time format; past date; seats taken above total                 |
+| AC-1             | e2e   | `test/trip-content-admin.e2e-spec.ts`  | detail returns days with stops, inclusions, all departures      |
+| AC-2, AC-3, AC-4 | e2e   | `test/trip-content-admin.e2e-spec.ts`  | replaces and clears days; refuses wrong count and bad time      |
+| AC-5             | e2e   | `test/trip-content-admin.e2e-spec.ts`  | replaces and clears inclusions; refuses a repeat                |
+| AC-6, AC-7       | e2e   | `test/trip-content-admin.e2e-spec.ts`  | adds a departure; refuses past date, same date, flexible trip   |
+| AC-8, AC-9       | e2e   | `test/trip-content-admin.e2e-spec.ts`  | updates a subset; refuses seats above total either way          |
+| AC-10            | e2e   | `test/trip-content-admin.e2e-spec.ts`  | public detail and next departure follow the writes              |
+| AC-11            | e2e   | same file, route audit                 | six roles allowed or refused on the four routes; 401; log lines |
+
+Results (November 26th, 2026):
+
+- Red: the unit file failed on the missing module; HTTP 8 of 8 failed (`404`, routes missing; the detail had no `days`).
+- Green: unit 748 of 748, HTTP 352 of 352 (`npm run ci:local`). Lint, format check, typecheck and the OpenAPI drift check clean.
+- `openapi.json` adds 4 operations and 15 schemas; `AdminTripDetailDto` gains `days`, `inclusions` and `departures`; nothing else changes. No migration.
+
+## Implementation notes
+
+- Every write first locks the trip row (`SELECT … FOR UPDATE`), so two saves on one trip run one after the other and the seats and same-date checks see fresh rows.
+- A date sent unchanged on `PATCH` is not checked again, so a past departure can still be marked `completed`.
+- A replace writes days, then all stops, in two inserts, which keeps it fast on the remote database.

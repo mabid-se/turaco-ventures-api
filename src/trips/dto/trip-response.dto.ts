@@ -6,6 +6,11 @@ import {
   type TripCategoryValue,
   type TripTypeValue,
 } from '../trips.logic.js';
+import {
+  AdminDepartureDto,
+  AdminTripDayDto,
+  AdminTripInclusionDto,
+} from './trip-content-response.dto.js';
 
 export class TripDestinationRefDto {
   @ApiProperty({ format: 'uuid' })
@@ -126,6 +131,21 @@ export class AdminTripDetailDto extends AdminTripBaseDto {
 
   @ApiProperty({ type: [AdminTripImageDto], description: 'Active images; the first is the cover' })
   images!: AdminTripImageDto[];
+
+  @ApiProperty({ type: [AdminTripDayDto], description: 'The itinerary by day number (M3-06)' })
+  days!: AdminTripDayDto[];
+
+  @ApiProperty({
+    type: [AdminTripInclusionDto],
+    description: 'Included and excluded lines in order',
+  })
+  inclusions!: AdminTripInclusionDto[];
+
+  @ApiProperty({
+    type: [AdminDepartureDto],
+    description: 'Every departure, past, cancelled and completed too, by start date',
+  })
+  departures!: AdminDepartureDto[];
 
   @ApiProperty({ example: '2026-11-26T09:30:00.000Z' })
   createdAt!: string;
