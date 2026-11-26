@@ -1,4 +1,4 @@
-/** Prisma selects and row-to-response mapping for the admin trip routes (M3-05). */
+/** Prisma selects and row-to-response mapping for the admin trip routes (M3-05, M3-06). */
 
 import { pickCoverImageUrl } from '../common/listing/public-listing.logic.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -7,6 +7,18 @@ import type {
   AdminTripImageDto,
   AdminTripListItemDto,
 } from './dto/trip-response.dto.js';
+import {
+  DAY_ORDER,
+  DAY_SELECT,
+  DEPARTURE_ORDER,
+  DEPARTURE_SELECT,
+  DEPARTURE_WHERE,
+  INCLUSION_ORDER,
+  INCLUSION_SELECT,
+  toDeparture,
+  toTripDay,
+  toTripInclusion,
+} from './trip-content.mapper.js';
 
 const ACTIVE = { deletedAt: null } as const;
 const IMAGE_ORDER = [{ sortOrder: 'asc' }, { id: 'asc' }] as const;
@@ -61,6 +73,9 @@ export const TRIP_DETAIL_SELECT = {
       destination: { select: { id: true, name: true, slug: true, isPublished: true } },
     },
   },
+  days: { select: DAY_SELECT, orderBy: [...DAY_ORDER] },
+  inclusions: { select: INCLUSION_SELECT, orderBy: [...INCLUSION_ORDER] },
+  departures: { where: DEPARTURE_WHERE, select: DEPARTURE_SELECT, orderBy: [...DEPARTURE_ORDER] },
 } satisfies Prisma.TripSelect;
 
 type TripBaseRow = Prisma.TripGetPayload<{ select: typeof BASE_SELECT }>;
@@ -112,6 +127,9 @@ export function toTripDetail(row: TripDetailRow): AdminTripDetailDto {
     highlights: row.highlights,
     destinations: row.destinations.map(({ destination }) => destination),
     images: row.images.map(toTripImage),
+    days: row.days.map(toTripDay),
+    inclusions: row.inclusions.map(toTripInclusion),
+    departures: row.departures.map(toDeparture),
     createdAt: row.createdAt.toISOString(),
   };
 }
