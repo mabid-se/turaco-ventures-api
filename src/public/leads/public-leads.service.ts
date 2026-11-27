@@ -1,8 +1,9 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger } from '@nestjs/common';
 import { toPakistanDateOnly } from '../../common/listing/public-listing.logic.js';
 import { normalizePhone } from '../../common/phone/phone.logic.js';
 import { TurnstileVerifier } from '../../common/turnstile/turnstile.service.js';
 import type { LeadRequestType, Prisma } from '../../generated/prisma/client.js';
+import { nextLeadNumber } from '../../leads/lead-number.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateContactRequestDto } from './dto/create-contact-request.dto.js';
 import type { CreateQuoteRequestDto } from './dto/create-quote-request.dto.js';
@@ -31,9 +32,12 @@ type ValidatedQuoteInput = {
   endDate: Date | null;
 };
 
+/** Everything about the new lead except its number, which is given out on save. */
+type NewLeadData = Omit<Prisma.LeadUncheckedCreateInput, 'leadNumber'>;
+
 type PreparedQuote = ValidatedQuoteInput & {
   references: ValidatedLeadReferences;
-  leadData: Prisma.LeadUncheckedCreateInput;
+  leadData: NewLeadData;
 };
 
 function validationError(errors: LeadRuleIssue[]): BadRequestException {
@@ -51,6 +55,8 @@ function toDateOrNull(value: string | undefined): Date | null {
  */
 @Injectable()
 export class PublicLeadsService {
+  private readonly logger = new Logger(PublicLeadsService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly turnstile: TurnstileVerifier,
@@ -91,20 +97,18 @@ export class PublicLeadsService {
   ): Promise<LeadCreatedResponseDto> {
     await this.assertHuman(dto.turnstileToken, dto.website, remoteIp);
 
-    const lead = await this.prisma.lead.create({
-      data: {
-        name: dto.name.trim(),
-        phone: this.requirePhone(dto.countryCode, dto.phoneNumber),
-        preferredContact: dto.preferredContact ?? 'whatsapp',
-        email: trimOrNull(dto.email),
-        city: trimOrNull(dto.city),
-        requestType: 'general',
-        source: 'website',
-        status: 'new',
-        notes: trimOrNull(dto.message),
-      },
-      select: { id: true, requestType: true },
-    });
+    const data: NewLeadData = {
+      name: dto.name.trim(),
+      phone: this.requirePhone(dto.countryCode, dto.phoneNumber),
+      preferredContact: dto.preferredContact ?? 'whatsapp',
+      email: trimOrNull(dto.email),
+      city: trimOrNull(dto.city),
+      requestType: 'general',
+      source: 'website',
+      status: 'new',
+      notes: trimOrNull(dto.message),
+    };
+    const lead = await this.prisma.$transaction((tx) => this.insertLead(tx, data));
 
     return { data: { leadId: lead.id, requestType: lead.requestType } };
   }
@@ -182,7 +186,7 @@ export class PublicLeadsService {
     dto: CreateQuoteRequestDto,
     input: ValidatedQuoteInput,
     references: ValidatedLeadReferences,
-  ): Prisma.LeadUncheckedCreateInput {
+  ): NewLeadData {
     return {
       name: dto.name.trim(),
       phone: input.phone,
@@ -242,10 +246,7 @@ export class PublicLeadsService {
         return { kind: 'duplicate' as const };
       }
 
-      const lead = await tx.lead.create({
-        data: prepared.leadData,
-        select: { id: true, requestType: true },
-      });
+      const lead = await this.insertLead(tx, prepared.leadData);
 
       const items = this.buildLeadItems(lead.id, prepared);
       if (items.length > 0) {
@@ -254,6 +255,24 @@ export class PublicLeadsService {
 
       return { kind: 'created' as const, lead };
     });
+  }
+
+  /**
+   * Saves the lead with the next lead number (M2-13). The number's month and
+   * `createdAt` use the same instant, so they always agree.
+   */
+  private async insertLead(
+    tx: Prisma.TransactionClient,
+    data: NewLeadData,
+  ): Promise<{ id: string; requestType: LeadRequestType }> {
+    const receivedAt = new Date();
+    const leadNumber = await nextLeadNumber(tx, receivedAt);
+    const lead = await tx.lead.create({
+      data: { ...data, leadNumber, createdAt: receivedAt },
+      select: { id: true, requestType: true },
+    });
+    this.logger.log(`Lead created leadId=${lead.id} leadNumber=${leadNumber}`);
+    return lead;
   }
 
   private buildLeadItems(

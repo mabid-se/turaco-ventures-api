@@ -1137,6 +1137,117 @@
         ]
       }
     },
+    "/api/v1/admin/staff/options": {
+      "get": {
+        "operationId": "listStaffOptions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Every active assignable staff member (id, name, role), A to Z, not paged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffOptionsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Active sales, admin and super admin users, for assigning leads",
+        "tags": [
+          "Admin Staff"
+        ]
+      }
+    },
     "/api/v1/admin/staff/{id}": {
       "patch": {
         "operationId": "updateStaff",
@@ -1418,19 +1529,53 @@
             }
           },
           {
+            "name": "statusMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
+          },
+          {
             "name": "source",
             "required": false,
             "in": "query",
+            "description": "One or more sources; any of them matches",
             "schema": {
-              "example": "website",
+              "example": [
+                "website"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "website",
+                  "whatsapp",
+                  "call",
+                  "walk_in",
+                  "facebook",
+                  "instagram"
+                ]
+              }
+            }
+          },
+          {
+            "name": "sourceMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
               "type": "string",
               "enum": [
-                "website",
-                "whatsapp",
-                "call",
-                "walk_in",
-                "facebook",
-                "instagram"
+                "include",
+                "exclude"
               ]
             }
           },
@@ -1438,14 +1583,34 @@
             "name": "requestType",
             "required": false,
             "in": "query",
+            "description": "One or more request types; any of them matches",
             "schema": {
-              "example": "trip",
+              "example": [
+                "trip"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "trip",
+                  "hotel",
+                  "transport",
+                  "general"
+                ]
+              }
+            }
+          },
+          {
+            "name": "requestTypeMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
               "type": "string",
               "enum": [
-                "trip",
-                "hotel",
-                "transport",
-                "general"
+                "include",
+                "exclude"
               ]
             }
           },
@@ -1453,17 +1618,66 @@
             "name": "assignee",
             "required": false,
             "in": "query",
-            "description": "`me`, `none` or a user id",
+            "description": "One or more of `me`, `none` (unassigned) or a user id; any of them matches",
             "schema": {
-              "example": "me",
-              "type": "string"
+              "example": [
+                "me",
+                "none"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "assigneeMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Sort by received on (default), name or travel dates",
+            "schema": {
+              "example": "received_on",
+              "type": "string",
+              "enum": [
+                "received_on",
+                "name",
+                "travel_dates"
+              ]
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "description": "Sort order. Default: newest first for received on, A to Z and soonest first otherwise",
+            "schema": {
+              "example": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
             }
           },
           {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Matches the lead name or email, case-insensitively, or the phone digits",
+            "description": "Matches the lead name or email, case-insensitively, the phone digits, or the lead number (`TV 2611.58`, `2611.58`)",
             "schema": {
               "maxLength": 100,
               "example": "ayesha",
@@ -10366,6 +10580,50 @@
           "meta"
         ]
       },
+      "StaffOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Bilal Ahmed"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "super_admin",
+              "admin",
+              "sales",
+              "operations",
+              "accounts"
+            ],
+            "example": "sales"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role"
+        ]
+      },
+      "StaffOptionsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Active assignable staff, A to Z by name",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffOptionDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "UpdateStaffDto": {
         "type": "object",
         "properties": {
@@ -10536,6 +10794,11 @@
             "type": "string",
             "format": "uuid"
           },
+          "leadNumber": {
+            "type": "string",
+            "example": "TV 2611.58",
+            "description": "TV + Pakistan year and month received + serial"
+          },
           "name": {
             "type": "string",
             "example": "Ayesha Khan"
@@ -10622,6 +10885,11 @@
             "nullable": true,
             "example": "2026-12-04"
           },
+          "travelEndDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-08"
+          },
           "adults": {
             "type": "number",
             "example": 2
@@ -10646,6 +10914,7 @@
         },
         "required": [
           "id",
+          "leadNumber",
           "name",
           "phone",
           "preferredContact",
@@ -10657,6 +10926,7 @@
           "destination",
           "destinationText",
           "travelStartDate",
+          "travelEndDate",
           "adults",
           "children",
           "assignedTo",
@@ -10845,6 +11115,15 @@
             "type": "string",
             "example": "Called the customer."
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "history",
+              "staff"
+            ],
+            "example": "staff",
+            "description": "`history` for notes the API writes (status, assignee, duplicates), `staff` for typed notes"
+          },
           "author": {
             "nullable": true,
             "description": "Null for a system note",
@@ -10863,6 +11142,7 @@
         "required": [
           "id",
           "text",
+          "kind",
           "author",
           "createdAt"
         ]
@@ -10873,6 +11153,11 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "leadNumber": {
+            "type": "string",
+            "example": "TV 2611.58",
+            "description": "TV + Pakistan year and month received + serial"
           },
           "name": {
             "type": "string",
@@ -11059,6 +11344,7 @@
         },
         "required": [
           "id",
+          "leadNumber",
           "name",
           "phone",
           "preferredContact",
@@ -11139,6 +11425,14 @@
             "type": "string",
             "example": "Called, will confirm dates tomorrow."
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "history",
+              "staff"
+            ],
+            "example": "staff"
+          },
           "author": {
             "$ref": "#/components/schemas/LeadPersonRefDto"
           },
@@ -11150,6 +11444,7 @@
         "required": [
           "id",
           "text",
+          "kind",
           "author",
           "createdAt"
         ]

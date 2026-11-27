@@ -13,6 +13,8 @@ One file per milestone. Attach only the milestone you are working on (plus the r
 | M6        | Trip operations and finance | Trip runs, expenses, payments, receipts, reports                       |
 | M7        | Hardening                   | Audit log, backups, tests, monitoring, docs                            |
 
+The web has one more milestone, M8 interactive experience (scroll motion and parallax after launch; owner, November 28th, 2026). It needs no API work.
+
 | Milestone | File                                |
 | --------- | ----------------------------------- |
 | M0        | `M0-foundations.md`                 |

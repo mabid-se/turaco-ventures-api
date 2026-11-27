@@ -1,7 +1,9 @@
 import { phoneSearchDigits } from '../common/phone/phone.logic.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { ListLeadsQueryDto } from './dto/list-leads-query.dto.js';
-import { pakistanDayRange, type AssigneeFilter, type LeadScope } from './leads.logic.js';
+import type { AssigneeSelection, FilterMode, LeadSort } from './lead-list.logic.js';
+import { leadNumberSearchText } from './lead-number.logic.js';
+import { pakistanDayRange, type LeadScope } from './leads.logic.js';
 
 /**
  * Prisma `where` for the inbox list. Kept out of the service so each filter is
@@ -27,6 +29,10 @@ function searchTerm(query: ListLeadsQueryDto): Prisma.LeadWhereInput | null {
   if (digits !== null) {
     anyOf.push({ phone: { contains: digits } });
   }
+  const leadNumber = leadNumberSearchText(search);
+  if (leadNumber !== null) {
+    anyOf.push({ leadNumber: contains(leadNumber) });
+  }
 
   return { OR: anyOf };
 }
@@ -44,17 +50,51 @@ function destinationTerm(value: string): Prisma.LeadWhereInput {
   };
 }
 
-function assigneeTerm(filter: AssigneeFilter, actorId: string): Prisma.LeadWhereInput | null {
-  switch (filter.kind) {
-    case 'me':
-      return { assignedToId: actorId };
-    case 'none':
-      return { assignedToId: null };
-    case 'user':
-      return { assignedToId: filter.userId };
-    default:
-      return null;
+/** One list filter: any of the values (`include`) or none of them (`exclude`). */
+function valuesTerm<T extends string>(
+  field: 'status' | 'source' | 'requestType',
+  values: T[] | undefined,
+  mode: FilterMode | undefined,
+): Prisma.LeadWhereInput | null {
+  if (values === undefined || values.length === 0) {
+    return null;
   }
+  const condition = mode === 'exclude' ? { notIn: values } : { in: values };
+  return { [field]: condition } as Prisma.LeadWhereInput;
+}
+
+/**
+ * `assignedToId` is nullable and SQL's `NOT IN` never matches NULL, so the
+ * unassigned leads are named explicitly: excluding a person keeps them, and
+ * only `none` removes them.
+ */
+function assigneeTerm(
+  selection: AssigneeSelection | null,
+  mode: FilterMode | undefined,
+): Prisma.LeadWhereInput | null {
+  if (selection === null) {
+    return null;
+  }
+  const { userIds, none } = selection;
+  const parts: Prisma.LeadWhereInput[] = [];
+
+  if (mode === 'exclude') {
+    if (none) {
+      parts.push({ assignedToId: { not: null } });
+    }
+    if (userIds.length > 0) {
+      parts.push({ OR: [{ assignedToId: null }, { assignedToId: { notIn: userIds } }] });
+    }
+    return { AND: parts };
+  }
+
+  if (userIds.length > 0) {
+    parts.push({ assignedToId: { in: userIds } });
+  }
+  if (none) {
+    parts.push({ assignedToId: null });
+  }
+  return { OR: parts };
 }
 
 /** Received dates compare against the UTC bounds of the Pakistan day. */
@@ -101,8 +141,7 @@ function destinationFilter(value: string | undefined): Prisma.LeadWhereInput | n
 
 export type LeadListWhereInput = {
   query: ListLeadsQueryDto;
-  actorId: string;
-  assignee: AssigneeFilter;
+  assignee: AssigneeSelection | null;
   scope: LeadScope;
 };
 
@@ -119,10 +158,10 @@ export function leadScopeWhere(scope: LeadScope): Prisma.LeadWhereInput {
 export function buildLeadListWhere(input: LeadListWhereInput): Prisma.LeadWhereInput {
   const candidates: Array<Prisma.LeadWhereInput | null> = [
     leadScopeWhere(input.scope),
-    input.query.status === undefined ? null : { status: { in: input.query.status } },
-    input.query.source === undefined ? null : { source: input.query.source },
-    input.query.requestType === undefined ? null : { requestType: input.query.requestType },
-    assigneeTerm(input.assignee, input.actorId),
+    valuesTerm('status', input.query.status, input.query.statusMode),
+    valuesTerm('source', input.query.source, input.query.sourceMode),
+    valuesTerm('requestType', input.query.requestType, input.query.requestTypeMode),
+    assigneeTerm(input.assignee, input.query.assigneeMode),
     searchTerm(input.query),
     cityTerm(input.query.city),
     destinationFilter(input.query.destination),
@@ -139,4 +178,25 @@ export function buildLeadListWhere(input: LeadListWhereInput): Prisma.LeadWhereI
   }
 
   return { deletedAt: null, AND: filters };
+}
+
+/** Ties (and the default) go newest received first, then by id, so pages never overlap. */
+export function buildLeadOrderBy(sort: LeadSort): Prisma.LeadOrderByWithRelationInput[] {
+  const newestFirst: Prisma.LeadOrderByWithRelationInput[] = [
+    { createdAt: 'desc' },
+    { id: 'desc' },
+  ];
+  switch (sort.field) {
+    case 'name':
+      return [{ name: sort.order }, ...newestFirst];
+    case 'travel_dates':
+      // Leads without travel dates come last in both orders.
+      return [
+        { travelStartDate: { sort: sort.order, nulls: 'last' } },
+        { travelEndDate: { sort: sort.order, nulls: 'last' } },
+        ...newestFirst,
+      ];
+    default:
+      return [{ createdAt: sort.order }, { id: sort.order }];
+  }
 }

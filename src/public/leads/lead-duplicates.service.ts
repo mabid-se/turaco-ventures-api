@@ -41,7 +41,9 @@ export class LeadDuplicatesService {
   }
 
   async addDuplicateNote(tx: Prisma.TransactionClient, leadId: string, now: Date): Promise<void> {
-    await tx.leadNote.create({ data: { leadId, text: buildDuplicateNoteText(now) } });
+    await tx.leadNote.create({
+      data: { leadId, text: buildDuplicateNoteText(now), kind: 'history' },
+    });
   }
 
   private buildWhere(input: DuplicateLookupInput): Prisma.LeadWhereInput {

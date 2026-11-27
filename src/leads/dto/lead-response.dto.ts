@@ -41,6 +41,12 @@ export class LeadListItemDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
+  @ApiProperty({
+    example: 'TV 2611.58',
+    description: 'TV + Pakistan year and month received + serial',
+  })
+  leadNumber!: string;
+
   @ApiProperty({ example: 'Ayesha Khan' })
   name!: string;
 
@@ -73,6 +79,9 @@ export class LeadListItemDto {
 
   @ApiProperty({ type: String, nullable: true, example: '2026-12-04' })
   travelStartDate!: string | null;
+
+  @ApiProperty({ type: String, nullable: true, example: '2026-12-08' })
+  travelEndDate!: string | null;
 
   @ApiProperty({ example: 2 })
   adults!: number;

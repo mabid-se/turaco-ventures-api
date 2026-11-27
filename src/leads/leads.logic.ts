@@ -64,26 +64,6 @@ export function statusLabel(status: LeadStatusValue): string {
   return STATUS_LABELS[status];
 }
 
-/** What the `assignee` query value means. `any` is "no filter". */
-export type AssigneeFilter =
-  { kind: 'any' } | { kind: 'me' } | { kind: 'none' } | { kind: 'user'; userId: string };
-
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** `me`, `none`, a user id, or `any` when the param is absent; `null` if invalid. */
-export function resolveAssigneeFilter(value: string | undefined): AssigneeFilter | null {
-  if (value === undefined) {
-    return { kind: 'any' };
-  }
-  if (value === 'me') {
-    return { kind: 'me' };
-  }
-  if (value === 'none') {
-    return { kind: 'none' };
-  }
-  return UUID_PATTERN.test(value) ? { kind: 'user', userId: value } : null;
-}
-
 /**
  * Phone search digits now live in `src/common/phone/phone.logic.ts`, because
  * vendors search phones the same way leads do (M3-01).

@@ -596,6 +596,23 @@ enum LeadRequestType {
   @@map("lead_request_type")
 }
 
+enum LeadNoteKind {
+  history
+  staff
+
+  @@map("lead_note_kind")
+}
+
+/// The last lead number serial used in each Pakistan month (`YYMM`), M2-13.
+/// One row per month; raised in the same transaction that saves the lead.
+model LeadNumberCounter {
+  period     String   @id
+  lastSerial Int      @map("last_serial")
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("lead_number_counter")
+}
+
 enum LeadItemKind {
   hotel
   vehicle
@@ -607,6 +624,8 @@ enum LeadItemKind {
 /// contact forms create only `source = website`, `status = new` rows.
 model Lead {
   id               String           @id @default(uuid()) @db.Uuid
+  /// `TV YYMM.serial` (M2-13), given out when the lead is created; never reused.
+  leadNumber       String           @unique @map("lead_number")
   name             String
   phone            String
   preferredContact PreferredContact @default(whatsapp) @map("preferred_contact")
@@ -685,16 +704,18 @@ model LeadItem {
 
 /// One entry in the lead timeline. A system note has no author.
 model LeadNote {
-  id        String    @id @default(uuid()) @db.Uuid
-  leadId    String    @map("lead_id") @db.Uuid
+  id        String       @id @default(uuid()) @db.Uuid
+  leadId    String       @map("lead_id") @db.Uuid
+  /// `history` for notes the API writes itself, `staff` for typed notes (M2-13).
+  kind      LeadNoteKind @default(staff)
   /// The user table arrives in M2; system notes keep this null.
-  authorId  String?   @map("author_id") @db.Uuid
+  authorId  String?      @map("author_id") @db.Uuid
   text      String
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
-  lead      Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
-  author    User?     @relation(fields: [authorId], references: [id])
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime?    @map("deleted_at") @db.Timestamptz(3)
+  lead      Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  author    User?        @relation(fields: [authorId], references: [id])
 
   @@index([leadId])
   @@index([authorId])
