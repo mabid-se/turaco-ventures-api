@@ -7,7 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { SessionUser } from '../auth/auth.types.js';
-import { STAFF_ROLES, type StaffRole } from '../auth/permissions.js';
+import { hasPermission, STAFF_ROLES, type StaffRole } from '../auth/permissions.js';
 import type { Prisma, UserRole } from '../generated/prisma/client.js';
 import { OPEN_LEAD_STATUSES } from '../leads/leads.logic.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -20,6 +20,7 @@ import type {
   StaffListResponseDto,
   StaffMemberResponseDto,
 } from './dto/staff-member-response.dto.js';
+import type { StaffOptionsResponseDto } from './dto/staff-option-response.dto.js';
 import type { UpdateStaffDto } from './dto/update-staff.dto.js';
 import {
   checkStaffChange,
@@ -74,6 +75,23 @@ export class StaffService {
   private readonly logger = new Logger(StaffService.name);
 
   constructor(private readonly prisma: PrismaService) {}
+
+  /**
+   * The assignee picker (M2-13): active staff who can hold leads. The roles come
+   * from the permission matrix (`leads:update`), the same rule the assignee
+   * check uses, so the list and the check never disagree.
+   */
+  async findOptions(): Promise<StaffOptionsResponseDto> {
+    const roles = STAFF_ROLES.filter((role) => hasPermission(role, 'leads:update'));
+    const rows = await this.prisma.user.findMany({
+      where: { isActive: true, role: { in: roles } },
+      select: { id: true, name: true, role: true },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    });
+    return {
+      data: rows.map((row) => ({ id: row.id, name: row.name, role: row.role as StaffRole })),
+    };
+  }
 
   async findAll(query: ListStaffQueryDto): Promise<StaffListResponseDto> {
     const page = query.page ?? DEFAULT_PAGE;
@@ -209,7 +227,12 @@ export class StaffService {
 
     const text = unassignNoteText(target.name, loss);
     await tx.leadNote.createMany({
-      data: leads.map((lead) => ({ leadId: lead.id, authorId: actor.id, text })),
+      data: leads.map((lead) => ({
+        leadId: lead.id,
+        authorId: actor.id,
+        text,
+        kind: 'history' as const,
+      })),
     });
     return leads.length;
   }

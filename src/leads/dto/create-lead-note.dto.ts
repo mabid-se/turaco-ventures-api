@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, MaxLength } from 'class-validator';
+import { LeadNoteKind } from '../../generated/prisma/client.js';
 import { NOTE_TEXT_MAX_LENGTH } from '../leads.logic.js';
 import { LeadPersonRefDto } from './lead-response.dto.js';
 
@@ -20,6 +21,9 @@ export class LeadNoteResponseDto {
 
   @ApiProperty({ example: 'Called, will confirm dates tomorrow.' })
   text!: string;
+
+  @ApiProperty({ enum: LeadNoteKind, example: LeadNoteKind.staff })
+  kind!: LeadNoteKind;
 
   @ApiProperty({ type: LeadPersonRefDto })
   author!: LeadPersonRefDto;

@@ -12,29 +12,11 @@ import {
   leadScope,
   normalizeNoteText,
   pakistanDayRange,
-  resolveAssigneeFilter,
   statusLabel,
   type LeadStatusValue,
 } from './leads.logic.js';
 
-const ASSIGNEE = { kind: 'user', userId: '6f1c2f7e-3b7a-4b2c-9f3e-1d2c3b4a5e6f' } as const;
-
 describe('lead inbox logic (pure)', () => {
-  it('resolveAssigneeFilter maps me, none and a UUID', () => {
-    const cases = [
-      { input: undefined, expected: { kind: 'any' } },
-      { input: 'me', expected: { kind: 'me' } },
-      { input: 'none', expected: { kind: 'none' } },
-      { input: '6f1c2f7e-3b7a-4b2c-9f3e-1d2c3b4a5e6f', expected: ASSIGNEE },
-      { input: 'not-a-uuid', expected: null },
-      { input: '', expected: null },
-    ];
-
-    for (const { input, expected } of cases) {
-      expect(resolveAssigneeFilter(input)).toEqual(expected);
-    }
-  });
-
   it('statusLabel covers all nine statuses', () => {
     const cases: Array<[LeadStatusValue, string]> = [
       ['new', 'New'],

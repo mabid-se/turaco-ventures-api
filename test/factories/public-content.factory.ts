@@ -447,6 +447,8 @@ export async function createLead(
 ) {
   const number = nextNumber();
   const defaults = {
+    // Period `0001` never clashes with a real month; tests that need a number pass one.
+    leadNumber: `TV 0001.${number}`,
     name: `Lead ${number}`,
     phone: `+92300${String(1_000_000 + number).slice(-7)}`,
     preferredContact: 'whatsapp' as const,

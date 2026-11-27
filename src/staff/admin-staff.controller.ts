@@ -12,6 +12,7 @@ import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
 import { ListStaffQueryDto } from './dto/list-staff-query.dto.js';
 import { StaffListResponseDto, StaffMemberResponseDto } from './dto/staff-member-response.dto.js';
+import { StaffOptionsResponseDto } from './dto/staff-option-response.dto.js';
 import { UpdateStaffDto } from './dto/update-staff.dto.js';
 import { StaffService } from './staff.service.js';
 
@@ -33,6 +34,20 @@ export class AdminStaffController {
   @ApiBadRequestResponse({ description: 'Invalid query parameters (standard error shape)' })
   list(@Query() query: ListStaffQueryDto): Promise<StaffListResponseDto> {
     return this.staffService.findAll(query);
+  }
+
+  @Get('options')
+  @RequirePermission('leads:assign')
+  @ApiOperation({
+    operationId: 'listStaffOptions',
+    summary: 'Active sales, admin and super admin users, for assigning leads',
+  })
+  @ApiOkResponse({
+    description: 'Every active assignable staff member (id, name, role), A to Z, not paged',
+    type: StaffOptionsResponseDto,
+  })
+  listOptions(): Promise<StaffOptionsResponseDto> {
+    return this.staffService.findOptions();
   }
 
   @Patch(':id')

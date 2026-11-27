@@ -740,6 +740,78 @@ describe('Public lead capture (e2e)', () => {
     });
   });
 
+  describe('M2-13 lead numbers', () => {
+    /** The `YYMM` of the current Pakistan month (UTC+5), worked out independently. */
+    function pakistanPeriod(): string {
+      const local = new Date(Date.now() + 5 * 60 * 60 * 1000);
+      const year = String(local.getUTCFullYear()).slice(2);
+      const month = String(local.getUTCMonth() + 1).padStart(2, '0');
+      return `${year}${month}`;
+    }
+
+    it('AC-1 a new lead gets the next lead number', async () => {
+      const trip = await createTrip(prisma);
+      const period = pakistanPeriod();
+
+      const first = await postQuote(
+        quoteBody({ tripId: trip.id, phoneNumber: '0300 1111111' }),
+      ).expect(201);
+      const second = await postContact(contactBody({ phoneNumber: '0300 2222222' })).expect(201);
+      const third = await postQuote(
+        quoteBody({ tripId: trip.id, phoneNumber: '0300 3333333' }),
+      ).expect(201);
+
+      const numberOf = async (id: string) =>
+        (await prisma.lead.findUniqueOrThrow({ where: { id } })).leadNumber;
+      expect(await numberOf(first.body.data.leadId as string)).toBe(`TV ${period}.1`);
+      expect(await numberOf(second.body.data.leadId as string)).toBe(`TV ${period}.2`);
+      expect(await numberOf(third.body.data.leadId as string)).toBe(`TV ${period}.3`);
+      // The number is for staff: the public answer does not carry it.
+      expect(first.body.data).not.toHaveProperty('leadNumber');
+    });
+
+    it('AC-2 two leads sent at once get different numbers', async () => {
+      const trip = await createTrip(prisma);
+      const period = pakistanPeriod();
+
+      const responses = await Promise.all(
+        ['1111111', '2222222', '3333333', '4444444'].map((digits) =>
+          postQuote(quoteBody({ tripId: trip.id, phoneNumber: `0300 ${digits}` })),
+        ),
+      );
+      for (const response of responses) {
+        expect(response.status).toBe(201);
+      }
+
+      const leads = await prisma.lead.findMany({ select: { leadNumber: true } });
+      expect(leads.map((lead) => lead.leadNumber).sort()).toEqual([
+        `TV ${period}.1`,
+        `TV ${period}.2`,
+        `TV ${period}.3`,
+        `TV ${period}.4`,
+      ]);
+    });
+
+    it('AC-11 the duplicate-request note is a history note and uses no number', async () => {
+      const trip = await createTrip(prisma);
+      const period = pakistanPeriod();
+      const body = quoteBody({ tripId: trip.id });
+
+      await postQuote(body).expect(201);
+      await postQuote({ ...body, submissionKey: randomUUID() }).expect(409);
+      const next = await postQuote(
+        quoteBody({ tripId: trip.id, phoneNumber: '0300 7777777' }),
+      ).expect(201);
+
+      const notes = await prisma.leadNote.findMany({ select: { text: true, kind: true } });
+      expect(notes).toEqual([
+        { text: expect.stringContaining('same request again'), kind: 'history' },
+      ]);
+      const lead = await prisma.lead.findUniqueOrThrow({ where: { id: next.body.data.leadId } });
+      expect(lead.leadNumber).toBe(`TV ${period}.2`);
+    });
+  });
+
   describe('spam protection and shared public behavior', () => {
     it('AC-9 rejects a failed Turnstile token with the standard 400 shape', async () => {
       const response = await postQuote(

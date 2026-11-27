@@ -231,10 +231,15 @@ describe('Admin staff (e2e)', () => {
       expect(lead.assignedToId).toBeNull();
       const notes = await prisma.leadNote.findMany({
         where: { leadId: id },
-        select: { text: true, authorId: true },
+        select: { text: true, authorId: true, kind: true },
       });
+      // M2-13 AC-11: the unassign note is a history note.
       expect(notes).toEqual([
-        { text: 'Unassigned from Ayesha Khan (deactivated)', authorId: superAdminId },
+        {
+          text: 'Unassigned from Ayesha Khan (deactivated)',
+          authorId: superAdminId,
+          kind: 'history',
+        },
       ]);
     }
 

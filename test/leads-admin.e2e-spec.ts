@@ -40,12 +40,14 @@ const LIST_KEYS = [
   'destination',
   'destinationText',
   'id',
+  'leadNumber',
   'name',
   'phone',
   'preferredContact',
   'requestType',
   'source',
   'status',
+  'travelEndDate',
   'travelStartDate',
   'trip',
 ];
@@ -65,6 +67,7 @@ const DETAIL_KEYS = [
   'email',
   'id',
   'items',
+  'leadNumber',
   'message',
   'name',
   'notes',
@@ -684,6 +687,7 @@ describe('Admin leads inbox (e2e)', () => {
     expect(created.body).toEqual({
       id: expect.any(String),
       text: 'Called, will confirm dates tomorrow.',
+      kind: 'staff',
       author: { id: userIds.get('admin') as string, name: expect.any(String) },
       createdAt: expect.any(String),
     });
@@ -692,6 +696,57 @@ describe('Admin leads inbox (e2e)', () => {
     expect(body.notes).toHaveLength(1);
     expect(body.notes[0].id).toBe(created.body.id);
     expect(body.notes[0].author.id).toBe(userIds.get('admin') as string);
+  });
+
+  it('M2-13 AC-4 rows and detail carry leadNumber; rows carry travelEndDate', async () => {
+    const lead = await createLead(prisma, {
+      leadNumber: 'TV 2611.58',
+      travelStartDate: day('2026-12-04'),
+      travelEndDate: day('2026-12-08'),
+    });
+    const open = await createLead(prisma, {
+      leadNumber: 'TV 2611.59',
+      travelStartDate: day('2026-12-10'),
+    });
+
+    const rows = (await list({ sort: 'received_on', order: 'asc' }).expect(200)).body.data;
+    expect(rows).toEqual([
+      expect.objectContaining({
+        id: lead.id,
+        leadNumber: 'TV 2611.58',
+        travelStartDate: '2026-12-04',
+        travelEndDate: '2026-12-08',
+      }),
+      expect.objectContaining({ id: open.id, leadNumber: 'TV 2611.59', travelEndDate: null }),
+    ]);
+
+    const body = (await detail(lead.id).expect(200)).body;
+    expect(body.leadNumber).toBe('TV 2611.58');
+  });
+
+  it('M2-13 AC-11 typed notes are staff, status and assignee notes are history', async () => {
+    const lead = await createLead(prisma);
+    const salesId = await createMember({ name: 'Sara Sales', role: 'sales' });
+
+    await agent('admin')
+      .patch(`/api/v1/admin/leads/${lead.id}`)
+      .send({ status: 'in_discussion', assignedToId: salesId })
+      .expect(200);
+    await agent('admin')
+      .post(`/api/v1/admin/leads/${lead.id}/notes`)
+      .send({ text: 'Called, wants five days in Hunza.' })
+      .expect(201);
+
+    const notes = (await detail(lead.id).expect(200)).body.notes as Array<{
+      text: string;
+      kind: string;
+    }>;
+    expect(notes.map((note) => [note.text, note.kind]).sort()).toEqual([
+      ['Assigned to Sara Sales', 'history'],
+      ['Called, wants five days in Hunza.', 'staff'],
+      ['Status changed from New to In discussion', 'history'],
+    ]);
+    expect(Object.keys(notes[0]).sort()).toEqual(['author', 'createdAt', 'id', 'kind', 'text']);
   });
 
   it('AC-8 400 for empty or long text', async () => {

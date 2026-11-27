@@ -1,9 +1,11 @@
 import type {
   LeadItemKind,
+  LeadNoteKind,
   LeadRequestType,
   LeadSource,
   LeadStatus,
   PreferredContact,
+  Prisma,
   TripCategory,
 } from '../generated/prisma/client.js';
 import type { LeadNoteResponseDto } from './dto/create-lead-note.dto.js';
@@ -19,6 +21,59 @@ import type { LeadListItemDto } from './dto/lead-response.dto.js';
  * mapping lives here so the service stays inside its 300-line limit.
  */
 
+export const PERSON_SELECT = { select: { id: true, name: true } } as const;
+
+export const LIST_SELECT = {
+  id: true,
+  leadNumber: true,
+  name: true,
+  phone: true,
+  preferredContact: true,
+  requestType: true,
+  source: true,
+  status: true,
+  city: true,
+  destinationText: true,
+  travelStartDate: true,
+  travelEndDate: true,
+  adults: true,
+  children: true,
+  createdAt: true,
+  trip: { select: { id: true, title: true, slug: true } },
+  destination: { select: { id: true, name: true, slug: true } },
+  assignedTo: PERSON_SELECT,
+} satisfies Prisma.LeadSelect;
+
+export const DETAIL_SELECT = {
+  ...LIST_SELECT,
+  email: true,
+  category: true,
+  startCity: true,
+  days: true,
+  notes: true,
+  updatedAt: true,
+  departure: { select: { id: true, startDate: true } },
+  user: { select: { id: true, name: true, email: true } },
+  items: {
+    where: { deletedAt: null },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    select: {
+      id: true,
+      kind: true,
+      rooms: true,
+      vehicles: true,
+      hotel: PERSON_SELECT,
+      roomType: PERSON_SELECT,
+      vehicle: PERSON_SELECT,
+    },
+  },
+  leadNotes: {
+    where: { deletedAt: null },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    select: { id: true, text: true, kind: true, createdAt: true, author: PERSON_SELECT },
+  },
+} satisfies Prisma.LeadSelect;
+
 type NamedRef = { id: string; name: string };
 type TripRef = { id: string; title: string; slug: string };
 type DestinationRef = { id: string; name: string; slug: string };
@@ -30,6 +85,7 @@ export function toDateOnly(value: Date | null): string | null {
 
 export type LeadListRow = {
   id: string;
+  leadNumber: string;
   name: string;
   phone: string;
   preferredContact: PreferredContact;
@@ -39,6 +95,7 @@ export type LeadListRow = {
   city: string | null;
   destinationText: string | null;
   travelStartDate: Date | null;
+  travelEndDate: Date | null;
   adults: number;
   children: number;
   createdAt: Date;
@@ -50,6 +107,7 @@ export type LeadListRow = {
 export function toLeadListItem(row: LeadListRow): LeadListItemDto {
   return {
     id: row.id,
+    leadNumber: row.leadNumber,
     name: row.name,
     phone: row.phone,
     preferredContact: row.preferredContact,
@@ -61,6 +119,7 @@ export function toLeadListItem(row: LeadListRow): LeadListItemDto {
     destination: row.destination,
     destinationText: row.destinationText,
     travelStartDate: toDateOnly(row.travelStartDate),
+    travelEndDate: toDateOnly(row.travelEndDate),
     adults: row.adults,
     children: row.children,
     assignedTo: row.assignedTo,
@@ -71,6 +130,7 @@ export function toLeadListItem(row: LeadListRow): LeadListItemDto {
 export type LeadNoteRow = {
   id: string;
   text: string;
+  kind: LeadNoteKind;
   createdAt: Date;
   author: NamedRef | null;
 };
@@ -79,6 +139,7 @@ export function toLeadNote(row: LeadNoteRow): LeadNoteDto {
   return {
     id: row.id,
     text: row.text,
+    kind: row.kind,
     author: row.author,
     createdAt: row.createdAt.toISOString(),
   };
@@ -88,6 +149,7 @@ export function toCreatedLeadNote(row: LeadNoteRow & { author: NamedRef }): Lead
   return {
     id: row.id,
     text: row.text,
+    kind: row.kind,
     author: row.author,
     createdAt: row.createdAt.toISOString(),
   };
@@ -119,7 +181,6 @@ export type LeadDetailRow = LeadListRow & {
   email: string | null;
   category: TripCategory | null;
   startCity: string | null;
-  travelEndDate: Date | null;
   days: number | null;
   notes: string | null;
   updatedAt: Date;
@@ -132,6 +193,7 @@ export type LeadDetailRow = LeadListRow & {
 export function toLeadDetail(row: LeadDetailRow): LeadDetailResponseDto {
   return {
     id: row.id,
+    leadNumber: row.leadNumber,
     name: row.name,
     phone: row.phone,
     preferredContact: row.preferredContact,

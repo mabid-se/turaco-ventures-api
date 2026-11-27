@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
   LeadItemKind,
+  LeadNoteKind,
   LeadRequestType,
   LeadSource,
   LeadStatus,
@@ -82,6 +83,14 @@ export class LeadNoteDto {
   @ApiProperty({ example: 'Called the customer.' })
   text!: string;
 
+  @ApiProperty({
+    enum: LeadNoteKind,
+    example: LeadNoteKind.staff,
+    description:
+      '`history` for notes the API writes (status, assignee, duplicates), `staff` for typed notes',
+  })
+  kind!: LeadNoteKind;
+
   @ApiProperty({ type: LeadPersonRefDto, nullable: true, description: 'Null for a system note' })
   author!: LeadPersonRefDto | null;
 
@@ -92,6 +101,12 @@ export class LeadNoteDto {
 export class LeadDetailResponseDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
+
+  @ApiProperty({
+    example: 'TV 2611.58',
+    description: 'TV + Pakistan year and month received + serial',
+  })
+  leadNumber!: string;
 
   @ApiProperty({ example: 'Ayesha Khan' })
   name!: string;

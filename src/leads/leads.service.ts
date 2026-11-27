@@ -19,8 +19,16 @@ import {
 } from './dto/list-leads-query.dto.js';
 import type { UpdateLeadDto } from './dto/update-lead.dto.js';
 import { checkLeadAssignee } from './lead-assignee.logic.js';
-import { buildLeadListWhere, leadScopeWhere } from './lead-filters.js';
-import { toCreatedLeadNote, toLeadDetail, toLeadListItem } from './lead.mapper.js';
+import { buildLeadListWhere, buildLeadOrderBy, leadScopeWhere } from './lead-filters.js';
+import { resolveAssigneeSelection, resolveLeadSort } from './lead-list.logic.js';
+import {
+  DETAIL_SELECT,
+  LIST_SELECT,
+  PERSON_SELECT,
+  toCreatedLeadNote,
+  toLeadDetail,
+  toLeadListItem,
+} from './lead.mapper.js';
 import {
   ASSIGNEE_INELIGIBLE_MESSAGE,
   ASSIGN_NOT_ALLOWED_MESSAGE,
@@ -31,66 +39,21 @@ import {
   historyNoteTexts,
   leadScope,
   normalizeNoteText,
-  resolveAssigneeFilter,
-  type AssigneeFilter,
   type LeadScope,
   type LeadStatusValue,
 } from './leads.logic.js';
 
-const PERSON_SELECT = { select: { id: true, name: true } } as const;
-
-export const LIST_SELECT = {
-  id: true,
-  name: true,
-  phone: true,
-  preferredContact: true,
-  requestType: true,
-  source: true,
-  status: true,
-  city: true,
-  destinationText: true,
-  travelStartDate: true,
-  adults: true,
-  children: true,
-  createdAt: true,
-  trip: { select: { id: true, title: true, slug: true } },
-  destination: { select: { id: true, name: true, slug: true } },
-  assignedTo: PERSON_SELECT,
-} satisfies Prisma.LeadSelect;
-
-export const DETAIL_SELECT = {
-  ...LIST_SELECT,
-  email: true,
-  category: true,
-  startCity: true,
-  travelEndDate: true,
-  days: true,
-  notes: true,
-  updatedAt: true,
-  departure: { select: { id: true, startDate: true } },
-  user: { select: { id: true, name: true, email: true } },
-  items: {
-    where: { deletedAt: null },
-    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-    select: {
-      id: true,
-      kind: true,
-      rooms: true,
-      vehicles: true,
-      hotel: PERSON_SELECT,
-      roomType: PERSON_SELECT,
-      vehicle: PERSON_SELECT,
-    },
-  },
-  leadNotes: {
-    where: { deletedAt: null },
-    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-    select: { id: true, text: true, createdAt: true, author: PERSON_SELECT },
-  },
-} satisfies Prisma.LeadSelect;
-
 function validationError(field: string, message: string): BadRequestException {
   return new BadRequestException({ message: 'Validation failed', errors: [{ field, message }] });
+}
+
+/** Notes the API writes for a change are `history` notes (M2-13). */
+function historyNoteRows(
+  leadId: string,
+  authorId: string,
+  texts: string[],
+): Prisma.LeadNoteCreateManyInput[] {
+  return texts.map((text) => ({ leadId, authorId, text, kind: 'history' }));
 }
 
 /** M2-08: refuse a change that leaves a lead past `new` with nobody assigned. */
@@ -117,11 +80,9 @@ export class LeadsService {
 
   async findAll(query: ListLeadsQueryDto, actor: SessionUser): Promise<LeadListResponseDto> {
     this.assertValidDates(query);
-    const assignee = this.resolveAssignee(query.assignee);
     const where = buildLeadListWhere({
       query,
-      actorId: actor.id,
-      assignee,
+      assignee: resolveAssigneeSelection(query.assignee, actor.id),
       scope: leadScope(actor),
     });
     const page = query.page ?? DEFAULT_PAGE;
@@ -133,7 +94,7 @@ export class LeadsService {
       this.prisma.lead.findMany({
         where,
         select: LIST_SELECT,
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        orderBy: buildLeadOrderBy(resolveLeadSort(query.sort, query.order)),
         skip: (page - 1) * pageSize,
         take: pageSize,
       }),
@@ -217,7 +178,7 @@ export class LeadsService {
     });
     if (texts.length > 0) {
       await tx.leadNote.createMany({
-        data: texts.map((text) => ({ leadId: id, authorId: context.actor.id, text })),
+        data: historyNoteRows(id, context.actor.id, texts),
       });
     }
 
@@ -252,8 +213,8 @@ export class LeadsService {
     }
 
     const note = await this.prisma.leadNote.create({
-      data: { leadId: id, authorId: actor.id, text },
-      select: { id: true, text: true, createdAt: true },
+      data: { leadId: id, authorId: actor.id, text, kind: 'staff' },
+      select: { id: true, text: true, kind: true, createdAt: true },
     });
 
     this.logger.log(`Lead note added leadId=${id} noteId=${note.id} by=${actor.id}`);
@@ -300,13 +261,5 @@ export class LeadsService {
     if (issues.length > 0) {
       throw new BadRequestException({ message: 'Validation failed', errors: issues });
     }
-  }
-
-  private resolveAssignee(value: string | undefined): AssigneeFilter {
-    const assignee = resolveAssigneeFilter(value);
-    if (assignee === null) {
-      throw validationError('assignee', 'assignee must be me, none or a user id');
-    }
-    return assignee;
   }
 }
