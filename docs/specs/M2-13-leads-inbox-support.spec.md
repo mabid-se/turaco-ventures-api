@@ -161,7 +161,7 @@ Green (after the code):
 - Unit: 45 files, 755 tests passing.
 - e2e, the 5 changed files: `Tests 76 passed (76)`. Full run: 363 of 364; the one failure was the route audit list (`route-permissions`), which now names `/admin/staff/options` and passes. A `/health` failure in a rerun was the Neon connection; it passed on retry.
 - `npm run lint`, `format:check`, `typecheck` clean; `openapi:export` regenerated `openapi.json`, and a second export changes nothing.
-- AC-3 (manual) is waiting for the owner: the agent may not read `.env` to reach the dev database.
+- AC-3 (manual, owner, November 28th, 2026): the order-and-month check query in the Neon SQL editor on `turaco_dev` returned `0` (every lead numbered in received order, in its Pakistan month).
 
 Plan:
 
