@@ -70,3 +70,19 @@ services:
       # Turaco Ventures <turacoventures@gmail.com> (no surrounding quotes).
       - key: EMAIL_FROM
         sync: false
+      # Cloudflare R2 for photo uploads (M3-07). Production refuses to start
+      # without all six, so enter them before this version deploys.
+      # Setup: docs/reference/storage-setup.md.
+      - key: STORAGE_ENDPOINT
+        sync: false
+      # R2 always uses the region name "auto".
+      - key: STORAGE_REGION
+        value: auto
+      - key: STORAGE_BUCKET
+        sync: false
+      - key: STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: STORAGE_SECRET_ACCESS_KEY
+        sync: false
+      - key: STORAGE_PUBLIC_URL
+        sync: false

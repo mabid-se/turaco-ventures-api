@@ -2,6 +2,17 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { NodeEnv } from './config.types.js';
 
+/** Where uploaded images are stored (spec M3-07). */
+export type StorageSettings = {
+  endpoint: string;
+  region: string;
+  bucket: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+  /** The bucket's public address, without a trailing slash. */
+  publicUrl: string;
+};
+
 /**
  * Typed front door to the validated configuration. Feature code depends on this
  * instead of reading `ConfigService` (or `process.env`) directly, so every
@@ -87,6 +98,23 @@ export class AppConfigService {
 
   get facebookClientSecret(): string | undefined {
     return this.config.get<string>('FACEBOOK_CLIENT_SECRET');
+  }
+
+  /** The six storage settings, or `undefined` when they are not set (dev and test only). */
+  get storage(): StorageSettings | undefined {
+    const settings = {
+      endpoint: this.config.get<string>('STORAGE_ENDPOINT'),
+      region: this.config.get<string>('STORAGE_REGION'),
+      bucket: this.config.get<string>('STORAGE_BUCKET'),
+      accessKeyId: this.config.get<string>('STORAGE_ACCESS_KEY_ID'),
+      secretAccessKey: this.config.get<string>('STORAGE_SECRET_ACCESS_KEY'),
+      publicUrl: this.config.get<string>('STORAGE_PUBLIC_URL'),
+    };
+    // The startup check allows all six or none, so one missing means none.
+    if (Object.values(settings).some((value) => value === undefined)) {
+      return undefined;
+    }
+    return settings as StorageSettings;
   }
 
   get isProduction(): boolean {

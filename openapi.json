@@ -8831,6 +8831,133 @@
           "Admin Vehicles"
         ]
       }
+    },
+    "/api/v1/admin/uploads/presign": {
+      "post": {
+        "operationId": "presignUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresignUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The upload link and the public address of the photo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresignUploadResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown purpose, a type other than JPEG, PNG or WebP, or a size over 5 MB"
+          },
+          "401": {
+            "description": "Not signed in\n\nNot signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only operations and the super admin upload photos\n\nYou do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "File storage is not set up on this server"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Get a 5-minute link to upload one destination, trip, hotel or vehicle photo",
+        "tags": [
+          "Admin Uploads"
+        ]
+      }
     }
   },
   "info": {
@@ -15120,6 +15247,70 @@
             "example": "Summer peak"
           }
         }
+      },
+      "PresignUploadDto": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "description": "What the photo is for",
+            "enum": [
+              "destination",
+              "trip",
+              "hotel",
+              "vehicle"
+            ],
+            "example": "trip"
+          },
+          "contentType": {
+            "type": "string",
+            "description": "The file type; the upload must send the same Content-Type",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ],
+            "example": "image/jpeg"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "description": "The exact file size in bytes, 1 to 5,242,880 (5 MB)",
+            "minimum": 1,
+            "maximum": 5242880,
+            "example": 812000
+          }
+        },
+        "required": [
+          "purpose",
+          "contentType",
+          "sizeBytes"
+        ]
+      },
+      "PresignUploadResponseDto": {
+        "type": "object",
+        "properties": {
+          "uploadUrl": {
+            "type": "string",
+            "description": "Send the file here with PUT, the same Content-Type and the file as the body. Works once, for 5 minutes.",
+            "example": "https://account-id.r2.cloudflarestorage.com/turaco-images/trip/2026/7b0c1c3e-3f7a-4d8e-9a51-2f4b6c8d0e12.jpg?X-Amz-Expires=300"
+          },
+          "fileUrl": {
+            "type": "string",
+            "description": "The public address of the photo; save it in the image list after the upload",
+            "example": "https://images.example.com/trip/2026/7b0c1c3e-3f7a-4d8e-9a51-2f4b6c8d0e12.jpg"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "When uploadUrl stops working (UTC)",
+            "format": "date-time",
+            "example": "2026-11-29T10:05:00.000Z"
+          }
+        },
+        "required": [
+          "uploadUrl",
+          "fileUrl",
+          "expiresAt"
+        ]
       }
     }
   }

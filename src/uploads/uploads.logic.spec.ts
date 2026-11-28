@@ -1,0 +1,65 @@
+import {
+  buildFileUrl,
+  buildUploadKey,
+  extensionFor,
+  MAX_UPLOAD_BYTES,
+  UPLOAD_CONTENT_TYPES,
+  UPLOAD_LINK_SECONDS,
+  UPLOAD_PURPOSES,
+  uploadExpiresAt,
+} from './uploads.logic.js';
+
+const ID = '7b0c1c3e-3f7a-4d8e-9a51-2f4b6c8d0e12';
+
+describe('upload rules (M3-07)', () => {
+  it('allows the four content purposes and three image types, up to 5 MB', () => {
+    expect(UPLOAD_PURPOSES).toEqual(['destination', 'trip', 'hotel', 'vehicle']);
+    expect(UPLOAD_CONTENT_TYPES).toEqual(['image/jpeg', 'image/png', 'image/webp']);
+    expect(MAX_UPLOAD_BYTES).toBe(5_242_880);
+    expect(UPLOAD_LINK_SECONDS).toBe(300);
+  });
+
+  it('picks the extension from the content type', () => {
+    expect(extensionFor('image/jpeg')).toBe('jpg');
+    expect(extensionFor('image/png')).toBe('png');
+    expect(extensionFor('image/webp')).toBe('webp');
+  });
+
+  it('builds purpose/year/uuid.ext keys (AC-2)', () => {
+    const key = buildUploadKey({
+      purpose: 'trip',
+      contentType: 'image/jpeg',
+      now: new Date('2026-11-29T10:00:00.000Z'),
+      id: ID,
+    });
+
+    expect(key).toBe(`trip/2026/${ID}.jpg`);
+  });
+
+  it('uses the UTC year, not the Pakistan one, on New Year night (AC-2)', () => {
+    // 20:30 UTC on December 31st is already January 1st in Pakistan.
+    const key = buildUploadKey({
+      purpose: 'hotel',
+      contentType: 'image/webp',
+      now: new Date('2026-12-31T20:30:00.000Z'),
+      id: ID,
+    });
+
+    expect(key).toBe(`hotel/2026/${ID}.webp`);
+  });
+
+  it('joins the public address and the key with one slash (AC-2)', () => {
+    expect(buildFileUrl('https://images.example.com', 'trip/2026/a.jpg')).toBe(
+      'https://images.example.com/trip/2026/a.jpg',
+    );
+    expect(buildFileUrl('https://images.example.com/', 'trip/2026/a.jpg')).toBe(
+      'https://images.example.com/trip/2026/a.jpg',
+    );
+  });
+
+  it('expires 5 minutes after the request (AC-3)', () => {
+    expect(uploadExpiresAt(new Date('2026-11-29T10:00:00.000Z')).toISOString()).toBe(
+      '2026-11-29T10:05:00.000Z',
+    );
+  });
+});

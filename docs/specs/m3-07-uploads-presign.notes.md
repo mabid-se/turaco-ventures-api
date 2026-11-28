@@ -25,6 +25,10 @@ A presigned link is a URL that already carries a signature, so the browser can u
 
 Uploading a photo is a step of editing a destination, trip, hotel or vehicle, so the same people may do it. M6 adds receipts, which other roles upload; that slice adds its own purpose and decides its permission.
 
-## Decisions (owner)
+## Decisions (owner, November 29th, 2026)
 
-None yet: Q1 to Q3 are open in the spec.
+The owner answered "all a" to the three questions.
+
+- Q1 Storage provider. Options: A Cloudflare R2, B Supabase Storage. Chosen A, for the reasons in the table above.
+- Q2 Dependency. Options: A `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` (official AWS packages, used in both providers' guides), B `aws4fetch` (a small signing library). Chosen A: the conventional choice, easier to find help for.
+- Q3 Image-list URLs. Options: A any `https://` URL, B only our R2 address. Chosen A: the seed data and links staff pasted before this slice keep working.
