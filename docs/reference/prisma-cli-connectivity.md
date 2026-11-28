@@ -89,6 +89,26 @@ and needed 23–51 s to succeed through the 60 s timeout.
 If a VPN is in use, reconnect it afterwards; some VPN clients rewrite the
 address preference table. Fixing the VPN's IPv6 MTU also removes the cause.
 
+### Seen again November 28th, 2026 (no VPN)
+
+- `show prefixpolicies` listed only the `::ffff:0:0/96` row; without `::/0`,
+  Windows still put IPv6 first. Adding the default rows back fixed it:
+
+  ```powershell
+  netsh interface ipv6 add prefixpolicy ::1/128 50 0
+  netsh interface ipv6 add prefixpolicy ::/0 40 1
+  netsh interface ipv6 add prefixpolicy 2002::/16 30 2
+  netsh interface ipv6 add prefixpolicy 2001::/32 5 5
+  netsh interface ipv6 add prefixpolicy fc00::/7 3 13
+  netsh interface ipv6 add prefixpolicy ::/96 1 3
+  ```
+
+- Node gives each address 250 ms before trying the next, and a TCP connect to
+  Neon takes about 255 ms from here, so about 3 in 8 connects from the tests
+  timed out after ~22 s. Run the e2e tests with
+  `$env:NODE_OPTIONS = '--network-family-autoselection-attempt-timeout=1000'`
+  (8 of 8 connected).
+
 ## What the repo does about it
 
 `withConnectTimeout()` in `src/prisma/prisma.logic.ts` (unit tested in

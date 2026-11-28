@@ -26,11 +26,12 @@ export class MeController {
   @RequirePermission('profile:update:own')
   @ApiOperation({
     operationId: 'updateMe',
-    summary: "Change the signed-in user's own name and/or phone",
+    summary: "Change the signed-in user's own profile (name, phones, city, contact, birth date)",
   })
   @ApiOkResponse({ description: 'The updated session user', type: MeResponseDto })
   @ApiBadRequestResponse({
-    description: 'Empty body, bad name, half a phone pair or a refused phone number',
+    description:
+      'Empty body, bad name or city, half a phone pair, a refused phone, half an emergency contact or a bad date of birth',
   })
   updateMe(
     @Body() dto: UpdateMeDto,

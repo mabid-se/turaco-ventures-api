@@ -15,6 +15,14 @@ export class StaffMemberResponseDto {
   @ApiProperty({ type: String, nullable: true, example: '+923001234567' })
   phone!: string | null;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'https://lh3.googleusercontent.com/a/photo',
+    description: 'Photo URL (Google or Facebook picture); the web shows initials when null',
+  })
+  image!: string | null;
+
   @ApiProperty({ enum: STAFF_ROLES, example: 'sales' })
   role!: StaffRole;
 

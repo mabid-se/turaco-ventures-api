@@ -21,7 +21,11 @@ import type { LeadListItemDto } from './dto/lead-response.dto.js';
  * mapping lives here so the service stays inside its 300-line limit.
  */
 
-export const PERSON_SELECT = { select: { id: true, name: true } } as const;
+/** A person (assignee, note author): name and photo, so the web shows the photo or initials. */
+export const PERSON_SELECT = { select: { id: true, name: true, image: true } } as const;
+
+/** A hotel, room type or vehicle on a lead item. */
+const NAME_SELECT = { select: { id: true, name: true } } as const;
 
 export const LIST_SELECT = {
   id: true,
@@ -62,9 +66,9 @@ export const DETAIL_SELECT = {
       kind: true,
       rooms: true,
       vehicles: true,
-      hotel: PERSON_SELECT,
-      roomType: PERSON_SELECT,
-      vehicle: PERSON_SELECT,
+      hotel: NAME_SELECT,
+      roomType: NAME_SELECT,
+      vehicle: NAME_SELECT,
     },
   },
   leadNotes: {
@@ -75,6 +79,7 @@ export const DETAIL_SELECT = {
 } satisfies Prisma.LeadSelect;
 
 type NamedRef = { id: string; name: string };
+type PersonRef = { id: string; name: string; image: string | null };
 type TripRef = { id: string; title: string; slug: string };
 type DestinationRef = { id: string; name: string; slug: string };
 
@@ -101,7 +106,7 @@ export type LeadListRow = {
   createdAt: Date;
   trip: TripRef | null;
   destination: DestinationRef | null;
-  assignedTo: NamedRef | null;
+  assignedTo: PersonRef | null;
 };
 
 export function toLeadListItem(row: LeadListRow): LeadListItemDto {
@@ -132,7 +137,7 @@ export type LeadNoteRow = {
   text: string;
   kind: LeadNoteKind;
   createdAt: Date;
-  author: NamedRef | null;
+  author: PersonRef | null;
 };
 
 export function toLeadNote(row: LeadNoteRow): LeadNoteDto {
@@ -145,7 +150,7 @@ export function toLeadNote(row: LeadNoteRow): LeadNoteDto {
   };
 }
 
-export function toCreatedLeadNote(row: LeadNoteRow & { author: NamedRef }): LeadNoteResponseDto {
+export function toCreatedLeadNote(row: LeadNoteRow & { author: PersonRef }): LeadNoteResponseDto {
   return {
     id: row.id,
     text: row.text,

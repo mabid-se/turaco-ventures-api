@@ -1,22 +1,23 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { STAFF_ROLES, type StaffRole } from '../../auth/permissions.js';
+import { FILTER_MODES, type FilterMode } from '../../leads/lead-list.logic.js';
+import { STAFF_STATUSES, type StaffStatus } from '../staff-list.logic.js';
 
 export const DEFAULT_PAGE = 1;
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 50;
 
-/** `?isActive=false` arrives as a string; only the two exact words are booleans. */
-function toBoolean({ value }: { value: unknown }): unknown {
-  if (value === 'true') {
-    return true;
+/** A single value or a repeated param (`?role=sales&role=admin`) becomes a list. */
+function toArray({ value }: { value: unknown }): unknown {
+  if (value === undefined) {
+    return undefined;
   }
-  if (value === 'false') {
-    return false;
-  }
-  return value;
+  return Array.isArray(value) ? value : [value];
 }
+
+const MODE_DESCRIPTION = '`include` (default) or `exclude` the values sent for this filter';
 
 export class ListStaffQueryDto {
   @ApiPropertyOptional({ description: 'Page number, starting at 1', example: 1, minimum: 1 })
@@ -39,16 +40,37 @@ export class ListStaffQueryDto {
   @Max(MAX_PAGE_SIZE)
   pageSize?: number;
 
-  @ApiPropertyOptional({ enum: STAFF_ROLES, example: 'sales' })
+  @ApiPropertyOptional({
+    description: 'One or more staff roles; any of them matches',
+    enum: STAFF_ROLES,
+    isArray: true,
+    example: ['sales', 'admin'],
+  })
   @IsOptional()
-  @IsIn(STAFF_ROLES)
-  role?: StaffRole;
+  @Transform(toArray)
+  @IsIn(STAFF_ROLES, { each: true })
+  role?: StaffRole[];
 
-  @ApiPropertyOptional({ description: 'Only active or only deactivated staff', example: true })
+  @ApiPropertyOptional({ description: MODE_DESCRIPTION, enum: FILTER_MODES, example: 'include' })
   @IsOptional()
-  @Transform(toBoolean)
-  @IsBoolean()
-  isActive?: boolean;
+  @IsIn(FILTER_MODES)
+  roleMode?: FilterMode;
+
+  @ApiPropertyOptional({
+    description: '`active`, `deactivated` or both; any of them matches',
+    enum: STAFF_STATUSES,
+    isArray: true,
+    example: ['active'],
+  })
+  @IsOptional()
+  @Transform(toArray)
+  @IsIn(STAFF_STATUSES, { each: true })
+  status?: StaffStatus[];
+
+  @ApiPropertyOptional({ description: MODE_DESCRIPTION, enum: FILTER_MODES, example: 'include' })
+  @IsOptional()
+  @IsIn(FILTER_MODES)
+  statusMode?: FilterMode;
 
   @ApiPropertyOptional({
     description: 'Matches the name or the email, case-insensitively',
