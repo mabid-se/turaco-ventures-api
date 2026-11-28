@@ -64,9 +64,9 @@ describe('Admin staff options (e2e)', () => {
 
     const expected = {
       data: [
-        { id: salesId, name: 'Ayesha Sales', role: 'sales' },
-        { id: adminId, name: 'Bilal Office', role: 'admin' },
-        { id: superAdminId, name: 'Zainab Owner', role: 'super_admin' },
+        { id: salesId, name: 'Ayesha Sales', role: 'sales', image: null },
+        { id: adminId, name: 'Bilal Office', role: 'admin', image: null },
+        { id: superAdminId, name: 'Zainab Owner', role: 'super_admin', image: null },
       ],
     };
 

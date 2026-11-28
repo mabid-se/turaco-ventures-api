@@ -65,10 +65,20 @@ const USER_FIELDS: Record<string, DBFieldAttribute> = {
   },
 };
 
-/** Refuse to create a session for a user an admin has deactivated. */
+/**
+ * Refuse to create a session for a user an admin has deactivated, and record
+ * every new session as the user's last sign-in (M2-14; Better Auth deletes the
+ * session row on sign-out, so sessions alone cannot answer "when").
+ */
 function createSessionGuard(prisma: PrismaClient) {
   return {
     create: {
+      after: async (session: { userId: string; createdAt: Date }) => {
+        await prisma.user.update({
+          where: { id: session.userId },
+          data: { lastSignInAt: session.createdAt },
+        });
+      },
       before: async (session: { userId: string }) => {
         const user = await prisma.user.findUnique({
           where: { id: session.userId },

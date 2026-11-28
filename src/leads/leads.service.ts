@@ -214,11 +214,15 @@ export class LeadsService {
 
     const note = await this.prisma.leadNote.create({
       data: { leadId: id, authorId: actor.id, text, kind: 'staff' },
-      select: { id: true, text: true, kind: true, createdAt: true },
+      select: { id: true, text: true, kind: true, createdAt: true, author: PERSON_SELECT },
     });
 
     this.logger.log(`Lead note added leadId=${id} noteId=${note.id} by=${actor.id}`);
-    return toCreatedLeadNote({ ...note, author: { id: actor.id, name: actor.name } });
+    // The author was just set from the session, so it is never null here.
+    return toCreatedLeadNote({
+      ...note,
+      author: note.author ?? { id: actor.id, name: actor.name, image: null },
+    });
   }
 
   private async resolveNextAssignee(

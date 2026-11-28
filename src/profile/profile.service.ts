@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import type { SessionUser } from '../auth/auth.types.js';
 import { SIGN_IN_REQUIRED_MESSAGE } from '../auth/permissions.guard.js';
+import { toPakistanDateOnly } from '../common/listing/public-listing.logic.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { MeResponseDto } from './dto/me-response.dto.js';
@@ -30,7 +31,7 @@ export class ProfileService {
   }
 
   async updateMe(dto: UpdateMeDto, user: SessionUser, requestId: string): Promise<MeResponseDto> {
-    const result = buildProfileUpdate(dto);
+    const result = buildProfileUpdate(dto, toPakistanDateOnly(new Date()));
     if (!result.ok) {
       throw new BadRequestException({
         message: 'Validation failed',
@@ -40,7 +41,7 @@ export class ProfileService {
 
     const row = await this.updateRow(user.id, result.update);
 
-    // Field names only: never the name, phone or email values.
+    // Field names only: never the values (name, phones, city, date of birth...).
     this.logger.log(
       `Profile updated userId=${user.id} fields=${changedProfileFields(dto).join(',')} requestId=${requestId}`,
     );
@@ -48,7 +49,13 @@ export class ProfileService {
     return toMeResponse(row);
   }
 
-  private async updateRow(id: string, data: ProfileUpdate): Promise<MeUserRow> {
+  private async updateRow(id: string, update: ProfileUpdate): Promise<MeUserRow> {
+    // A date of birth is a calendar day: stored as midnight UTC in a DATE column.
+    const { dateOfBirth, ...rest } = update;
+    const data: Prisma.UserUpdateInput = { ...rest };
+    if (dateOfBirth !== undefined) {
+      data.dateOfBirth = dateOfBirth === null ? null : new Date(`${dateOfBirth}T00:00:00.000Z`);
+    }
     try {
       return await this.prisma.user.update({ where: { id }, data, select: ME_SELECT });
     } catch (error) {

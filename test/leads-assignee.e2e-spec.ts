@@ -130,13 +130,13 @@ describe('M2-08 lead assignee required after new (e2e)', () => {
       assignedToId: bilalId,
     }).expect(200);
     expect(response.body.status).toBe('in_discussion');
-    expect(response.body.assignedTo).toEqual({ id: bilalId, name: 'Bilal Ahmed' });
+    expect(response.body.assignedTo).toEqual({ id: bilalId, name: 'Bilal Ahmed', image: null });
     expect(await noteCount(together.id)).toBe(2);
 
     const assigned = await createLead(prisma, { assignedToId: bilalId });
     const quoted = await patch(assigned.id, { status: 'quoted' }).expect(200);
     expect(quoted.body.status).toBe('quoted');
-    expect(quoted.body.assignedTo).toEqual({ id: bilalId, name: 'Bilal Ahmed' });
+    expect(quoted.body.assignedTo).toEqual({ id: bilalId, name: 'Bilal Ahmed', image: null });
   });
 
   it('M2-08 AC-3 unassigning a lead past new is 400; unassigning while moving it back to new is 200', async () => {
@@ -173,7 +173,7 @@ describe('M2-08 lead assignee required after new (e2e)', () => {
     const assigned = await createLead(prisma, { status: 'confirmed', assignedToId: bilalId });
     const backToNew = await patch(assigned.id, { status: 'new' }).expect(200);
     expect(backToNew.body.status).toBe('new');
-    expect(backToNew.body.assignedTo).toEqual({ id: bilalId, name: 'Bilal Ahmed' });
+    expect(backToNew.body.assignedTo).toEqual({ id: bilalId, name: 'Bilal Ahmed', image: null });
   });
 
   it('M2-08 AC-5 an old unassigned lead past new must get an assignee or go back to new', async () => {

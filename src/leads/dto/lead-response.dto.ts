@@ -35,6 +35,14 @@ export class LeadPersonRefDto {
 
   @ApiProperty({ example: 'Bilal (Sales)' })
   name!: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: null,
+    description: 'Photo URL (Google or Facebook picture); the web shows initials when null',
+  })
+  image!: string | null;
 }
 
 export class LeadListItemDto {

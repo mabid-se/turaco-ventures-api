@@ -51,6 +51,7 @@ describe('Admin staff (e2e)', () => {
     email?: string;
     isActive?: boolean;
     phone?: string | null;
+    image?: string | null;
   }): Promise<{ id: string; email: string }> {
     return prisma.user.create({
       data: {
@@ -61,6 +62,7 @@ describe('Admin staff (e2e)', () => {
         isActive: input.isActive ?? true,
         emailVerified: true,
         phone: input.phone ?? null,
+        image: input.image ?? null,
       },
       select: { id: true, email: true },
     });
@@ -119,7 +121,7 @@ describe('Admin staff (e2e)', () => {
 
     const inactive = await agent
       .get('/api/v1/admin/staff')
-      .query({ q: tag, isActive: 'false' })
+      .query({ q: tag, status: 'deactivated' })
       .expect(200);
     expect(inactive.body.data.map((member: { id: string }) => member.id)).toEqual([operations.id]);
 
@@ -129,6 +131,71 @@ describe('Admin staff (e2e)', () => {
       .expect(200);
     expect(page.body.meta).toEqual({ page: 2, pageSize: 1, total: 2 });
     expect(page.body.data.map((member: { name: string }) => member.name)).toEqual([`Zara ${tag}`]);
+  });
+
+  it('AC-9 (M2-14) staff rows carry image', async () => {
+    const agent = await signInAs(app, 'super_admin');
+    const tag = `m214-ac9-${randomUUID().slice(0, 8)}`;
+    const withPhoto = await createMember({
+      name: `Amna ${tag}`,
+      role: 'sales',
+      image: 'https://lh3.googleusercontent.com/a/amna',
+    });
+    const noPhoto = await createMember({ name: `Basit ${tag}`, role: 'sales' });
+
+    const response = await agent.get('/api/v1/admin/staff').query({ q: tag }).expect(200);
+
+    expect(response.body.data).toEqual([
+      expect.objectContaining({
+        id: withPhoto.id,
+        image: 'https://lh3.googleusercontent.com/a/amna',
+      }),
+      expect.objectContaining({ id: noPhoto.id, image: null }),
+    ]);
+  });
+
+  it('AC-10 (M2-14) role and status filters take several values and an exclude form', async () => {
+    const agent = await signInAs(app, 'super_admin');
+    const tag = `m214-ac10-${randomUUID().slice(0, 8)}`;
+    await createMember({ name: `Sales ${tag}`, role: 'sales' });
+    await createMember({ name: `Admin ${tag}`, role: 'admin' });
+    await createMember({ name: `Operations ${tag}`, role: 'operations', isActive: false });
+    await createMember({ name: `Accounts ${tag}`, role: 'accounts' });
+
+    async function names(query: Record<string, unknown>): Promise<string[]> {
+      const response = await agent
+        .get('/api/v1/admin/staff')
+        .query({ q: tag, ...query })
+        .expect(200);
+      return (response.body.data as Array<{ name: string }>).map(
+        (row) => row.name.split(' ')[0] ?? '',
+      );
+    }
+
+    expect(await names({ role: ['sales', 'admin'] })).toEqual(['Admin', 'Sales']);
+    expect(await names({ role: ['sales', 'admin'], roleMode: 'exclude' })).toEqual([
+      'Accounts',
+      'Operations',
+    ]);
+    expect(await names({ status: 'deactivated' })).toEqual(['Operations']);
+    expect(await names({ status: 'active', statusMode: 'exclude' })).toEqual(['Operations']);
+    expect(await names({ status: ['active', 'deactivated'] })).toHaveLength(4);
+    expect(await names({ status: ['active', 'deactivated'], statusMode: 'exclude' })).toEqual([]);
+    expect(await names({ role: 'sales', roleMode: 'exclude', status: 'active' })).toEqual([
+      'Accounts',
+      'Admin',
+    ]);
+
+    for (const query of [
+      { role: 'customer' },
+      { status: 'gone' },
+      { roleMode: 'none' },
+      { statusMode: 'all' },
+    ]) {
+      const response = await agent.get('/api/v1/admin/staff').query(query).expect(400);
+      expect(response.body.message).toBe('Validation failed');
+      expect(response.body.errors[0].field).toBe(Object.keys(query)[0]);
+    }
   });
 
   it('AC-7 role change applies on the next request', async () => {

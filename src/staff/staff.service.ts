@@ -22,6 +22,7 @@ import type {
 } from './dto/staff-member-response.dto.js';
 import type { StaffOptionsResponseDto } from './dto/staff-option-response.dto.js';
 import type { UpdateStaffDto } from './dto/update-staff.dto.js';
+import { resolveStaffActive, resolveStaffRoles } from './staff-list.logic.js';
 import {
   checkStaffChange,
   leadEligibilityLoss,
@@ -35,6 +36,7 @@ export const STAFF_SELECT = {
   name: true,
   email: true,
   phone: true,
+  image: true,
   role: true,
   isActive: true,
   createdAt: true,
@@ -45,6 +47,7 @@ type StaffRow = {
   name: string;
   email: string;
   phone: string | null;
+  image: string | null;
   role: UserRole;
   isActive: boolean;
   createdAt: Date;
@@ -57,6 +60,7 @@ export function toStaffMember(row: StaffRow): StaffMemberResponseDto {
     name: row.name,
     email: row.email,
     phone: row.phone,
+    image: row.image,
     // Lists and updates only ever reach staff roles; `customer` is refused first.
     role: row.role as StaffRole,
     isActive: row.isActive,
@@ -85,11 +89,16 @@ export class StaffService {
     const roles = STAFF_ROLES.filter((role) => hasPermission(role, 'leads:update'));
     const rows = await this.prisma.user.findMany({
       where: { isActive: true, role: { in: roles } },
-      select: { id: true, name: true, role: true },
+      select: { id: true, name: true, image: true, role: true },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
     });
     return {
-      data: rows.map((row) => ({ id: row.id, name: row.name, role: row.role as StaffRole })),
+      data: rows.map((row) => ({
+        id: row.id,
+        name: row.name,
+        image: row.image,
+        role: row.role as StaffRole,
+      })),
     };
   }
 
@@ -238,12 +247,17 @@ export class StaffService {
   }
 
   private buildWhere(query: ListStaffQueryDto): Prisma.UserWhereInput {
-    const where: Prisma.UserWhereInput = { role: { in: [...STAFF_ROLES] } };
-    if (query.role !== undefined) {
-      where.role = query.role;
+    // Customers never appear: the roles always come from the staff roles.
+    const where: Prisma.UserWhereInput = {
+      role: { in: resolveStaffRoles(query.role, query.roleMode) },
+    };
+    const active = resolveStaffActive(query.status, query.statusMode);
+    if (active !== null && active.length === 1) {
+      where.isActive = active[0];
     }
-    if (query.isActive !== undefined) {
-      where.isActive = query.isActive;
+    if (active !== null && active.length === 0) {
+      // Both statuses excluded: no row can match.
+      where.id = { in: [] };
     }
 
     const search = query.q?.trim();

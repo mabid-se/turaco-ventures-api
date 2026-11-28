@@ -40,21 +40,29 @@ enum UserRole {
 /// Everyone who can log in. The auth columns are owned by Better Auth; `role`,
 /// `isActive` and `phone` are app-owned additions.
 model User {
-  id            String     @id @db.Uuid
-  name          String
-  email         String     @unique
-  emailVerified Boolean    @default(false) @map("email_verified")
-  image         String?
-  role          UserRole   @default(customer)
-  isActive      Boolean    @default(true) @map("is_active")
-  phone         String?
-  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
-  sessions      Session[]
-  accounts      Account[]
-  leads         Lead[]     @relation("LeadUser")
-  assignedLeads Lead[]     @relation("LeadAssignee")
-  leadNotes     LeadNote[]
+  id                    String            @id @db.Uuid
+  name                  String
+  email                 String            @unique
+  emailVerified         Boolean           @default(false) @map("email_verified")
+  image                 String?
+  role                  UserRole          @default(customer)
+  isActive              Boolean           @default(true) @map("is_active")
+  phone                 String?
+  // M2-14 profile fields; personal data, seen only by the person (and later admins).
+  secondPhone           String?           @map("second_phone")
+  city                  String?
+  preferredContact      PreferredContact? @map("preferred_contact")
+  emergencyContactName  String?           @map("emergency_contact_name")
+  emergencyContactPhone String?           @map("emergency_contact_phone")
+  dateOfBirth           DateTime?         @map("date_of_birth") @db.Date
+  lastSignInAt          DateTime?         @map("last_sign_in_at") @db.Timestamptz(3)
+  createdAt             DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sessions              Session[]
+  accounts              Account[]
+  leads                 Lead[]            @relation("LeadUser")
+  assignedLeads         Lead[]            @relation("LeadAssignee")
+  leadNotes             LeadNote[]
 
   sentStaffInvites     StaffInvite[] @relation("StaffInviteInviter")
   acceptedStaffInvites StaffInvite[] @relation("StaffInviteAcceptedUser")

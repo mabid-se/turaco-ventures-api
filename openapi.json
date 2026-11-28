@@ -993,26 +993,70 @@
             "name": "role",
             "required": false,
             "in": "query",
+            "description": "One or more staff roles; any of them matches",
             "schema": {
-              "example": "sales",
+              "example": [
+                "sales",
+                "admin"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "super_admin",
+                  "admin",
+                  "sales",
+                  "operations",
+                  "accounts"
+                ]
+              }
+            }
+          },
+          {
+            "name": "roleMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
               "type": "string",
               "enum": [
-                "super_admin",
-                "admin",
-                "sales",
-                "operations",
-                "accounts"
+                "include",
+                "exclude"
               ]
             }
           },
           {
-            "name": "isActive",
+            "name": "status",
             "required": false,
             "in": "query",
-            "description": "Only active or only deactivated staff",
+            "description": "`active`, `deactivated` or both; any of them matches",
             "schema": {
-              "example": true,
-              "type": "boolean"
+              "example": [
+                "active"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "deactivated"
+                ]
+              }
+            }
+          },
+          {
+            "name": "statusMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
@@ -2392,7 +2436,7 @@
             }
           },
           "400": {
-            "description": "Empty body, bad name, half a phone pair or a refused phone number"
+            "description": "Empty body, bad name or city, half a phone pair, a refused phone, half an emergency contact or a bad date of birth"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -2484,7 +2528,7 @@
             "better-auth-session": []
           }
         ],
-        "summary": "Change the signed-in user's own name and/or phone",
+        "summary": "Change the signed-in user's own profile (name, phones, city, contact, birth date)",
         "tags": [
           "Me"
         ]
@@ -10532,6 +10576,12 @@
             "nullable": true,
             "example": "+923001234567"
           },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://lh3.googleusercontent.com/a/photo",
+            "description": "Photo URL (Google or Facebook picture); the web shows initials when null"
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -10557,6 +10607,7 @@
           "name",
           "email",
           "phone",
+          "image",
           "role",
           "isActive",
           "createdAt"
@@ -10591,6 +10642,12 @@
             "type": "string",
             "example": "Bilal Ahmed"
           },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://lh3.googleusercontent.com/a/photo",
+            "description": "Photo URL (Google or Facebook picture); the web shows initials when null"
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -10606,6 +10663,7 @@
         "required": [
           "id",
           "name",
+          "image",
           "role"
         ]
       },
@@ -10780,11 +10838,18 @@
           "name": {
             "type": "string",
             "example": "Bilal (Sales)"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "Photo URL (Google or Facebook picture); the web shows initials when null"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "image"
         ]
       },
       "LeadListItemDto": {
@@ -11449,6 +11514,23 @@
           "createdAt"
         ]
       },
+      "EmergencyContactDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Usman Khan"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+923001112223"
+          }
+        },
+        "required": [
+          "name",
+          "phone"
+        ]
+      },
       "MeResponseDto": {
         "type": "object",
         "properties": {
@@ -11478,6 +11560,61 @@
             "nullable": true,
             "example": "+923001234567"
           },
+          "secondPhone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+923217654321"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "example": "Lahore"
+          },
+          "preferredContact": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "call"
+            ],
+            "nullable": true,
+            "example": "whatsapp"
+          },
+          "emergencyContact": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmergencyContactDto"
+              }
+            ]
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "nullable": true,
+            "example": "1994-05-12",
+            "description": "A calendar day (YYYY-MM-DD), no time"
+          },
+          "lastSignInAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-11-28T09:30:00.000Z",
+            "description": "The newest sign-in (usually the current one)"
+          },
+          "signInMethods": {
+            "type": "array",
+            "example": [
+              "email",
+              "google"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "email",
+                "google",
+                "facebook"
+              ]
+            }
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -11506,10 +11643,35 @@
           "emailVerified",
           "image",
           "phone",
+          "secondPhone",
+          "city",
+          "preferredContact",
+          "emergencyContact",
+          "dateOfBirth",
+          "lastSignInAt",
+          "signInMethods",
           "role",
           "isActive",
           "createdAt"
         ]
+      },
+      "EmergencyContactInputDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Trimmed first, then 1 to 100 characters",
+            "example": "Usman Khan"
+          },
+          "countryCode": {
+            "type": "string",
+            "example": "+92"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "example": "0300 1112223"
+          }
+        }
       },
       "UpdateMeDto": {
         "type": "object",
@@ -11529,6 +11691,48 @@
             "description": "Local number, for example 0300 1234567. `null` removes the phone.",
             "nullable": true,
             "example": "0300 1234567"
+          },
+          "secondCountryCode": {
+            "type": "string",
+            "description": "Country code of the second phone. Required when secondPhoneNumber is a string.",
+            "example": "+92"
+          },
+          "secondPhoneNumber": {
+            "type": "string",
+            "description": "Second local number. `null` removes the second phone.",
+            "nullable": true,
+            "example": "0321 7654321"
+          },
+          "city": {
+            "type": "string",
+            "description": "Trimmed first, then 1 to 100 characters. `null` clears it.",
+            "nullable": true,
+            "example": "Lahore"
+          },
+          "preferredContact": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "call"
+            ],
+            "nullable": true,
+            "example": "whatsapp"
+          },
+          "emergencyContact": {
+            "description": "Name and phone together. `null` clears both.",
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmergencyContactInputDto"
+              }
+            ]
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "description": "A calendar day `YYYY-MM-DD`, from 1900 up to today. `null` clears it.",
+            "nullable": true,
+            "example": "1994-05-12"
           }
         }
       },

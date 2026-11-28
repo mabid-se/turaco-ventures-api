@@ -159,6 +159,7 @@ describe('Admin leads inbox (e2e)', () => {
     name: string;
     role: Role;
     isActive?: boolean;
+    image?: string;
   }): Promise<string> {
     const user = await prisma.user.create({
       data: {
@@ -168,6 +169,7 @@ describe('Admin leads inbox (e2e)', () => {
         role: input.role,
         isActive: input.isActive ?? true,
         emailVerified: true,
+        image: input.image ?? null,
       },
       select: { id: true },
     });
@@ -439,7 +441,7 @@ describe('Admin leads inbox (e2e)', () => {
       trip: { id: trip.id, title: `Naran 5 Days ${marker}`, slug: trip.slug },
       departure: { id: departure.id, startDate: '2026-12-04' },
       account: { id: account.id, name: account.name, email: account.email },
-      assignedTo: { id: assigneeId, name: 'Bilal (Sales)' },
+      assignedTo: { id: assigneeId, name: 'Bilal (Sales)', image: null },
     });
 
     expect(body.createdAt).toEqual(expect.any(String));
@@ -481,7 +483,7 @@ describe('Admin leads inbox (e2e)', () => {
     });
     expect(body.notes[1]).toMatchObject({
       text: 'Called the customer.',
-      author: { id: assigneeId, name: 'Bilal (Sales)' },
+      author: { id: assigneeId, name: 'Bilal (Sales)', image: null },
     });
   });
 
@@ -598,13 +600,13 @@ describe('Admin leads inbox (e2e)', () => {
       .patch(`/api/v1/admin/leads/${lead.id}`)
       .send({ assignedToId: bilalId })
       .expect(200);
-    expect(assigned.body.assignedTo).toEqual({ id: bilalId, name: 'Bilal Ahmed' });
+    expect(assigned.body.assignedTo).toEqual({ id: bilalId, name: 'Bilal Ahmed', image: null });
 
     const reassigned = await assignAgent
       .patch(`/api/v1/admin/leads/${lead.id}`)
       .send({ assignedToId: saraId })
       .expect(200);
-    expect(reassigned.body.assignedTo).toEqual({ id: saraId, name: 'Sara Malik' });
+    expect(reassigned.body.assignedTo).toEqual({ id: saraId, name: 'Sara Malik', image: null });
 
     const unassigned = await assignAgent
       .patch(`/api/v1/admin/leads/${lead.id}`)
@@ -668,7 +670,7 @@ describe('Admin leads inbox (e2e)', () => {
       .expect(200);
 
     expect(response.body.status).toBe('in_discussion');
-    expect(response.body.assignedTo).toEqual({ id: bilalId, name: 'Bilal Ahmed' });
+    expect(response.body.assignedTo).toEqual({ id: bilalId, name: 'Bilal Ahmed', image: null });
     expect(await noteTexts(lead.id)).toEqual([
       'Status changed from New to In discussion',
       'Assigned to Bilal Ahmed',
@@ -688,7 +690,7 @@ describe('Admin leads inbox (e2e)', () => {
       id: expect.any(String),
       text: 'Called, will confirm dates tomorrow.',
       kind: 'staff',
-      author: { id: userIds.get('admin') as string, name: expect.any(String) },
+      author: { id: userIds.get('admin') as string, name: expect.any(String), image: null },
       createdAt: expect.any(String),
     });
 
@@ -802,7 +804,7 @@ describe('Admin leads inbox (e2e)', () => {
         .patch(`/api/v1/admin/leads/${unassigned.id}`)
         .send({ assignedToId: salesA })
         .expect(200);
-      expect(assigned.body.assignedTo).toEqual({ id: salesA, name: 'Sales A' });
+      expect(assigned.body.assignedTo).toEqual({ id: salesA, name: 'Sales A', image: null });
 
       const noted = await roleAgent
         .post(`/api/v1/admin/leads/${unassigned.id}/notes`)
@@ -815,7 +817,11 @@ describe('Admin leads inbox (e2e)', () => {
       .patch(`/api/v1/admin/leads/${leadA.id}`)
       .send({ assignedToId: adminAssignee })
       .expect(200);
-    expect(toAdmin.body.assignedTo).toEqual({ id: adminAssignee, name: 'Office Manager' });
+    expect(toAdmin.body.assignedTo).toEqual({
+      id: adminAssignee,
+      name: 'Office Manager',
+      image: null,
+    });
   });
 
   it('AC-5 sales lists only their assigned leads, combined with filters and total', async () => {
@@ -944,7 +950,7 @@ describe('Admin leads inbox (e2e)', () => {
       .patch(`/api/v1/admin/leads/${lead.id}`)
       .send({ assignedToId: adminId })
       .expect(200);
-    expect(assigned.body.assignedTo).toEqual({ id: adminId, name: 'Office Manager' });
+    expect(assigned.body.assignedTo).toEqual({ id: adminId, name: 'Office Manager', image: null });
     expect(await noteTexts(lead.id)).toEqual(['Assigned to Office Manager']);
 
     const ineligible = [
@@ -967,6 +973,50 @@ describe('Admin leads inbox (e2e)', () => {
 
     const stored = await prisma.lead.findUniqueOrThrow({ where: { id: lead.id } });
     expect(stored.assignedToId).toBe(adminId);
+  });
+
+  it('AC-9 (M2-14) assignee and note author carry their photo', async () => {
+    const photo = 'https://lh3.googleusercontent.com/a/bilal';
+    const lead = await createLead(prisma);
+    const bilalId = await createMember({ name: 'Bilal Photo', role: 'sales', image: photo });
+
+    const assigned = await agent('admin')
+      .patch(`/api/v1/admin/leads/${lead.id}`)
+      .send({ assignedToId: bilalId })
+      .expect(200);
+    expect(assigned.body.assignedTo).toEqual({ id: bilalId, name: 'Bilal Photo', image: photo });
+
+    const list = await agent('admin')
+      .get('/api/v1/admin/leads')
+      .query({ q: lead.name })
+      .expect(200);
+    const row = (list.body.data as Array<{ id: string; assignedTo: unknown }>).find(
+      (item) => item.id === lead.id,
+    );
+    expect(row?.assignedTo).toEqual({ id: bilalId, name: 'Bilal Photo', image: photo });
+
+    await prisma.user.update({
+      where: { id: userIds.get('admin') as string },
+      data: { image: photo },
+    });
+    try {
+      const note = await agent('admin')
+        .post(`/api/v1/admin/leads/${lead.id}/notes`)
+        .send({ text: 'Photo check' })
+        .expect(201);
+      expect(note.body.author.image).toBe(photo);
+
+      const body = (await detail(lead.id).expect(200)).body;
+      const typed = (body.notes as Array<{ kind: string; author: { image: string | null } }>).find(
+        (item) => item.kind === 'staff',
+      );
+      expect(typed?.author.image).toBe(photo);
+    } finally {
+      await prisma.user.update({
+        where: { id: userIds.get('admin') as string },
+        data: { image: null },
+      });
+    }
   });
 
   it('AC-9 signed out gets 401 on all four routes', async () => {

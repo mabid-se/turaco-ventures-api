@@ -5,7 +5,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { ROLES, type Role } from '../src/auth/permissions.js';
 import { configureApp } from '../src/common/setup-app.js';
-import { signInAs, type SignedInAgent } from './helpers/auth-session.js';
+import { signInAs, TEST_PASSWORD, type SignedInAgent } from './helpers/auth-session.js';
 import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 
 vi.setConfig({ testTimeout: 180_000, hookTimeout: 300_000 });
@@ -23,16 +23,33 @@ const DEACTIVATED_MESSAGE = 'Your account is deactivated';
 const VALIDATION_MESSAGE = 'Validation failed';
 
 const ME_FIELDS = [
+  'city',
   'createdAt',
+  'dateOfBirth',
   'email',
   'emailVerified',
+  'emergencyContact',
   'id',
   'image',
   'isActive',
+  'lastSignInAt',
   'name',
   'phone',
+  'preferredContact',
   'role',
+  'secondPhone',
+  'signInMethods',
 ];
+
+/** Every M2-14 profile field back to "never set". */
+const CLEARED_PROFILE = {
+  secondPhone: null,
+  city: null,
+  preferredContact: null,
+  emergencyContactName: null,
+  emergencyContactPhone: null,
+  dateOfBirth: null,
+};
 
 describe('Profile /me (e2e)', () => {
   let app: INestApplication;
@@ -80,7 +97,7 @@ describe('Profile /me (e2e)', () => {
     for (const role of ROLES) {
       await prisma.user.update({
         where: { id: accounts[role].id },
-        data: { name: `${role} test user`, phone: null, isActive: true },
+        data: { name: `${role} test user`, phone: null, isActive: true, ...CLEARED_PROFILE },
       });
     }
   });
@@ -191,7 +208,7 @@ describe('Profile /me (e2e)', () => {
       {},
       {
         field: 'name',
-        message: 'Send at least one of name or phone',
+        message: 'Send at least one profile field',
       },
     );
     await expectValidationError(
@@ -199,7 +216,7 @@ describe('Profile /me (e2e)', () => {
       { role: 'super_admin', isActive: false },
       {
         field: 'name',
-        message: 'Send at least one of name or phone',
+        message: 'Send at least one profile field',
       },
     );
     await expectValidationError(
@@ -368,6 +385,225 @@ describe('Profile /me (e2e)', () => {
       expect(line).not.toContain('+923005556667');
       expect(line).not.toContain('0300 5556667');
       expect(line).not.toContain(customer.email);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it('AC-1 (M2-14) GET /me returns the new profile fields as null', async () => {
+    const response = await accounts.operations.agent.get('/api/v1/me').expect(200);
+
+    expect(response.body).toMatchObject({
+      secondPhone: null,
+      city: null,
+      preferredContact: null,
+      emergencyContact: null,
+      dateOfBirth: null,
+      signInMethods: ['email'],
+    });
+    expect(typeof response.body.lastSignInAt).toBe('string');
+  });
+
+  it('AC-2 (M2-14) saves second phone, city and preferred contact', async () => {
+    const sales = accounts.sales;
+    await sales.agent
+      .patch('/api/v1/me')
+      .send({ countryCode: '+92', phoneNumber: '0300 1111111' })
+      .expect(200);
+
+    const response = await sales.agent
+      .patch('/api/v1/me')
+      .send({
+        secondCountryCode: '+92',
+        secondPhoneNumber: '0321 7654321',
+        city: '  Lahore ',
+        preferredContact: 'whatsapp',
+      })
+      .expect(200);
+
+    expect(response.body).toMatchObject({
+      name: 'sales test user',
+      phone: '+923001111111',
+      secondPhone: '+923217654321',
+      city: 'Lahore',
+      preferredContact: 'whatsapp',
+    });
+    const fetched = await sales.agent.get('/api/v1/me').expect(200);
+    expect(fetched.body).toEqual(response.body);
+  });
+
+  it('AC-3 (M2-14) saves the emergency contact as one unit', async () => {
+    const customer = accounts.customer;
+
+    const response = await customer.agent
+      .patch('/api/v1/me')
+      .send({
+        emergencyContact: { name: 'Usman Khan', countryCode: '+92', phoneNumber: '0300 1112223' },
+      })
+      .expect(200);
+
+    expect(response.body.emergencyContact).toEqual({ name: 'Usman Khan', phone: '+923001112223' });
+
+    await expectValidationError(
+      customer,
+      { emergencyContact: { name: 'Usman Khan' } },
+      { field: 'emergencyContact', message: 'Emergency contact phone is required' },
+    );
+    await expectValidationError(
+      customer,
+      { emergencyContact: { countryCode: '+92', phoneNumber: '0300 1112223' } },
+      { field: 'emergencyContact', message: 'Emergency contact name is required' },
+    );
+  });
+
+  it('AC-4 (M2-14) date of birth comes back as the same day', async () => {
+    const accountsUser = accounts.accounts;
+
+    const response = await accountsUser.agent
+      .patch('/api/v1/me')
+      .send({ dateOfBirth: '1994-05-12' })
+      .expect(200);
+
+    expect(response.body.dateOfBirth).toBe('1994-05-12');
+    const row = await prisma.user.findUniqueOrThrow({ where: { id: accountsUser.id } });
+    expect(row.dateOfBirth?.toISOString()).toBe('1994-05-12T00:00:00.000Z');
+  });
+
+  it('AC-5 (M2-14) null clears one field and keeps the others', async () => {
+    const admin = accounts.admin;
+    await admin.agent
+      .patch('/api/v1/me')
+      .send({
+        secondCountryCode: '+92',
+        secondPhoneNumber: '0321 7654321',
+        city: 'Karachi',
+        preferredContact: 'call',
+        emergencyContact: { name: 'Hina', countryCode: '+92', phoneNumber: '0300 1112223' },
+        dateOfBirth: '1990-01-31',
+      })
+      .expect(200);
+
+    const cleared = await admin.agent.patch('/api/v1/me').send({ city: null }).expect(200);
+    expect(cleared.body).toMatchObject({
+      city: null,
+      secondPhone: '+923217654321',
+      preferredContact: 'call',
+      emergencyContact: { name: 'Hina', phone: '+923001112223' },
+      dateOfBirth: '1990-01-31',
+    });
+
+    const all = await admin.agent
+      .patch('/api/v1/me')
+      .send({
+        secondPhoneNumber: null,
+        preferredContact: null,
+        emergencyContact: null,
+        dateOfBirth: null,
+      })
+      .expect(200);
+    expect(all.body).toMatchObject({
+      secondPhone: null,
+      city: null,
+      preferredContact: null,
+      emergencyContact: null,
+      dateOfBirth: null,
+    });
+  });
+
+  it('AC-6 (M2-14) bad values are 400 and nothing is saved', async () => {
+    const sales = accounts.sales;
+    const before = await sales.agent.get('/api/v1/me').expect(200);
+
+    await expectValidationError(
+      sales,
+      { secondCountryCode: '+92', secondPhoneNumber: '12' },
+      { field: 'secondPhoneNumber', message: 'Phone number is too short' },
+    );
+    await expectValidationError(
+      sales,
+      { city: 'x'.repeat(101) },
+      { field: 'city', message: 'City must be at most 100 characters' },
+    );
+    await expectValidationError(
+      sales,
+      { dateOfBirth: '2999-01-01' },
+      { field: 'dateOfBirth', message: 'Date of birth cannot be in the future' },
+    );
+    await expectValidationError(
+      sales,
+      { dateOfBirth: '1994-02-30' },
+      { field: 'dateOfBirth', message: 'Date of birth must be a date like 1994-05-12' },
+    );
+
+    const unknownWord = await sales.agent
+      .patch('/api/v1/me')
+      .send({ preferredContact: 'email' })
+      .expect(400);
+    expect(unknownWord.body.message).toBe(VALIDATION_MESSAGE);
+    expect(unknownWord.body.errors[0].field).toBe('preferredContact');
+
+    // Better Auth's own route cannot set the new fields either.
+    await sales.agent
+      .post('/api/auth/update-user')
+      .send({ city: 'Quetta', name: 'sales test user' });
+
+    const after = await sales.agent.get('/api/v1/me').expect(200);
+    expect(after.body).toEqual(before.body);
+  });
+
+  it('AC-7 (M2-14) lastSignInAt is the time of the latest sign-in', async () => {
+    const customer = accounts.customer;
+    const first = await customer.agent.get('/api/v1/me').expect(200);
+    const firstAt = Date.parse(first.body.lastSignInAt as string);
+    const newest = await prisma.session.findFirstOrThrow({
+      where: { userId: customer.id },
+      orderBy: { createdAt: 'desc' },
+    });
+    expect(first.body.lastSignInAt).toBe(newest.createdAt.toISOString());
+
+    const again = request.agent(app.getHttpServer());
+    await again
+      .post('/api/auth/sign-in/email')
+      .send({ email: customer.email, password: TEST_PASSWORD })
+      .expect(200);
+
+    const second = await customer.agent.get('/api/v1/me').expect(200);
+    expect(Date.parse(second.body.lastSignInAt as string)).toBeGreaterThan(firstAt);
+  });
+
+  it('AC-8 (M2-14) signInMethods lists email and google', async () => {
+    const superAdmin = accounts.super_admin;
+    await prisma.account.create({
+      data: {
+        id: randomUUID(),
+        accountId: `google-${randomUUID()}`,
+        providerId: 'google',
+        userId: superAdmin.id,
+      },
+    });
+
+    const response = await superAdmin.agent.get('/api/v1/me').expect(200);
+
+    expect(response.body.signInMethods).toEqual(['email', 'google']);
+  });
+
+  it('AC-9 (M2-14) the log line names the new fields, never their values', async () => {
+    const customer = accounts.customer;
+    const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+
+    try {
+      await customer.agent
+        .patch('/api/v1/me')
+        .send({ city: 'Secret City', dateOfBirth: '1994-05-12' })
+        .expect(200);
+
+      const line =
+        log.mock.calls
+          .map((call) => String(call[0]))
+          .find((entry) => entry.includes('Profile updated')) ?? '';
+      expect(line).toContain('fields=city,dateOfBirth');
+      expect(line).not.toContain('Secret City');
+      expect(line).not.toContain('1994-05-12');
     } finally {
       log.mockRestore();
     }
