@@ -166,6 +166,7 @@ describe('Route permissions audit (e2e)', () => {
       '/api/v1/admin/trips/:id/departures',
       '/api/v1/admin/trips/:id/images',
       '/api/v1/admin/trips/:id/inclusions',
+      '/api/v1/admin/uploads/presign',
       '/api/v1/admin/vehicle-rates/:id',
       '/api/v1/admin/vehicle-rates/:id',
       '/api/v1/admin/vehicles',

@@ -17,6 +17,7 @@ import { PublicTripsModule } from './public/trips/public-trips.module.js';
 import { PublicVehiclesModule } from './public/vehicles/public-vehicles.module.js';
 import { StaffModule } from './staff/staff.module.js';
 import { TripsModule } from './trips/trips.module.js';
+import { UploadsModule } from './uploads/uploads.module.js';
 import { VehiclesModule } from './vehicles/vehicles.module.js';
 import { VendorsModule } from './vendors/vendors.module.js';
 
@@ -46,6 +47,7 @@ export const DEFAULT_THROTTLE = { name: 'default', ttl: 60_000, limit: 60 } as c
     HotelsModule,
     TripsModule,
     VehiclesModule,
+    UploadsModule,
     ThrottlerModule.forRoot([DEFAULT_THROTTLE]),
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

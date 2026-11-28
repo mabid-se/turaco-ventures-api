@@ -335,6 +335,84 @@ describe('parseEnv (pure env validation)', () => {
   });
 });
 
+const validStorageEnv = (): Record<string, string> => ({
+  STORAGE_ENDPOINT: 'https://account-id.r2.cloudflarestorage.com',
+  STORAGE_REGION: 'auto',
+  STORAGE_BUCKET: 'turaco-images',
+  STORAGE_ACCESS_KEY_ID: 'storage-access-key-id',
+  STORAGE_SECRET_ACCESS_KEY: 'storage-secret-access-key-value',
+  STORAGE_PUBLIC_URL: 'https://images.turacoventures.pk/',
+});
+
+const STORAGE_NAMES = Object.keys(validStorageEnv());
+
+describe('parseEnv storage settings (M3-07 AC-8)', () => {
+  it('production needs all storage settings', () => {
+    const message = messageOf(
+      capture(() => parseEnv({ ...validDevelopmentEnv(), NODE_ENV: 'production' })),
+    );
+
+    for (const name of STORAGE_NAMES) {
+      expect(message).toContain(`- ${name}: required`);
+    }
+  });
+
+  it('allows every storage setting to be absent outside production', () => {
+    const config = parseOrFail(validDevelopmentEnv());
+
+    for (const name of STORAGE_NAMES) {
+      expect(config[name as keyof AppConfig]).toBeUndefined();
+    }
+  });
+
+  it('reads the storage settings and drops the trailing slash of the public URL', () => {
+    const config = parseOrFail({ ...validDevelopmentEnv(), ...validStorageEnv() });
+
+    expect(config).toMatchObject({
+      STORAGE_ENDPOINT: 'https://account-id.r2.cloudflarestorage.com',
+      STORAGE_REGION: 'auto',
+      STORAGE_BUCKET: 'turaco-images',
+      STORAGE_ACCESS_KEY_ID: 'storage-access-key-id',
+      STORAGE_SECRET_ACCESS_KEY: 'storage-secret-access-key-value',
+      STORAGE_PUBLIC_URL: 'https://images.turacoventures.pk',
+    });
+  });
+
+  it('refuses a partial set of storage settings without leaking the values', () => {
+    const env = { ...validDevelopmentEnv(), ...validStorageEnv() };
+    delete env.STORAGE_BUCKET;
+    delete env.STORAGE_PUBLIC_URL;
+
+    const message = messageOf(capture(() => parseEnv(env)));
+
+    expect(message).toContain('- STORAGE_BUCKET: required (set all six storage settings or none)');
+    expect(message).toContain(
+      '- STORAGE_PUBLIC_URL: required (set all six storage settings or none)',
+    );
+    expect(message).not.toContain('storage-secret-access-key-value');
+  });
+
+  it('requires https addresses for the storage endpoint and public URL', () => {
+    const message = messageOf(
+      capture(() =>
+        parseEnv({
+          ...validDevelopmentEnv(),
+          ...validStorageEnv(),
+          STORAGE_ENDPOINT: 'http://account-id.r2.cloudflarestorage.com',
+          STORAGE_PUBLIC_URL: 'not a url',
+        }),
+      ),
+    );
+
+    expect(message).toContain('- STORAGE_ENDPOINT: must be a valid https URL');
+    expect(message).toContain('- STORAGE_PUBLIC_URL: must be a valid https URL');
+  });
+
+  it('does not require storage in openapi-export mode', () => {
+    expect(parseEnv({}, { mode: 'openapi-export' }).STORAGE_BUCKET).toBeUndefined();
+  });
+});
+
 describe('resolveConfigMode (explicit OpenAPI export flag)', () => {
   it('selects openapi-export only when the explicit flag is true', () => {
     expect(resolveConfigMode({ OPENAPI_EXPORT: 'true' })).toBe('openapi-export');

@@ -10,6 +10,7 @@ import {
   readWebUrl,
   type ConfigRequirements,
 } from './config.readers.js';
+import { readStorageEnv } from './config.storage.js';
 import type {
   AppConfig,
   ConfigIssue,
@@ -109,6 +110,7 @@ export function parseEnv(env: EnvSource, options: ParseEnvOptions = {}): AppConf
   const webUrl = readWebUrl(env, issues, requirements.webUrlRequired);
   const turnstileSecretKey = readString(env, 'TURNSTILE_SECRET_KEY');
   const webProxySecret = readWebProxySecret(env, issues, requirements.integrationsRequired);
+  const storage = readStorageEnv(env, issues, requirements.integrationsRequired);
 
   if (nodeEnv === undefined || port === undefined || issues.length > 0) {
     throw new ConfigValidationError(issues);
@@ -125,5 +127,6 @@ export function parseEnv(env: EnvSource, options: ParseEnvOptions = {}): AppConf
     TURNSTILE_SECRET_KEY: turnstileSecretKey,
     WEB_PROXY_SECRET: webProxySecret,
     ...auth,
+    ...storage,
   };
 }
