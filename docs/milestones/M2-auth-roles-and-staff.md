@@ -29,6 +29,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M2-12-client-ip-behind-proxies`: read the visitor's real IP behind the Vercel rewrite and Render's proxy, so sessions record it and Better Auth's rate limits count per visitor; a forged header sent straight to Render is not trusted (owner, November 21st, 2026; found by the web's M2-01 live check)
 - `M2-13-leads-inbox-support`: lead number, sorting, multi-value include and exclude filters, search by lead number, `travelEndDate` on list rows, `GET /admin/staff/options` (owner, November 26th, 2026; from the web's M2-08 round 3 review; after `M3-05`)
 - `M2-14-profile-fields-and-avatars`: profile fields (second phone, city, preferred contact, emergency contact, date of birth), last sign-in and sign-in methods on `GET /me`, `image` on person references (owner, November 26th, 2026; before web M2-07)
+- `M2-15-staff-search-by-phone`: `q` on `GET /admin/staff` also matches the phone, however it is typed (`0300 1112233`, `+92 300 1112233`, `3001112233`) (owner, November 29th, 2026, web M2-06 Q1: phone search is a must; before web `M2-15-staff-search-by-phone`)
 
 ---
 
