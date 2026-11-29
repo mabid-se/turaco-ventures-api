@@ -1,11 +1,35 @@
 name: ci
 
-# Quality gates for every push and pull request. Render deploys `main` only
+# Quality gates for pull requests and `main`. Render deploys `main` only
 # after this workflow passes (render.yaml: autoDeployTrigger: checksPass).
 # Deployment itself happens on Render; see docs/reference/deployment-runbook.md.
+# Spec M3-08 (owner, November 30th, 2026), to save Actions minutes:
+# - Pull requests and `main` only. A branch push without a pull request runs
+#   nothing (the Husky hooks check each commit), and a push to a branch with a
+#   pull request starts one run, not two.
+# - Changes to docs (Markdown, docs/ and .claude/) skip CI. Later patterns
+#   override earlier ones; '.*' and '.*/**' name dot folders (.github, .husky)
+#   in case '**' skips them.
 on:
   push:
+    branches: [main]
+    paths:
+      - '**'
+      - '.*'
+      - '.*/**'
+      - '!*.md'
+      - '!**/*.md'
+      - '!docs/**'
+      - '!.claude/**'
   pull_request:
+    paths:
+      - '**'
+      - '.*'
+      - '.*/**'
+      - '!*.md'
+      - '!**/*.md'
+      - '!docs/**'
+      - '!.claude/**'
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -21,6 +45,7 @@ jobs:
   quality:
     name: Quality gates
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:17-alpine
