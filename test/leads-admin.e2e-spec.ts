@@ -55,6 +55,7 @@ const LIST_KEYS = [
 const DETAIL_KEYS = [
   'account',
   'adults',
+  'archivedAt',
   'assignedTo',
   'category',
   'children',

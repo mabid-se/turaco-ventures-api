@@ -56,6 +56,7 @@ export const DETAIL_SELECT = {
   days: true,
   notes: true,
   updatedAt: true,
+  deletedAt: true,
   departure: { select: { id: true, startDate: true } },
   user: { select: { id: true, name: true, email: true } },
   items: {
@@ -189,6 +190,7 @@ export type LeadDetailRow = LeadListRow & {
   days: number | null;
   notes: string | null;
   updatedAt: Date;
+  deletedAt: Date | null;
   departure: { id: string; startDate: Date } | null;
   user: { id: string; name: string; email: string } | null;
   items: LeadItemRow[];
@@ -228,5 +230,6 @@ export function toLeadDetail(row: LeadDetailRow): LeadDetailResponseDto {
     notes: row.leadNotes.map(toLeadNote),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+    archivedAt: row.deletedAt === null ? null : row.deletedAt.toISOString(),
   };
 }

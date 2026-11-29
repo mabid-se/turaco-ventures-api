@@ -1,9 +1,11 @@
 # M4-01 Manual leads, detail edits and archive
 
-Status: draft
+Status: implemented
 Repo: api
 Related spec: API `M1-04-quote-request-and-contact` (field rules reused), `M2-10-admin-role-and-lead-visibility` and `M2-13-leads-inbox-support` (scope, numbers, filters); web M4 "Add lead" form (waits for this slice)
 Drafted: November 29th, 2026
+Approved: November 29th, 2026 (owner)
+Implemented: November 30th, 2026
 Notes: `docs/specs/m4-01-manual-leads-and-filters.notes.md` (owner Q&A)
 Tests: first (unit + HTTP e2e), see Test evidence
 
@@ -138,7 +140,26 @@ Keys `leads:create`, `leads:update`, `leads:delete` and `leads:assign` exist alr
 - Q4 A: an open lead with the same phone does not block a new one (AC-8).
 - Q5 B: detail edits and archive are part of this slice (AC-10 to AC-12).
 
+## Implementation notes
+
+- `PATCH /admin/leads/:id` moved to a new `LeadUpdatesService` (with archive); `LeadsService` keeps reads and notes, and `ManualLeadsService` creates.
+- The website's reference check takes a `publishedOnly` option; the public forms keep the default (published only).
+- An edit looks up only the references it sends, so a lead whose trip was archived later can still have its name fixed.
+- Notes and items written together are one millisecond apart, so the timeline keeps their order.
+- An empty `PATCH` body now says `Send at least one field to change` (field `status`, as before).
+
 ## Test evidence
+
+Red (before the code):
+
+- Unit `manual-lead.logic.spec.ts`, `lead-details.logic.spec.ts` (stubs): `Tests 18 failed (18)`, assertion failures such as `expected [ 'stub' ] to deeply equal []`.
+- e2e `leads-create`, `leads-edit`, `route-permissions`: `Tests 15 failed (15)`: `expected 201 "Created", got 404` (no route), `expected 200, got 400` (details stripped from `PATCH`), the route list one short.
+
+Green (after the code):
+
+- Unit: 50 files, 797 tests passing.
+- e2e, the 3 files above: `Tests 15 passed (15)`. Full run: 393 of 396. Two `leads-admin` tests list every detail key and now include `archivedAt` (AC-12); the third (AC-7) timed out on the slow test database (76-minute run). Rerun of `leads-admin.e2e-spec.ts`: `Tests 25 passed (25)`.
+- `npm run lint`, `format:check`, `typecheck` clean; `openapi:export` adds `createLead`, `archiveLead`, `CreateLeadDto` and the new `UpdateLeadDto` and detail fields; a second export changes nothing.
 
 Plan:
 
