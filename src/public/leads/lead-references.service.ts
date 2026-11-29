@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import type { LeadRuleIssue, LeadRequestTypeValue } from './public-leads.logic.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import type { LeadRequestTypeValue, LeadRuleIssue } from './public-leads.logic.js';
 
 export type HotelChoiceInput = {
   hotelId: string;
@@ -40,17 +40,31 @@ export type ValidatedLeadReferences = {
   vehicleItems: ValidatedVehicleChoice[];
 };
 
-/** Only published, non-archived content may be chosen from the public forms. */
+export type LeadReferenceOptions = {
+  /**
+   * True for the public forms: only published content and scheduled departures.
+   * Staff (M4-01 Q2 B) may choose anything that is not archived.
+   */
+  publishedOnly: boolean;
+};
+
+const PUBLIC_FORMS: LeadReferenceOptions = { publishedOnly: true };
+
+/** Only non-archived content may be chosen; the public forms also need it published. */
 @Injectable()
 export class LeadReferencesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async validate(input: LeadReferenceInput): Promise<ValidatedLeadReferences> {
+  async validate(
+    input: LeadReferenceInput,
+    options: LeadReferenceOptions = PUBLIC_FORMS,
+  ): Promise<ValidatedLeadReferences> {
+    const published: { isPublished?: true } = options.publishedOnly ? { isPublished: true } : {};
     const issues = [
-      ...(await this.findTripIssues(input)),
-      ...(await this.findDestinationIssues(input)),
-      ...(await this.findHotelIssues(input.hotels)),
-      ...(await this.findVehicleIssues(input.vehicles)),
+      ...(await this.findTripIssues(input, options)),
+      ...(await this.findDestinationIssues(input, published)),
+      ...(await this.findHotelIssues(input.hotels, published)),
+      ...(await this.findVehicleIssues(input.vehicles, published)),
     ];
 
     if (issues.length > 0) {
@@ -72,7 +86,10 @@ export class LeadReferencesService {
     };
   }
 
-  private async findTripIssues(input: LeadReferenceInput): Promise<LeadRuleIssue[]> {
+  private async findTripIssues(
+    input: LeadReferenceInput,
+    options: LeadReferenceOptions,
+  ): Promise<LeadRuleIssue[]> {
     const issues: LeadRuleIssue[] = [];
 
     if (input.tripId === null) {
@@ -80,7 +97,11 @@ export class LeadReferencesService {
     }
 
     const trip = await this.prisma.trip.findFirst({
-      where: { id: input.tripId, isPublished: true, deletedAt: null },
+      where: {
+        id: input.tripId,
+        deletedAt: null,
+        ...(options.publishedOnly ? { isPublished: true } : {}),
+      },
       select: { id: true },
     });
 
@@ -93,8 +114,8 @@ export class LeadReferencesService {
         where: {
           id: input.departureId,
           tripId: input.tripId,
-          status: 'scheduled',
           deletedAt: null,
+          ...(options.publishedOnly ? { status: 'scheduled' as const } : {}),
         },
         select: { id: true },
       });
@@ -107,13 +128,16 @@ export class LeadReferencesService {
     return issues;
   }
 
-  private async findDestinationIssues(input: LeadReferenceInput): Promise<LeadRuleIssue[]> {
+  private async findDestinationIssues(
+    input: LeadReferenceInput,
+    published: { isPublished?: true },
+  ): Promise<LeadRuleIssue[]> {
     if (input.destinationId === null) {
       return [];
     }
 
     const destination = await this.prisma.destination.findFirst({
-      where: { id: input.destinationId, isPublished: true, deletedAt: null },
+      where: { id: input.destinationId, deletedAt: null, ...published },
       select: { id: true },
     });
 
@@ -124,26 +148,29 @@ export class LeadReferencesService {
     return [];
   }
 
-  private async findHotelIssues(hotels: readonly HotelChoiceInput[]): Promise<LeadRuleIssue[]> {
+  private async findHotelIssues(
+    hotels: readonly HotelChoiceInput[],
+    published: { isPublished?: true },
+  ): Promise<LeadRuleIssue[]> {
     if (hotels.length === 0) {
       return [];
     }
 
     const hotelIds = [...new Set(hotels.map((item) => item.hotelId))];
-    const published = await this.prisma.hotel.findMany({
+    const found = await this.prisma.hotel.findMany({
       where: {
         id: { in: hotelIds },
-        isPublished: true,
         deletedAt: null,
-        destination: { isPublished: true, deletedAt: null },
+        ...published,
+        destination: { deletedAt: null, ...published },
       },
       select: { id: true },
     });
-    const publishedIds = new Set(published.map((hotel) => hotel.id));
+    const foundIds = new Set(found.map((hotel) => hotel.id));
 
     const issues: LeadRuleIssue[] = [];
     hotels.forEach((item, index) => {
-      if (!publishedIds.has(item.hotelId)) {
+      if (!foundIds.has(item.hotelId)) {
         issues.push({ field: `hotels.${index}.hotelId`, message: 'Hotel is not available' });
       }
     });
@@ -178,21 +205,22 @@ export class LeadReferencesService {
 
   private async findVehicleIssues(
     vehicles: readonly VehicleChoiceInput[],
+    published: { isPublished?: true },
   ): Promise<LeadRuleIssue[]> {
     if (vehicles.length === 0) {
       return [];
     }
 
     const vehicleIds = [...new Set(vehicles.map((item) => item.vehicleId))];
-    const published = await this.prisma.vehicle.findMany({
-      where: { id: { in: vehicleIds }, isPublished: true, deletedAt: null },
+    const found = await this.prisma.vehicle.findMany({
+      where: { id: { in: vehicleIds }, deletedAt: null, ...published },
       select: { id: true },
     });
-    const publishedIds = new Set(published.map((vehicle) => vehicle.id));
+    const foundIds = new Set(found.map((vehicle) => vehicle.id));
 
     const issues: LeadRuleIssue[] = [];
     vehicles.forEach((item, index) => {
-      if (!publishedIds.has(item.vehicleId)) {
+      if (!foundIds.has(item.vehicleId)) {
         issues.push({ field: `vehicles.${index}.vehicleId`, message: 'Vehicle is not available' });
       }
     });

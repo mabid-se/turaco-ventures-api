@@ -190,4 +190,12 @@ export class LeadDetailResponseDto {
 
   @ApiProperty({ example: '2026-11-12T10:05:00.000Z' })
   updatedAt!: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: null,
+    description: 'Set when the lead was archived (only in the archive answer)',
+  })
+  archivedAt!: string | null;
 }

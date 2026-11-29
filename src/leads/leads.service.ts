@@ -1,13 +1,5 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  Logger,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type { SessionUser } from '../auth/auth.types.js';
-import { hasPermission } from '../auth/permissions.js';
-import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateLeadNoteDto, LeadNoteResponseDto } from './dto/create-lead-note.dto.js';
 import type { LeadDetailResponseDto } from './dto/lead-detail-response.dto.js';
@@ -17,8 +9,6 @@ import {
   DEFAULT_PAGE_SIZE,
   type ListLeadsQueryDto,
 } from './dto/list-leads-query.dto.js';
-import type { UpdateLeadDto } from './dto/update-lead.dto.js';
-import { checkLeadAssignee } from './lead-assignee.logic.js';
 import { buildLeadListWhere, buildLeadOrderBy, leadScopeWhere } from './lead-filters.js';
 import { resolveAssigneeSelection, resolveLeadSort } from './lead-list.logic.js';
 import {
@@ -30,48 +20,17 @@ import {
   toLeadListItem,
 } from './lead.mapper.js';
 import {
-  ASSIGNEE_INELIGIBLE_MESSAGE,
-  ASSIGN_NOT_ALLOWED_MESSAGE,
   LEAD_NOT_FOUND_MESSAGE,
-  checkAssignee,
   checkDateFilters,
-  describeLeadChange,
-  historyNoteTexts,
   leadScope,
   normalizeNoteText,
-  type LeadScope,
-  type LeadStatusValue,
 } from './leads.logic.js';
 
 function validationError(field: string, message: string): BadRequestException {
   return new BadRequestException({ message: 'Validation failed', errors: [{ field, message }] });
 }
 
-/** Notes the API writes for a change are `history` notes (M2-13). */
-function historyNoteRows(
-  leadId: string,
-  authorId: string,
-  texts: string[],
-): Prisma.LeadNoteCreateManyInput[] {
-  return texts.map((text) => ({ leadId, authorId, text, kind: 'history' }));
-}
-
-/** M2-08: refuse a change that leaves a lead past `new` with nobody assigned. */
-function assertLeadAssignee(
-  status: LeadStatusValue,
-  assignee: { id: string } | null,
-  dto: UpdateLeadDto,
-): void {
-  const issue = checkLeadAssignee({
-    status,
-    assigneeId: assignee === null ? null : assignee.id,
-    unassignRequested: dto.assignedToId === null,
-  });
-  if (issue !== null) {
-    throw validationError(issue.field, issue.message);
-  }
-}
-
+/** Reads and staff notes. Changes to a lead live in `LeadUpdatesService` (M4-01). */
 @Injectable()
 export class LeadsService {
   private readonly logger = new Logger(LeadsService.name);
@@ -114,86 +73,6 @@ export class LeadsService {
     return toLeadDetail(row);
   }
 
-  async update(
-    id: string,
-    dto: UpdateLeadDto,
-    actor: SessionUser,
-    requestId: string,
-  ): Promise<LeadDetailResponseDto> {
-    this.assertSomethingToChange(dto);
-    // Before any database read: a caller without `leads:assign` learns nothing
-    // about whether the lead exists from this refusal (M2-10, AC-7).
-    if (dto.assignedToId !== undefined && !hasPermission(actor.role, 'leads:assign')) {
-      this.logger.warn(`Lead assign refused leadId=${id} by=${actor.id} requestId=${requestId}`);
-      throw new ForbiddenException(ASSIGN_NOT_ALLOWED_MESSAGE);
-    }
-
-    const scope = leadScope(actor);
-    const result = await this.prisma.$transaction((tx) =>
-      this.applyUpdate(tx, id, dto, { actor, scope }),
-    );
-
-    if (result.changed.length > 0) {
-      this.logger.log(`Lead updated leadId=${id} ${result.changed.join(' ')} by=${actor.id}`);
-    }
-
-    return result.detail;
-  }
-
-  private async applyUpdate(
-    tx: Prisma.TransactionClient,
-    id: string,
-    dto: UpdateLeadDto,
-    context: { actor: SessionUser; scope: LeadScope },
-  ): Promise<{ detail: LeadDetailResponseDto; changed: string[] }> {
-    const current = await tx.lead.findFirst({
-      where: { id, deletedAt: null, ...leadScopeWhere(context.scope) },
-      select: {
-        id: true,
-        status: true,
-        assignedToId: true,
-        assignedTo: PERSON_SELECT,
-      },
-    });
-    if (current === null) {
-      throw new NotFoundException(LEAD_NOT_FOUND_MESSAGE);
-    }
-
-    const nextAssignee = await this.resolveNextAssignee(tx, dto.assignedToId, current.assignedTo);
-    const nextStatus = dto.status ?? current.status;
-    assertLeadAssignee(nextStatus, nextAssignee, dto);
-
-    // The change and its history notes are one transaction: never a change
-    // without its note, or a note without the change.
-    await tx.lead.update({
-      where: { id },
-      data: { status: dto.status, assignedToId: dto.assignedToId },
-    });
-
-    const texts = historyNoteTexts({
-      beforeStatus: current.status,
-      afterStatus: nextStatus,
-      beforeAssignee: current.assignedTo,
-      afterAssignee: nextAssignee,
-    });
-    if (texts.length > 0) {
-      await tx.leadNote.createMany({
-        data: historyNoteRows(id, context.actor.id, texts),
-      });
-    }
-
-    const row = await tx.lead.findFirstOrThrow({ where: { id }, select: DETAIL_SELECT });
-    return {
-      detail: toLeadDetail(row),
-      changed: describeLeadChange({
-        beforeStatus: current.status,
-        afterStatus: nextStatus,
-        beforeAssigneeId: current.assignedToId,
-        afterAssigneeId: nextAssignee === null ? null : nextAssignee.id,
-      }),
-    };
-  }
-
   async addNote(
     id: string,
     dto: CreateLeadNoteDto,
@@ -223,41 +102,6 @@ export class LeadsService {
       ...note,
       author: note.author ?? { id: actor.id, name: actor.name, image: null },
     });
-  }
-
-  private async resolveNextAssignee(
-    tx: Prisma.TransactionClient,
-    requested: string | null | undefined,
-    current: { id: string; name: string } | null,
-  ): Promise<{ id: string; name: string } | null> {
-    if (requested === undefined) {
-      return current;
-    }
-    if (requested === null) {
-      return null;
-    }
-    return this.loadEligibleAssignee(tx, requested);
-  }
-
-  private async loadEligibleAssignee(
-    tx: Prisma.TransactionClient,
-    userId: string,
-  ): Promise<{ id: string; name: string }> {
-    const candidate = await tx.user.findUnique({
-      where: { id: userId },
-      select: { id: true, name: true, role: true, isActive: true },
-    });
-    if (candidate === null || !checkAssignee(candidate)) {
-      throw validationError('assignedToId', ASSIGNEE_INELIGIBLE_MESSAGE);
-    }
-    return { id: candidate.id, name: candidate.name };
-  }
-
-  private assertSomethingToChange(dto: UpdateLeadDto): void {
-    if (dto.status !== undefined || dto.assignedToId !== undefined) {
-      return;
-    }
-    throw validationError('status', 'at least one of status or assignedToId is required');
   }
 
   private assertValidDates(query: ListLeadsQueryDto): void {
