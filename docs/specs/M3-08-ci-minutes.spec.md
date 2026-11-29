@@ -1,9 +1,10 @@
 # M3-08 Fewer CI minutes
 
-Status: draft
+Status: approved
 Repo: api
 Related spec: API `M0-07-docker-and-deploy-pipeline` (one `ci.yml`, Render deploys after it); web `M2-16-ci-minutes` (same changes in the web repo)
 Drafted: November 30th, 2026
+Approved: November 30th, 2026 (owner in chat, web session: "go for implementation")
 Tests: n/a (CI configuration). Evidence is GitHub Actions runs and their durations.
 
 ## Goal
@@ -89,4 +90,8 @@ Tests: n/a (CI configuration, test-first exempt). Planned checks:
 | AC-7 | No "every push" left in the listed docs                         | `grep`                     |
 | All  | Before (owner check 2) and after minutes for one pull request   | Pull request text          |
 
-Local checks before the pull request: `npm run ci:local`, and the workflow file parses as YAML.
+Local checks (November 30th, 2026): lint exit 0; format check clean; typecheck exit 0; `npm run test:unit` 48 files, 779 tests passed; `openapi:check` exit 0; `ci.yml` parses as YAML (`timeout-minutes: 20`). The HTTP tests need the local test database and were not run (only `ci.yml` and docs changed); CI runs them on the pull request. The Actions checks in the table wait for this slice's pull request.
+
+## Implementation notes
+
+- The path filter lists `.*` and `.*/**` as well as `**`. GitHub's docs do not say whether `**` matches dot folders such as `.github` or `.husky`.

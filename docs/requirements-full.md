@@ -1327,7 +1327,7 @@ Any new resource with its own table and endpoints. Requires an approved spec.
 
 - TypeScript strict mode, oxlint (zero warnings) with the size and complexity limits in section 16.5, and Prettier.
 - Husky + lint-staged on commit (Prettier, oxlint, related unit tests, Prisma format and validate), whole-project typecheck on commit, commitlint on the commit message, unit tests on push (section 16.3).
-- GitHub Actions: `npm ci`, lint, format check, typecheck, unit and HTTP tests against the test database, migration from an empty database, `npm audit`, and the `openapi.json` drift check on every push.
+- GitHub Actions: `npm ci`, lint, format check, typecheck, unit and HTTP tests against the test database, migration from an empty database, `npm audit`, and the `openapi.json` drift check on pull requests and `main` (docs-only changes skip CI, spec M3-08).
 
 ### 15.8 Definition of done for every agent-built slice
 
