@@ -73,7 +73,8 @@ export class ListStaffQueryDto {
   statusMode?: FilterMode;
 
   @ApiPropertyOptional({
-    description: 'Matches the name or the email, case-insensitively',
+    description:
+      'Matches the name or the email (case-insensitive), or the main phone however it is typed (`0300 1112233`, `+92 300 1112233`)',
     example: 'ayesha',
     maxLength: 100,
   })

@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { STAFF_ROLES, type Role } from '../src/auth/permissions.js';
@@ -19,6 +19,11 @@ const SIGN_IN_MESSAGE = 'Please sign in to continue';
 
 function uniqueEmail(label: string): string {
   return `${label}-${randomUUID()}@example.com`;
+}
+
+/** Seven random digits, so each test's phone numbers match only its own rows. */
+function sevenDigits(): string {
+  return String(randomInt(1_000_000, 10_000_000));
 }
 
 describe('Admin staff (e2e)', () => {
@@ -51,6 +56,7 @@ describe('Admin staff (e2e)', () => {
     email?: string;
     isActive?: boolean;
     phone?: string | null;
+    secondPhone?: string | null;
     image?: string | null;
   }): Promise<{ id: string; email: string }> {
     return prisma.user.create({
@@ -62,6 +68,7 @@ describe('Admin staff (e2e)', () => {
         isActive: input.isActive ?? true,
         emailVerified: true,
         phone: input.phone ?? null,
+        secondPhone: input.secondPhone ?? null,
         image: input.image ?? null,
       },
       select: { id: true, email: true },
@@ -196,6 +203,120 @@ describe('Admin staff (e2e)', () => {
       expect(response.body.message).toBe('Validation failed');
       expect(response.body.errors[0].field).toBe(Object.keys(query)[0]);
     }
+  });
+
+  async function searchIds(
+    agent: Awaited<ReturnType<typeof signInAs>>,
+    query: Record<string, unknown>,
+  ): Promise<string[]> {
+    const response = await agent.get('/api/v1/admin/staff').query(query).expect(200);
+    return (response.body.data as Array<{ id: string }>).map((row) => row.id);
+  }
+
+  it('M2-15 AC-1 local form finds the staff member', async () => {
+    const agent = await signInAs(app, 'super_admin');
+    const digits = sevenDigits();
+    const bilal = await createMember({
+      name: 'Bilal Ahmed',
+      role: 'sales',
+      phone: `+92300${digits}`,
+    });
+
+    expect(await searchIds(agent, { q: `0300 ${digits}` })).toEqual([bilal.id]);
+  });
+
+  it('M2-15 AC-2 international, bare and dashed forms match', async () => {
+    const agent = await signInAs(app, 'super_admin');
+    const digits = sevenDigits();
+    const bilal = await createMember({
+      name: 'Bilal Ahmed',
+      role: 'sales',
+      phone: `+92300${digits}`,
+    });
+
+    for (const q of [`+92 300 ${digits}`, `92300${digits}`, `300${digits}`, `0300-${digits}`]) {
+      expect(await searchIds(agent, { q })).toContain(bilal.id);
+    }
+  });
+
+  it('M2-15 AC-3 last digits match', async () => {
+    const agent = await signInAs(app, 'super_admin');
+    const digits = sevenDigits();
+    const bilal = await createMember({
+      name: 'Bilal Ahmed',
+      role: 'sales',
+      phone: `+92300${digits}`,
+    });
+
+    expect(await searchIds(agent, { q: digits })).toContain(bilal.id);
+  });
+
+  it('M2-15 AC-4 other phones and unknown numbers do not match', async () => {
+    const agent = await signInAs(app, 'super_admin');
+    const digits = sevenDigits();
+    const bilal = await createMember({
+      name: 'Bilal Ahmed',
+      role: 'sales',
+      phone: `+92300${digits}`,
+    });
+    const ayesha = await createMember({
+      name: 'Ayesha Khan',
+      role: 'sales',
+      phone: `+92321${sevenDigits()}`,
+    });
+
+    const ids = await searchIds(agent, { q: `0300 ${digits}` });
+    expect(ids).toEqual([bilal.id]);
+    expect(ids).not.toContain(ayesha.id);
+
+    const nobody = await agent
+      .get('/api/v1/admin/staff')
+      .query({ q: `0399 ${sevenDigits()}` })
+      .expect(200);
+    expect(nobody.body.data).toEqual([]);
+    expect(nobody.body.meta.total).toBe(0);
+  });
+
+  it('M2-15 AC-5 fewer than 4 digits is not a phone search', async () => {
+    const agent = await signInAs(app, 'super_admin');
+    const digits = sevenDigits();
+    // No digits in the name or email, so only the phone could match.
+    const bilal = await createMember({
+      name: 'Bilal Shortsearch',
+      role: 'sales',
+      email: 'bilal-shortsearch@example.com',
+      phone: `+92300${digits}`,
+    });
+
+    expect(await searchIds(agent, { q: digits.slice(0, 3) })).not.toContain(bilal.id);
+    expect(await searchIds(agent, { q: digits.slice(0, 4) })).toContain(bilal.id);
+  });
+
+  it('M2-15 AC-6 second phone does not match', async () => {
+    const agent = await signInAs(app, 'super_admin');
+    const second = sevenDigits();
+    const bilal = await createMember({
+      name: 'Bilal Ahmed',
+      role: 'sales',
+      phone: `+92300${sevenDigits()}`,
+      secondPhone: `+92333${second}`,
+    });
+
+    expect(await searchIds(agent, { q: `0333 ${second}` })).not.toContain(bilal.id);
+  });
+
+  it('M2-15 AC-8 phone search combines with the role filter', async () => {
+    const agent = await signInAs(app, 'super_admin');
+    const digits = sevenDigits();
+    const bilal = await createMember({
+      name: 'Bilal Ahmed',
+      role: 'sales',
+      phone: `+92300${digits}`,
+    });
+    const q = `0300 ${digits}`;
+
+    expect(await searchIds(agent, { q, role: 'operations' })).toEqual([]);
+    expect(await searchIds(agent, { q, role: 'sales', status: 'active' })).toEqual([bilal.id]);
   });
 
   it('AC-7 role change applies on the next request', async () => {

@@ -7,6 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { SessionUser } from '../auth/auth.types.js';
+import { phoneSearchDigits } from '../common/phone/phone.logic.js';
 import { hasPermission, STAFF_ROLES, type StaffRole } from '../auth/permissions.js';
 import type { Prisma, UserRole } from '../generated/prisma/client.js';
 import { OPEN_LEAD_STATUSES } from '../leads/leads.logic.js';
@@ -266,6 +267,11 @@ export class StaffService {
         { name: { contains: search, mode: 'insensitive' } },
         { email: { contains: search, mode: 'insensitive' } },
       ];
+      // Same phone rule as leads and vendors; only the main phone (M2-15 Q1 A).
+      const digits = phoneSearchDigits(search);
+      if (digits !== null) {
+        where.OR.push({ phone: { contains: digits } });
+      }
     }
 
     return where;
