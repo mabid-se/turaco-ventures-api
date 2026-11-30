@@ -1,9 +1,10 @@
 # M4-03 Quotation CRUD, preview and duplicate
 
-Status: draft
+Status: approved
 Repo: api
 Related spec: API `M4-02-pricing-logic` (prices every line), `M4-01-manual-leads-and-filters` (lead archive question left for this slice); web `M4-03-quotation-builder` (next)
 Drafted: December 1st, 2026
+Approved: December 1st, 2026 (owner)
 Notes: `docs/specs/m4-03-quotation-crud-and-preview.notes.md` (owner Q&A)
 
 ## Goal
