@@ -1,9 +1,11 @@
 # M4-02 Quotation pricing logic
 
-Status: draft
+Status: implemented
 Repo: api
 Related spec: API `M3-03-hotels-room-types-and-rates` and `M3-04-vehicles-and-rates` (rates, cost price, Q4 left for this slice); next `M4-03-quotation-crud-and-preview` (uses these functions)
 Drafted: November 30th, 2026
+Approved: November 30th, 2026 (owner)
+Implemented: November 30th, 2026
 Notes: `docs/specs/m4-02-pricing-logic.notes.md` (owner Q&A)
 Tests: first (unit only), see Test evidence
 
@@ -28,7 +30,7 @@ Then line totals are 96,000, 150,000 and 10,000; subtotal 256,000; total 250,000
 AC-2 Quantity per line kind
 Given a hotel, vehicle, trip and extra line
 When each is priced
-Then quantity is rooms x nights, vehicles x days, travellers (adults plus children; see Q4) and the extra's own quantity.
+Then quantity is rooms x nights, vehicles x days, travellers (adults plus children) and the extra's own quantity.
 
 AC-3 Rate on the right day
 Given rates with and without dates, and a travel start date (or, without one, the quotation date)
@@ -74,6 +76,11 @@ Given at least one line without a cost (an extra, a trip, or a rate without `cos
 When priced
 Then `costTotal` and `margin` are both `null` for the whole quotation.
 
+AC-12 Child price on a trip (Q4 A)
+Given 2 adults at PKR 45,000 and 2 children with a staff child price of PKR 30,000
+When priced
+Then two lines: `<trip> (adults)` 2 x 45,000 and `<trip> (children)` 2 x 30,000. Without a child price: one line of 4.
+
 ## Affected modules
 
 - New `src/quotations/pricing.ts` (pure) and `pricing.spec.ts`, as AGENTS.md names them.
@@ -95,11 +102,11 @@ Not applicable: no route. Rule for M4-03: `costTotal` and `margin` go only to `s
 
 The functions return a refusal with the field; M4-03 turns it into `400` `Validation failed`.
 
-| Case                           | Field              | Message                                              |
-| ------------------------------ | ------------------ | ---------------------------------------------------- |
-| Discount above subtotal (AC-7) | `discount`         | `The discount cannot be more than the subtotal`      |
-| No rate on the day (AC-8)      | `items[n]`         | `No rate for Deluxe Room on May 12th, 2026`          |
-| Bad quantity or price (AC-8)   | `items[n].<field>` | `Use a whole number of 1 or more` (price: 0 or more) |
+| Case                           | Field               | Message                                              |
+| ------------------------------ | ------------------- | ---------------------------------------------------- |
+| Discount above subtotal (AC-7) | `discount`          | `The discount cannot be more than the subtotal`      |
+| No rate on the day (AC-8)      | `items.<n>`         | `No rate for Deluxe Room on May 12th, 2026`          |
+| Bad quantity or price (AC-8)   | `items.<n>.<field>` | `Use a whole number of 1 or more` (price: 0 or more) |
 
 The date in a message uses the one `formatDate` helper.
 
@@ -118,14 +125,24 @@ Not applicable: pure functions log nothing; M4-03 logs quotation ids only.
 - Q1 A: sell prices stay as staff set them; margin = total - cost total, owner-only, for reporting (AC-10).
 - Q2 A: one line without a cost makes the whole margin unknown (AC-11).
 - Q3 A: the dated rate wins in quotations; public cards keep "lowest valid today" (AC-3).
+- Q4 A: a child price splits a trip into an adults line and a children line (AC-12).
 
-## Open questions
+## Implementation notes
 
-Q4 Child price on a trip (detailed quote): 2 adults at PKR 45,000, 2 children at PKR 30,000.
-A: Two lines, "Adults" and "Children", each with its own unit price; fits the existing item columns. (Recommended)
-B: One line with a separate child price column (needs a migration in M4-03).
+- `priceQuotation` returns `{ ok: true, price }` or `{ ok: false, issue: { field, message } }` (the first problem found), so M4-03 can answer `400` with that field.
+- Each priced line carries `unitCost` (`null` when unknown); M4-03 saves it with the snapshot and shows it only to `super_admin`.
+- `pickRate` is exported for M4-03 and keeps the result the same whatever order rates arrive in (dated first, then the lower price).
+- A negative or decimal discount is refused on `discount` with `Use a whole number of 0 or more`.
 
 ## Test evidence
+
+Red (before the code): `npx vitest run src/quotations` against a stub: `Tests 16 failed | 1 passed (17)`, failures such as `expected a price, got {"field":"stub"}` and `expected undefined to be 18000`. AC-9 passed by accident (two stub results are equal); it is meaningful after green.
+
+Green (after the code):
+
+- `src/quotations/pricing.spec.ts`: `Tests 17 passed (17)`. Unit suite: 51 files, 814 tests passing.
+- e2e full run (111 minutes): 183 passed, 79 failed, 134 skipped, all failures database errors or timeouts (`Invalid prisma.user.findFirst()` with no message, `Test timed out`); no app file imports the new code. Rerun once the database answered: `health`, `vendors-admin`, `vehicle-rates` 28 of 28.
+- `npm run lint`, `format:check`, `typecheck` clean; `openapi:export` leaves `openapi.json` unchanged (no route).
 
 Plan:
 
@@ -142,3 +159,4 @@ Plan:
 | AC-9  | unit  | `src/quotations/pricing.spec.ts` | `same inputs give the same result`                 |
 | AC-10 | unit  | `src/quotations/pricing.spec.ts` | `cost total and margin after discount`             |
 | AC-11 | unit  | `src/quotations/pricing.spec.ts` | `one uncosted line makes the margin unknown`       |
+| AC-12 | unit  | `src/quotations/pricing.spec.ts` | `child price splits the trip into two lines`       |
