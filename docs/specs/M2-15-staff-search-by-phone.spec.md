@@ -1,10 +1,11 @@
 # M2-15 Staff search by phone
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: API `M2-14-profile-fields-and-avatars` (the staff list this extends); web `M2-15-staff-search-by-phone` (waits for this slice)
 Drafted: December 1st, 2026
 Approved: December 1st, 2026 (owner)
+Implemented: December 1st, 2026
 Notes: `docs/specs/m2-15-staff-search-by-phone.notes.md`
 Tests: first (HTTP e2e), see Test evidence
 
@@ -101,6 +102,14 @@ No new logs. The search text (which may be a phone) is never logged.
 
 ## Test evidence
 
+Red (tests before the code): `npm run test:e2e -- test/staff-admin.e2e-spec.ts`: `Tests 6 failed | 12 passed (18)`. AC-1 to AC-5 and AC-8 failed with `expected [] to include <id>` (no phone match yet). AC-6 passed, as it should before and after the change.
+
+Green (after the code): same file `Tests 18 passed (18)`. `npm run lint`, `format:check` and `typecheck` clean. `openapi:export` changes only the `q` description.
+
+Full `npm test`: unit 51 files, 814 tests passing; e2e 37 files, 403 tests passing.
+
+Plan:
+
 | AC   | Level | File                           | Test                                                     |
 | ---- | ----- | ------------------------------ | -------------------------------------------------------- |
 | AC-1 | HTTP  | `test/staff-admin.e2e-spec.ts` | M2-15 AC-1 local form finds the staff member             |
@@ -111,5 +120,3 @@ No new logs. The search text (which may be a phone) is never logged.
 | AC-6 | HTTP  | `test/staff-admin.e2e-spec.ts` | M2-15 AC-6 second phone does not match                   |
 | AC-7 | HTTP  | `test/staff-admin.e2e-spec.ts` | existing AC-6 search test still passes                   |
 | AC-8 | HTTP  | `test/staff-admin.e2e-spec.ts` | M2-15 AC-8 phone search combines with the role filter    |
-
-Red and green results come after the build.
