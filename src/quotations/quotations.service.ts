@@ -2,6 +2,7 @@ import { ConflictException, Injectable, Logger, NotFoundException } from '@nestj
 import type { SessionUser } from '../auth/auth.types.js';
 import { hasPermission } from '../auth/permissions.js';
 import { toPakistanDateOnly } from '../common/listing/public-listing.logic.js';
+import { AppConfigService } from '../config/app-config.service.js';
 import type { LeadStatus, Prisma } from '../generated/prisma/client.js';
 import { leadScopeWhere } from '../leads/lead-filters.js';
 import { historyNoteRows, validationFailed } from '../leads/lead-writes.js';
@@ -56,7 +57,10 @@ type Actor = SessionUser;
 export class QuotationsService {
   private readonly logger = new Logger(QuotationsService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: AppConfigService,
+  ) {}
 
   async preview(dto: CreateQuotationDto, actor: Actor): Promise<QuotationPreviewDto> {
     await this.findLead(dto.leadId, actor);
@@ -124,7 +128,8 @@ export class QuotationsService {
     if (row === null) {
       throw new NotFoundException(QUOTATION_NOT_FOUND_MESSAGE);
     }
-    return toQuotationDetail(row, this.canSeeCost(actor), toPakistanDateOnly(new Date()));
+    const today = toPakistanDateOnly(new Date());
+    return toQuotationDetail(row, this.canSeeCost(actor), today, this.config.webUrl);
   }
 
   async update(id: string, dto: UpdateQuotationDto, actor: Actor): Promise<QuotationDetailDto> {

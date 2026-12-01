@@ -194,6 +194,14 @@ export class QuotationDetailDto extends QuotationTotalsDto {
   })
   decidedAt!: string | null;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'https://turacoventures.vercel.app/q/3q2Y5x0mWkzv1pQ8rT6uYb9cN4dE7fG2hJ5kL8mN0pQ',
+    description: 'The public share link; null until staff create one (M4-06)',
+  })
+  shareUrl!: string | null;
+
   @ApiProperty({ type: [QuotationItemDto] })
   items!: QuotationItemDto[];
 
