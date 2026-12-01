@@ -23,6 +23,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M3-05-trips-crud`
 - `M3-06-itinerary-inclusions-departures`: seats rule, timed stops
 - `M3-07-uploads-presign`
+- Web `M3-08-m3-mockups` (owner, December 1st, 2026): the batch 3 mockups of the web content panels, before the web panel slices. Needs no API change. Not this repo's `M3-08-ci-minutes` (the repos number slices separately)
 - `M3-08-ci-minutes`: fewer GitHub Actions minutes: one run per push to a pull request instead of two, no run for branch pushes without a pull request or for docs-only changes, a 20 minute limit; Render still deploys `main` after `ci` passes (Tests: n/a, CI configuration; owner, November 30th, 2026, with web `M2-16-ci-minutes`). Spec approved and built November 30th, 2026 (not committed); the Actions checks wait for its pull request
 
 ---
