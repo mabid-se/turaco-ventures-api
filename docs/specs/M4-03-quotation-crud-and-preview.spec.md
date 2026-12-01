@@ -136,7 +136,23 @@ Create, change and duplicate log the quotation id, number and actor id only (no 
 - Q3 A: an empty `validUntil` becomes 7 days after the creation date.
 - Q4 A: an archived lead keeps its quotations listed and readable; it cannot get a new one (`404` `Lead not found`).
 
+## Implementation notes
+
+- A change re-prices every line only when it sends `items` or `travelStartDate`; otherwise lines keep their saved prices and only the totals follow the discount, so a duplicate keeps its prices (Q2 A).
+- Each saved line keeps its `choices` (the sent line); the children line of a split trip has `choices: null`, and the builder resends only lines with choices.
+- A duplicate gets a fresh `validUntil` (7 days, Q3 A) and refuses an archived lead with `404 Lead not found` (Q4 A); it adds no lead note.
+- Cost visibility reuses `rates:cost-price` (super_admin only); refused lines are all reported at once in `errors`.
+- Migration `20261130224000_m4_03_quotations` is additive (4 enums, 3 tables, indexes).
+
 ## Test evidence
+
+Red (tests before the code): `quotations.logic.spec.ts` failed on the missing module; `permissions.spec.ts` 5 failures for `quotations:read:all`; the three quotation e2e files `Tests 17 failed (17)` (routes answered `404`, `prisma.quotation` undefined).
+
+Green (after the code): the three files `Tests 17 passed (17)`; with `route-permissions` and `swagger-openapi` 26 of 26. Lint, format check and typecheck clean; `openapi:export` adds the six operations.
+
+FULL_RUN_PLACEHOLDER
+
+Plan:
 
 | AC    | Level | File                                      | Test name                                   |
 | ----- | ----- | ----------------------------------------- | ------------------------------------------- |

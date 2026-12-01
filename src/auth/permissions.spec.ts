@@ -41,6 +41,8 @@ const EXPECTED: Record<string, Role[]> = {
   'quotations:create': ['super_admin', 'admin', 'sales'],
   'quotations:update': ['super_admin', 'admin', 'sales'],
   'quotations:delete': ['super_admin', 'admin', 'sales'],
+  // M4-03: every quotation; without it sales see only their leads' quotations
+  'quotations:read:all': ['super_admin', 'admin', 'operations', 'accounts'],
   'quotations:read:own': ['customer'],
 
   // Booking requests

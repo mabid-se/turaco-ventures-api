@@ -82,6 +82,9 @@ export const PERMISSIONS = {
   'quotations:create': SALES_ADMIN_AND_SA,
   'quotations:update': SALES_ADMIN_AND_SA,
   'quotations:delete': SALES_ADMIN_AND_SA,
+  // M4-03: every quotation. Without it (sales) only the quotations of leads
+  // assigned to the caller; operations and accounts read all (section 7: R).
+  'quotations:read:all': ['super_admin', 'admin', 'operations', 'accounts'],
   'quotations:read:own': CUSTOMER,
 
   // Booking requests
