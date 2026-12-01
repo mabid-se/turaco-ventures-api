@@ -819,7 +819,9 @@ enum QuotationLevel {
   @@map("quotation_level")
 }
 
-/// Only `draft` is set in M4-03; M4-04 adds the changes to the others.
+/// Changes (M4-04): `draft` to `sent`, then `sent` to `accepted` or `rejected`.
+/// `expired` is never stored by the API: a `sent` row past `valid_until` shows
+/// as `expired` on every read (M4-04 Q3 A).
 enum QuotationStatus {
   draft
   sent
@@ -870,6 +872,10 @@ model Quotation {
   total           Int
   costTotal       Int?            @map("cost_total")
   notes           String?
+  /// When it was marked `sent` (M4-04).
+  sentAt          DateTime?       @map("sent_at") @db.Timestamptz(3)
+  /// When it was marked `accepted` or `rejected` (M4-04).
+  decidedAt       DateTime?       @map("decided_at") @db.Timestamptz(3)
   createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt       DateTime?       @map("deleted_at") @db.Timestamptz(3)
@@ -880,6 +886,7 @@ model Quotation {
 
   @@index([leadId])
   @@index([status])
+  @@index([status, validUntil])
   @@index([createdAt])
   @@index([userId])
   @@index([createdById])

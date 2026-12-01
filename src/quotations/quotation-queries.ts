@@ -1,5 +1,5 @@
 import { hasPermission } from '../auth/permissions.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import type { Prisma, QuotationStatus } from '../generated/prisma/client.js';
 import type { FilterMode } from '../leads/lead-list.logic.js';
 import type { ListQuotationsQueryDto } from './dto/list-quotations-query.dto.js';
 import { formatQuotationNumber, quotationNumberYear } from './quotations.logic.js';
@@ -24,7 +24,36 @@ export function quotationScopeWhere(actor: Actor): Where {
     : { lead: { assignedToId: actor.id } };
 }
 
-function valuesTerm<F extends 'status' | 'type' | 'level'>(
+/**
+ * The rows that show this status today (M4-04 AC-5, Q3 A): a `sent` row past
+ * its `valid_until` shows as `expired`, so `sent` and `expired` look at the date.
+ */
+export function shownStatusWhere(status: QuotationStatus, today: string): Where {
+  const day = new Date(`${today}T00:00:00.000Z`);
+  if (status === 'sent') return { status: 'sent', validUntil: { gte: day } };
+  if (status === 'expired') {
+    return { OR: [{ status: 'expired' }, { status: 'sent', validUntil: { lt: day } }] };
+  }
+  return { status };
+}
+
+/** Sent and not expired: waiting for the customer's answer (Q5 A). */
+export function openQuotationsWhere(actor: Actor, today: string): Where {
+  return { deletedAt: null, ...quotationScopeWhere(actor), ...shownStatusWhere('sent', today) };
+}
+
+/** AC-6: the status filter matches the shown status, also in its exclude form. */
+function statusTerm(
+  values: QuotationStatus[] | undefined,
+  mode: FilterMode | undefined,
+  today: string,
+): Where | null {
+  if (values === undefined || values.length === 0) return null;
+  const any: Where = { OR: values.map((status) => shownStatusWhere(status, today)) };
+  return mode === 'exclude' ? { NOT: any } : any;
+}
+
+function valuesTerm<F extends 'type' | 'level'>(
   field: F,
   values: string[] | undefined,
   mode: FilterMode | undefined,
@@ -42,11 +71,15 @@ function searchTerm(value: string | undefined): Where | null {
 }
 
 /** Every filter combines with AND; archived quotations never appear. */
-export function buildQuotationListWhere(query: ListQuotationsQueryDto, actor: Actor): Where {
+export function buildQuotationListWhere(
+  query: ListQuotationsQueryDto,
+  actor: Actor,
+  today: string,
+): Where {
   const candidates: Array<Where | null> = [
     quotationScopeWhere(actor),
     query.leadId === undefined ? null : { leadId: query.leadId },
-    valuesTerm('status', query.status, query.statusMode),
+    statusTerm(query.status, query.statusMode, today),
     valuesTerm('type', query.type, query.typeMode),
     valuesTerm('level', query.level, query.levelMode),
     searchTerm(query.q),

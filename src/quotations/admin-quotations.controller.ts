@@ -22,6 +22,7 @@ import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
 import { LEAD_NOT_FOUND_MESSAGE } from '../leads/leads.logic.js';
+import { ChangeQuotationStatusDto } from './dto/change-quotation-status.dto.js';
 import { ListQuotationsQueryDto } from './dto/list-quotations-query.dto.js';
 import { CreateQuotationDto, UpdateQuotationDto } from './dto/quotation-input.dto.js';
 import {
@@ -29,7 +30,12 @@ import {
   QuotationListResponseDto,
   QuotationPreviewDto,
 } from './dto/quotation-response.dto.js';
-import { NOT_DRAFT_MESSAGE, QUOTATION_NOT_FOUND_MESSAGE } from './quotations.logic.js';
+import { QuotationStatusService } from './quotation-status.service.js';
+import {
+  NOT_DRAFT_MESSAGE,
+  QUOTATION_NOT_FOUND_MESSAGE,
+  STATUS_CHOICE_MESSAGE,
+} from './quotations.logic.js';
 import { QuotationsService } from './quotations.service.js';
 
 const BAD_LINES = 'A wrong field, an archived or unknown choice, or a pricing refusal';
@@ -37,7 +43,10 @@ const BAD_LINES = 'A wrong field, an archived or unknown choice, or a pricing re
 @ApiTags('Admin Quotations')
 @Controller('admin/quotations')
 export class AdminQuotationsController {
-  constructor(private readonly quotations: QuotationsService) {}
+  constructor(
+    private readonly quotations: QuotationsService,
+    private readonly statuses: QuotationStatusService,
+  ) {}
 
   @Get()
   @RequirePermission('quotations:read')
@@ -110,6 +119,24 @@ export class AdminQuotationsController {
     @CurrentUser() user: SessionUser,
   ): Promise<QuotationDetailDto> {
     return this.quotations.update(id, dto, user);
+  }
+
+  @Patch(':id/status')
+  @RequirePermission('quotations:update')
+  @ApiOperation({
+    operationId: 'changeQuotationStatus',
+    summary: 'Mark a draft as sent, or a sent quotation as accepted or rejected',
+  })
+  @ApiOkResponse({ type: QuotationDetailDto })
+  @ApiBadRequestResponse({ description: STATUS_CHOICE_MESSAGE })
+  @ApiNotFoundResponse({ description: QUOTATION_NOT_FOUND_MESSAGE })
+  @ApiConflictResponse({ description: 'A change the current status does not allow' })
+  changeStatus(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: ChangeQuotationStatusDto,
+    @CurrentUser() user: SessionUser,
+  ): Promise<QuotationDetailDto> {
+    return this.statuses.change(id, dto.status, user);
   }
 
   @Post(':id/duplicate')

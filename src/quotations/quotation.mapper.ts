@@ -8,7 +8,7 @@ import type {
 } from './dto/quotation-response.dto.js';
 import type { PricedLine, QuotationPrice } from './pricing.js';
 import type { LineChoice } from './quotation-lines.js';
-import { pricedLineCount, type QuotationTotals } from './quotations.logic.js';
+import { pricedLineCount, shownStatus, type QuotationTotals } from './quotations.logic.js';
 
 /**
  * Saved rows to response DTOs and line choices to saved rows. Prisma models
@@ -58,6 +58,8 @@ export const DETAIL_SELECT = {
   discount: true,
   costTotal: true,
   notes: true,
+  sentAt: true,
+  decidedAt: true,
   updatedAt: true,
   lead: { select: { id: true, leadNumber: true, name: true, phone: true } },
   createdBy: { select: { id: true, name: true, image: true } },
@@ -195,29 +197,37 @@ function costFields(totals: Pick<QuotationTotals, 'total' | 'costTotal'>) {
   return { costTotal: totals.costTotal, margin };
 }
 
-export function toQuotationListItem(row: ListRow): QuotationListItemDto {
+/** `today` is the Pakistan date: it decides whether a sent quotation shows `expired`. */
+export function toQuotationListItem(row: ListRow, today: string): QuotationListItemDto {
+  const validUntil = toDateOnly(row.validUntil);
   return {
     id: row.id,
     number: row.number,
     lead: row.lead,
     type: row.type,
     level: row.level,
-    status: row.status,
+    status: shownStatus(row.status, validUntil, today),
     total: row.total,
-    validUntil: toDateOnly(row.validUntil),
+    validUntil,
     createdAt: row.createdAt.toISOString(),
   };
 }
 
-export function toQuotationDetail(row: DetailRow, canSeeCost: boolean): QuotationDetailDto {
+export function toQuotationDetail(
+  row: DetailRow,
+  canSeeCost: boolean,
+  today: string,
+): QuotationDetailDto {
   const detail: QuotationDetailDto = {
-    ...toQuotationListItem(row),
+    ...toQuotationListItem(row, today),
     lead: row.lead,
     createdBy: row.createdBy,
     travelStartDate: row.travelStartDate === null ? null : toDateOnly(row.travelStartDate),
     subtotal: row.subtotal,
     discount: row.discount,
     notes: row.notes,
+    sentAt: row.sentAt?.toISOString() ?? null,
+    decidedAt: row.decidedAt?.toISOString() ?? null,
     items: row.items.map((item) => toItem(item, canSeeCost)),
     updatedAt: row.updatedAt.toISOString(),
   };

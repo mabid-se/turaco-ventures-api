@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
+  checkStatusChange,
   checkValidUntil,
   defaultValidUntil,
+  DRAFT_PAST_VALIDITY_MESSAGE,
   formatQuotationNumber,
   leadStatusAfterQuotation,
   pricedLineCount,
   quotationCreatedNote,
   quotationNumberYear,
+  shownStatus,
+  statusChangedNote,
   totalsForLines,
   VALID_UNTIL_PAST_MESSAGE,
 } from './quotations.logic.js';
@@ -109,5 +113,54 @@ describe('totals for saved lines (a change without new lines)', () => {
       ok: false,
       issue: { field: 'discount', message: 'The discount cannot be more than the subtotal' },
     });
+  });
+});
+
+describe('shown status (M4-04 AC-5, Q3 A)', () => {
+  it('a sent quotation stays sent through its last valid day', () => {
+    expect(shownStatus('sent', '2026-12-08', '2026-12-08')).toBe('sent');
+  });
+
+  it('a sent quotation shows expired from the next day', () => {
+    expect(shownStatus('sent', '2026-12-08', '2026-12-09')).toBe('expired');
+  });
+
+  it('drafts and final statuses never change by date', () => {
+    for (const status of ['draft', 'accepted', 'rejected', 'expired'] as const) {
+      expect(shownStatus(status, '2026-12-01', '2026-12-31')).toBe(status);
+    }
+  });
+});
+
+describe('status changes (M4-04 AC-1 to AC-4, AC-7)', () => {
+  const today = '2026-12-05';
+  const check = (
+    from: Parameters<typeof checkStatusChange>[0]['from'],
+    to: 'sent' | 'accepted' | 'rejected',
+    validUntil = '2026-12-10',
+  ) => checkStatusChange({ from, to, validUntil, today });
+
+  it('allows draft to sent, and sent to accepted or rejected', () => {
+    expect(check('draft', 'sent')).toBeNull();
+    expect(check('draft', 'sent', today)).toBeNull();
+    expect(check('sent', 'accepted')).toBeNull();
+    expect(check('sent', 'rejected')).toBeNull();
+  });
+
+  it('refuses sending a draft whose validity date has passed (AC-4)', () => {
+    expect(check('draft', 'sent', '2026-12-04')).toBe(DRAFT_PAST_VALIDITY_MESSAGE);
+  });
+
+  it('refuses every other change with the from and to statuses (AC-3, AC-7)', () => {
+    expect(check('draft', 'accepted')).toBe('A draft quotation cannot be marked accepted');
+    expect(check('draft', 'rejected')).toBe('A draft quotation cannot be marked rejected');
+    expect(check('sent', 'sent')).toBe('A sent quotation cannot be marked sent');
+    expect(check('accepted', 'rejected')).toBe('An accepted quotation cannot be marked rejected');
+    expect(check('rejected', 'accepted')).toBe('A rejected quotation cannot be marked accepted');
+    expect(check('expired', 'accepted')).toBe('An expired quotation cannot be marked accepted');
+  });
+
+  it('writes the lead note with the number and the new status (AC-8)', () => {
+    expect(statusChangedNote('QT-2026-0001', 'sent')).toBe('Quotation QT-2026-0001 marked as sent');
   });
 });

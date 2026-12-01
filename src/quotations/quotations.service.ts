@@ -97,7 +97,8 @@ export class QuotationsService {
   }
 
   async findAll(query: ListQuotationsQueryDto, actor: Actor): Promise<QuotationListResponseDto> {
-    const where = buildQuotationListWhere(query, actor);
+    const today = toPakistanDateOnly(new Date());
+    const where = buildQuotationListWhere(query, actor, today);
     const page = query.page ?? DEFAULT_PAGE;
     const pageSize = query.pageSize ?? DEFAULT_PAGE_SIZE;
     // One read transaction, so `total` and `data` always agree.
@@ -111,7 +112,8 @@ export class QuotationsService {
         take: pageSize,
       }),
     ]);
-    return { data: rows.map((row) => toQuotationListItem(row)), meta: { page, pageSize, total } };
+    const data = rows.map((row) => toQuotationListItem(row, today));
+    return { data, meta: { page, pageSize, total } };
   }
 
   async findOne(id: string, actor: Actor): Promise<QuotationDetailDto> {
@@ -122,7 +124,7 @@ export class QuotationsService {
     if (row === null) {
       throw new NotFoundException(QUOTATION_NOT_FOUND_MESSAGE);
     }
-    return toQuotationDetail(row, this.canSeeCost(actor));
+    return toQuotationDetail(row, this.canSeeCost(actor), toPakistanDateOnly(new Date()));
   }
 
   async update(id: string, dto: UpdateQuotationDto, actor: Actor): Promise<QuotationDetailDto> {
