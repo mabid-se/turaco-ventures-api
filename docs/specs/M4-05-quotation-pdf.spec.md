@@ -1,10 +1,11 @@
 # M4-05 Quotation PDF
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: API `M4-03-quotation-crud-and-preview`, `M4-04-quotation-numbering-and-status`; web `M4` quotation builder (download button)
 Drafted: December 1st, 2026
 Approved: December 1st, 2026 (owner)
+Implemented: December 1st, 2026
 Notes: `docs/specs/m4-05-quotation-pdf.notes.md` (owner Q&A)
 
 ## Goal
@@ -14,8 +15,7 @@ Staff download a branded PDF of a saved quotation to send to the customer. The P
 ## Non-goals
 
 - No share link, public quote or WhatsApp text (M4-06, M4-07); no emailing the PDF.
-- No customer download from `/me` (M5); no Urdu in the PDF; no stored PDF files (made fresh on each request).
-- Downloading does not change the status; staff still mark it `sent` (M4-04).
+- No customer download from `/me` (M5); no Urdu in the PDF; no stored PDF files (made fresh on each request). Downloading does not change the status (M4-04).
 
 ## Acceptance criteria
 
@@ -68,21 +68,20 @@ Then it reads like `May 12th, 2026` in Pakistan time, through the one date helpe
 
 - `src/quotations/`: new PDF route and a pure view builder (quotation in, printable text out).
 - New `src/pdf/quotation.template.ts`: layout only (view in, PDF bytes out). `src/common/format/`: new `formatPkr` helper.
-- New `src/common/company/company.constants.ts` (details and terms below) and `assets/logo.png`. New dependency `pdfkit` (Q1). No migration.
+- New `src/common/company/company.constants.ts` (details and terms below) and `src/pdf/assets/logo.png` (`nest-cli.json` copies it into the build). New dependency `pdfkit` (Q1). No migration.
 
 ## API contract
 
-| Method and path (operation)                                | Request | Responses                           |
-| ---------------------------------------------------------- | ------- | ----------------------------------- |
-| `GET /api/v1/admin/quotations/:id/pdf` (`getQuotationPdf`) | none    | `200` PDF file, `401`, `403`, `404` |
+| Method and path (operation)                                | Request | Responses                                  |
+| ---------------------------------------------------------- | ------- | ------------------------------------------ |
+| `GET /api/v1/admin/quotations/:id/pdf` (`getQuotationPdf`) | none    | `200` PDF file, `400`, `401`, `403`, `404` |
 
 - `Content-Disposition: attachment; filename="QT-2026-0001.pdf"`. Swagger marks the `200` as a binary `application/pdf` body.
 - `openapi.json` gains one operation; no JSON shapes change.
 
 ## Data and transaction behavior
 
-- Read only: the quotation, its lines and its lead's name. Archived quotations stay `404` as on the detail route.
-- No transaction, no write, no counter: the number already exists (M4-03).
+- Read only: the quotation, its lines and its lead's name; archived ones stay `404`. No write, no transaction, no counter (the number exists since M4-03).
 
 ## Authorization behavior
 
@@ -98,10 +97,11 @@ Same as reading the quotation (`quotations:read`).
 
 All errors in the single JSON error shape (not a PDF).
 
-| Case                                    | Status | Message                |
-| --------------------------------------- | ------ | ---------------------- |
-| Bad id, missing, archived, not caller's | `404`  | `Quotation not found`  |
-| PDF could not be built                  | `500`  | `Something went wrong` |
+| Case                                     | Status | Message                                |
+| ---------------------------------------- | ------ | -------------------------------------- |
+| `id` is not a UUID (as the detail route) | `400`  | the standard validation message        |
+| Missing, archived, not caller's          | `404`  | `Quotation not found`                  |
+| PDF could not be built                   | `500`  | `Internal server error` (standard 500) |
 
 ## Observability behavior
 
@@ -111,11 +111,8 @@ Each download logs the quotation id, number and actor id at `log` level; no name
 
 - The issue date is `sentAt` when sent, else today (Pakistan date).
 - A line's description is its saved snapshot (hotel, room type, vehicle or trip name); no vendor name is added.
-- Tests read the PDF text with the same library's text output, or check the view builder; no PDF reader dependency.
 
 ## Company details (Q2 A)
-
-One constants file, the only place to change them; M4-07 WhatsApp text and M6 receipts reuse it.
 
 | Field    | Value                                                                              |
 | -------- | ---------------------------------------------------------------------------------- |
@@ -139,21 +136,30 @@ Kept in the same constants file, taken from `Terms Online & print.docx.pdf`. Onl
 ## Decisions (owner, December 1st, 2026)
 
 - Q1 A: `pdfkit` is the PDF library (new dependency, approved).
-- Q2 A: company details and the logo (`assets/logo.png`, copied from the web's `public/brand/logo.png`) live in one constants file.
+- Q2 A: company details and the logo (`src/pdf/assets/logo.png`, copied from the web's `public/brand/logo.png`) live in one constants file, the only place to change them; M4-07 and M6 reuse it.
 - Q3 A: fixed standard terms in code, as above.
 - Q4 A: every status can be downloaded, with the shown status printed (AC-8).
 
+## Implementation notes
+
+- The route has its own `quotation-pdf.controller.ts` (the main controller is at its size limit); same path and permission. Error answers stay JSON; only the `200` is `application/pdf`.
+
 ## Test evidence
 
-| AC    | Level | File                                         | Test name                                   |
-| ----- | ----- | -------------------------------------------- | ------------------------------------------- |
-| AC-1  | e2e   | `test/quotations-pdf.e2e-spec.ts`            | `downloads a PDF named by the number`       |
-| AC-2  | unit  | `src/quotations/quotation-pdf.logic.spec.ts` | `header has branding, number, issue date`   |
-| AC-3  | unit  | `src/quotations/quotation-pdf.logic.spec.ts` | `customer block and validity in words`      |
-| AC-4  | unit  | `src/quotations/quotation-pdf.logic.spec.ts` | `lines and totals as PKR; no zero discount` |
-| AC-5  | e2e   | `test/quotations-pdf.e2e-spec.ts`            | `rate change after save: PDF keeps totals`  |
-| AC-6  | unit  | `src/quotations/quotation-pdf.logic.spec.ts` | `no cost, margin, vendor or contact data`   |
-| AC-7  | unit  | `src/quotations/quotation-pdf.logic.spec.ts` | `notes then standard terms`                 |
-| AC-8  | unit  | `src/quotations/quotation-pdf.logic.spec.ts` | `shown status printed`                      |
-| AC-9  | unit  | `src/common/format/format-pkr.logic.spec.ts` | `PKR 12,500`; dates via `formatDate`        |
-| roles | e2e   | `test/quotations-pdf.e2e-spec.ts`            | `each role allowed or forbidden`            |
+Red (tests before the code): unit 2 files failed (modules missing); e2e 8 failed: the PDF route answered `404 Cannot GET`, the route audit missed the new path.
+
+Green (after the code): unit 54 files, 851 tests passing. PDF and route-audit e2e 8 of 8. Full e2e 42 files, 436 of 438; the 2 failures were a hook timeout in untouched `trips-admin`, which passed 13 of 13 when rerun. Lint, format check and typecheck clean; `openapi:export` adds `getQuotationPdf`.
+
+| AC           | Level | File                                         | Test name                                     |
+| ------------ | ----- | -------------------------------------------- | --------------------------------------------- |
+| AC-1         | e2e   | `test/quotations-pdf.e2e-spec.ts`            | `downloads a PDF named by the number`         |
+| AC-2 to AC-9 | e2e   | `test/quotations-pdf.e2e-spec.ts`            | `PDF text: content, no internal data, status` |
+| AC-2         | unit  | `src/quotations/quotation-pdf.logic.spec.ts` | `header has branding, number, issue date`     |
+| AC-3         | unit  | `src/quotations/quotation-pdf.logic.spec.ts` | `customer block and validity in words`        |
+| AC-4         | unit  | `src/quotations/quotation-pdf.logic.spec.ts` | `lines and totals as PKR; no zero discount`   |
+| AC-5         | e2e   | `test/quotations-pdf.e2e-spec.ts`            | `rate change after save: PDF keeps totals`    |
+| AC-6         | unit  | `src/quotations/quotation-pdf.logic.spec.ts` | `no cost, margin, vendor or contact data`     |
+| AC-7         | unit  | `src/quotations/quotation-pdf.logic.spec.ts` | `notes then standard terms`                   |
+| AC-8         | unit  | `src/quotations/quotation-pdf.logic.spec.ts` | `shown status printed`                        |
+| AC-9         | unit  | `src/common/format/format-pkr.logic.spec.ts` | `PKR 12,500`; dates via `formatDate`          |
+| roles        | e2e   | `test/quotations-pdf.e2e-spec.ts`            | `each role allowed or forbidden`              |
