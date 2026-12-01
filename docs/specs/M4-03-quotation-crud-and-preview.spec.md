@@ -1,10 +1,11 @@
 # M4-03 Quotation CRUD, preview and duplicate
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: API `M4-02-pricing-logic` (prices every line), `M4-01-manual-leads-and-filters` (lead archive question left for this slice); web `M4-03-quotation-builder` (next)
 Drafted: December 1st, 2026
 Approved: December 1st, 2026 (owner)
+Implemented: December 1st, 2026
 Notes: `docs/specs/m4-03-quotation-crud-and-preview.notes.md` (owner Q&A)
 
 ## Goal
@@ -150,7 +151,7 @@ Red (tests before the code): `quotations.logic.spec.ts` failed on the missing mo
 
 Green (after the code): the three files `Tests 17 passed (17)`; with `route-permissions` and `swagger-openapi` 26 of 26. Lint, format check and typecheck clean; `openapi:export` adds the six operations.
 
-FULL_RUN_PLACEHOLDER
+Full run: unit 52 files, 831 tests passing. e2e 411 of 413; the 2 failures were timeouts in untouched files (`hotel-rates`, `public-trips`, slow test database). Rerun alone: `hotel-rates` passed; `public-trips` 28 of 28.
 
 Plan:
 
