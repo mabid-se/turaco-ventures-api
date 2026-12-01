@@ -1,6 +1,6 @@
 /**
- * Pure rules for quotations (M4-03): numbers, the lead status move, validity
- * and totals for saved lines. No Nest, no Prisma, no clock: callers pass the
+ * Pure rules for quotations (M4-03, M4-04): numbers, the lead status move, validity,
+ * totals for saved lines, and status changes. No Nest, no Prisma, no clock: callers pass the
  * time or the Pakistan day in.
  */
 
@@ -97,4 +97,59 @@ export function totalsForLines(lines: readonly SavedLine[], discount: number): T
   }
   const margin = costTotal === null ? null : total - costTotal;
   return { ok: true, totals: { subtotal, discount, total, costTotal, margin } };
+}
+
+// ---- Status and expiry (M4-04) ----
+
+export type QuotationStatusValue = 'draft' | 'sent' | 'accepted' | 'rejected' | 'expired';
+/** The statuses staff may choose; `expired` only ever comes from the date (Q3 A). */
+export const STATUS_TARGETS = ['sent', 'accepted', 'rejected'] as const;
+export type StatusTarget = (typeof STATUS_TARGETS)[number];
+
+export const STATUS_CHOICE_MESSAGE = 'Choose sent, accepted or rejected';
+export const DRAFT_PAST_VALIDITY_MESSAGE = 'Change the validity date before sending';
+export const STATUS_RACE_MESSAGE = 'This quotation was just changed; reload it';
+
+/** AC-5: a `sent` quotation is valid through its last day, `expired` from the next. */
+export function shownStatus(
+  status: QuotationStatusValue,
+  validUntil: string,
+  today: string,
+): QuotationStatusValue {
+  return status === 'sent' && validUntil < today ? 'expired' : status;
+}
+
+/** The one change allowed from each shown status (AC-3, AC-7; Q2 A: none from expired). */
+const ALLOWED_CHANGES: Record<QuotationStatusValue, readonly StatusTarget[]> = {
+  draft: ['sent'],
+  sent: ['accepted', 'rejected'],
+  accepted: [],
+  rejected: [],
+  expired: [],
+};
+
+function withArticle(status: string): string {
+  return /^[aeiou]/.test(status) ? `An ${status}` : `A ${status}`;
+}
+
+/**
+ * The refusal message for a status change, or `null` when it is allowed.
+ * `from` is the shown status, so an expired quotation is refused as expired.
+ */
+export function checkStatusChange(input: {
+  from: QuotationStatusValue;
+  to: StatusTarget;
+  validUntil: string;
+  today: string;
+}): string | null {
+  const { from, to, validUntil, today } = input;
+  if (!ALLOWED_CHANGES[from].includes(to)) {
+    return `${withArticle(from)} quotation cannot be marked ${to}`;
+  }
+  // AC-4: a draft past its date is sent only after staff change the date.
+  return to === 'sent' && validUntil < today ? DRAFT_PAST_VALIDITY_MESSAGE : null;
+}
+
+export function statusChangedNote(number: string, status: StatusTarget): string {
+  return `Quotation ${number} marked as ${status}`;
 }

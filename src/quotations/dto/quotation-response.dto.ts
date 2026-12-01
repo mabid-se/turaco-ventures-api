@@ -150,7 +150,11 @@ export class QuotationDetailDto extends QuotationTotalsDto {
   @ApiProperty({ example: 'QT-2026-0001' })
   number!: string;
 
-  @ApiProperty({ enum: QuotationStatus, example: QuotationStatus.draft })
+  @ApiProperty({
+    enum: QuotationStatus,
+    example: QuotationStatus.draft,
+    description: 'A sent quotation past its validity date shows as expired',
+  })
   status!: QuotationStatus;
 
   @ApiProperty({ enum: QuotationType })
@@ -173,6 +177,22 @@ export class QuotationDetailDto extends QuotationTotalsDto {
 
   @ApiProperty({ type: String, nullable: true })
   notes!: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '2026-12-01T10:00:00.000Z',
+    description: 'When it was marked sent',
+  })
+  sentAt!: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: null,
+    description: 'When it was marked accepted or rejected',
+  })
+  decidedAt!: string | null;
 
   @ApiProperty({ type: [QuotationItemDto] })
   items!: QuotationItemDto[];

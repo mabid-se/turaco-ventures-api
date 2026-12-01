@@ -3313,6 +3313,145 @@
         ]
       }
     },
+    "/api/v1/admin/quotations/{id}/status": {
+      "patch": {
+        "operationId": "changeQuotationStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeQuotationStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotationDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Choose sent, accepted or rejected"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Quotation not found"
+          },
+          "409": {
+            "description": "A change the current status does not allow"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Mark a draft as sent, or a sent quotation as accepted or rejected",
+        "tags": [
+          "Admin Quotations"
+        ]
+      }
+    },
     "/api/v1/admin/quotations/{id}/duplicate": {
       "post": {
         "operationId": "duplicateQuotation",
@@ -13694,7 +13833,8 @@
               "rejected",
               "expired"
             ],
-            "example": "draft"
+            "example": "draft",
+            "description": "A sent quotation past its validity date shows as expired"
           },
           "type": {
             "type": "string",
@@ -13731,6 +13871,18 @@
             "type": "string",
             "nullable": true
           },
+          "sentAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-01T10:00:00.000Z",
+            "description": "When it was marked sent"
+          },
+          "decidedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "When it was marked accepted or rejected"
+          },
           "items": {
             "type": "array",
             "items": {
@@ -13760,6 +13912,8 @@
           "travelStartDate",
           "validUntil",
           "notes",
+          "sentAt",
+          "decidedAt",
           "items",
           "createdAt",
           "updatedAt"
@@ -13813,6 +13967,30 @@
             }
           }
         }
+      },
+      "QuotationStatusChange": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "accepted",
+          "rejected"
+        ]
+      },
+      "ChangeQuotationStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "example": "sent",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuotationStatusChange"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
       },
       "EmergencyContactDto": {
         "type": "object",

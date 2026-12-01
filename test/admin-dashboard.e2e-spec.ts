@@ -59,6 +59,8 @@ describe('Admin dashboard counts (e2e)', () => {
 
   beforeEach(async () => {
     // Leads cascade to their items and notes, so each test counts from zero.
+    // Quotations block a lead's delete, so they go first.
+    await prisma.quotation.deleteMany({});
     await prisma.lead.deleteMany({});
   });
 
@@ -144,6 +146,51 @@ describe('Admin dashboard counts (e2e)', () => {
       });
       expect(response.body.openQuotations).toBe(0);
       expect(response.body.upcomingTripRuns).toBe(0);
+    }
+  });
+
+  /** A saved quotation row on the lead, valid until `days` from today (Pakistan date). */
+  async function createQuotation(
+    leadId: string,
+    status: 'draft' | 'sent' | 'accepted',
+    days: number,
+  ): Promise<void> {
+    const local = new Date(Date.now() + 5 * 60 * 60 * 1000);
+    local.setUTCDate(local.getUTCDate() + days);
+    await prisma.quotation.create({
+      data: {
+        number: `QT-TEST-${randomUUID()}`,
+        leadId,
+        createdById: userIds.get('admin') as string,
+        type: 'trip',
+        level: 'quick',
+        status,
+        validUntil: new Date(`${local.toISOString().slice(0, 10)}T00:00:00.000Z`),
+        subtotal: 10_000,
+        total: 10_000,
+      },
+    });
+  }
+
+  it('M4-04 AC-10 openQuotations counts sent, not expired, scoped like the quotation list', async () => {
+    const [mine] = await createLeads(1, { assignedToId: userIds.get('sales') });
+    const [other] = await createLeads(1);
+    await createQuotation(mine, 'sent', 0);
+    await createQuotation(mine, 'sent', -1);
+    await createQuotation(mine, 'draft', 7);
+    await createQuotation(mine, 'accepted', 7);
+    await createQuotation(other, 'sent', 3);
+
+    const expected: Record<string, number> = {
+      super_admin: 2,
+      admin: 2,
+      sales: 1,
+      operations: 2,
+      accounts: 2,
+    };
+    for (const role of STAFF_ROLES) {
+      const response = await dashboard(role).expect(200);
+      expect({ role, open: response.body.openQuotations }).toEqual({ role, open: expected[role] });
     }
   });
 

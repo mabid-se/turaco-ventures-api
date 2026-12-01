@@ -8,6 +8,7 @@ import { configureApp } from '../src/common/setup-app.js';
 import { createLead } from './factories/public-content.factory.js';
 import {
   createPricedContent,
+  pakistanDayPlus,
   quotationBody,
   type PricedContent,
 } from './factories/quotation.factory.js';
@@ -140,6 +141,37 @@ describe('M4-03 quotations: list, read, access and cost (e2e)', () => {
     expect(one.body).toMatchObject({ id: second.id, type: 'hotel', level: 'detailed' });
     expect(one.body.items).toHaveLength(4);
     await agent('admin').get(`/api/v1/admin/quotations/${randomUUID()}`).expect(404);
+  });
+
+  it('M4-04 AC-6 status filter matches the shown status', async () => {
+    const open = await quotation();
+    const late = await quotation();
+    const draftOnly = await quotation();
+    for (const id of [open.id, late.id]) {
+      await agent('admin').patch(`/api/v1/admin/quotations/${id}/status`).send({ status: 'sent' });
+    }
+    await prisma.quotation.update({
+      where: { id: late.id },
+      data: { validUntil: new Date(`${pakistanDayPlus(-1)}T00:00:00.000Z`) },
+    });
+
+    expect(await listNumbers('admin', { status: 'sent' })).toEqual([open.number]);
+    expect(await listNumbers('admin', { status: 'expired' })).toEqual([late.number]);
+    expect(await listNumbers('admin', { status: ['draft', 'expired'] })).toEqual([
+      draftOnly.number,
+      late.number,
+    ]);
+    expect(await listNumbers('admin', { status: 'expired', statusMode: 'exclude' })).toEqual([
+      draftOnly.number,
+      open.number,
+    ]);
+
+    const expired = await agent('admin')
+      .get('/api/v1/admin/quotations')
+      .query({ status: 'expired' })
+      .expect(200);
+    expect(expired.body.meta.total).toBe(1);
+    expect(expired.body.data[0].status).toBe('expired');
   });
 
   it("AC-8 sales sees only their leads' quotations", async () => {

@@ -1,19 +1,21 @@
 # M4-04 Quotation status and expiry
 
-Status: draft
+Status: implemented
 Repo: api
 Related spec: API `M4-03-quotation-crud-and-preview` (numbers, drafts, duplicate); web `M4-03-quotation-builder`
 Drafted: December 1st, 2026
+Approved: December 1st, 2026 (owner)
+Implemented: December 1st, 2026
+Notes: `docs/specs/m4-04-quotation-numbering-and-status.notes.md` (owner Q&A)
 
 ## Goal
 
-Staff mark a quotation as sent, then accepted or rejected, and a sent quotation shows as `expired` by itself once its validity date has passed. Numbers already exist since M4-03 (Q1 A), so this slice adds no numbering.
+Staff mark a quotation as sent, then accepted or rejected, and a sent quotation shows as `expired` by itself once its validity date has passed. Numbers already exist since M4-03 (its Q1 A), so this slice adds no numbering.
 
 ## Non-goals
 
 - No PDF, share link, public quote or WhatsApp text (M4-05 to M4-07); marking `sent` does not send anything.
-- No withdraw or cancel status, no undo of a final status, no background job.
-- No audit log entry (the table comes in M7); no change to who can edit a draft.
+- No withdraw or cancel status, no undo of a final status, no background job, no audit log entry (M7).
 
 ## Acceptance criteria
 
@@ -50,7 +52,7 @@ Then each list holds exactly the quotations showing that status, and the totals 
 AC-7 Final statuses are final
 Given an `accepted`, `rejected` or `expired` quotation
 When staff try any status change
-Then the answer is `409`; duplicating it (M4-03 AC-6) still works.
+Then the answer is `409`; duplicating it (M4-03 AC-6) still works (Q2 A).
 
 AC-8 Lead history note
 Given a quotation on a lead
@@ -65,7 +67,7 @@ Then one succeeds and the other answers `409`; only one lead note is written.
 AC-10 Dashboard open quotations
 Given sent quotations inside and past their validity date
 When staff read `GET /admin/dashboard`
-Then `openQuotations` counts only the sent ones not yet expired (Q5 A).
+Then `openQuotations` counts only the sent ones not yet expired (Q5 A), scoped like the quotation list (`sales`: their leads only).
 
 ## Affected modules
 
@@ -93,7 +95,7 @@ Then `openQuotations` counts only the sent ones not yet expired (Q5 A).
 
 - `expired` is worked out on every read from `valid_until` and today's Pakistan date; the row keeps `sent` (Q3 A). Drafts never expire.
 - One transaction: the status update and the lead note. The update only applies if the status is still the one just read (AC-9).
-- Migration `m4_04_quotation_status_dates`: two nullable columns, additive; existing rows stay `null`. Index on `valid_until` for the filters.
+- Migration `20261201140517_m4_04_quotation_status_dates`: two nullable columns, additive; existing rows stay `null`. Index on `(status, valid_until)` for the filters.
 
 ## Authorization behavior
 
@@ -108,13 +110,13 @@ Then `openQuotations` counts only the sent ones not yet expired (Q5 A).
 
 All in the single error shape.
 
-| Case                                          | Status | Message                                       |
-| --------------------------------------------- | ------ | --------------------------------------------- |
-| `status` missing, `draft`, `expired` or other | `400`  | `status`: `Choose sent, accepted or rejected` |
-| Quotation missing or not the caller's         | `404`  | `Quotation not found`                         |
-| Change not in the table (AC-3, AC-7)          | `409`  | `A <from> quotation cannot be marked <to>`    |
-| Draft past its validity date (AC-4)           | `409`  | `Change the validity date before sending`     |
-| Lost a race (AC-9)                            | `409`  | `This quotation was just changed; reload it`  |
+| Case                                          | Status | Message                                         |
+| --------------------------------------------- | ------ | ----------------------------------------------- |
+| `status` missing, `draft`, `expired` or other | `400`  | `status`: `Choose sent, accepted or rejected`   |
+| Quotation missing or not the caller's         | `404`  | `Quotation not found`                           |
+| Change not in the table (AC-3, AC-7)          | `409`  | `A (An) <from> quotation cannot be marked <to>` |
+| Draft past its validity date (AC-4)           | `409`  | `Change the validity date before sending`       |
+| Lost a race (AC-9)                            | `409`  | `This quotation was just changed; reload it`    |
 
 ## Observability behavior
 
@@ -122,20 +124,26 @@ Each status change logs the quotation id, number, old and new status and actor i
 
 ## Assumptions
 
-- A quotation is valid through the whole of its `valid_until` day, Pakistan time; tests fix the clock.
+- A quotation is valid through the whole of its `valid_until` day, Pakistan time; tests set validity dates relative to today instead of faking the clock.
 - A quotation on an archived lead can still change status (M4-03 Q4 A keeps it readable).
 
-## Open questions
+## Decisions (owner, December 1st, 2026)
 
-- Q1 Route. A: a separate `PATCH /:id/status` (recommended: its rules differ from draft edits). B: `status` inside the existing `PATCH /:id`.
-- Q2 Late "yes". A customer accepts on day 9 of a 7-day quote. A: staff duplicate it and send the copy (recommended). B: an expired quote can still be accepted.
-- Q3 Expiry. A: worked out on read, no job (recommended; Render's free plan sleeps, and a job needs a new dependency). B: a daily job writes `expired`.
-- Q4 Accepted quote and the lead. A: only a lead note; staff confirm the lead themselves, maybe after the advance (recommended). B: the lead moves to `confirmed`.
-- Q5 Dashboard. A: `openQuotations` = sent, not expired, now (recommended). B: drafts too. C: keep `0` until M4-08.
+- Q1 A: a separate `PATCH /admin/quotations/:id/status`; `PATCH /:id` stays draft only.
+- Q2 A: an expired quotation cannot be accepted; staff duplicate it and send the copy.
+- Q3 A: `expired` is worked out on read; no background job.
+- Q4 A: accepting a quotation only adds a lead note; staff confirm the lead themselves.
+- Q5 A: `openQuotations` counts sent quotations not yet expired, from this slice.
+
+## Implementation notes
+
+- The status route has its own `quotation-status.service.ts`; the change is one conditional update (status and date as read) plus the lead note in one transaction.
 
 ## Test evidence
 
-Plan:
+Red (tests before the code): `quotations.logic.spec.ts` 7 failed (functions missing); e2e 12 failed: the status route answered `404`, `openQuotations` was `0`, `status=sent` ignored the date, the route audit missed the new path.
+
+Green (after the code): unit 52 files, 838 tests passing. The six quotation, dashboard and route-audit e2e files 38 of 38. Full e2e 41 files, 431 of 431. Lint, format check and typecheck clean; `openapi:export` adds `changeQuotationStatus`, `sentAt` and `decidedAt`.
 
 | AC    | Level | File                                      | Test name                                     |
 | ----- | ----- | ----------------------------------------- | --------------------------------------------- |
