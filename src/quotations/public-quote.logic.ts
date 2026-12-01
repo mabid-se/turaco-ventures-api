@@ -1,0 +1,93 @@
+import { QUOTATION_TERMS } from '../common/company/company.constants.js';
+import { toPakistanDateOnly } from '../common/listing/public-listing.logic.js';
+import { shownStatus, type QuotationStatusValue } from './quotations.logic.js';
+
+/**
+ * M4-06: what the public share link shows. Pure, so the content rules are unit
+ * tested. Only the fields listed here are copied, so cost, margin, ids and
+ * contact data can never reach the public page (AC-6), the same rule as the PDF.
+ */
+
+export const QUOTE_NOT_FOUND_MESSAGE = 'Quote not found';
+
+/** 32 random bytes in base64url are always 43 of these characters (AC-2). */
+const SHARE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+
+type QuotationTypeValue = 'trip' | 'hotel' | 'transport' | 'custom';
+
+export type PublicQuoteItem = {
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+};
+
+export type PublicQuoteSource = {
+  number: string;
+  /** The saved status; the shown one is worked out here (AC-8). */
+  status: QuotationStatusValue;
+  type: QuotationTypeValue;
+  validUntil: string;
+  travelStartDate: string | null;
+  sentAt: Date | null;
+  customerName: string;
+  notes: string | null;
+  items: readonly PublicQuoteItem[];
+  subtotal: number;
+  discount: number;
+  total: number;
+};
+
+export type PublicQuote = {
+  number: string;
+  status: QuotationStatusValue;
+  type: QuotationTypeValue;
+  issuedOn: string;
+  customerName: string;
+  travelStartDate: string | null;
+  validUntil: string;
+  items: PublicQuoteItem[];
+  subtotal: number;
+  discount: number;
+  total: number;
+  notes: string | null;
+  terms: string[];
+};
+
+/** A string that could be a share token; anything else is `404` without a lookup. */
+export function isShareToken(value: string): boolean {
+  return SHARE_TOKEN_PATTERN.test(value);
+}
+
+/** The web page that shows the quote (AC-1). */
+export function quotationShareUrl(webUrl: string, token: string): string {
+  return `${webUrl}/q/${token}`;
+}
+
+/**
+ * The public view of a saved quotation; `today` is the Pakistan date. The issue
+ * date is the Pakistan day it was sent, else today, as on the PDF.
+ */
+export function buildPublicQuote(source: PublicQuoteSource, today: string): PublicQuote {
+  const notes = source.notes?.trim() ?? '';
+  return {
+    number: source.number,
+    status: shownStatus(source.status, source.validUntil, today),
+    type: source.type,
+    issuedOn: source.sentAt === null ? today : toPakistanDateOnly(source.sentAt),
+    customerName: source.customerName,
+    travelStartDate: source.travelStartDate,
+    validUntil: source.validUntil,
+    items: source.items.map(({ description, quantity, unitPrice, lineTotal }) => ({
+      description,
+      quantity,
+      unitPrice,
+      lineTotal,
+    })),
+    subtotal: source.subtotal,
+    discount: source.discount,
+    total: source.total,
+    notes: notes.length === 0 ? null : notes,
+    terms: [...QUOTATION_TERMS],
+  };
+}

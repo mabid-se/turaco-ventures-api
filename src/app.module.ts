@@ -13,6 +13,7 @@ import { ProfileModule } from './profile/profile.module.js';
 import { PublicDestinationsModule } from './public/destinations/public-destinations.module.js';
 import { PublicHotelsModule } from './public/hotels/public-hotels.module.js';
 import { PublicLeadsModule } from './public/leads/public-leads.module.js';
+import { PublicQuotesModule } from './public/quotes/public-quotes.module.js';
 import { PublicTripsModule } from './public/trips/public-trips.module.js';
 import { PublicVehiclesModule } from './public/vehicles/public-vehicles.module.js';
 import { QuotationsModule } from './quotations/quotations.module.js';
@@ -39,6 +40,7 @@ export const DEFAULT_THROTTLE = { name: 'default', ttl: 60_000, limit: 60 } as c
     PublicHotelsModule,
     PublicVehiclesModule,
     PublicLeadsModule,
+    PublicQuotesModule,
     StaffModule,
     LeadsModule,
     QuotationsModule,

@@ -555,6 +555,43 @@
         ]
       }
     },
+    "/api/v1/public/quotes/{token}": {
+      "get": {
+        "operationId": "getPublicQuote",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicQuoteDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Quote not found"
+          },
+          "429": {
+            "description": "Too many requests"
+          }
+        },
+        "summary": "Read a shared quotation by its link (customer-facing data only)",
+        "tags": [
+          "Public Quotes"
+        ]
+      }
+    },
     "/api/v1/admin/staff/invites": {
       "get": {
         "operationId": "listStaffInvites",
@@ -3700,6 +3737,132 @@
           }
         ],
         "summary": "Download the branded PDF of a saved quotation (no cost data)",
+        "tags": [
+          "Admin Quotations"
+        ]
+      }
+    },
+    "/api/v1/admin/quotations/{id}/share-link": {
+      "post": {
+        "operationId": "createQuotationShareLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotationShareLinkDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Quotation not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Create a public link to the quotation; any earlier link stops working",
         "tags": [
           "Admin Quotations"
         ]
@@ -11884,6 +12047,131 @@
           "phoneNumber"
         ]
       },
+      "PublicQuoteItemDto": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "example": "Hotel One: Deluxe Room"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 12
+          },
+          "unitPrice": {
+            "type": "number",
+            "example": 8000,
+            "description": "Whole PKR"
+          },
+          "lineTotal": {
+            "type": "number",
+            "example": 96000,
+            "description": "Whole PKR"
+          }
+        },
+        "required": [
+          "description",
+          "quantity",
+          "unitPrice",
+          "lineTotal"
+        ]
+      },
+      "PublicQuoteDto": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "example": "QT-2026-0001"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "sent",
+              "accepted",
+              "rejected",
+              "expired"
+            ],
+            "example": "sent",
+            "description": "A sent quotation past its validity date shows as expired"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "trip",
+              "hotel",
+              "transport",
+              "custom"
+            ]
+          },
+          "issuedOn": {
+            "type": "string",
+            "example": "2026-12-02",
+            "description": "The Pakistan day it was sent, else today"
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "travelStartDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-07-05"
+          },
+          "validUntil": {
+            "type": "string",
+            "example": "2026-12-09"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicQuoteItemDto"
+            }
+          },
+          "subtotal": {
+            "type": "number",
+            "example": 336000,
+            "description": "Whole PKR"
+          },
+          "discount": {
+            "type": "number",
+            "example": 6000,
+            "description": "Whole PKR"
+          },
+          "total": {
+            "type": "number",
+            "example": 330000,
+            "description": "Whole PKR"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "example": "Breakfast included."
+          },
+          "terms": {
+            "description": "The standard terms, printed in order",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "number",
+          "status",
+          "type",
+          "issuedOn",
+          "customerName",
+          "travelStartDate",
+          "validUntil",
+          "items",
+          "subtotal",
+          "discount",
+          "total",
+          "notes",
+          "terms"
+        ]
+      },
       "StaffInviteInviterDto": {
         "type": "object",
         "properties": {
@@ -14010,6 +14298,12 @@
             "example": null,
             "description": "When it was marked accepted or rejected"
           },
+          "shareUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://turacoventures.vercel.app/q/3q2Y5x0mWkzv1pQ8rT6uYb9cN4dE7fG2hJ5kL8mN0pQ",
+            "description": "The public share link; null until staff create one (M4-06)"
+          },
           "items": {
             "type": "array",
             "items": {
@@ -14041,6 +14335,7 @@
           "notes",
           "sentAt",
           "decidedAt",
+          "shareUrl",
           "items",
           "createdAt",
           "updatedAt"
@@ -14117,6 +14412,18 @@
         },
         "required": [
           "status"
+        ]
+      },
+      "QuotationShareLinkDto": {
+        "type": "object",
+        "properties": {
+          "shareUrl": {
+            "type": "string",
+            "example": "https://turacoventures.vercel.app/q/3q2Y5x0mWkzv1pQ8rT6uYb9cN4dE7fG2hJ5kL8mN0pQ"
+          }
+        },
+        "required": [
+          "shareUrl"
         ]
       },
       "EmergencyContactDto": {

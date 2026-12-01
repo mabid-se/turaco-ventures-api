@@ -7,6 +7,7 @@ import type {
   QuotationPreviewDto,
 } from './dto/quotation-response.dto.js';
 import type { PricedLine, QuotationPrice } from './pricing.js';
+import { quotationShareUrl } from './public-quote.logic.js';
 import type { LineChoice } from './quotation-lines.js';
 import { pricedLineCount, shownStatus, type QuotationTotals } from './quotations.logic.js';
 
@@ -60,6 +61,7 @@ export const DETAIL_SELECT = {
   notes: true,
   sentAt: true,
   decidedAt: true,
+  shareToken: true,
   updatedAt: true,
   lead: { select: { id: true, leadNumber: true, name: true, phone: true } },
   createdBy: { select: { id: true, name: true, image: true } },
@@ -213,10 +215,12 @@ export function toQuotationListItem(row: ListRow, today: string): QuotationListI
   };
 }
 
+/** `webUrl` builds the share link (M4-06); `null` until staff create one. */
 export function toQuotationDetail(
   row: DetailRow,
   canSeeCost: boolean,
   today: string,
+  webUrl: string,
 ): QuotationDetailDto {
   const detail: QuotationDetailDto = {
     ...toQuotationListItem(row, today),
@@ -228,6 +232,7 @@ export function toQuotationDetail(
     notes: row.notes,
     sentAt: row.sentAt?.toISOString() ?? null,
     decidedAt: row.decidedAt?.toISOString() ?? null,
+    shareUrl: row.shareToken === null ? null : quotationShareUrl(webUrl, row.shareToken),
     items: row.items.map((item) => toItem(item, canSeeCost)),
     updatedAt: row.updatedAt.toISOString(),
   };
