@@ -15,6 +15,7 @@ import { PublicHotelsModule } from './public/hotels/public-hotels.module.js';
 import { PublicLeadsModule } from './public/leads/public-leads.module.js';
 import { PublicTripsModule } from './public/trips/public-trips.module.js';
 import { PublicVehiclesModule } from './public/vehicles/public-vehicles.module.js';
+import { QuotationsModule } from './quotations/quotations.module.js';
 import { StaffModule } from './staff/staff.module.js';
 import { TripsModule } from './trips/trips.module.js';
 import { UploadsModule } from './uploads/uploads.module.js';
@@ -40,6 +41,7 @@ export const DEFAULT_THROTTLE = { name: 'default', ttl: 60_000, limit: 60 } as c
     PublicLeadsModule,
     StaffModule,
     LeadsModule,
+    QuotationsModule,
     ProfileModule,
     DashboardModule,
     VendorsModule,
