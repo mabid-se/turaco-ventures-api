@@ -4,14 +4,14 @@ You create the project, install the packages and connect the database by hand. T
 
 ## What this covers (and what it does not)
 
-| Done by you now | Left for the agent (M0 slices) |
-|---|---|
-| NestJS project (TypeScript strict, ESM) | M0-02 config module with environment validation |
-| Packages installed (Prisma 7, Swagger, validation, throttler, helmet) | M0-03 `PrismaService`, first migration, seed, test database guard and helpers |
-| Neon database project and connection strings | M0-04 global validation, error filter (single error shape), logging, CORS, helmet, throttling |
-| oxlint rules, Prettier, Vitest, hooks, commitlint | M0-05 Swagger UI and the final `openapi:export` and CI drift check |
-| `openapi:export` script (works without a database) | M0-06 `GET /api/v1/health` |
-| Folder skeleton, docs, `AGENTS.md`, skills, first commit | M0-07 Dockerfile, CI, deploy |
+| Done by you now                                                       | Left for the agent (M0 slices)                                                                |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| NestJS project (TypeScript strict, ESM)                               | M0-02 config module with environment validation                                               |
+| Packages installed (Prisma 7, Swagger, validation, throttler, helmet) | M0-03 `PrismaService`, first migration, seed, test database guard and helpers                 |
+| Neon database project and connection strings                          | M0-04 global validation, error filter (single error shape), logging, CORS, helmet, throttling |
+| oxlint rules, Prettier, Vitest, hooks, commitlint                     | M0-05 Swagger UI and the final `openapi:export` and CI drift check                            |
+| `openapi:export` script (works without a database)                    | M0-06 `GET /api/v1/health`                                                                    |
+| Folder skeleton, docs, `AGENTS.md`, skills, first commit              | M0-07 Dockerfile, CI, deploy                                                                  |
 
 So this guide completes the manual half of **M0-01**. The agent then verifies it (Prompt 1 in `docs/prompts/README.md`) and does the rest.
 
@@ -88,14 +88,14 @@ datasource db {
 Open `prisma.config.ts`. Keep the lines Prisma generated, and make the datasource URL come from `DIRECT_URL`:
 
 ```ts
-import 'dotenv/config'
-import { defineConfig, env } from 'prisma/config'
+import 'dotenv/config';
+import { defineConfig, env } from 'prisma/config';
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: { path: 'prisma/migrations' },
   datasource: { url: env('DIRECT_URL') },
-})
+});
 ```
 
 Why `DIRECT_URL`: migrations need a direct connection to the database, while the running app uses the pooled connection (`DATABASE_URL`). The agent writes `PrismaService` with the `@prisma/adapter-pg` adapter in M0-03.
@@ -109,7 +109,7 @@ You need three things: a development database, a test database and, later, produ
 1. In Neon create a project named `turaco`. Choose the PostgreSQL version offered by default and the region closest to Pakistan.
 2. The project starts with a default branch (usually `main`). Treat it as **production**: leave it empty for now and never put its connection string on your laptop.
 3. Create a second branch named `dev` from it.
-4. On the `dev` branch create two databases: `turaco_dev` and `turaco_test`. The test database name **must end in `_test`**; the test setup refuses to run otherwise.
+4. On the `dev` branch create two databases: `turaco_dev` and `turaco_test`. The test database name **must end in `_test`**; the test setup refuses to run otherwise. (Since M4-09 a local Postgres is the recommended test database, because the full HTTP suite against Neon takes about 1.5 hours: see `docs/SETUP-LOCAL-TEST-DB.md`.)
 5. In the dashboard press **Connect**, pick the `dev` branch and the `turaco_dev` database, and copy two strings: the **pooled** one (host contains `-pooler`) and the **direct** one (pooling switched off). Do the same for `turaco_test` (direct string).
 
 Create `.env` (overwrite the one Prisma generated; it is git-ignored):
@@ -160,14 +160,7 @@ Every rule below was triggered by a deliberately bad file during testing.
 ```json
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "unicorn",
-    "oxc",
-    "import",
-    "node",
-    "vitest"
-  ],
+  "plugins": ["typescript", "unicorn", "oxc", "import", "node", "vitest"],
   "env": {
     "node": true
   },
@@ -209,9 +202,7 @@ Every rule below was triggered by a deliberately bad file during testing.
   },
   "overrides": [
     {
-      "files": [
-        "**/*.controller.ts"
-      ],
+      "files": ["**/*.controller.ts"],
       "rules": {
         "max-lines": [
           "error",
@@ -224,9 +215,7 @@ Every rule below was triggered by a deliberately bad file during testing.
       }
     },
     {
-      "files": [
-        "**/*.service.ts"
-      ],
+      "files": ["**/*.service.ts"],
       "rules": {
         "max-lines": [
           "error",
@@ -239,11 +228,7 @@ Every rule below was triggered by a deliberately bad file during testing.
       }
     },
     {
-      "files": [
-        "**/*.spec.ts",
-        "**/*.e2e-spec.ts",
-        "test/**"
-      ],
+      "files": ["**/*.spec.ts", "**/*.e2e-spec.ts", "test/**"],
       "rules": {
         "max-lines-per-function": "off",
         "max-lines": "off",
@@ -251,20 +236,14 @@ Every rule below was triggered by a deliberately bad file during testing.
       }
     },
     {
-      "files": [
-        "**/*.logic.ts"
-      ],
+      "files": ["**/*.logic.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "@nestjs/*",
-                  "@prisma/*",
-                  "**/prisma/*"
-                ],
+                "group": ["@nestjs/*", "@prisma/*", "**/prisma/*"],
                 "message": "Logic files must stay pure."
               }
             ]
@@ -281,7 +260,7 @@ Limits it enforces: controllers 150 lines, services 300, other files 250, functi
 ### 6.3 `.prettierrc`
 
 ```json
-{"singleQuote":true,"trailingComma":"all","printWidth":100}
+{ "singleQuote": true, "trailingComma": "all", "printWidth": 100 }
 ```
 
 Then run `npm run format` once.
@@ -326,17 +305,20 @@ export default { extends: ['@commitlint/config-conventional'] };
 Run `npx husky init`, then make the hook files contain exactly this:
 
 `.husky/pre-commit`
+
 ```
 npx lint-staged
 npm run typecheck
 ```
 
 `.husky/commit-msg`
+
 ```
 npx --no -- commitlint --edit "$1"
 ```
 
 `.husky/pre-push`
+
 ```
 npm run test:unit
 ```
@@ -408,11 +390,11 @@ Open `docs/prompts/README.md` and follow the M0 order table. In short: start the
 
 ## Troubleshooting (all seen while testing this guide)
 
-| Symptom | Cause and fix |
-|---|---|
-| `Cannot read properties of null (reading 'edgesOut')` during `npm install` | npm 10.9.x bug. `npm install -g npm@latest`, then retry |
-| `test/app.e2e-spec.ts: Cannot find module 'supertest/types'` | Do step 2b |
-| "The plugin vite-tsconfig-paths is detected" message when testing | A harmless notice from the scaffold. The agent may remove the plugin later |
-| `Failed to fetch sha256 checksum ... binaries.prisma.sh` | Your network blocks Prisma's download host. Try another network, or set `PRISMA_ENGINES_CHECKSUM_IGNORE_MISSING=1` for that command only |
-| Imports fail with "Cannot find module './x'" | A relative import is missing its `.js` ending |
-| Hook says `husky - pre-commit script failed` | Read the lines above it. Fix the cause. Never use `--no-verify` |
+| Symptom                                                                    | Cause and fix                                                                                                                            |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `Cannot read properties of null (reading 'edgesOut')` during `npm install` | npm 10.9.x bug. `npm install -g npm@latest`, then retry                                                                                  |
+| `test/app.e2e-spec.ts: Cannot find module 'supertest/types'`               | Do step 2b                                                                                                                               |
+| "The plugin vite-tsconfig-paths is detected" message when testing          | A harmless notice from the scaffold. The agent may remove the plugin later                                                               |
+| `Failed to fetch sha256 checksum ... binaries.prisma.sh`                   | Your network blocks Prisma's download host. Try another network, or set `PRISMA_ENGINES_CHECKSUM_IGNORE_MISSING=1` for that command only |
+| Imports fail with "Cannot find module './x'"                               | A relative import is missing its `.js` ending                                                                                            |
+| Hook says `husky - pre-commit script failed`                               | Read the lines above it. Fix the cause. Never use `--no-verify`                                                                          |

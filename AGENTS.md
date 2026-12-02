@@ -94,6 +94,12 @@ class-validator DTOs, @nestjs/swagger, @nestjs/throttler, Vitest + Supertest.
 
 - Co-locate unit tests: x.logic.spec.ts next to x.logic.ts.
 - HTTP tests live in test/ and run against the test database only.
+- Full run (M4-09): before saying a task is done, run the full `npm test`
+  against the local test database (docs/SETUP-LOCAL-TEST-DB.md). If the local
+  Postgres is not running (the HTTP tests cannot connect), run
+  `npm run test:unit` plus the slice's own HTTP files
+  (`npm run test:e2e -- <files>`) and say in the summary that the full HTTP
+  suite is left to CI.
 - Test the real database; do not mock Prisma for data rules. Mock only
   external services (storage, email, Turnstile) and time.
 - No it.skip, no .only.
