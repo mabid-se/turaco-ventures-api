@@ -4351,6 +4351,143 @@
         ]
       }
     },
+    "/api/v1/admin/dashboard/insights": {
+      "get": {
+        "operationId": "getAdminDashboardInsights",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "First Pakistan day of the period (leads received on or after it)",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Last Pakistan day of the period (leads received on or before it)",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The insights",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardInsightsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A bad or too long period"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Lead insights for a period: per person and team, by month, trip, source and city, with highlights",
+        "tags": [
+          "Admin dashboard"
+        ]
+      }
+    },
     "/api/v1/admin/vendors": {
       "get": {
         "operationId": "listVendors",
@@ -14835,6 +14972,498 @@
           "newLeads",
           "openQuotations",
           "upcomingTripRuns"
+        ]
+      },
+      "InsightsPeriodDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-01"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-30"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      },
+      "TeamCountsDto": {
+        "type": "object",
+        "properties": {
+          "handled": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 20,
+            "description": "Leads received"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 4,
+            "description": "Leads now confirmed"
+          },
+          "successRate": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "example": 20,
+            "description": "Confirmed out of handled, whole percent; null when handled is 0"
+          },
+          "quotationsSent": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 6,
+            "description": "Quotations of these leads that were sent (drafts never count)"
+          },
+          "quotationsAccepted": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 2,
+            "description": "Quotations accepted"
+          }
+        },
+        "required": [
+          "handled",
+          "confirmed",
+          "successRate",
+          "quotationsSent",
+          "quotationsAccepted"
+        ]
+      },
+      "PersonInsightsDto": {
+        "type": "object",
+        "properties": {
+          "handled": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 20,
+            "description": "Leads received"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 4,
+            "description": "Leads now confirmed"
+          },
+          "successRate": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "example": 20,
+            "description": "Confirmed out of handled, whole percent; null when handled is 0"
+          },
+          "quotationsSent": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 6,
+            "description": "Quotations of these leads that were sent (drafts never count)"
+          },
+          "quotationsAccepted": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 2,
+            "description": "Quotations accepted"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "description": "Profile picture, if any"
+          }
+        },
+        "required": [
+          "handled",
+          "confirmed",
+          "successRate",
+          "quotationsSent",
+          "quotationsAccepted",
+          "userId",
+          "name",
+          "image"
+        ]
+      },
+      "MonthInsightsDto": {
+        "type": "object",
+        "properties": {
+          "handled": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 20,
+            "description": "Leads received"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 4,
+            "description": "Leads now confirmed"
+          },
+          "successRate": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "example": 20,
+            "description": "Confirmed out of handled, whole percent; null when handled is 0"
+          },
+          "month": {
+            "type": "string",
+            "example": "2026-11",
+            "description": "Pakistan month the leads were received"
+          }
+        },
+        "required": [
+          "handled",
+          "confirmed",
+          "successRate",
+          "month"
+        ]
+      },
+      "SourceInsightsDto": {
+        "type": "object",
+        "properties": {
+          "handled": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 20,
+            "description": "Leads received"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 4,
+            "description": "Leads now confirmed"
+          },
+          "successRate": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "example": 20,
+            "description": "Confirmed out of handled, whole percent; null when handled is 0"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "website",
+              "whatsapp",
+              "call",
+              "walk_in",
+              "facebook",
+              "instagram"
+            ],
+            "example": "whatsapp"
+          }
+        },
+        "required": [
+          "handled",
+          "confirmed",
+          "successRate",
+          "source"
+        ]
+      },
+      "TripInsightsDto": {
+        "type": "object",
+        "properties": {
+          "handled": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 20,
+            "description": "Leads received"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 4,
+            "description": "Leads now confirmed"
+          },
+          "successRate": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "example": 20,
+            "description": "Confirmed out of handled, whole percent; null when handled is 0"
+          },
+          "tripId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "null for leads with no trip and for the other row"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "example": "Hunza Valley Escape"
+          },
+          "isOther": {
+            "type": "boolean",
+            "description": "true for the one row that sums every trip after the top 10"
+          }
+        },
+        "required": [
+          "handled",
+          "confirmed",
+          "successRate",
+          "tripId",
+          "title",
+          "isOther"
+        ]
+      },
+      "CityInsightsDto": {
+        "type": "object",
+        "properties": {
+          "handled": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 20,
+            "description": "Leads received"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 4,
+            "description": "Leads now confirmed"
+          },
+          "successRate": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "example": 20,
+            "description": "Confirmed out of handled, whole percent; null when handled is 0"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "example": "Lahore",
+            "description": "Most common spelling; null for leads with no city and for the other row"
+          },
+          "isOther": {
+            "type": "boolean",
+            "description": "true for the one row that sums every city after the top 10"
+          }
+        },
+        "required": [
+          "handled",
+          "confirmed",
+          "successRate",
+          "city",
+          "isOther"
+        ]
+      },
+      "BestMonthDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-11"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "month",
+          "confirmed"
+        ]
+      },
+      "TopTripDto": {
+        "type": "object",
+        "properties": {
+          "tripId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Hunza Valley Escape"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "tripId",
+          "title",
+          "confirmed"
+        ]
+      },
+      "TopSourceDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "website",
+              "whatsapp",
+              "call",
+              "walk_in",
+              "facebook",
+              "instagram"
+            ]
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "source",
+          "confirmed"
+        ]
+      },
+      "TopPersonDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "confirmed"
+        ]
+      },
+      "InsightsHighlightsDto": {
+        "type": "object",
+        "properties": {
+          "bestMonth": {
+            "nullable": true,
+            "description": "Ties: the earliest month",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BestMonthDto"
+              }
+            ]
+          },
+          "topTrip": {
+            "nullable": true,
+            "description": "Ties: title A to Z",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TopTripDto"
+              }
+            ]
+          },
+          "topSource": {
+            "nullable": true,
+            "description": "Ties: source A to Z",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TopSourceDto"
+              }
+            ]
+          },
+          "topPerson": {
+            "nullable": true,
+            "description": "Ties: name A to Z. Always null for sales (they see only their own numbers)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TopPersonDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "bestMonth",
+          "topTrip",
+          "topSource",
+          "topPerson"
+        ]
+      },
+      "DashboardInsightsResponseDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/InsightsPeriodDto"
+          },
+          "team": {
+            "description": "Every lead the caller can see, unassigned ones included",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeamCountsDto"
+              }
+            ]
+          },
+          "people": {
+            "description": "Name A to Z. Admins: every assignee plus active sales and admins; sales: only them",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonInsightsDto"
+            }
+          },
+          "byMonth": {
+            "description": "Every month of the period, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthInsightsDto"
+            }
+          },
+          "bySource": {
+            "description": "Every source, zeros included",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceInsightsDto"
+            }
+          },
+          "byTrip": {
+            "description": "Top 10 by handled, then one other row",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripInsightsDto"
+            }
+          },
+          "byCity": {
+            "description": "Top 10 by handled, then one other row",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CityInsightsDto"
+            }
+          },
+          "highlights": {
+            "$ref": "#/components/schemas/InsightsHighlightsDto"
+          }
+        },
+        "required": [
+          "period",
+          "team",
+          "people",
+          "byMonth",
+          "bySource",
+          "byTrip",
+          "byCity",
+          "highlights"
         ]
       },
       "VendorListItemDto": {

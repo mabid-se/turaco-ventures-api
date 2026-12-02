@@ -1,6 +1,6 @@
 # M4-08 Dashboard insights
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: API `M2-07-admin-dashboard-counts`, `M2-10-admin-role-and-lead-visibility`; web `M4-08-dashboard-insights`
 Drafted: December 3rd, 2026
@@ -66,7 +66,8 @@ Then the list total equals that number.
 
 ## Affected modules
 
-- `src/dashboard/`: new insights route, service and response DTOs; a pure `insights.logic.ts` for rates, months, top 10 and highlights.
+- `src/dashboard/`: new insights route, service and DTOs; pure `insights*.logic.ts` files for the period, rates, groups, top 10 and highlights.
+- `test/route-permissions.e2e-spec.ts`: the new route joins the audit list.
 - Reads `lead`, `quotation`, `user`. Reuses the lead scope and Pakistan-day helpers from `src/leads/`. No migration, no new dependency.
 
 ## API contract
@@ -119,19 +120,27 @@ Each call logs the actor id, role and period at `log` level. No names, phones or
 - Q2 A: a lead (and its quotations) falls in the month it was received; no migration (AC-1, AC-9).
 - Q3 A: with no dates the period is the current Pakistan month (AC-1).
 
+## Implementation notes
+
+- Errors use the standard shape: `400` `Validation failed` with `errors: [{ field, message }]` holding the Error behavior messages.
+- The `other` row of `byTrip` / `byCity` appears only past 10 groups and is marked `isOther: true`; ties in `byTrip` / `byCity` go A to Z, empty last.
+- Highlights are `null` when nothing in the period is confirmed. For AC-9 the web adds `status=invalid&statusMode=exclude` to the list link; the list's city filter is "contains".
+
 ## Test evidence
 
-Red and green results come after the build.
+| AC    | Level | File                                          | Test name                                              |
+| ----- | ----- | --------------------------------------------- | ------------------------------------------------------ |
+| AC-1  | unit  | `src/dashboard/insights-period.logic.spec.ts` | `current Pakistan month; keeps the dates sent`         |
+| AC-1  | e2e   | `test/admin-dashboard-insights.e2e-spec.ts`   | `counts leads received on the Pakistan days`           |
+| AC-2  | unit  | `src/dashboard/insights.logic.spec.ts`        | `confirmed out of handled, rounded; null when empty`   |
+| AC-3  | e2e   | `test/admin-dashboard-insights.e2e-spec.ts`   | `lead and quotation numbers; drafts, archived ignored` |
+| AC-4  | e2e   | `test/admin-dashboard-insights.e2e-spec.ts`   | `deleted and invalid leads left out`                   |
+| AC-5  | e2e   | `test/admin-dashboard-insights.e2e-spec.ts`   | `admins see every person and the team`                 |
+| AC-6  | e2e   | `test/admin-dashboard-insights.e2e-spec.ts`   | `sales see only the leads assigned to them`            |
+| AC-7  | unit  | `src/dashboard/insights.logic.spec.ts`        | `byMonth, bySource, byTrip top 10 + other, byCity`     |
+| AC-8  | unit  | `src/dashboard/insights.logic.spec.ts`        | `highlights; ties; none without confirmed`             |
+| AC-9  | e2e   | `test/admin-dashboard-insights.e2e-spec.ts`   | `numbers equal the filtered leads list total`          |
+| roles | e2e   | `test/admin-dashboard-insights.e2e-spec.ts`   | `allowed / 403 / 401; bad period 400`                  |
 
-| AC    | Level | File                                        | Test name                                        |
-| ----- | ----- | ------------------------------------------- | ------------------------------------------------ |
-| AC-1  | e2e   | `test/admin-dashboard-insights.e2e-spec.ts` | `period by Pakistan day; default current month`  |
-| AC-2  | unit  | `src/dashboard/insights.logic.spec.ts`      | `success rate whole percent, null when empty`    |
-| AC-3  | e2e   | `test/admin-dashboard-insights.e2e-spec.ts` | `quotations sent and accepted; drafts ignored`   |
-| AC-4  | e2e   | `test/admin-dashboard-insights.e2e-spec.ts` | `deleted and invalid leads left out`             |
-| AC-5  | e2e   | `test/admin-dashboard-insights.e2e-spec.ts` | `admin sees every person and the team`           |
-| AC-6  | e2e   | `test/admin-dashboard-insights.e2e-spec.ts` | `sales sees only own numbers`                    |
-| AC-7  | unit  | `src/dashboard/insights.logic.spec.ts`      | `every month and source; top 10 plus other`      |
-| AC-8  | unit  | `src/dashboard/insights.logic.spec.ts`      | `highlights and tie rules`                       |
-| AC-9  | e2e   | `test/admin-dashboard-insights.e2e-spec.ts` | `numbers equal the filtered leads list total`    |
-| roles | e2e   | `test/admin-dashboard-insights.e2e-spec.ts` | `each role allowed or forbidden; bad period 400` |
+- Red (December 3rd, 2026): unit, 2 files fail to load (`insights.logic.js` missing); HTTP, 11 of 11 fail with `404` (no route).
+- Green: unit 885 of 885 (58 files); HTTP: insights, dashboard, route permissions, Swagger and leads filters files all pass (the full HTTP suite is left to CI, as M4-07). Lint, format check, typecheck and `openapi:export` clean.

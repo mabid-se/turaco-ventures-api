@@ -127,6 +127,7 @@ describe('Route permissions audit (e2e)', () => {
       '/api/v1/admin/__probe/leads',
       '/api/v1/admin/__probe/staff',
       '/api/v1/admin/dashboard',
+      '/api/v1/admin/dashboard/insights',
       '/api/v1/admin/departures/:id',
       '/api/v1/admin/destinations',
       '/api/v1/admin/destinations',
