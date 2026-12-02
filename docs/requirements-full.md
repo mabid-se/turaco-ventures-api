@@ -1388,7 +1388,7 @@ Rules:
 2. **See it fail first,** for the right reason (missing behavior, not a typo).
 3. **Minimum code to pass,** then refactor with tests green.
 4. **Do not mock Prisma for data rules (suggested).** Mocked database tests pass while real queries fail. Use the real test database and keep the pure logic in `*.logic.ts` files so most rules are tested without any database.
-5. **The test database is separate and protected.** Use a Neon branch (or local Postgres) named with a `_test` suffix. The test setup refuses to run if the database name does not end in `_test`, so a wrong connection string can never wipe real data.
+5. **The test database is separate and protected.** Use a local Postgres 17 (recommended since M4-09: the full suite takes minutes instead of about 1.5 hours; see `docs/SETUP-LOCAL-TEST-DB.md`) or a Neon branch, named with a `_test` suffix. The test setup refuses to run if the database name does not end in `_test`, so a wrong connection string can never wipe real data.
 6. **Isolation:** each test file resets the tables it uses (truncate in the setup) and builds its own data with factories. No test depends on another.
 7. **Fakes for outside services:** storage presigner, email sender, Turnstile verifier and the clock are replaced by fakes in the test module. PDF generation runs for real; tests check it returns a PDF containing the quote or receipt number and the formatted date.
 8. **Auth helper:** a test helper signs in as each role (`super_admin`, `sales`, `operations`, `accounts`, `customer`) so permission tests stay short.

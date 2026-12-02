@@ -65,6 +65,7 @@ Read AGENTS.md and docs/specs/<file>. Use skills tdd-cycle and new-nest-feature-
 Implement strictly test first: failing tests, then minimum code, then refactor.
 Only change <folders>. No new dependencies. Follow the pattern in <example file>.
 Before replying run npm run lint, npm run typecheck, npm test and npm run openapi:export.
+Full run (M4-09): npm test runs against the local test database (docs/SETUP-LOCAL-TEST-DB.md). If the local Postgres is not running (the HTTP tests cannot connect), run npm run test:unit plus the slice's own HTTP files (npm run test:e2e -- <files>) and say in the summary that the full HTTP suite is left to CI.
 Reply with: a 5-line summary in plain words (explain any non-obvious backend choice), the endpoints now available to the frontend, the tests (red then green) and anything you assumed.
 ```
 
