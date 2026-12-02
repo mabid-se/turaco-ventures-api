@@ -158,6 +158,7 @@ describe('Route permissions audit (e2e)', () => {
       '/api/v1/admin/quotations/:id/pdf',
       '/api/v1/admin/quotations/:id/share-link',
       '/api/v1/admin/quotations/:id/status',
+      '/api/v1/admin/quotations/:id/whatsapp-text',
       '/api/v1/admin/quotations/preview',
       '/api/v1/admin/room-types/:id',
       '/api/v1/admin/room-types/:id',

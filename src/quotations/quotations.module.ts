@@ -7,17 +7,25 @@ import { QuotationPdfService } from './quotation-pdf.service.js';
 import { QuotationShareController } from './quotation-share.controller.js';
 import { QuotationShareService } from './quotation-share.service.js';
 import { QuotationStatusService } from './quotation-status.service.js';
+import { QuotationWhatsappController } from './quotation-whatsapp.controller.js';
+import { QuotationWhatsappService } from './quotation-whatsapp.service.js';
 import { QuotationsService } from './quotations.service.js';
 
-/** Staff quotations (M4-03 to M4-06). Pricing rules live in the pure `pricing.ts`. */
+/** Staff quotations (M4-03 to M4-07). Pricing rules live in the pure `pricing.ts`. */
 @Module({
   imports: [AuthModule, AppConfigModule],
-  controllers: [AdminQuotationsController, QuotationPdfController, QuotationShareController],
+  controllers: [
+    AdminQuotationsController,
+    QuotationPdfController,
+    QuotationShareController,
+    QuotationWhatsappController,
+  ],
   providers: [
     QuotationsService,
     QuotationStatusService,
     QuotationPdfService,
     QuotationShareService,
+    QuotationWhatsappService,
   ],
 })
 export class QuotationsModule {}
