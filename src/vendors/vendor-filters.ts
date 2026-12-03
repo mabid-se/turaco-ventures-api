@@ -1,3 +1,4 @@
+import { readTextFilter, readValueFilter } from '../common/listing/list-filter.logic.js';
 import { phoneSearchDigits } from '../common/phone/phone.logic.js';
 import type { Prisma, VendorType } from '../generated/prisma/client.js';
 import type { ListVendorsQueryDto } from './dto/list-vendors-query.dto.js';
@@ -19,13 +20,28 @@ function trimmed(value: string | undefined): string | null {
   return text === undefined || text.length === 0 ? null : text;
 }
 
-function typeTerm(value: string | undefined): Prisma.VendorWhereInput | null {
-  return value === undefined ? null : { types: { has: value as VendorType } };
+function typeTerm(query: ListVendorsQueryDto): Prisma.VendorWhereInput | null {
+  const filter = readValueFilter(query.type, query.typeMode);
+  if (filter === null) {
+    return null;
+  }
+  const hasAny: Prisma.VendorWhereInput = { types: { hasSome: filter.values as VendorType[] } };
+  return filter.exclude ? { NOT: hasAny } : hasAny;
 }
 
-function cityTerm(value: string | undefined): Prisma.VendorWhereInput | null {
-  const city = trimmed(value);
-  return city === null ? null : { city: contains(city) };
+/**
+ * Each typed city matches any part of the city name (owner, Q1 C), so `sk`
+ * also finds a misspelt "Skrdo". Exclude keeps vendors with no city.
+ */
+function cityTerm(query: ListVendorsQueryDto): Prisma.VendorWhereInput | null {
+  const filter = readTextFilter(query.city, query.cityMode);
+  if (filter === null) {
+    return null;
+  }
+  const matchesAny: Prisma.VendorWhereInput = {
+    OR: filter.values.map((city) => ({ city: contains(city) })),
+  };
+  return filter.exclude ? { OR: [{ city: null }, { NOT: matchesAny }] } : matchesAny;
 }
 
 /**
@@ -60,8 +76,8 @@ export function buildVendorListWhere(query: ListVendorsQueryDto): Prisma.VendorW
     query.archived === true ? { deletedAt: { not: null } } : { deletedAt: null };
 
   const candidates: Array<Prisma.VendorWhereInput | null> = [
-    typeTerm(query.type),
-    cityTerm(query.city),
+    typeTerm(query),
+    cityTerm(query),
     searchTerm(query.q),
   ];
   const filters = candidates.filter(

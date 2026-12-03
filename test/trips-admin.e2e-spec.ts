@@ -173,9 +173,9 @@ describe('Admin trips (e2e)', () => {
     expect(await titles({ category: 'students' })).toEqual(['Alpha Hunza']);
     expect(await titles({ type: 'flexible' })).toEqual(['Alpha Hunza']);
     expect(await titles({ destinationId: hunza.id })).toEqual(['Alpha Hunza']);
-    expect(await titles({ published: false })).toEqual(['Alpha Hunza']);
-    expect(await titles({ featured: true })).toEqual(['Alpha Hunza']);
-    expect(await titles({ type: 'flexible', published: true })).toEqual([]);
+    expect(await titles({ status: 'draft' })).toEqual(['Alpha Hunza']);
+    expect(await titles({ status: 'featured' })).toEqual(['Alpha Hunza']);
+    expect(await titles({ type: 'flexible', status: 'published' })).toEqual([]);
     const archived = await list({ archived: true }).expect(200);
     expect(archived.body.meta.total).toBe(1);
     expect(archived.body.data[0].archivedAt).not.toBeNull();
@@ -185,10 +185,87 @@ describe('Admin trips (e2e)', () => {
       { category: 'boat' },
       { type: 'cruise' },
       { destinationId: 'not-a-uuid' },
-      { featured: 'yes' },
+      { status: 'yes' },
       { q: 'x'.repeat(101) },
     ])
       await list(query).expect(400);
+  });
+
+  it('M3-09 AC-7 category, type and status take several values, included or excluded', async () => {
+    const titles = async (query: Record<string, unknown>) =>
+      ((await list(query).expect(200)).body.data as Array<{ title: string }>)
+        .map((row) => row.title)
+        .sort();
+    await createTrip(prisma, {
+      title: 'Alpha Students',
+      slug: 'alpha-students',
+      categories: ['students'],
+      type: 'scheduled',
+      isFeatured: true,
+    });
+    await createTrip(prisma, {
+      title: 'Bravo Families',
+      slug: 'bravo-families',
+      categories: ['families', 'honeymoon'],
+      type: 'flexible',
+      isPublished: false,
+      isFeatured: true,
+    });
+    await createTrip(prisma, {
+      title: 'Charlie Corporate',
+      slug: 'charlie-corporate',
+      categories: ['corporate'],
+      type: 'both',
+      isPublished: false,
+    });
+
+    const picked = ['students', 'honeymoon'];
+    expect(await titles({ category: picked })).toEqual(['Alpha Students', 'Bravo Families']);
+    expect(await titles({ category: picked, categoryMode: 'exclude' })).toEqual([
+      'Charlie Corporate',
+    ]);
+    expect(await titles({ category: 'families', categoryMode: 'exclude' })).toEqual([
+      'Alpha Students',
+      'Charlie Corporate',
+    ]);
+    expect(await titles({ type: ['scheduled', 'both'] })).toEqual([
+      'Alpha Students',
+      'Charlie Corporate',
+    ]);
+    expect(await titles({ type: ['scheduled', 'both'], typeMode: 'exclude' })).toEqual([
+      'Bravo Families',
+    ]);
+    expect(await titles({ status: ['draft', 'featured'] })).toEqual(['Bravo Families']);
+    expect(await titles({ status: 'featured', statusMode: 'exclude' })).toEqual([
+      'Charlie Corporate',
+    ]);
+    expect(await titles({ category: 'honeymoon', type: 'flexible', status: 'draft' })).toEqual([
+      'Bravo Families',
+    ]);
+  });
+
+  it('M3-09 AC-8 featured and published are dropped, a mode alone is ignored; AC-9 bad values are 400', async () => {
+    await createTrip(prisma, { title: 'Alpha', slug: 'alpha', isFeatured: true });
+    await createTrip(prisma, { title: 'Bravo', slug: 'bravo', isPublished: false });
+    const total = async (query: Record<string, unknown>) =>
+      (await list(query).expect(200)).body.meta.total as number;
+
+    expect(await total({ featured: true })).toBe(2);
+    expect(await total({ published: false })).toBe(2);
+    expect(
+      await total({ categoryMode: 'exclude', typeMode: 'exclude', statusMode: 'exclude' }),
+    ).toBe(2);
+    for (const [query, field] of [
+      [{ category: ['students', 'boat'] }, 'category'],
+      [{ categoryMode: 'nearby' }, 'categoryMode'],
+      [{ type: ['scheduled', 'cruise'] }, 'type'],
+      [{ typeMode: 'nearby' }, 'typeMode'],
+      [{ status: 'price_shown' }, 'status'],
+      [{ statusMode: 'without' }, 'statusMode'],
+    ] as Array<[Record<string, unknown>, string]>) {
+      const response = await list(query).expect(400);
+      expect(response.body.errors.map((error: { field: string }) => error.field)).toContain(field);
+    }
   });
 
   it('AC-2 creates a trip with trimmed text and the documented defaults', async () => {

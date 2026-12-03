@@ -1,16 +1,10 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import {
-  IsBoolean,
-  IsEnum,
-  IsInt,
-  IsOptional,
-  IsString,
-  Max,
-  MaxLength,
-  Min,
-} from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { ModeParam, ValuesParam } from '../../common/listing/list-filter.decorators.js';
+import { FEATURED_STATUSES, type FeaturedStatus } from '../../common/listing/list-filter.logic.js';
 import { DestinationRegion } from '../../generated/prisma/client.js';
+import type { FilterMode } from '../../leads/lead-list.logic.js';
 
 export const DEFAULT_DESTINATION_PAGE = 1;
 export const DEFAULT_DESTINATION_PAGE_SIZE = 20;
@@ -44,22 +38,26 @@ export class ListAdminDestinationsQueryDto {
   @MaxLength(100)
   q?: string;
 
-  @ApiPropertyOptional({ enum: DestinationRegion, example: DestinationRegion.punjab })
-  @IsOptional()
-  @IsEnum(DestinationRegion)
-  region?: DestinationRegion;
+  @ValuesParam({
+    values: Object.values(DestinationRegion),
+    description: 'One or more regions; any of them matches',
+    example: ['gilgit_baltistan', 'punjab'],
+  })
+  region?: DestinationRegion[];
 
-  @ApiPropertyOptional({ example: false })
-  @IsOptional()
-  @Transform(parseBoolean)
-  @IsBoolean()
-  published?: boolean;
+  @ModeParam()
+  regionMode?: FilterMode;
 
-  @ApiPropertyOptional({ example: true })
-  @IsOptional()
-  @Transform(parseBoolean)
-  @IsBoolean()
-  featured?: boolean;
+  @ValuesParam({
+    values: FEATURED_STATUSES,
+    description:
+      'Published, draft or featured. Values of one kind match any; different kinds must all match',
+    example: ['draft', 'featured'],
+  })
+  status?: FeaturedStatus[];
+
+  @ModeParam()
+  statusMode?: FilterMode;
 
   @ApiPropertyOptional({ description: 'true lists only archived destinations', example: false })
   @IsOptional()

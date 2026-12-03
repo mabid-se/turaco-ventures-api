@@ -61,7 +61,7 @@ export class AdminVendorsController {
   @RequirePermission('vendors:create')
   @ApiOperation({ operationId: 'createVendor', summary: 'Add a vendor to the address book' })
   @ApiCreatedResponse({
-    description: 'The new vendor, with its VN- code',
+    description: 'The new vendor, with its TVN- code',
     type: VendorDetailResponseDto,
   })
   @ApiBadRequestResponse({ description: 'Missing name, types or phone, or a bad value' })

@@ -6,6 +6,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { SessionUser } from '../auth/auth.types.js';
+import {
+  FEATURED_STATUS_FLAGS,
+  inOrNotIn,
+  readValueFilter,
+  statusWhere,
+} from '../common/listing/list-filter.logic.js';
 import { pickFreeSlug } from '../common/slug/slug.logic.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -50,12 +56,16 @@ function buildListWhere(query: ListAdminTripsQueryDto): Prisma.TripWhereInput {
   const filters: Prisma.TripWhereInput[] = [
     { deletedAt: query.archived === true ? { not: null } : null },
   ];
-  if (query.category !== undefined) filters.push({ categories: { has: query.category } });
-  if (query.type !== undefined) filters.push({ type: query.type });
+  const category = readValueFilter(query.category, query.categoryMode);
+  if (category !== null) {
+    const hasAny: Prisma.TripWhereInput = { categories: { hasSome: category.values } };
+    filters.push(category.exclude ? { NOT: hasAny } : hasAny);
+  }
+  const type = readValueFilter(query.type, query.typeMode);
+  if (type !== null) filters.push({ type: inOrNotIn(type) });
   if (query.destinationId !== undefined)
     filters.push({ destinations: { some: { destinationId: query.destinationId } } });
-  if (query.published !== undefined) filters.push({ isPublished: query.published });
-  if (query.featured !== undefined) filters.push({ isFeatured: query.featured });
+  filters.push(statusWhere(FEATURED_STATUS_FLAGS, query.status, query.statusMode));
   const search = query.q?.trim();
   if (search !== undefined && search.length > 0)
     filters.push({

@@ -10,6 +10,9 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { ModeParam, UuidsParam, ValuesParam } from '../../common/listing/list-filter.decorators.js';
+import { PRICE_STATUSES, type PriceStatus } from '../../common/listing/list-filter.logic.js';
+import type { FilterMode } from '../../leads/lead-list.logic.js';
 import { parseBoolean } from './hotel-input.helpers.js';
 
 export const DEFAULT_HOTEL_PAGE = 1;
@@ -38,21 +41,27 @@ export class ListAdminHotelsQueryDto {
   @MaxLength(100)
   q?: string;
 
-  @ApiPropertyOptional({ format: 'uuid' })
-  @IsOptional()
-  @IsUUID()
-  destinationId?: string;
+  @UuidsParam('One or more destination ids; any of them matches')
+  destinationId?: string[];
+
+  @ModeParam()
+  destinationIdMode?: FilterMode;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @IsUUID()
   vendorId?: string;
 
-  @ApiPropertyOptional({ example: true })
-  @IsOptional()
-  @Transform(parseBoolean)
-  @IsBoolean()
-  published?: boolean;
+  @ValuesParam({
+    values: PRICE_STATUSES,
+    description:
+      'Published, draft, price shown or price hidden. Values of one kind match any; different kinds must all match',
+    example: ['published', 'price_hidden'],
+  })
+  status?: PriceStatus[];
+
+  @ModeParam()
+  statusMode?: FilterMode;
 
   @ApiPropertyOptional({ description: 'true lists only archived hotels', example: false })
   @IsOptional()

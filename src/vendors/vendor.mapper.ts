@@ -5,7 +5,7 @@ import { formatVendorCode } from './vendors.logic.js';
 
 /**
  * Prisma rows to response DTOs. The vendor code is stored as a whole number and
- * shown as `VN-0007`, and the database column `deleted_at` is shown as
+ * shown as `TVN-007`, and the database column `deleted_at` is shown as
  * `archivedAt`, so the web never sees database names.
  */
 

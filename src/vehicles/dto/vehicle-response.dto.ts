@@ -11,7 +11,7 @@ export class VehicleVendorRefDto {
 }
 
 export class VehicleVendorDetailDto extends VehicleVendorRefDto {
-  @ApiProperty({ example: 'VN-0007' })
+  @ApiProperty({ example: 'TVN-007' })
   code!: string;
 }
 

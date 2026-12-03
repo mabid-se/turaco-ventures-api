@@ -15,7 +15,7 @@ export class VendorListItemDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
-  @ApiProperty({ example: 'VN-0001' })
+  @ApiProperty({ example: 'TVN-001' })
   code!: string;
 
   @ApiProperty({ example: 'Karim Hotel Skardu' })
@@ -52,7 +52,7 @@ export class VendorDetailResponseDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
-  @ApiProperty({ example: 'VN-0001' })
+  @ApiProperty({ example: 'TVN-001' })
   code!: string;
 
   @ApiProperty({ example: 'Karim Hotel Skardu' })
