@@ -1,6 +1,7 @@
 # M3-02 Destinations CRUD, attractions and images
 
-Status: approved
+Status: implemented
+Implemented: November 16th, 2026
 Repo: api
 Related spec: API `M1-01-public-destinations` and `M1-08-public-listing-and-quote-parity` (the public side reads what this slice writes); API `M3-03`, `M3-04`, `M3-05` (reuse the shared slug and image-list rules from this slice); API `M3-07-uploads-presign` (later, gives the image URLs); web M3 destinations admin page (not written yet)
 Drafted: November 16th, 2026

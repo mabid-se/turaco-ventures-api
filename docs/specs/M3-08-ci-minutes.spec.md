@@ -1,6 +1,7 @@
 # M3-08 Fewer CI minutes
 
-Status: approved
+Status: implemented
+Implemented: November 30th, 2026 (merged in PR #58)
 Repo: api
 Related spec: API `M0-07-docker-and-deploy-pipeline` (one `ci.yml`, Render deploys after it); web `M2-16-ci-minutes` (same changes in the web repo)
 Drafted: November 30th, 2026

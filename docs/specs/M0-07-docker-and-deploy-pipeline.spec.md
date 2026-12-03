@@ -1,6 +1,7 @@
 # M0-07 Docker and deploy pipeline
 
-Status: approved
+Status: implemented
+Implemented: October 21st, 2026 (revision 1, Render: November 1st, 2026)
 Approved: October 21st, 2026
 Repo: api
 Related spec: none
