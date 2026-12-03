@@ -52,6 +52,7 @@ const EXPECTED: Record<string, Role[]> = {
   'booking-requests:delete': ['super_admin'],
   'booking-requests:create:own': ['customer'],
   'booking-requests:read:own': ['customer'],
+  'booking-requests:update:own': ['customer'],
 
   // Reviews
   'reviews:read': ['super_admin', 'admin', 'sales', 'operations'],
@@ -64,6 +65,9 @@ const EXPECTED: Record<string, Role[]> = {
   'reviews:delete:own': ['customer'],
 
   // Trip runs
+  // M5-02
+  'itineraries:read:own': ['customer'],
+
   'trip-runs:read': ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
   'trip-runs:create': ['super_admin', 'operations'],
   'trip-runs:update': ['super_admin', 'operations'],

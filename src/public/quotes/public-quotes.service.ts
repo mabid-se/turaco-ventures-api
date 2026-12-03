@@ -1,12 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { toPakistanDateOnly } from '../../common/listing/public-listing.logic.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import {
-  buildPublicQuote,
-  isShareToken,
-  QUOTE_NOT_FOUND_MESSAGE,
-} from '../../quotations/public-quote.logic.js';
-import { toDateOnly } from '../../quotations/quotation.mapper.js';
+import { isShareToken, QUOTE_NOT_FOUND_MESSAGE } from '../../quotations/public-quote.logic.js';
+import { PUBLIC_QUOTE_SELECT, toPublicQuote } from '../../quotations/public-quote.select.js';
 import type { PublicQuoteDto } from './dto/public-quote-response.dto.js';
 
 /**
@@ -21,38 +16,12 @@ export class PublicQuotesService {
     const row = isShareToken(token)
       ? await this.prisma.quotation.findFirst({
           where: { shareToken: token, deletedAt: null },
-          select: {
-            number: true,
-            status: true,
-            type: true,
-            validUntil: true,
-            travelStartDate: true,
-            sentAt: true,
-            subtotal: true,
-            discount: true,
-            total: true,
-            notes: true,
-            lead: { select: { name: true } },
-            items: {
-              orderBy: { position: 'asc' },
-              select: { description: true, quantity: true, unitPrice: true, lineTotal: true },
-            },
-          },
+          select: PUBLIC_QUOTE_SELECT,
         })
       : null;
     if (row === null) {
       throw new NotFoundException(QUOTE_NOT_FOUND_MESSAGE);
     }
-
-    const { lead, validUntil, travelStartDate, ...rest } = row;
-    return buildPublicQuote(
-      {
-        ...rest,
-        customerName: lead.name,
-        validUntil: toDateOnly(validUntil),
-        travelStartDate: travelStartDate === null ? null : toDateOnly(travelStartDate),
-      },
-      toPakistanDateOnly(new Date()),
-    );
+    return toPublicQuote(row);
   }
 }

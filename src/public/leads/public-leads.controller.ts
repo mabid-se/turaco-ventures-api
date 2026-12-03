@@ -1,4 +1,4 @@
-import { Body, Controller, Ip, Post } from '@nestjs/common';
+import { Body, Controller, Ip, Post, UseGuards } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -8,6 +8,7 @@ import {
   ApiTooManyRequestsResponse,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import { OptionalCustomerGuard, SignedInCustomerId } from '../../auth/optional-customer.guard.js';
 import { CreateContactRequestDto } from './dto/create-contact-request.dto.js';
 import { CreateQuoteRequestDto } from './dto/create-quote-request.dto.js';
 import { LeadCreatedResponseDto } from './dto/lead-created-response.dto.js';
@@ -23,6 +24,7 @@ export class PublicLeadsController {
 
   @Post('quote-requests')
   @Throttle(PUBLIC_FORM_THROTTLE)
+  @UseGuards(OptionalCustomerGuard)
   @ApiOperation({
     operationId: 'createPublicQuoteRequest',
     summary: 'Create a website lead from a trip, hotel or transport quote request',
@@ -37,12 +39,14 @@ export class PublicLeadsController {
   createQuoteRequest(
     @Body() dto: CreateQuoteRequestDto,
     @Ip() ip: string,
+    @SignedInCustomerId() customerId: string | null,
   ): Promise<LeadCreatedResponseDto> {
-    return this.publicLeadsService.createQuoteRequest(dto, ip);
+    return this.publicLeadsService.createQuoteRequest(dto, ip, customerId);
   }
 
   @Post('contact')
   @Throttle(PUBLIC_FORM_THROTTLE)
+  @UseGuards(OptionalCustomerGuard)
   @ApiOperation({
     operationId: 'createPublicContactLead',
     summary: 'Create a website lead from the contact form',
@@ -53,7 +57,8 @@ export class PublicLeadsController {
   createContact(
     @Body() dto: CreateContactRequestDto,
     @Ip() ip: string,
+    @SignedInCustomerId() customerId: string | null,
   ): Promise<LeadCreatedResponseDto> {
-    return this.publicLeadsService.createContact(dto, ip);
+    return this.publicLeadsService.createContact(dto, ip, customerId);
   }
 }

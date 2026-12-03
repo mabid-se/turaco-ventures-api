@@ -592,6 +592,74 @@
         ]
       }
     },
+    "/api/v1/public/reviews": {
+      "get": {
+        "operationId": "listPublicReviews",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "trip",
+            "required": false,
+            "in": "query",
+            "description": "Trip slug; adds the average rating",
+            "schema": {
+              "example": "hunza-explorer",
+              "type": "string"
+            }
+          },
+          {
+            "name": "featured",
+            "required": false,
+            "in": "query",
+            "description": "`true`: only reviews featured on the landing page",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicReviewListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters (standard error shape)"
+          }
+        },
+        "summary": "Published reviews (trip and featured filters) and a trip average rating",
+        "tags": [
+          "Public Reviews"
+        ]
+      }
+    },
     "/api/v1/admin/staff/invites": {
       "get": {
         "operationId": "listStaffInvites",
@@ -2584,6 +2652,274 @@
         ]
       }
     },
+    "/api/v1/admin/leads/{id}/account-matches": {
+      "get": {
+        "operationId": "listLeadAccountMatches",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadAccountMatchListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lead not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Active customer accounts whose phone or email matches the lead's",
+        "tags": [
+          "Admin Leads"
+        ]
+      }
+    },
+    "/api/v1/admin/leads/{id}/link-user": {
+      "post": {
+        "operationId": "linkLeadToUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkLeadUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The lead, now with its account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id or userId"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lead not found or Customer not found"
+          },
+          "409": {
+            "description": "This lead is already linked to another account"
+          },
+          "422": {
+            "description": "This account does not match the lead's phone or email"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Link the lead and its quotations to a matching customer account",
+        "tags": [
+          "Admin Leads"
+        ]
+      }
+    },
     "/api/v1/admin/quotations": {
       "get": {
         "operationId": "listQuotations",
@@ -4007,6 +4343,397 @@
         ]
       }
     },
+    "/api/v1/me/quotes": {
+      "get": {
+        "operationId": "listMyQuotes",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyQuoteListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid page or pageSize"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "My quotations, newest first",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/quotes/{id}": {
+      "get": {
+        "operationId": "getMyQuote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyQuoteDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Quote not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "One of my quotations",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/quotes/{id}/pdf": {
+      "get": {
+        "operationId": "getMyQuotePdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The PDF file, named like QT-2026-0001.pdf",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Quote not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Download the PDF of my quotation",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
     "/api/v1/me": {
       "get": {
         "operationId": "getMe",
@@ -4485,6 +5212,2001 @@
         "summary": "Lead insights for a period: per person and team, by month, trip, source and city, with highlights",
         "tags": [
           "Admin dashboard"
+        ]
+      }
+    },
+    "/api/v1/me/booking-requests": {
+      "post": {
+        "operationId": "createMyBookingRequest",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBookingRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingRequestDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Choose one trip, hotel or vehicle, or a wrong date or people count"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip, hotel or vehicle not found (or not published)"
+          },
+          "409": {
+            "description": "You already have a pending request for this"
+          },
+          "429": {
+            "description": "More than 10 requests in 24 hours"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Ask to book one trip, hotel or vehicle",
+        "tags": [
+          "Me"
+        ]
+      },
+      "get": {
+        "operationId": "listMyBookingRequests",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Only this status",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "confirmed",
+                "cancelled"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingRequestListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid status, page or pageSize"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "My booking requests",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/booking-requests/{id}": {
+      "get": {
+        "operationId": "getMyBookingRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingRequestDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Booking request not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "One of my booking requests",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/booking-requests/{id}/cancel": {
+      "patch": {
+        "operationId": "cancelMyBookingRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingRequestDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Booking request not found"
+          },
+          "409": {
+            "description": "Only pending requests can be cancelled"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Cancel my pending request",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/admin/booking-requests": {
+      "get": {
+        "operationId": "listBookingRequests",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "One or more statuses",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/BookingRequestStatus"
+              }
+            }
+          },
+          {
+            "name": "statusMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "description": "Trip, hotel or vehicle requests",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/BookingItemKind"
+              }
+            }
+          },
+          {
+            "name": "kindMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Customer's name, email or phone",
+            "schema": {
+              "example": "ayesha",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBookingRequestListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Booking requests, newest first, with filters and search",
+        "tags": [
+          "Admin Booking Requests"
+        ]
+      }
+    },
+    "/api/v1/admin/booking-requests/{id}": {
+      "get": {
+        "operationId": "getBookingRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBookingRequestDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Booking request not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "One booking request",
+        "tags": [
+          "Admin Booking Requests"
+        ]
+      },
+      "patch": {
+        "operationId": "updateBookingRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBookingRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBookingRequestDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty body, no cancel reason, or a non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Booking request not found or Quotation not found"
+          },
+          "409": {
+            "description": "This request is already confirmed or cancelled"
+          },
+          "422": {
+            "description": "This quotation belongs to another customer"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Confirm or cancel (with a reason), and link or unlink a quotation",
+        "tags": [
+          "Admin Booking Requests"
+        ]
+      }
+    },
+    "/api/v1/me/reviews": {
+      "post": {
+        "operationId": "createMyReview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyReviewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Wrong rating, text length or month"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found (or not published)"
+          },
+          "409": {
+            "description": "You have already reviewed this trip / You have already posted a general review"
+          },
+          "429": {
+            "description": "More than 5 reviews in 24 hours"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Post a review; staff check it first",
+        "tags": [
+          "Me"
+        ]
+      },
+      "get": {
+        "operationId": "listMyReviews",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyReviewListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid page or pageSize"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "My reviews with their status",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/reviews/{id}": {
+      "patch": {
+        "operationId": "updateMyReview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyReviewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty body, a wrong field or a non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Review not found"
+          },
+          "409": {
+            "description": "Published reviews cannot be changed"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Edit my pending or rejected review; it goes back to pending",
+        "tags": [
+          "Me"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteMyReview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted (archived)"
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Review not found"
+          },
+          "409": {
+            "description": "Published reviews cannot be changed"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Delete my pending or rejected review",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/admin/reviews": {
+      "get": {
+        "operationId": "listReviews",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "One or more statuses",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ReviewStatus"
+              }
+            }
+          },
+          {
+            "name": "statusMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
+          },
+          {
+            "name": "tripId",
+            "required": false,
+            "in": "query",
+            "description": "Reviews of these trips",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "featured",
+            "required": false,
+            "in": "query",
+            "description": "`true`: featured only; `false`: not featured",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReviewListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Reviews, newest first, with filters",
+        "tags": [
+          "Admin Reviews"
+        ]
+      }
+    },
+    "/api/v1/admin/reviews/{id}": {
+      "patch": {
+        "operationId": "moderateReview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerateReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReviewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty body, no rejection reason or a non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Review not found"
+          },
+          "409": {
+            "description": "Already in that status, or Only published reviews can be featured"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Publish, reject (with a reason) or feature a review",
+        "tags": [
+          "Admin Reviews"
+        ]
+      }
+    },
+    "/api/v1/me/itineraries": {
+      "get": {
+        "operationId": "listMyItineraries",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItineraryListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid page or pageSize"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Day-by-day plans of my booked trips (accepted quotations with a trip)",
+        "tags": [
+          "Me"
         ]
       }
     },
@@ -12669,6 +15391,142 @@
           "terms"
         ]
       },
+      "PublicReviewAuthorDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "example": "Ayesha K.",
+            "description": "First name and the initial of the last"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "example": "Lahore"
+          }
+        },
+        "required": [
+          "displayName",
+          "city"
+        ]
+      },
+      "PublicReviewTripDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "hunza-explorer"
+          },
+          "title": {
+            "type": "string",
+            "example": "Hunza Explorer"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ]
+      },
+      "PublicReviewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rating": {
+            "type": "number",
+            "example": 5
+          },
+          "text": {
+            "type": "string"
+          },
+          "travelMonth": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-08"
+          },
+          "author": {
+            "$ref": "#/components/schemas/PublicReviewAuthorDto"
+          },
+          "trip": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicReviewTripDto"
+              }
+            ]
+          },
+          "travelledWithUs": {
+            "type": "boolean",
+            "description": "\"Travelled with us\" badge; always false until M6"
+          },
+          "publishedAt": {
+            "type": "string",
+            "example": "2026-12-03T10:05:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "rating",
+          "text",
+          "travelMonth",
+          "author",
+          "trip",
+          "travelledWithUs",
+          "publishedAt"
+        ]
+      },
+      "PublicReviewSummaryDto": {
+        "type": "object",
+        "properties": {
+          "averageRating": {
+            "type": "number",
+            "nullable": true,
+            "example": 4.3,
+            "description": "One decimal"
+          },
+          "count": {
+            "type": "number",
+            "example": 12
+          }
+        },
+        "required": [
+          "averageRating",
+          "count"
+        ]
+      },
+      "PublicReviewListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Newest published first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicReviewDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          },
+          "summary": {
+            "nullable": true,
+            "description": "The trip average, only with the `trip` filter",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicReviewSummaryDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "meta",
+          "summary"
+        ]
+      },
       "StaffInviteInviterDto": {
         "type": "object",
         "properties": {
@@ -14154,6 +17012,88 @@
           "createdAt"
         ]
       },
+      "LeadAccountMatchDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "email": {
+            "type": "string",
+            "example": "ayesha@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+923001112233"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "description": "Photo URL, if any"
+          },
+          "matchedOn": {
+            "type": "array",
+            "description": "What matches the lead: phone, email or both",
+            "example": [
+              "phone"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "email"
+              ]
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-11-12T10:05:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "phone",
+          "image",
+          "matchedOn",
+          "createdAt"
+        ]
+      },
+      "LeadAccountMatchListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Best match first, at most 10",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeadAccountMatchDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "LinkLeadUserDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The customer account to link (from the matches)"
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
       "QuotationLeadRefDto": {
         "type": "object",
         "properties": {
@@ -14945,6 +17885,189 @@
           "text"
         ]
       },
+      "MyQuoteListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "example": "QT-2026-0001"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "sent",
+              "accepted",
+              "rejected",
+              "expired"
+            ],
+            "example": "sent",
+            "description": "Never draft; a sent quotation past its validity date shows as expired"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "trip",
+              "hotel",
+              "transport",
+              "custom"
+            ]
+          },
+          "issuedOn": {
+            "type": "string",
+            "example": "2026-12-02",
+            "description": "The Pakistan day it was sent"
+          },
+          "travelStartDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-07-05"
+          },
+          "validUntil": {
+            "type": "string",
+            "example": "2026-12-09"
+          },
+          "total": {
+            "type": "number",
+            "example": 330000,
+            "description": "Whole PKR"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "type",
+          "issuedOn",
+          "travelStartDate",
+          "validUntil",
+          "total"
+        ]
+      },
+      "MyQuoteListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Newest issued first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyQuoteListItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "MyQuoteDto": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "example": "QT-2026-0001"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "sent",
+              "accepted",
+              "rejected",
+              "expired"
+            ],
+            "example": "sent",
+            "description": "A sent quotation past its validity date shows as expired"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "trip",
+              "hotel",
+              "transport",
+              "custom"
+            ]
+          },
+          "issuedOn": {
+            "type": "string",
+            "example": "2026-12-02",
+            "description": "The Pakistan day it was sent, else today"
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "travelStartDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-07-05"
+          },
+          "validUntil": {
+            "type": "string",
+            "example": "2026-12-09"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicQuoteItemDto"
+            }
+          },
+          "subtotal": {
+            "type": "number",
+            "example": 336000,
+            "description": "Whole PKR"
+          },
+          "discount": {
+            "type": "number",
+            "example": 6000,
+            "description": "Whole PKR"
+          },
+          "total": {
+            "type": "number",
+            "example": 330000,
+            "description": "Whole PKR"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "example": "Breakfast included."
+          },
+          "terms": {
+            "description": "The standard terms, printed in order",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "number",
+          "status",
+          "type",
+          "issuedOn",
+          "customerName",
+          "travelStartDate",
+          "validUntil",
+          "items",
+          "subtotal",
+          "discount",
+          "total",
+          "notes",
+          "terms",
+          "id"
+        ]
+      },
       "EmergencyContactDto": {
         "type": "object",
         "properties": {
@@ -15685,6 +18808,941 @@
           "byTrip",
           "byCity",
           "highlights"
+        ]
+      },
+      "CreateBookingRequestDto": {
+        "type": "object",
+        "properties": {
+          "tripId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A published trip"
+          },
+          "hotelId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A published hotel"
+          },
+          "vehicleId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A published vehicle"
+          },
+          "travelStartDate": {
+            "type": "string",
+            "example": "2027-05-12",
+            "description": "Today (Pakistan date) or later"
+          },
+          "travelEndDate": {
+            "type": "string",
+            "example": "2027-05-16",
+            "description": "Not before the start date"
+          },
+          "people": {
+            "type": "number",
+            "example": 2,
+            "minimum": 1,
+            "maximum": 50
+          },
+          "notes": {
+            "type": "string",
+            "example": "Two rooms, one with an extra bed",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "travelStartDate",
+          "people"
+        ]
+      },
+      "BookingItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "nullable": true,
+            "description": "Trips only",
+            "example": "hunza-explorer"
+          },
+          "name": {
+            "type": "string",
+            "example": "Hunza Explorer"
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "coverImageUrl"
+        ]
+      },
+      "BookingQuotationRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "example": "QT-2026-0001"
+          }
+        },
+        "required": [
+          "id",
+          "number"
+        ]
+      },
+      "BookingRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed",
+              "cancelled"
+            ],
+            "example": "pending"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "trip",
+              "hotel",
+              "vehicle"
+            ]
+          },
+          "item": {
+            "$ref": "#/components/schemas/BookingItemDto"
+          },
+          "travelStartDate": {
+            "type": "string",
+            "example": "2027-05-12"
+          },
+          "travelEndDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-05-16"
+          },
+          "people": {
+            "type": "number",
+            "example": 2
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Staff's reason when they cancel"
+          },
+          "quotation": {
+            "nullable": true,
+            "description": "The linked quotation; hidden from the customer while it is a draft",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookingQuotationRefDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-03T10:05:00.000Z"
+          },
+          "cancelledAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-04T10:05:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "kind",
+          "item",
+          "travelStartDate",
+          "travelEndDate",
+          "people",
+          "notes",
+          "cancelReason",
+          "quotation",
+          "createdAt",
+          "cancelledAt"
+        ]
+      },
+      "BookingRequestListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookingRequestDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "BookingRequestStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "confirmed",
+          "cancelled"
+        ]
+      },
+      "BookingItemKind": {
+        "type": "string",
+        "enum": [
+          "trip",
+          "hotel",
+          "vehicle"
+        ]
+      },
+      "BookingCustomerDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "email": {
+            "type": "string",
+            "example": "ayesha@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+923001112233"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "phone",
+          "image"
+        ]
+      },
+      "BookingStaffRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Sara Ali"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "image"
+        ]
+      },
+      "AdminBookingRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed",
+              "cancelled"
+            ],
+            "example": "pending"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "trip",
+              "hotel",
+              "vehicle"
+            ]
+          },
+          "item": {
+            "$ref": "#/components/schemas/BookingItemDto"
+          },
+          "travelStartDate": {
+            "type": "string",
+            "example": "2027-05-12"
+          },
+          "travelEndDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-05-16"
+          },
+          "people": {
+            "type": "number",
+            "example": 2
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Staff's reason when they cancel"
+          },
+          "quotation": {
+            "nullable": true,
+            "description": "The linked quotation; hidden from the customer while it is a draft",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookingQuotationRefDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-03T10:05:00.000Z"
+          },
+          "cancelledAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-04T10:05:00.000Z"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/BookingCustomerDto"
+          },
+          "updatedBy": {
+            "nullable": true,
+            "description": "Who last changed it",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookingStaffRefDto"
+              }
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-03T10:05:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "kind",
+          "item",
+          "travelStartDate",
+          "travelEndDate",
+          "people",
+          "notes",
+          "cancelReason",
+          "quotation",
+          "createdAt",
+          "cancelledAt",
+          "customer",
+          "updatedBy",
+          "updatedAt"
+        ]
+      },
+      "AdminBookingRequestListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminBookingRequestDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "BookingRequestStatusChange": {
+        "type": "string",
+        "enum": [
+          "confirmed",
+          "cancelled"
+        ]
+      },
+      "UpdateBookingRequestDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookingRequestStatusChange"
+              }
+            ]
+          },
+          "cancelReason": {
+            "type": "string",
+            "description": "Required when cancelling: 5 to 300 characters, shown to the customer",
+            "example": "The hotel is fully booked on these dates"
+          },
+          "quotationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "A quotation of the same customer; `null` unlinks"
+          }
+        }
+      },
+      "CreateReviewDto": {
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "number",
+            "example": 5,
+            "minimum": 1,
+            "maximum": 5
+          },
+          "text": {
+            "type": "string",
+            "description": "20 to 1,000 characters after trimming",
+            "maxLength": 1000
+          },
+          "tripId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A published trip; leave out for a general review"
+          },
+          "travelMonth": {
+            "type": "string",
+            "example": "2026-08",
+            "description": "When they travelled"
+          }
+        },
+        "required": [
+          "rating",
+          "text"
+        ]
+      },
+      "ReviewTripRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "example": "hunza-explorer"
+          },
+          "title": {
+            "type": "string",
+            "example": "Hunza Explorer"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title"
+        ]
+      },
+      "MyReviewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rating": {
+            "type": "number",
+            "example": 5
+          },
+          "text": {
+            "type": "string"
+          },
+          "travelMonth": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-08"
+          },
+          "trip": {
+            "nullable": true,
+            "description": "`null` for a general review",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewTripRefDto"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "published",
+              "rejected"
+            ],
+            "example": "pending"
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Staff's reason when rejected"
+          },
+          "travelledWithUs": {
+            "type": "boolean",
+            "description": "\"Travelled with us\" badge; always false until trip runs (M6)"
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-03T10:05:00.000Z"
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "rating",
+          "text",
+          "travelMonth",
+          "trip",
+          "status",
+          "rejectionReason",
+          "travelledWithUs",
+          "createdAt",
+          "publishedAt"
+        ]
+      },
+      "MyReviewListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyReviewDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "UpdateReviewDto": {
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "number",
+            "example": 4,
+            "minimum": 1,
+            "maximum": 5
+          },
+          "text": {
+            "type": "string",
+            "description": "20 to 1,000 characters after trimming",
+            "maxLength": 1000
+          },
+          "travelMonth": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-08",
+            "description": "`null` clears it"
+          }
+        }
+      },
+      "ReviewStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "published",
+          "rejected"
+        ]
+      },
+      "ReviewCustomerDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "email": {
+            "type": "string",
+            "example": "ayesha@example.com"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "image"
+        ]
+      },
+      "ReviewModeratorDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Sara Ali"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "image"
+        ]
+      },
+      "AdminReviewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rating": {
+            "type": "number",
+            "example": 5
+          },
+          "text": {
+            "type": "string"
+          },
+          "travelMonth": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-08"
+          },
+          "trip": {
+            "nullable": true,
+            "description": "`null` for a general review",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewTripRefDto"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "published",
+              "rejected"
+            ],
+            "example": "pending"
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Staff's reason when rejected"
+          },
+          "travelledWithUs": {
+            "type": "boolean",
+            "description": "\"Travelled with us\" badge; always false until trip runs (M6)"
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-03T10:05:00.000Z"
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/ReviewCustomerDto"
+          },
+          "moderatedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewModeratorDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "rating",
+          "text",
+          "travelMonth",
+          "trip",
+          "status",
+          "rejectionReason",
+          "travelledWithUs",
+          "createdAt",
+          "publishedAt",
+          "isFeatured",
+          "customer",
+          "moderatedBy"
+        ]
+      },
+      "AdminReviewListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminReviewDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "ReviewModerationStatus": {
+        "type": "string",
+        "enum": [
+          "published",
+          "rejected"
+        ]
+      },
+      "ModerateReviewDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewModerationStatus"
+              }
+            ]
+          },
+          "rejectionReason": {
+            "type": "string",
+            "description": "Required when rejecting: 5 to 300 characters, shown to the customer",
+            "example": "Please remove the phone number from the text"
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "description": "Show on the landing page (published reviews only)"
+          }
+        }
+      },
+      "ItineraryTripDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "naran-kaghan-explorer"
+          },
+          "title": {
+            "type": "string",
+            "example": "Naran Kaghan Explorer"
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "coverImageUrl"
+        ]
+      },
+      "ItineraryStopDto": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "type": "string",
+            "example": "07:00",
+            "description": "Pakistan local time"
+          },
+          "label": {
+            "type": "string",
+            "example": "Pickup in Islamabad"
+          }
+        },
+        "required": [
+          "time",
+          "label"
+        ]
+      },
+      "ItineraryDayDto": {
+        "type": "object",
+        "properties": {
+          "dayNumber": {
+            "type": "number",
+            "example": 1
+          },
+          "date": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-07-05"
+          },
+          "title": {
+            "type": "string",
+            "example": "Islamabad to Naran"
+          },
+          "details": {
+            "type": "string"
+          },
+          "meals": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "lunch",
+                "dinner"
+              ]
+            }
+          },
+          "overnightPlace": {
+            "type": "string",
+            "nullable": true,
+            "example": "Naran"
+          },
+          "travelTime": {
+            "type": "string",
+            "nullable": true,
+            "example": "About 7 hours on the road"
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItineraryStopDto"
+            }
+          }
+        },
+        "required": [
+          "dayNumber",
+          "date",
+          "title",
+          "details",
+          "meals",
+          "overnightPlace",
+          "travelTime",
+          "stops"
+        ]
+      },
+      "ItineraryDto": {
+        "type": "object",
+        "properties": {
+          "quotationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The accepted quotation it comes from"
+          },
+          "quotationNumber": {
+            "type": "string",
+            "example": "QT-2026-0001"
+          },
+          "trip": {
+            "$ref": "#/components/schemas/ItineraryTripDto"
+          },
+          "startDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-07-05"
+          },
+          "endDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-07-09"
+          },
+          "people": {
+            "type": "number",
+            "example": 2,
+            "description": "Adults and children on the trip line"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItineraryDayDto"
+            }
+          }
+        },
+        "required": [
+          "quotationId",
+          "quotationNumber",
+          "trip",
+          "startDate",
+          "endDate",
+          "people",
+          "days"
+        ]
+      },
+      "ItineraryListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Upcoming soonest first, then past latest first, then undated",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItineraryDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
         ]
       },
       "VendorListItemDto": {

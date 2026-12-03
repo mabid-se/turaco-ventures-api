@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { AppConfigModule } from '../config/config.module.js';
 import { AdminQuotationsController } from './admin-quotations.controller.js';
+import { MeQuotesController } from './me-quotes.controller.js';
+import { MeQuotesService } from './me-quotes.service.js';
 import { QuotationPdfController } from './quotation-pdf.controller.js';
 import { QuotationPdfService } from './quotation-pdf.service.js';
 import { QuotationShareController } from './quotation-share.controller.js';
@@ -19,6 +21,7 @@ import { QuotationsService } from './quotations.service.js';
     QuotationPdfController,
     QuotationShareController,
     QuotationWhatsappController,
+    MeQuotesController,
   ],
   providers: [
     QuotationsService,
@@ -26,6 +29,7 @@ import { QuotationsService } from './quotations.service.js';
     QuotationPdfService,
     QuotationShareService,
     QuotationWhatsappService,
+    MeQuotesService,
   ],
 })
 export class QuotationsModule {}
