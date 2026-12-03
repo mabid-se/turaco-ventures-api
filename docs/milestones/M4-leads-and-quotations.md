@@ -23,6 +23,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M4-06-share-link-and-public-quote`
 - `M4-07-whatsapp-text`: English and Urdu templates
 - `M4-08-dashboard-insights`: per staff member and team insights for the web's `/admin` (owner, November 26th, 2026)
+- `M4-09-fast-local-e2e` (owner, December 3rd, 2026): the HTTP tests can run against a local Postgres 17 (`docs/SETUP-LOCAL-TEST-DB.md`), so a full local `npm test` takes minutes instead of about 1.5 hours; when that Postgres is not running, the fallback rule in `AGENTS.md` says which tests are enough before pushing. No app code, test, schema or CI change (Tests: n/a, test setup and docs). Built and merged December 3rd, 2026 (PR #67)
 
 ---
 
