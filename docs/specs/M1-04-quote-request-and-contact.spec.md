@@ -1,6 +1,7 @@
 # M1-04 Quote requests and contact form
 
-Status: approved
+Status: implemented
+Implemented: November 6th, 2026
 Repo: api
 Related spec: none
 Approved: November 6th, 2026

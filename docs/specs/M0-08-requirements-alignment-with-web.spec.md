@@ -1,6 +1,7 @@
 # M0-08 Requirements alignment with the web mockups
 
-Status: approved
+Status: implemented
+Implemented: October 25th, 2026 (documentation only)
 Repo: api
 Related spec: web `M0-11-m1-mockups` (approved M1 mockups)
 Tests: n/a (documentation only; no code, schema or endpoint changes in this slice)

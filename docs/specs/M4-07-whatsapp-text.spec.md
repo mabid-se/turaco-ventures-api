@@ -1,6 +1,7 @@
 # M4-07 WhatsApp text
 
-Status: approved
+Status: implemented
+Implemented: December 2nd, 2026 (merged in PR #65)
 Repo: api
 Related spec: API `M4-05-quotation-pdf`, `M4-06-share-link-and-public-quote`; web `M4` quotation builder ("Copy WhatsApp text" button)
 Drafted: December 2nd, 2026

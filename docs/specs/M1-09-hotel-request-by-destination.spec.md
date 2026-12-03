@@ -1,6 +1,7 @@
 # M1-09 Hotel request by destination
 
-Status: approved
+Status: implemented
+Implemented: November 14th, 2026
 Repo: api
 Related spec: web `M1-06-request-quote-form` (Decision Q1: "Let us choose a hotel"); changes API `M1-04-quote-request-and-contact`, `M1-05-quote-request-response-and-add-ons-note` and `M1-08-public-listing-and-quote-parity` (hotel request rules only)
 Drafted: November 14th, 2026 (Prompt A). Answers to Q1 to Q3 recorded November 14th, 2026; approved November 14th, 2026.
