@@ -6,7 +6,11 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import type { Role } from '../src/auth/permissions.js';
 import { configureApp } from '../src/common/setup-app.js';
-import type { PrismaClient, SeasonMonthState } from '../src/generated/prisma/client.js';
+import type {
+  DestinationRegion,
+  PrismaClient,
+  SeasonMonthState,
+} from '../src/generated/prisma/client.js';
 import {
   createAttraction,
   createDestination,
@@ -192,7 +196,7 @@ describe('Admin destinations (e2e)', () => {
     expect(later.id).not.toBe(alpha.id);
   });
 
-  it('AC-2 combines region, published, featured and case-insensitive q filters with AND', async () => {
+  it('AC-2 combines region, status and case-insensitive q filters with AND', async () => {
     const target = await createDestination(prisma, {
       name: 'Hunza Valley',
       slug: 'hunza-valley',
@@ -216,8 +220,7 @@ describe('Admin destinations (e2e)', () => {
 
     const filtered = await list({
       region: 'gilgit_baltistan',
-      published: false,
-      featured: true,
+      status: ['draft', 'featured'],
       q: 'RAKAPOSHI',
     }).expect(200);
     expect(filtered.body.meta.total).toBe(1);
@@ -226,12 +229,72 @@ describe('Admin destinations (e2e)', () => {
 
     for (const query of [
       { region: 'sindh' },
-      { published: 'yes' },
-      { featured: 'yes' },
+      { status: 'yes' },
+      { statusMode: 'yes' },
       { archived: 'yes' },
       { q: 'x'.repeat(101) },
     ])
       await list(query).expect(400);
+  });
+
+  it('M3-09 AC-5 region and status take several values, included or excluded (Q3 B)', async () => {
+    const names = async (query: Record<string, unknown>) =>
+      ((await list(query).expect(200)).body.data as Array<{ name: string }>)
+        .map((row) => row.name)
+        .sort();
+    const make = (
+      name: string,
+      region: DestinationRegion,
+      isPublished: boolean,
+      isFeatured = false,
+    ) => createDestination(prisma, { name, region, isPublished, isFeatured });
+    await make('Hunza', 'gilgit_baltistan', true, true);
+    await make('Naran', 'khyber_pakhtunkhwa', true);
+    await make('Skardu', 'gilgit_baltistan', false, true);
+    await make('Swat', 'khyber_pakhtunkhwa', false);
+    await make('Murree', 'punjab', false);
+    const all = ['Hunza', 'Murree', 'Naran', 'Skardu', 'Swat'];
+
+    const north = ['gilgit_baltistan', 'punjab'];
+    expect(await names({ region: north })).toEqual(['Hunza', 'Murree', 'Skardu']);
+    expect(await names({ region: north, regionMode: 'exclude' })).toEqual(['Naran', 'Swat']);
+    expect(await names({ status: ['draft', 'featured'] })).toEqual(['Skardu']);
+    expect(await names({ status: ['published', 'draft'] })).toEqual(all);
+    expect(await names({ status: 'featured', statusMode: 'exclude' })).toEqual([
+      'Murree',
+      'Naran',
+      'Swat',
+    ]);
+    const draftOrFeatured = { status: ['draft', 'featured'], statusMode: 'exclude' };
+    expect(await names(draftOrFeatured)).toEqual(['Naran']);
+    expect(await names({ status: ['published', 'draft'], statusMode: 'exclude' })).toEqual([]);
+    expect(await names({ region: 'gilgit_baltistan', status: 'draft' })).toEqual(['Skardu']);
+  });
+
+  it('M3-09 AC-8 published and featured are dropped, a mode alone is ignored; AC-9 bad values are 400', async () => {
+    const names = async (query: Record<string, unknown>) =>
+      ((await list(query).expect(200)).body.data as Array<{ name: string }>)
+        .map((row) => row.name)
+        .sort();
+    await createDestination(prisma, { name: 'Hunza', isPublished: true, isFeatured: true });
+    await createDestination(prisma, { name: 'Swat', isPublished: false });
+
+    expect(await names({ published: false })).toEqual(['Hunza', 'Swat']);
+    expect(await names({ featured: true })).toEqual(['Hunza', 'Swat']);
+    expect(await names({ regionMode: 'exclude', statusMode: 'exclude' })).toEqual([
+      'Hunza',
+      'Swat',
+    ]);
+
+    for (const [query, field] of [
+      [{ region: ['punjab', 'sindh'] }, 'region'],
+      [{ regionMode: 'nearby' }, 'regionMode'],
+      [{ status: 'price_shown' }, 'status'],
+      [{ statusMode: 'without' }, 'statusMode'],
+    ] as Array<[Record<string, unknown>, string]>) {
+      const response = await list(query).expect(400);
+      expect(response.body.errors.map((error: { field: string }) => error.field)).toContain(field);
+    }
   });
 
   it('AC-3 creates with generated slugs, defaults, trimmed text and archived slug reservation', async () => {

@@ -18,7 +18,7 @@ export class HotelVendorRefDto {
 }
 
 export class HotelVendorDetailDto extends HotelVendorRefDto {
-  @ApiProperty({ example: 'VN-0007' })
+  @ApiProperty({ example: 'TVN-007' })
   code!: string;
 }
 

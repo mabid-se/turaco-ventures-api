@@ -97,17 +97,17 @@ export function normalizeVendorTypes(types: readonly string[]): VendorTypeValue[
   return VENDOR_TYPES.filter((type) => seen.has(type));
 }
 
-/** `VN-` plus the code number padded to at least four digits. */
+/** `TVN-` plus the code number padded to at least three digits (M3-09). */
 export function formatVendorCode(codeNumber: number): string {
-  return `VN-${String(codeNumber).padStart(4, '0')}`;
+  return `TVN-${String(codeNumber).padStart(3, '0')}`;
 }
 
 /**
- * The code number a search phrase asks for, so `q=vn-7`, `VN-0007` and `vn7` all
- * find `VN-0007`. Anything else (a name, a phone) answers `null`.
+ * The code number a search phrase asks for, so `q=TVN-007`, `tvn-7` and `tvn7`
+ * all find `TVN-007`. Anything else (a name, a phone, an old `VN-` code) answers `null`.
  */
 export function parseVendorCodeSearch(value: string): number | null {
-  const codeNumber = Number(/^vn-?(\d+)$/i.exec(value.trim())?.[1] ?? 0);
+  const codeNumber = Number(/^tvn-?(\d+)$/i.exec(value.trim())?.[1] ?? 0);
   return codeNumber >= 1 ? codeNumber : null;
 }
 

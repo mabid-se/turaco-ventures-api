@@ -59,23 +59,25 @@ describe('vendor logic (pure)', () => {
     expect(normalizeVendorTypes([])).toEqual([]);
   });
 
-  it('formats VN-0007 and VN-10000 from the code number', () => {
-    expect(formatVendorCode(1)).toBe('VN-0001');
-    expect(formatVendorCode(7)).toBe('VN-0007');
-    expect(formatVendorCode(9999)).toBe('VN-9999');
-    expect(formatVendorCode(10_000)).toBe('VN-10000');
+  it('formats TVN-007, TVN-999 and TVN-1000 from the code number (M3-09 AC-1)', () => {
+    expect(formatVendorCode(1)).toBe('TVN-001');
+    expect(formatVendorCode(7)).toBe('TVN-007');
+    expect(formatVendorCode(999)).toBe('TVN-999');
+    expect(formatVendorCode(1000)).toBe('TVN-1000');
   });
 
-  it('parses vn-7, VN-0007 and vn7 as the same code; null for other text', () => {
+  it('parses TVN-007, tvn-7 and tvn7 as the same code; null for other text (M3-09 AC-2)', () => {
     const cases: Array<[string, number | null]> = [
-      ['vn-7', 7],
-      ['VN-0007', 7],
-      ['vn7', 7],
-      ['  VN-10000  ', 10_000],
+      ['TVN-007', 7],
+      ['tvn-7', 7],
+      ['tvn7', 7],
+      ['  TVN-1000  ', 1000],
       ['karim', null],
-      ['vn-', null],
-      ['vn-0', null],
-      ['VN-0007 Hotel', null],
+      ['tvn-', null],
+      ['tvn-0', null],
+      ['VN-0007', null],
+      ['vn7', null],
+      ['TVN-007 Hotel', null],
     ];
 
     for (const [input, expected] of cases) {

@@ -132,9 +132,9 @@ describe('Admin hotels (e2e)', () => {
       (await list(query).expect(200)).body.data.map((row: { name: string }) => row.name);
     expect(await names({ destinationId: north.id })).toEqual(['Alpha Inn']);
     expect(await names({ vendorId: vendor.id })).toEqual(['Alpha Inn']);
-    expect(await names({ published: false })).toEqual(['Alpha Inn']);
+    expect(await names({ status: 'draft' })).toEqual(['Alpha Inn']);
     expect(await names({ q: 'LODGE' })).toEqual(['Bravo Lodge']);
-    expect(await names({ destinationId: north.id, published: true })).toEqual([]);
+    expect(await names({ destinationId: north.id, status: 'published' })).toEqual([]);
     const archived = await list({ archived: true }).expect(200);
     expect(archived.body.meta.total).toBe(1);
     expect(archived.body.data[0].archivedAt).not.toBeNull();
@@ -142,10 +142,57 @@ describe('Admin hotels (e2e)', () => {
     for (const query of [
       { pageSize: 51 },
       { destinationId: 'not-a-uuid' },
-      { published: 'yes' },
+      { status: 'yes' },
       { q: 'x'.repeat(101) },
     ])
       await list(query).expect(400);
+  });
+
+  it('M3-09 AC-6 destination and status take several values, included or excluded', async () => {
+    const names = async (query: Record<string, unknown>) =>
+      ((await list(query).expect(200)).body.data as Array<{ name: string }>)
+        .map((row) => row.name)
+        .sort();
+    const north = await createDestination(prisma, { name: 'Gilgit' });
+    const south = await createDestination(prisma, { name: 'Murree' });
+    const east = await createDestination(prisma, { name: 'Neelum' });
+    const hotel = (
+      destinationId: string,
+      name: string,
+      isPublished: boolean,
+      isPricePublic: boolean,
+    ) => createHotel(prisma, destinationId, { name, isPublished, isPricePublic });
+    await hotel(north.id, 'Alpha Inn', true, true);
+    await hotel(south.id, 'Bravo Lodge', false, false);
+    await hotel(east.id, 'Charlie Camp', true, false);
+
+    const both = [north.id, south.id];
+    expect(await names({ destinationId: both })).toEqual(['Alpha Inn', 'Bravo Lodge']);
+    expect(await names({ destinationId: both, destinationIdMode: 'exclude' })).toEqual([
+      'Charlie Camp',
+    ]);
+    expect(await names({ destinationId: north.id })).toEqual(['Alpha Inn']);
+    expect(await names({ status: ['published', 'price_hidden'] })).toEqual(['Charlie Camp']);
+    expect(await names({ status: 'price_shown', statusMode: 'exclude' })).toEqual([
+      'Bravo Lodge',
+      'Charlie Camp',
+    ]);
+    expect(await names({ status: ['published', 'draft'] })).toHaveLength(3);
+    expect(await names({ destinationId: [north.id, east.id], status: 'price_hidden' })).toEqual([
+      'Charlie Camp',
+    ]);
+    // M3-09 AC-8 and AC-9
+    expect(await names({ published: false })).toHaveLength(3);
+    expect(await names({ destinationIdMode: 'exclude', statusMode: 'exclude' })).toHaveLength(3);
+    for (const [query, field] of [
+      [{ destinationId: [north.id, 'not-a-uuid'] }, 'destinationId'],
+      [{ destinationIdMode: 'nearby' }, 'destinationIdMode'],
+      [{ status: 'featured' }, 'status'],
+      [{ statusMode: 'without' }, 'statusMode'],
+    ] as Array<[Record<string, unknown>, string]>) {
+      const response = await list(query).expect(400);
+      expect(response.body.errors.map((error: { field: string }) => error.field)).toContain(field);
+    }
   });
 
   it('AC-2 creates a hotel with trimmed text and the documented defaults', async () => {
@@ -248,7 +295,7 @@ describe('Admin hotels (e2e)', () => {
     expect(Object.keys(body).sort()).toEqual(DETAIL_KEYS);
     expect(body.destination).toEqual({ id: destination.id, name: 'Skardu' });
     expect(body.vendor).toMatchObject({ id: vendor.id, name: 'Shangrila Group' });
-    expect(body.vendor.code).toMatch(/^VN-\d{4,}$/);
+    expect(body.vendor.code).toMatch(/^TVN-\d{3,}$/);
     expect(body.images.map((image: { url: string }) => image.url)).toEqual([
       'https://images.example.com/a.jpg',
       'https://images.example.com/b.jpg',

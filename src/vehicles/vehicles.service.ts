@@ -1,5 +1,11 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type { SessionUser } from '../auth/auth.types.js';
+import {
+  inOrNotIn,
+  PRICE_STATUS_FLAGS,
+  readValueFilter,
+  statusWhere,
+} from '../common/listing/list-filter.logic.js';
 import { canSeeCostPrice } from '../common/rates/cost-price.logic.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -43,9 +49,10 @@ function buildListWhere(query: ListAdminVehiclesQueryDto): Prisma.VehicleWhereIn
   const filters: Prisma.VehicleWhereInput[] = [
     { deletedAt: query.archived === true ? { not: null } : null },
   ];
-  if (query.type !== undefined) filters.push({ type: query.type });
+  const type = readValueFilter(query.type, query.typeMode);
+  if (type !== null) filters.push({ type: inOrNotIn(type) });
   if (query.vendorId !== undefined) filters.push({ vendorId: query.vendorId });
-  if (query.published !== undefined) filters.push({ isPublished: query.published });
+  filters.push(statusWhere(PRICE_STATUS_FLAGS, query.status, query.statusMode));
   const search = query.q?.trim();
   if (search !== undefined && search.length > 0)
     filters.push({ name: { contains: search, mode: 'insensitive' } });

@@ -1,5 +1,11 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type { SessionUser } from '../auth/auth.types.js';
+import {
+  inOrNotIn,
+  PRICE_STATUS_FLAGS,
+  readValueFilter,
+  statusWhere,
+} from '../common/listing/list-filter.logic.js';
 import { canSeeCostPrice } from '../common/rates/cost-price.logic.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -43,9 +49,10 @@ function buildListWhere(query: ListAdminHotelsQueryDto): Prisma.HotelWhereInput 
   const filters: Prisma.HotelWhereInput[] = [
     { deletedAt: query.archived === true ? { not: null } : null },
   ];
-  if (query.destinationId !== undefined) filters.push({ destinationId: query.destinationId });
+  const destination = readValueFilter(query.destinationId, query.destinationIdMode);
+  if (destination !== null) filters.push({ destinationId: inOrNotIn(destination) });
   if (query.vendorId !== undefined) filters.push({ vendorId: query.vendorId });
-  if (query.published !== undefined) filters.push({ isPublished: query.published });
+  filters.push(statusWhere(PRICE_STATUS_FLAGS, query.status, query.statusMode));
   const search = query.q?.trim();
   if (search !== undefined && search.length > 0)
     filters.push({ name: { contains: search, mode: 'insensitive' } });

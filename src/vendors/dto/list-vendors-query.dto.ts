@@ -1,6 +1,8 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { ModeParam, TextsParam, ValuesParam } from '../../common/listing/list-filter.decorators.js';
+import type { FilterMode } from '../../leads/lead-list.logic.js';
 import { VENDOR_TYPES, type VendorTypeValue } from '../vendors.logic.js';
 
 export const DEFAULT_VENDOR_PAGE = 1;
@@ -40,27 +42,28 @@ export class ListVendorsQueryDto {
   @Max(MAX_VENDOR_PAGE_SIZE)
   pageSize?: number;
 
-  @ApiPropertyOptional({
-    description: 'One vendor type; matches vendors that have it',
-    enum: VENDOR_TYPES,
-    example: 'guide',
+  @ValuesParam({
+    values: VENDOR_TYPES,
+    description: 'One or more vendor types; a vendor matches when it has any of them',
+    example: ['guide', 'hotel'],
   })
-  @IsOptional()
-  @IsIn(VENDOR_TYPES)
-  type?: VendorTypeValue;
+  type?: VendorTypeValue[];
+
+  @ModeParam()
+  typeMode?: FilterMode;
+
+  @TextsParam('One or more cities, each matching any part of the city name, any case', [
+    'skardu',
+    'hunza',
+  ])
+  city?: string[];
+
+  @ModeParam()
+  cityMode?: FilterMode;
 
   @ApiPropertyOptional({
-    description: 'Any part of the city name, any case',
-    example: 'Skardu',
-    maxLength: VENDOR_SEARCH_MAX_LENGTH,
-  })
-  @IsOptional()
-  @IsString()
-  @MaxLength(VENDOR_SEARCH_MAX_LENGTH)
-  city?: string;
-
-  @ApiPropertyOptional({
-    description: 'Vendor code (exact), any part of the name, or either phone by its digits',
+    description:
+      'Vendor code (TVN-007, tvn-7 or tvn7), any part of the name, or either phone by its digits',
     example: 'karim',
     maxLength: VENDOR_SEARCH_MAX_LENGTH,
   })

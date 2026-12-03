@@ -4519,20 +4519,40 @@
             "name": "type",
             "required": false,
             "in": "query",
-            "description": "One vendor type; matches vendors that have it",
+            "description": "One or more vendor types; a vendor matches when it has any of them",
             "schema": {
-              "example": "guide",
+              "example": [
+                "guide",
+                "hotel"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "hotel",
+                  "transport",
+                  "guide",
+                  "restaurant",
+                  "campsite",
+                  "activity",
+                  "porter",
+                  "tour_operator",
+                  "other"
+                ]
+              }
+            }
+          },
+          {
+            "name": "typeMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
               "type": "string",
               "enum": [
-                "hotel",
-                "transport",
-                "guide",
-                "restaurant",
-                "campsite",
-                "activity",
-                "porter",
-                "tour_operator",
-                "other"
+                "include",
+                "exclude"
               ]
             }
           },
@@ -4540,18 +4560,38 @@
             "name": "city",
             "required": false,
             "in": "query",
-            "description": "Any part of the city name, any case",
+            "description": "One or more cities, each matching any part of the city name, any case",
             "schema": {
               "maxLength": 100,
-              "example": "Skardu",
-              "type": "string"
+              "example": [
+                "skardu",
+                "hunza"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "cityMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Vendor code (exact), any part of the name, or either phone by its digits",
+            "description": "Vendor code (TVN-007, tvn-7 or tvn7), any part of the name, or either phone by its digits",
             "schema": {
               "maxLength": 100,
               "example": "karim",
@@ -4694,7 +4734,7 @@
         },
         "responses": {
           "201": {
-            "description": "The new vendor, with its VN- code",
+            "description": "The new vendor, with its TVN- code",
             "content": {
               "application/json": {
                 "schema": {
@@ -5485,33 +5525,71 @@
             "name": "region",
             "required": false,
             "in": "query",
+            "description": "One or more regions; any of them matches",
             "schema": {
-              "example": "punjab",
+              "example": [
+                "gilgit_baltistan",
+                "punjab"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "gilgit_baltistan",
+                  "khyber_pakhtunkhwa",
+                  "azad_kashmir",
+                  "punjab"
+                ]
+              }
+            }
+          },
+          {
+            "name": "regionMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
               "type": "string",
               "enum": [
-                "gilgit_baltistan",
-                "khyber_pakhtunkhwa",
-                "azad_kashmir",
-                "punjab"
+                "include",
+                "exclude"
               ]
             }
           },
           {
-            "name": "published",
+            "name": "status",
             "required": false,
             "in": "query",
+            "description": "Published, draft or featured. Values of one kind match any; different kinds must all match",
             "schema": {
-              "example": false,
-              "type": "boolean"
+              "example": [
+                "draft",
+                "featured"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "published",
+                  "draft",
+                  "featured"
+                ]
+              }
             }
           },
           {
-            "name": "featured",
+            "name": "statusMode",
             "required": false,
             "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
             "schema": {
-              "example": true,
-              "type": "boolean"
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
@@ -6459,9 +6537,27 @@
             "name": "destinationId",
             "required": false,
             "in": "query",
+            "description": "One or more destination ids; any of them matches",
             "schema": {
-              "format": "uuid",
-              "type": "string"
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "destinationIdMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
@@ -6474,12 +6570,39 @@
             }
           },
           {
-            "name": "published",
+            "name": "status",
             "required": false,
             "in": "query",
+            "description": "Published, draft, price shown or price hidden. Values of one kind match any; different kinds must all match",
             "schema": {
-              "example": true,
-              "type": "boolean"
+              "example": [
+                "published",
+                "price_hidden"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "published",
+                  "draft",
+                  "price_shown",
+                  "price_hidden"
+                ]
+              }
+            }
+          },
+          {
+            "name": "statusMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
@@ -8089,16 +8212,52 @@
             "name": "category",
             "required": false,
             "in": "query",
+            "description": "One or more categories; a trip matches when it has any of them",
             "schema": {
-              "$ref": "#/components/schemas/TripCategory"
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/TripCategory"
+              }
+            }
+          },
+          {
+            "name": "categoryMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
             "name": "type",
             "required": false,
             "in": "query",
+            "description": "One or more trip types; any of them matches",
             "schema": {
-              "$ref": "#/components/schemas/TripType"
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/TripType"
+              }
+            }
+          },
+          {
+            "name": "typeMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
@@ -8112,21 +8271,38 @@
             }
           },
           {
-            "name": "published",
+            "name": "status",
             "required": false,
             "in": "query",
+            "description": "Published, draft or featured. Values of one kind match any; different kinds must all match",
             "schema": {
-              "example": true,
-              "type": "boolean"
+              "example": [
+                "draft",
+                "featured"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "published",
+                  "draft",
+                  "featured"
+                ]
+              }
             }
           },
           {
-            "name": "featured",
+            "name": "statusMode",
             "required": false,
             "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
             "schema": {
-              "example": true,
-              "type": "boolean"
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
@@ -9488,8 +9664,26 @@
             "name": "type",
             "required": false,
             "in": "query",
+            "description": "One or more vehicle types; any of them matches",
             "schema": {
-              "$ref": "#/components/schemas/VehicleType"
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/VehicleType"
+              }
+            }
+          },
+          {
+            "name": "typeMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
@@ -9502,12 +9696,39 @@
             }
           },
           {
-            "name": "published",
+            "name": "status",
             "required": false,
             "in": "query",
+            "description": "Published, draft, price shown or price hidden. Values of one kind match any; different kinds must all match",
             "schema": {
-              "example": true,
-              "type": "boolean"
+              "example": [
+                "published",
+                "price_hidden"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "published",
+                  "draft",
+                  "price_shown",
+                  "price_hidden"
+                ]
+              }
+            }
+          },
+          {
+            "name": "statusMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
@@ -15475,7 +15696,7 @@
           },
           "code": {
             "type": "string",
-            "example": "VN-0001"
+            "example": "TVN-001"
           },
           "name": {
             "type": "string",
@@ -15582,7 +15803,7 @@
           },
           "code": {
             "type": "string",
-            "example": "VN-0001"
+            "example": "TVN-001"
           },
           "name": {
             "type": "string",
@@ -16712,7 +16933,7 @@
           },
           "code": {
             "type": "string",
-            "example": "VN-0007"
+            "example": "TVN-007"
           }
         },
         "required": [
@@ -18403,7 +18624,7 @@
           },
           "code": {
             "type": "string",
-            "example": "VN-0007"
+            "example": "TVN-007"
           }
         },
         "required": [

@@ -63,7 +63,7 @@ function fieldNames(body: { errors?: Array<{ field: string }> }): string[] {
 }
 
 function codeNumber(code: string): number {
-  return Number(code.replace('VN-', ''));
+  return Number(code.replace('TVN-', ''));
 }
 
 describe('Admin vendors (e2e)', () => {
@@ -149,7 +149,7 @@ describe('Admin vendors (e2e)', () => {
       'zebra Vendor',
     ]);
     expect(Object.keys(all.body.data[0]).sort()).toEqual([...LIST_KEYS].sort());
-    expect(all.body.data[0].code).toMatch(/^VN-\d{4,}$/);
+    expect(all.body.data[0].code).toMatch(/^TVN-\d{3,}$/);
     expect(all.body.data[0].archivedAt).toBeNull();
 
     const page = await list({ page: 2, pageSize: 2 }).expect(200);
@@ -213,7 +213,7 @@ describe('Admin vendors (e2e)', () => {
     const bySecondaryPhone = await list({ q: '0345 1234567' }).expect(200);
     expect(bySecondaryPhone.body.meta.total).toBe(1);
 
-    const byLowerCode = await list({ q: `vn-${String(guide.codeNumber)}` }).expect(200);
+    const byLowerCode = await list({ q: `tvn-${String(guide.codeNumber)}` }).expect(200);
     expect(byLowerCode.body.data.map((row: { id: string }) => row.id)).toEqual([guide.id]);
 
     const byUpperCode = await list({ q: byLowerCode.body.data[0].code }).expect(200);
@@ -228,6 +228,109 @@ describe('Admin vendors (e2e)', () => {
     await list({ city: 'a'.repeat(101) }).expect(400);
   });
 
+  it('M3-09 AC-1 codes read TVN-007, TVN-999 and TVN-1000; AC-2 the new code finds the vendor', async () => {
+    const names = async (query: Record<string, unknown>) =>
+      ((await list(query).expect(200)).body.data as Array<{ name: string }>)
+        .map((row) => row.name)
+        .sort();
+    const made = [
+      await createVendor(prisma, { name: 'Code Seven' }),
+      await createVendor(prisma, { name: 'Code Nine Ninety Nine' }),
+      await createVendor(prisma, { name: 'Code One Thousand' }),
+    ];
+    const targets = [7, 999, 1000];
+    // Move every row off its sequence number first, so no target number is taken.
+    for (const [index, vendor] of made.entries())
+      await prisma.vendor.update({
+        where: { id: vendor.id },
+        data: { codeNumber: 900_000 + index },
+      });
+    for (const [index, vendor] of made.entries())
+      await prisma.vendor.update({
+        where: { id: vendor.id },
+        data: { codeNumber: targets[index] },
+      });
+
+    const rows = (await list().expect(200)).body.data as Array<{ name: string; code: string }>;
+    expect(rows.map((row) => [row.name, row.code])).toEqual([
+      ['Code Nine Ninety Nine', 'TVN-999'],
+      ['Code One Thousand', 'TVN-1000'],
+      ['Code Seven', 'TVN-007'],
+    ]);
+    const detail = await agent('sales').get(`/api/v1/admin/vendors/${made[0].id}`).expect(200);
+    expect(detail.body.code).toBe('TVN-007');
+
+    for (const q of ['TVN-007', 'tvn-7', 'tvn7'])
+      expect(await names({ q })).toEqual(['Code Seven']);
+    expect(await names({ q: 'VN-0007' })).toEqual([]);
+  });
+
+  it('M3-09 AC-3 type takes several values, included or excluded', async () => {
+    const names = async (query: Record<string, unknown>) =>
+      ((await list(query).expect(200)).body.data as Array<{ name: string }>)
+        .map((row) => row.name)
+        .sort();
+    await createVendor(prisma, { name: 'Guide', types: ['guide'] });
+    await createVendor(prisma, { name: 'Hotel', types: ['hotel'] });
+    await createVendor(prisma, { name: 'Both', types: ['hotel', 'guide'] });
+    await createVendor(prisma, { name: 'Driver', types: ['transport'] });
+
+    expect(await names({ type: ['guide', 'hotel'] })).toEqual(['Both', 'Guide', 'Hotel']);
+    expect(await names({ type: ['guide', 'hotel'], typeMode: 'exclude' })).toEqual(['Driver']);
+    expect(await names({ type: 'guide' })).toEqual(['Both', 'Guide']);
+    expect(await names({ type: 'guide', typeMode: 'exclude' })).toEqual(['Driver', 'Hotel']);
+  });
+
+  it('M3-09 AC-4 city takes several typed values, any part and any case', async () => {
+    const names = async (query: Record<string, unknown>) =>
+      ((await list(query).expect(200)).body.data as Array<{ name: string }>)
+        .map((row) => row.name)
+        .sort();
+    await createVendor(prisma, { name: 'In Skardu', city: 'Skardu' });
+    await createVendor(prisma, { name: 'In Skrdo', city: 'Skrdo' });
+    await createVendor(prisma, { name: 'In Hunza', city: 'Hunza' });
+    await createVendor(prisma, { name: 'In Gilgit', city: 'Gilgit' });
+    await createVendor(prisma, { name: 'No City', city: null });
+
+    const typed = ['sk', 'HUNZA'];
+    expect(await names({ city: typed })).toEqual(['In Hunza', 'In Skardu', 'In Skrdo']);
+    expect(await names({ city: typed, cityMode: 'exclude' })).toEqual(['In Gilgit', 'No City']);
+    expect(await names({ city: 'skardu' })).toEqual(['In Skardu']);
+  });
+
+  it('M3-09 AC-8 filters combine with q and archived, a mode alone is ignored; AC-9 bad values are 400', async () => {
+    const names = async (query: Record<string, unknown>) =>
+      ((await list(query).expect(200)).body.data as Array<{ name: string }>)
+        .map((row) => row.name)
+        .sort();
+    await createVendor(prisma, { name: 'Karim Guide', types: ['guide'], city: 'Skardu' });
+    await createVendor(prisma, { name: 'Karim Hotel', types: ['hotel'], city: 'Skardu' });
+    await createVendor(prisma, { name: 'Ali Guide', types: ['guide'], city: 'Hunza' });
+    await createVendor(prisma, {
+      name: 'Old Guide',
+      types: ['guide'],
+      city: 'Skardu',
+      deletedAt: new Date(),
+    });
+
+    expect(await names({ type: 'guide', city: 'sk', q: 'karim' })).toEqual(['Karim Guide']);
+    expect(
+      await names({ type: 'hotel', typeMode: 'exclude', city: 'hunza', cityMode: 'exclude' }),
+    ).toEqual(['Karim Guide']);
+    expect(await names({ type: 'guide', city: 'skardu', archived: true })).toEqual(['Old Guide']);
+    expect(await names({ typeMode: 'exclude', cityMode: 'exclude' })).toHaveLength(3);
+
+    for (const [query, field] of [
+      [{ type: ['guide', 'pilot'] }, 'type'],
+      [{ typeMode: 'without' }, 'typeMode'],
+      [{ cityMode: 'nearby' }, 'cityMode'],
+      [{ city: ['sk', 'a'.repeat(101)] }, 'city'],
+    ] as Array<[Record<string, unknown>, string]>) {
+      const response = await list(query).expect(400);
+      expect(fieldNames(response.body)).toContain(field);
+    }
+  });
+
   it('AC-3 creates a multi-type vendor with E.164 phones and ignored extra fields', async () => {
     const created = await create({
       ...VALID_CREATE,
@@ -240,7 +343,7 @@ describe('Admin vendors (e2e)', () => {
       address: '',
       notes: ' Prefers WhatsApp. ',
       id: randomUUID(),
-      code: 'VN-9999',
+      code: 'TVN-999',
       createdAt: '2020-01-01T00:00:00.000Z',
       deletedAt: '2020-01-01T00:00:00.000Z',
     }).expect(201);
@@ -254,12 +357,12 @@ describe('Admin vendors (e2e)', () => {
     expect(created.body.address).toBeNull();
     expect(created.body.city).toBe('Skardu');
     expect(created.body.notes).toBe('Prefers WhatsApp.');
-    expect(created.body.code).toMatch(/^VN-\d{4,}$/);
+    expect(created.body.code).toMatch(/^TVN-\d{3,}$/);
     expect(created.body.archivedAt).toBeNull();
     expect(created.body.hotels).toEqual([]);
     expect(created.body.vehicles).toEqual([]);
     expect(Object.keys(created.body).sort()).toEqual(DETAIL_KEYS);
-    expect(created.body.id).not.toBe('VN-9999');
+    expect(created.body.id).not.toBe('TVN-999');
   });
 
   it('AC-4 answers 400 with field errors for every invalid body', async () => {
@@ -368,7 +471,7 @@ describe('Admin vendors (e2e)', () => {
       { id: zee.id, name: 'Zee Inn' },
     ]);
     expect(detail.body.vehicles).toEqual([{ id: prado.id, name: 'Prado' }]);
-    expect(detail.body.code).toBe(`VN-${String(vendor.codeNumber).padStart(4, '0')}`);
+    expect(detail.body.code).toBe(`TVN-${String(vendor.codeNumber).padStart(3, '0')}`);
   });
 
   it('AC-7 updates only the fields sent and clears optional ones', async () => {
@@ -431,7 +534,7 @@ describe('Admin vendors (e2e)', () => {
 
     const archived = await archive(vendor.id).expect(200);
     expect(archived.body.archivedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-    expect(archived.body.code).toBe(`VN-${String(vendor.codeNumber).padStart(4, '0')}`);
+    expect(archived.body.code).toBe(`TVN-${String(vendor.codeNumber).padStart(3, '0')}`);
 
     const row = await prisma.vendor.findUnique({
       where: { id: vendor.id },
@@ -549,7 +652,7 @@ describe('Admin vendors (e2e)', () => {
 
     const created = writes[0];
     expect(created).toContain(`vendorId=${vendorId}`);
-    expect(created).toMatch(/ code=VN-\d{4,} /);
+    expect(created).toMatch(/ code=TVN-\d{3,} /);
     expect(created).toContain('types=<hotel,restaurant>');
     expect(created).toContain(`by=${userIds.get('operations') ?? ''}`);
 

@@ -1,3 +1,9 @@
+import {
+  FEATURED_STATUS_FLAGS,
+  inOrNotIn,
+  readValueFilter,
+  statusWhere,
+} from '../common/listing/list-filter.logic.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { ListAdminDestinationsQueryDto } from './dto/list-admin-destinations-query.dto.js';
 
@@ -19,10 +25,10 @@ export function buildAdminDestinationWhere(
   const filters: Prisma.DestinationWhereInput[] = [
     { deletedAt: query.archived === true ? { not: null } : null },
   ];
-  if (query.region !== undefined) filters.push({ region: query.region });
-  if (query.published !== undefined) filters.push({ isPublished: query.published });
-  if (query.featured !== undefined) filters.push({ isFeatured: query.featured });
+  const region = readValueFilter(query.region, query.regionMode);
+  if (region !== null) filters.push({ region: inOrNotIn(region) });
+  filters.push(statusWhere(FEATURED_STATUS_FLAGS, query.status, query.statusMode));
   const search = searchTerm(query.q);
   if (search !== null) filters.push(search);
-  return filters.length === 1 ? filters[0] : { AND: filters };
+  return { AND: filters };
 }

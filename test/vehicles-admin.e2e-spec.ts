@@ -135,9 +135,9 @@ describe('Admin vehicles (e2e)', () => {
       (await list(query).expect(200)).body.data.map((row: { name: string }) => row.name);
     expect(await names({ type: 'van' })).toEqual(['Alpha Hiace']);
     expect(await names({ vendorId: vendor.id })).toEqual(['Alpha Hiace']);
-    expect(await names({ published: false })).toEqual(['Alpha Hiace']);
+    expect(await names({ status: 'draft' })).toEqual(['Alpha Hiace']);
     expect(await names({ q: 'PRADO' })).toEqual(['Bravo Prado']);
-    expect(await names({ type: 'van', published: true })).toEqual([]);
+    expect(await names({ type: 'van', status: 'published' })).toEqual([]);
     const archived = await list({ archived: true }).expect(200);
     expect(archived.body.meta.total).toBe(1);
     expect(archived.body.data[0].archivedAt).not.toBeNull();
@@ -146,10 +146,42 @@ describe('Admin vehicles (e2e)', () => {
       { pageSize: 51 },
       { vendorId: 'not-a-uuid' },
       { type: 'boat' },
-      { published: 'yes' },
+      { status: 'yes' },
       { q: 'x'.repeat(101) },
     ])
       await list(query).expect(400);
+  });
+
+  it('M3-09 AC-7 type and status take several values, included or excluded', async () => {
+    const names = async (query: Record<string, unknown>) =>
+      ((await list(query).expect(200)).body.data as Array<{ name: string }>)
+        .map((row) => row.name)
+        .sort();
+    await createVehicle(prisma, { name: 'Alpha Car', type: 'car', isPricePublic: true });
+    await createVehicle(prisma, { name: 'Bravo Hiace', type: 'van', isPublished: false });
+    await createVehicle(prisma, { name: 'Charlie Prado', type: 'jeep' });
+
+    expect(await names({ type: ['car', 'van'] })).toEqual(['Alpha Car', 'Bravo Hiace']);
+    expect(await names({ type: ['car', 'van'], typeMode: 'exclude' })).toEqual(['Charlie Prado']);
+    expect(await names({ status: ['published', 'price_hidden'] })).toEqual(['Charlie Prado']);
+    expect(await names({ status: 'draft', statusMode: 'exclude' })).toEqual([
+      'Alpha Car',
+      'Charlie Prado',
+    ]);
+    expect(await names({ status: 'price_shown' })).toEqual(['Alpha Car']);
+    expect(await names({ type: 'jeep', status: 'published' })).toEqual(['Charlie Prado']);
+    // M3-09 AC-8 and AC-9
+    expect(await names({ published: false })).toHaveLength(3);
+    expect(await names({ typeMode: 'exclude', statusMode: 'exclude' })).toHaveLength(3);
+    for (const [query, field] of [
+      [{ type: ['car', 'boat'] }, 'type'],
+      [{ typeMode: 'nearby' }, 'typeMode'],
+      [{ status: 'featured' }, 'status'],
+      [{ statusMode: 'without' }, 'statusMode'],
+    ] as Array<[Record<string, unknown>, string]>) {
+      const response = await list(query).expect(400);
+      expect(response.body.errors.map((error: { field: string }) => error.field)).toContain(field);
+    }
   });
 
   it('AC-2 creates a vehicle with trimmed text and the documented defaults', async () => {
@@ -247,7 +279,7 @@ describe('Admin vehicles (e2e)', () => {
     expect(Object.keys(body).sort()).toEqual(DETAIL_KEYS);
     expect(body).toMatchObject({ name: 'Coaster', type: 'coaster', capacity: 29 });
     expect(body.vendor).toMatchObject({ id: vendor.id, name: 'Skardu Transport' });
-    expect(body.vendor.code).toMatch(/^VN-\d{4,}$/);
+    expect(body.vendor.code).toMatch(/^TVN-\d{3,}$/);
     expect(body.images.map((image: { url: string }) => image.url)).toEqual([
       'https://images.example.com/a.jpg',
       'https://images.example.com/b.jpg',

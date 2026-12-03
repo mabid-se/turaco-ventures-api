@@ -2,7 +2,6 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
-  IsEnum,
   IsInt,
   IsOptional,
   IsString,
@@ -11,7 +10,10 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { ModeParam, ValuesParam } from '../../common/listing/list-filter.decorators.js';
+import { FEATURED_STATUSES, type FeaturedStatus } from '../../common/listing/list-filter.logic.js';
 import { parseBoolean } from '../../hotels/dto/hotel-input.helpers.js';
+import type { FilterMode } from '../../leads/lead-list.logic.js';
 import {
   TRIP_CATEGORIES,
   TRIP_TYPES,
@@ -49,32 +51,43 @@ export class ListAdminTripsQueryDto {
   @MaxLength(100)
   q?: string;
 
-  @ApiPropertyOptional({ enum: TRIP_CATEGORIES, enumName: 'TripCategory', example: 'families' })
-  @IsOptional()
-  @IsEnum(TRIP_CATEGORIES)
-  category?: TripCategoryValue;
+  @ValuesParam({
+    values: TRIP_CATEGORIES,
+    enumName: 'TripCategory',
+    description: 'One or more categories; a trip matches when it has any of them',
+    example: ['students', 'families'],
+  })
+  category?: TripCategoryValue[];
 
-  @ApiPropertyOptional({ enum: TRIP_TYPES, enumName: 'TripType', example: 'scheduled' })
-  @IsOptional()
-  @IsEnum(TRIP_TYPES)
-  type?: TripTypeValue;
+  @ModeParam()
+  categoryMode?: FilterMode;
+
+  @ValuesParam({
+    values: TRIP_TYPES,
+    enumName: 'TripType',
+    description: 'One or more trip types; any of them matches',
+    example: ['scheduled'],
+  })
+  type?: TripTypeValue[];
+
+  @ModeParam()
+  typeMode?: FilterMode;
 
   @ApiPropertyOptional({ format: 'uuid', description: 'Trips linked to this destination' })
   @IsOptional()
   @IsUUID()
   destinationId?: string;
 
-  @ApiPropertyOptional({ example: true })
-  @IsOptional()
-  @Transform(parseBoolean)
-  @IsBoolean()
-  published?: boolean;
+  @ValuesParam({
+    values: FEATURED_STATUSES,
+    description:
+      'Published, draft or featured. Values of one kind match any; different kinds must all match',
+    example: ['draft', 'featured'],
+  })
+  status?: FeaturedStatus[];
 
-  @ApiPropertyOptional({ example: true })
-  @IsOptional()
-  @Transform(parseBoolean)
-  @IsBoolean()
-  featured?: boolean;
+  @ModeParam()
+  statusMode?: FilterMode;
 
   @ApiPropertyOptional({ description: 'true lists only archived trips', example: false })
   @IsOptional()
