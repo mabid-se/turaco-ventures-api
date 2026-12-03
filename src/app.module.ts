@@ -2,11 +2,13 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module.js';
+import { BookingRequestsModule } from './booking-requests/booking-requests.module.js';
 import { AppConfigModule } from './config/config.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { DestinationsModule } from './destinations/destinations.module.js';
 import { HealthModule } from './health/health.module.js';
 import { HotelsModule } from './hotels/hotels.module.js';
+import { ItinerariesModule } from './itineraries/itineraries.module.js';
 import { LeadsModule } from './leads/leads.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProfileModule } from './profile/profile.module.js';
@@ -14,9 +16,11 @@ import { PublicDestinationsModule } from './public/destinations/public-destinati
 import { PublicHotelsModule } from './public/hotels/public-hotels.module.js';
 import { PublicLeadsModule } from './public/leads/public-leads.module.js';
 import { PublicQuotesModule } from './public/quotes/public-quotes.module.js';
+import { PublicReviewsModule } from './public/reviews/public-reviews.module.js';
 import { PublicTripsModule } from './public/trips/public-trips.module.js';
 import { PublicVehiclesModule } from './public/vehicles/public-vehicles.module.js';
 import { QuotationsModule } from './quotations/quotations.module.js';
+import { ReviewsModule } from './reviews/reviews.module.js';
 import { StaffModule } from './staff/staff.module.js';
 import { TripsModule } from './trips/trips.module.js';
 import { UploadsModule } from './uploads/uploads.module.js';
@@ -41,11 +45,15 @@ export const DEFAULT_THROTTLE = { name: 'default', ttl: 60_000, limit: 60 } as c
     PublicVehiclesModule,
     PublicLeadsModule,
     PublicQuotesModule,
+    PublicReviewsModule,
     StaffModule,
     LeadsModule,
     QuotationsModule,
     ProfileModule,
     DashboardModule,
+    BookingRequestsModule,
+    ReviewsModule,
+    ItinerariesModule,
     VendorsModule,
     DestinationsModule,
     HotelsModule,

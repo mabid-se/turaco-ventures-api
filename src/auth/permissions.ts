@@ -94,6 +94,8 @@ export const PERMISSIONS = {
   'booking-requests:delete': SA,
   'booking-requests:create:own': CUSTOMER,
   'booking-requests:read:own': CUSTOMER,
+  // M5-04: a customer cancels their own pending request
+  'booking-requests:update:own': CUSTOMER,
 
   // Reviews (moderate = reviews:update)
   'reviews:read': ['super_admin', 'admin', 'sales', 'operations'],
@@ -104,6 +106,9 @@ export const PERMISSIONS = {
   'reviews:read:own': CUSTOMER,
   'reviews:update:own': CUSTOMER,
   'reviews:delete:own': CUSTOMER,
+
+  // Itineraries: the customer's booked trips (M5-02)
+  'itineraries:read:own': CUSTOMER,
 
   // Trip runs
   'trip-runs:read': ALL_STAFF,

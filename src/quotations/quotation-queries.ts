@@ -103,3 +103,16 @@ export async function nextQuotationNumber(tx: Prisma.TransactionClient, at: Date
   });
   return formatQuotationNumber(year, counter.lastSerial);
 }
+
+/**
+ * M5-01: the quotations a customer may see: linked to their account, sent at
+ * least once (never a draft) and not archived. Pass `id` for one of them.
+ */
+export function myQuotesWhere(customerId: string, id?: string): Prisma.QuotationWhereInput {
+  return {
+    ...(id === undefined ? {} : { id }),
+    userId: customerId,
+    deletedAt: null,
+    status: { not: 'draft' },
+  };
+}

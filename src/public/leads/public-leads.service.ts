@@ -67,11 +67,14 @@ export class PublicLeadsService {
   async createQuoteRequest(
     dto: CreateQuoteRequestDto,
     remoteIp: string | undefined,
+    userId: string | null,
   ): Promise<LeadCreatedResponseDto> {
     await this.assertHuman(dto.turnstileToken, dto.website, remoteIp);
 
+    // M5-06 AC-8: a signed-in customer's request is linked to their account.
     const prepared = await this.prepareQuote(dto);
-    const result = await this.saveQuote(dto.submissionKey, prepared);
+    const leadData = { ...prepared.leadData, userId };
+    const result = await this.saveQuote(dto.submissionKey, { ...prepared, leadData });
 
     if (result.kind === 'duplicate') {
       throw new ConflictException({ message: DUPLICATE_MESSAGE, errors: [] });
@@ -94,10 +97,12 @@ export class PublicLeadsService {
   async createContact(
     dto: CreateContactRequestDto,
     remoteIp: string | undefined,
+    userId: string | null,
   ): Promise<LeadCreatedResponseDto> {
     await this.assertHuman(dto.turnstileToken, dto.website, remoteIp);
 
     const data: NewLeadData = {
+      userId,
       name: dto.name.trim(),
       phone: this.requirePhone(dto.countryCode, dto.phoneNumber),
       preferredContact: dto.preferredContact ?? 'whatsapp',

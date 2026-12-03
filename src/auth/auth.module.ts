@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AppConfigModule } from '../config/config.module.js';
 import { PrismaModule } from '../prisma/prisma.module.js';
 import { AuthService } from './auth.service.js';
+import { OptionalCustomerGuard } from './optional-customer.guard.js';
 import { PermissionsGuard } from './permissions.guard.js';
 
 /**
@@ -13,7 +14,7 @@ import { PermissionsGuard } from './permissions.guard.js';
  */
 @Module({
   imports: [AppConfigModule, PrismaModule],
-  providers: [AuthService, PermissionsGuard],
-  exports: [AuthService, PermissionsGuard],
+  providers: [AuthService, PermissionsGuard, OptionalCustomerGuard],
+  exports: [AuthService, PermissionsGuard, OptionalCustomerGuard],
 })
 export class AuthModule {}

@@ -65,6 +65,10 @@ model User {
   leadNotes             LeadNote[]
   quotations            Quotation[]       @relation("QuotationUser")
   createdQuotations     Quotation[]       @relation("QuotationCreator")
+  bookingRequests       BookingRequest[]  @relation("BookingRequestUser")
+  updatedBookings       BookingRequest[]  @relation("BookingRequestUpdater")
+  reviews               Review[]          @relation("ReviewUser")
+  moderatedReviews      Review[]          @relation("ReviewModerator")
 
   sentStaffInvites     StaffInvite[] @relation("StaffInviteInviter")
   acceptedStaffInvites StaffInvite[] @relation("StaffInviteAcceptedUser")
@@ -232,23 +236,24 @@ model Attraction {
 
 /// A hotel we can offer. `vendorId` links it to the address-book entry (M3-01).
 model Hotel {
-  id            String          @id @default(uuid()) @db.Uuid
-  destinationId String          @map("destination_id") @db.Uuid
-  vendorId      String?         @map("vendor_id") @db.Uuid
-  name          String
-  address       String
-  starRating    Int?            @map("star_rating")
-  amenities     String[]        @default([])
-  isPublished   Boolean         @default(false) @map("is_published")
-  isPricePublic Boolean         @default(false) @map("is_price_public")
-  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt     DateTime?       @map("deleted_at") @db.Timestamptz(3)
-  destination   Destination     @relation(fields: [destinationId], references: [id], onDelete: Cascade)
-  vendor        Vendor?         @relation(fields: [vendorId], references: [id], onDelete: Restrict)
-  images        HotelImage[]
-  roomTypes     HotelRoomType[]
-  leadItems     LeadItem[]
+  id              String           @id @default(uuid()) @db.Uuid
+  destinationId   String           @map("destination_id") @db.Uuid
+  vendorId        String?          @map("vendor_id") @db.Uuid
+  name            String
+  address         String
+  starRating      Int?             @map("star_rating")
+  amenities       String[]         @default([])
+  isPublished     Boolean          @default(false) @map("is_published")
+  isPricePublic   Boolean          @default(false) @map("is_price_public")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt       DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  destination     Destination      @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  vendor          Vendor?          @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  images          HotelImage[]
+  roomTypes       HotelRoomType[]
+  leadItems       LeadItem[]
+  bookingRequests BookingRequest[]
 
   @@index([destinationId])
   @@index([vendorId])
@@ -386,6 +391,8 @@ model Trip {
   departures      Departure[]
   leads           Lead[]
   quotationItems  QuotationItem[]
+  bookingRequests BookingRequest[]
+  reviews         Review[]
 
   @@index([isPublished])
   @@index([isFeatured])
@@ -509,23 +516,24 @@ enum VehicleType {
 
 /// A vehicle type we can book. `vendorId` links it to the address-book entry (M3-01).
 model Vehicle {
-  id             String          @id @default(uuid()) @db.Uuid
-  vendorId       String?         @map("vendor_id") @db.Uuid
-  name           String
-  type           VehicleType
-  capacity       Int
-  description    String
-  features       String[]        @default([])
-  isPublished    Boolean         @default(false) @map("is_published")
-  isPricePublic  Boolean         @default(false) @map("is_price_public")
-  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt      DateTime?       @map("deleted_at") @db.Timestamptz(3)
-  vendor         Vendor?         @relation(fields: [vendorId], references: [id], onDelete: Restrict)
-  images         VehicleImage[]
-  rates          VehicleRate[]
-  leadItems      LeadItem[]
-  quotationItems QuotationItem[]
+  id              String           @id @default(uuid()) @db.Uuid
+  vendorId        String?          @map("vendor_id") @db.Uuid
+  name            String
+  type            VehicleType
+  capacity        Int
+  description     String
+  features        String[]         @default([])
+  isPublished     Boolean          @default(false) @map("is_published")
+  isPricePublic   Boolean          @default(false) @map("is_price_public")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt       DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  vendor          Vendor?          @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  images          VehicleImage[]
+  rates           VehicleRate[]
+  leadItems       LeadItem[]
+  quotationItems  QuotationItem[]
+  bookingRequests BookingRequest[]
 
   @@index([vendorId])
   @@index([type])
@@ -855,37 +863,38 @@ model QuotationNumberCounter {
 /// always worked out on the server. `costTotal` is owner-only (decision 30);
 /// the margin is `total - costTotal` and is never stored.
 model Quotation {
-  id              String          @id @default(uuid()) @db.Uuid
+  id              String           @id @default(uuid()) @db.Uuid
   /// `QT-YYYY-####`, given out when the quotation is created; never reused.
-  number          String          @unique
-  leadId          String          @map("lead_id") @db.Uuid
+  number          String           @unique
+  leadId          String           @map("lead_id") @db.Uuid
   /// The customer account of the lead, if it has one.
-  userId          String?         @map("user_id") @db.Uuid
-  createdById     String          @map("created_by_id") @db.Uuid
+  userId          String?          @map("user_id") @db.Uuid
+  createdById     String           @map("created_by_id") @db.Uuid
   type            QuotationType
   level           QuotationLevel
-  status          QuotationStatus @default(draft)
-  travelStartDate DateTime?       @map("travel_start_date") @db.Date
-  validUntil      DateTime        @map("valid_until") @db.Date
+  status          QuotationStatus  @default(draft)
+  travelStartDate DateTime?        @map("travel_start_date") @db.Date
+  validUntil      DateTime         @map("valid_until") @db.Date
   subtotal        Int
-  discount        Int             @default(0)
+  discount        Int              @default(0)
   total           Int
-  costTotal       Int?            @map("cost_total")
+  costTotal       Int?             @map("cost_total")
   notes           String?
   /// When it was marked `sent` (M4-04).
-  sentAt          DateTime?       @map("sent_at") @db.Timestamptz(3)
+  sentAt          DateTime?        @map("sent_at") @db.Timestamptz(3)
   /// When it was marked `accepted` or `rejected` (M4-04).
-  decidedAt       DateTime?       @map("decided_at") @db.Timestamptz(3)
+  decidedAt       DateTime?        @map("decided_at") @db.Timestamptz(3)
   /// The secret in the public link `/q/<token>` (M4-06); a new one replaces
   /// the old link. Stored as is, so staff can copy the link again (Q1 A).
-  shareToken      String?         @unique @map("share_token")
-  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt       DateTime?       @map("deleted_at") @db.Timestamptz(3)
-  lead            Lead            @relation(fields: [leadId], references: [id], onDelete: Restrict)
-  user            User?           @relation("QuotationUser", fields: [userId], references: [id])
-  createdBy       User            @relation("QuotationCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  shareToken      String?          @unique @map("share_token")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt       DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  lead            Lead             @relation(fields: [leadId], references: [id], onDelete: Restrict)
+  user            User?            @relation("QuotationUser", fields: [userId], references: [id])
+  createdBy       User             @relation("QuotationCreator", fields: [createdById], references: [id], onDelete: Restrict)
   items           QuotationItem[]
+  bookingRequests BookingRequest[]
 
   @@index([leadId])
   @@index([status])
@@ -938,4 +947,94 @@ model QuotationItem {
   @@index([tripId])
   @@index([departureId])
   @@map("quotation_item")
+}
+
+/// M5-04: a customer's request to book. The database refuses a row that does
+/// not name exactly one of trip, hotel or vehicle (check in the migration).
+enum BookingRequestStatus {
+  pending
+  confirmed
+  cancelled
+
+  @@map("booking_request_status")
+}
+
+/// A signed-in customer asking to book one trip, hotel or vehicle (M5-04);
+/// staff confirm or cancel it and may link a quotation (M5-05).
+model BookingRequest {
+  id              String               @id @default(uuid()) @db.Uuid
+  userId          String               @map("user_id") @db.Uuid
+  tripId          String?              @map("trip_id") @db.Uuid
+  hotelId         String?              @map("hotel_id") @db.Uuid
+  vehicleId       String?              @map("vehicle_id") @db.Uuid
+  /// `YYYY-MM-DD` Pakistan calendar days.
+  travelStartDate DateTime             @map("travel_start_date") @db.Date
+  travelEndDate   DateTime?            @map("travel_end_date") @db.Date
+  people          Int
+  notes           String?
+  status          BookingRequestStatus @default(pending)
+  quotationId     String?              @map("quotation_id") @db.Uuid
+  /// Staff's reason, shown to the customer (M5-05); `null` when the customer cancelled.
+  cancelReason    String?              @map("cancel_reason")
+  cancelledAt     DateTime?            @map("cancelled_at") @db.Timestamptz(3)
+  /// The staff member who last changed it (M5-05).
+  updatedById     String?              @map("updated_by_id") @db.Uuid
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt       DateTime?            @map("deleted_at") @db.Timestamptz(3)
+  user            User                 @relation("BookingRequestUser", fields: [userId], references: [id], onDelete: Restrict)
+  updatedBy       User?                @relation("BookingRequestUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+  trip            Trip?                @relation(fields: [tripId], references: [id], onDelete: Restrict)
+  hotel           Hotel?               @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  vehicle         Vehicle?             @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  quotation       Quotation?           @relation(fields: [quotationId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([status])
+  @@index([createdAt])
+  @@index([tripId])
+  @@index([hotelId])
+  @@index([vehicleId])
+  @@index([quotationId])
+  @@map("booking_request")
+}
+
+/// M5-07: a review waits for staff, then is published or rejected (M5-08).
+enum ReviewStatus {
+  pending
+  published
+  rejected
+
+  @@map("review_status")
+}
+
+/// A customer's review of a trip, or of Turaco Ventures when `tripId` is null
+/// (decision 23). The migration adds a rating check (1 to 5) and the "one live
+/// review per customer per trip, and one general one" unique rules.
+model Review {
+  id              String       @id @default(uuid()) @db.Uuid
+  userId          String       @map("user_id") @db.Uuid
+  tripId          String?      @map("trip_id") @db.Uuid
+  rating          Int
+  text            String
+  /// `YYYY-MM`, when the customer travelled.
+  travelMonth     String?      @map("travel_month")
+  status          ReviewStatus @default(pending)
+  /// Staff's reason, shown to the customer.
+  rejectionReason String?      @map("rejection_reason")
+  isFeatured      Boolean      @default(false) @map("is_featured")
+  moderatedById   String?      @map("moderated_by_id") @db.Uuid
+  publishedAt     DateTime?    @map("published_at") @db.Timestamptz(3)
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt       DateTime?    @map("deleted_at") @db.Timestamptz(3)
+  user            User         @relation("ReviewUser", fields: [userId], references: [id], onDelete: Restrict)
+  moderatedBy     User?        @relation("ReviewModerator", fields: [moderatedById], references: [id], onDelete: SetNull)
+  trip            Trip?        @relation(fields: [tripId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@index([tripId])
+  @@index([status, publishedAt])
+  @@index([isFeatured])
+  @@map("review")
 }
