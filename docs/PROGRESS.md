@@ -122,6 +122,8 @@
 
 ## Decisions and known issues
 
+- Deleting means archiving (owner, December 4th, 2026; decision 38): every delete is a soft delete and nothing is hard deleted. A `super_admin`-only hard delete may come later; it is listed in section 14 (open items) and is not planned in any milestone yet.
+
 - Vendor bank accounts (owner, November 15th, 2026; built in M3-01b): recorded as decision 33 (web decision 30) on November 16th, 2026 (M2-09 revision 1), in section 2, section 7 and the M3 milestone.
 
 - Auth email provider (owner, November 19th, 2026; decision 34, web decision 31; spec `M2-11-gmail-api-auth-email`): Resend without a domain only delivers to its account owner, so auth emails move to the Gmail API from one Gmail account. Setup: `docs/reference/gmail-api-email-setup.md`. Docs to update with the code: `docs/specs/m2-11-gmail-api-auth-email.notes.md`.
