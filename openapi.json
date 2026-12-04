@@ -21592,6 +21592,12 @@
             "items": {
               "$ref": "#/components/schemas/TripDestinationRefDto"
             }
+          },
+          "nextDepartureDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-05-06",
+            "description": "M3-10: the earliest scheduled departure from today (Pakistan), full or not; null when none"
           }
         },
         "required": [
@@ -21609,7 +21615,8 @@
           "archivedAt",
           "updatedAt",
           "coverImageUrl",
-          "destinations"
+          "destinations",
+          "nextDepartureDate"
         ]
       },
       "AdminTripListResponseDto": {
@@ -22002,6 +22009,11 @@
               "$ref": "#/components/schemas/AdminTripDayDto"
             }
           },
+          "startsNightBefore": {
+            "type": "boolean",
+            "example": false,
+            "description": "M3-10: true when the itinerary starts at Day 0 (the night before)"
+          },
           "inclusions": {
             "description": "Included and excluded lines in order",
             "type": "array",
@@ -22044,6 +22056,7 @@
           "destinations",
           "images",
           "days",
+          "startsNightBefore",
           "inclusions",
           "departures",
           "createdAt"
@@ -22399,11 +22412,17 @@
         "type": "object",
         "properties": {
           "days": {
-            "maxItems": 30,
+            "maxItems": 31,
+            "description": "One day per trip day, plus Day 0 first when `startsNightBefore` is true",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TripDayInputDto"
             }
+          },
+          "startsNightBefore": {
+            "type": "boolean",
+            "default": false,
+            "description": "M3-10: the trip leaves the night before, so the first day is Day 0"
           }
         },
         "required": [
@@ -22418,10 +22437,16 @@
             "items": {
               "$ref": "#/components/schemas/AdminTripDayDto"
             }
+          },
+          "startsNightBefore": {
+            "type": "boolean",
+            "example": false,
+            "description": "M3-10: true when the itinerary starts at Day 0 (the night before)"
           }
         },
         "required": [
-          "data"
+          "data",
+          "startsNightBefore"
         ]
       },
       "TripInclusionInputDto": {

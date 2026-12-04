@@ -8,7 +8,12 @@ import type {
   TripDayListResponseDto,
   TripInclusionListResponseDto,
 } from './dto/trip-content-response.dto.js';
-import { buildInclusions, buildItinerary, type ItineraryDay } from './trip-content.logic.js';
+import {
+  buildInclusions,
+  buildItinerary,
+  startsAtDayZero,
+  type ItineraryDay,
+} from './trip-content.logic.js';
 import {
   DAY_ORDER,
   DAY_SELECT,
@@ -47,7 +52,7 @@ export class TripContentService {
   ): Promise<TripDayListResponseDto> {
     const result = await this.prisma.$transaction(async (tx) => {
       const trip = await lockOrNotFound(tx, tripId);
-      const built = buildItinerary(dto.days, trip.durationDays);
+      const built = buildItinerary(dto.days, trip.durationDays, dto.startsNightBefore === true);
       if (!built.ok) throw validationError(built.issues);
       await tx.tripDay.deleteMany({ where: { tripId } });
       await this.insertDays(tx, tripId, built.days);
@@ -62,7 +67,10 @@ export class TripContentService {
     this.logger.log(
       `Trip days replaced tripId=${tripId} days=${String(result.rows.length)} stops=${String(result.stopCount)} by=${actor.id}`,
     );
-    return { data: result.rows.map(toTripDay) };
+    return {
+      data: result.rows.map(toTripDay),
+      startsNightBefore: startsAtDayZero(result.rows.map((row) => row.dayNumber)),
+    };
   }
 
   /** Replaces every included and excluded line in one transaction (AC-5). */

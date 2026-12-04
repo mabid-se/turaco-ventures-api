@@ -51,6 +51,12 @@ export class AdminTripDayDto {
 export class TripDayListResponseDto {
   @ApiProperty({ type: [AdminTripDayDto] })
   data!: AdminTripDayDto[];
+
+  @ApiProperty({
+    example: false,
+    description: 'M3-10: true when the itinerary starts at Day 0 (the night before)',
+  })
+  startsNightBefore!: boolean;
 }
 
 export class AdminTripInclusionDto {

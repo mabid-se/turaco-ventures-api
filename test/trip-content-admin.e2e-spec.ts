@@ -185,9 +185,53 @@ describe('Admin trip itinerary, inclusions and departures (e2e)', () => {
     await putDays(trip.id, [day('A', { meals: ['lunch', 'lunch'] }), day('B')]).expect(400);
     expect(await prisma.tripDay.findMany({ where: { tripId: trip.id } })).toEqual(before);
 
-    await putDays(trip.id, []).expect(200, { data: [] });
+    await putDays(trip.id, []).expect(200, { data: [], startsNightBefore: false });
     expect(await prisma.tripDayStop.count()).toBe(0);
     await putDays(randomUUID(), []).expect(404);
+  });
+
+  it('M3-10 AC-4 AC-5 AC-6 AC-7 days save from Day 0 and read back for staff and the public', async () => {
+    const trip = await createTrip(prisma, { durationDays: 3, slug: 'naran-night-bus' });
+    const nightBus = (startsNightBefore: unknown, count: number) =>
+      agent('operations')
+        .put(`/api/v1/admin/trips/${trip.id}/days`)
+        .send({
+          startsNightBefore,
+          days: ['Night bus', 'Naran', 'Lake', 'Home'].slice(0, count).map((t) => day(t)),
+        });
+
+    const saved = await nightBus(true, 4).expect(200);
+    expect(saved.body.startsNightBefore).toBe(true);
+    expect(saved.body.data.map((row: { dayNumber: number }) => row.dayNumber)).toEqual([
+      0, 1, 2, 3,
+    ]);
+    const staff = (await detail(trip.id).expect(200)).body;
+    expect(staff.startsNightBefore).toBe(true);
+    expect(staff.days.map((row: { title: string }) => row.title)).toEqual([
+      'Night bus',
+      'Naran',
+      'Lake',
+      'Home',
+    ]);
+    const page = (await publicDetail('naran-night-bus').expect(200)).body.data;
+    expect(page.itineraryDays.map((row: { dayNumber: number }) => row.dayNumber)).toEqual([
+      0, 1, 2, 3,
+    ]);
+
+    const short = await nightBus(true, 3).expect(400);
+    expect(issues(short.body)).toEqual([
+      { field: 'days', message: "Add Day 0 and one day for each of the trip's 3 days" },
+    ]);
+    const notBoolean = await nightBus('yes', 4).expect(400);
+    expect(issues(notBoolean.body)).toEqual([
+      { field: 'startsNightBefore', message: 'startsNightBefore must be true or false' },
+    ]);
+    expect((await detail(trip.id).expect(200)).body.days).toHaveLength(4);
+
+    const plain = await nightBus(false, 3).expect(200);
+    expect(plain.body.startsNightBefore).toBe(false);
+    expect(plain.body.data.map((row: { dayNumber: number }) => row.dayNumber)).toEqual([1, 2, 3]);
+    expect((await putDays(trip.id, []).expect(200)).body.startsNightBefore).toBe(false);
   });
 
   it('AC-5 replaces and clears the inclusions; refuses a repeated line', async () => {

@@ -10,6 +10,14 @@ describe('M5-02 itinerary dates', () => {
     });
   });
 
+  it('M3-10 AC-8 Day 0 falls on the start date and the end moves one day later', () => {
+    expect(itineraryDates('2026-10-29', 3, [0, 1, 2, 3])).toEqual({
+      startDate: '2026-10-29',
+      endDate: '2026-11-01',
+      dayDates: ['2026-10-29', '2026-10-30', '2026-10-31', '2026-11-01'],
+    });
+  });
+
   it('AC-5 no start date gives null dates', () => {
     expect(itineraryDates(null, 3, [1, 2])).toEqual({
       startDate: null,

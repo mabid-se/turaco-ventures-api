@@ -3,10 +3,39 @@ import {
   buildCreateTripData,
   buildUpdateTripData,
   CUSTOM_CATEGORY_MESSAGE,
+  nextDepartureDate,
   NO_CHANGES_MESSAGE,
   REPEATED_CITY_MESSAGE,
   type TripCreateInput,
 } from './trips.logic.js';
+
+describe('M3-10 next departure date (AC-1, AC-2, AC-3)', () => {
+  const TODAY = '2027-05-06';
+  const departure = (date: string, status = 'scheduled') => ({
+    startDate: new Date(`${date}T00:00:00.000Z`),
+    status,
+    priceOverride: null,
+  });
+
+  it('AC-1 picks the earliest upcoming scheduled departure, in any order', () => {
+    const departures = [departure('2027-06-03'), departure('2027-05-20')];
+    expect(nextDepartureDate(departures, '2027-05-01')).toBe('2027-05-20');
+  });
+
+  it('AC-2 skips cancelled, completed and past departures; none gives null', () => {
+    const departures = [
+      departure('2027-05-10', 'cancelled'),
+      departure('2027-05-11', 'completed'),
+      departure('2027-05-05'),
+    ];
+    expect(nextDepartureDate(departures, TODAY)).toBeNull();
+    expect(nextDepartureDate([], TODAY)).toBeNull();
+  });
+
+  it('AC-3 a departure dated today still counts', () => {
+    expect(nextDepartureDate([departure(TODAY), departure('2027-05-07')], TODAY)).toBe(TODAY);
+  });
+});
 
 const BASE: TripCreateInput = {
   title: '  Skardu & Deosai  ',

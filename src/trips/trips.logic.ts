@@ -6,6 +6,7 @@
  */
 
 import { isValidSlug, slugify } from '../common/slug/slug.logic.js';
+import { selectNextDeparture, type DepartureLike } from '../public/trips/public-trips.logic.js';
 
 export const TRIP_NOT_FOUND_MESSAGE = 'Trip not found';
 export const TRIP_SLUG_CONFLICT_MESSAGE = 'This slug is already used by another trip';
@@ -184,4 +185,16 @@ export function buildUpdateTripData(input: TripUpdateInput): UpdateResult {
   return destinationIds === undefined
     ? { ok: true, data, fields }
     : { ok: true, data, destinationIds, fields };
+}
+
+/**
+ * M3-10: the list row's next departure, the same rule as the public card
+ * (earliest `scheduled` one on or after today, full or not, Q1 A), without the price.
+ */
+export function nextDepartureDate(
+  departures: readonly DepartureLike[],
+  today: string,
+): string | null {
+  const next = selectNextDeparture({ isPricePublic: false, defaultPrice: 0, today, departures });
+  return next === null ? null : next.startDate;
 }

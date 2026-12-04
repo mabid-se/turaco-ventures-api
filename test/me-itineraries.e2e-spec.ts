@@ -167,6 +167,27 @@ describe('M5-02 customer itineraries (e2e)', () => {
     expect(days.every((day) => day.date === null)).toBe(true);
   });
 
+  it('M3-10 AC-8 a trip that starts the night before dates Day 0 on the start date', async () => {
+    const dayZero = await createTripDay(prisma, content.tripId, {
+      dayNumber: 0,
+      title: 'Night bus',
+    });
+    try {
+      const id = await quotation('ayesha', 'accepted', { travelStartDate: '2027-10-28' });
+      const row = (await itineraries('ayesha')).find((item) => item.quotationId === id);
+      expect(row).toMatchObject({ startDate: '2027-10-28', endDate: '2027-10-31' });
+      const days = row?.days as Array<{ dayNumber: number; date: string }>;
+      expect(days.map((day) => [day.dayNumber, day.date])).toEqual([
+        [0, '2027-10-28'],
+        [1, '2027-10-29'],
+        [2, '2027-10-30'],
+        [3, '2027-10-31'],
+      ]);
+    } finally {
+      await prisma.tripDay.delete({ where: { id: dayZero.id } });
+    }
+  });
+
   it('customer allowed, staff 403, guest 401', async () => {
     await agent('sales').get(BASE).expect(403);
     await request(app.getHttpServer()).get(BASE).expect(401);

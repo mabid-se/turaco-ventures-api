@@ -12,6 +12,7 @@ import {
   readValueFilter,
   statusWhere,
 } from '../common/listing/list-filter.logic.js';
+import { toPakistanDateOnly } from '../common/listing/public-listing.logic.js';
 import { pickFreeSlug } from '../common/slug/slug.logic.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -108,7 +109,11 @@ export class TripsService {
         take: pageSize,
       }),
     ]);
-    return { data: rows.map(toTripListItem), meta: { page, pageSize, total } };
+    const today = toPakistanDateOnly(new Date());
+    return {
+      data: rows.map((row) => toTripListItem(row, today)),
+      meta: { page, pageSize, total },
+    };
   }
 
   async findOne(id: string): Promise<AdminTripDetailDto> {

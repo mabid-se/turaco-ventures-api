@@ -8,6 +8,7 @@ import type { Role } from '../src/auth/permissions.js';
 import { configureApp } from '../src/common/setup-app.js';
 import type { PrismaClient } from '../src/generated/prisma/client.js';
 import {
+  createDeparture,
   createDestination,
   createTrip,
   createTripImage,
@@ -45,6 +46,7 @@ const DETAIL_KEYS = [
   'scheduleLabel',
   'slug',
   'sortOrder',
+  'startsNightBefore',
   'title',
   'type',
   'updatedAt',
@@ -60,6 +62,7 @@ const LIST_KEYS = [
   'isFeatured',
   'isPricePublic',
   'isPublished',
+  'nextDepartureDate',
   'slug',
   'sortOrder',
   'title',
@@ -189,6 +192,27 @@ describe('Admin trips (e2e)', () => {
       { q: 'x'.repeat(101) },
     ])
       await list(query).expect(400);
+  });
+
+  it('M3-10 AC-1 AC-2 list rows carry the next departure date', async () => {
+    const naran = await createTrip(prisma, { title: 'Naran', slug: 'naran' });
+    const date = (value: string) => new Date(`${value}T00:00:00.000Z`);
+    await createDeparture(prisma, naran.id, { startDate: date('2027-06-03') });
+    await createDeparture(prisma, naran.id, { startDate: date('2027-05-06'), seatsTaken: 20 });
+    await createDeparture(prisma, naran.id, { startDate: date('2020-01-10') });
+    const quiet = await createTrip(prisma, { title: 'Quiet', slug: 'quiet' });
+    await createDeparture(prisma, quiet.id, { startDate: date('2027-04-01'), status: 'cancelled' });
+    await createDeparture(prisma, quiet.id, { startDate: date('2027-04-08') }).then((row) =>
+      prisma.departure.update({ where: { id: row.id }, data: { deletedAt: new Date() } }),
+    );
+    await createTrip(prisma, { title: 'Open', slug: 'open', type: 'flexible' });
+
+    const rows = (await list().expect(200)).body.data as Array<{
+      slug: string;
+      nextDepartureDate: string | null;
+    }>;
+    const next = Object.fromEntries(rows.map((row) => [row.slug, row.nextDepartureDate]));
+    expect(next).toEqual({ naran: '2027-05-06', quiet: null, open: null });
   });
 
   it('M3-09 AC-7 category, type and status take several values, included or excluded', async () => {

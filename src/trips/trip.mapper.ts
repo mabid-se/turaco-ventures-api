@@ -19,6 +19,8 @@ import {
   toTripDay,
   toTripInclusion,
 } from './trip-content.mapper.js';
+import { startsAtDayZero } from './trip-content.logic.js';
+import { nextDepartureDate } from './trips.logic.js';
 
 const ACTIVE = { deletedAt: null } as const;
 const IMAGE_ORDER = [{ sortOrder: 'asc' }, { id: 'asc' }] as const;
@@ -49,6 +51,11 @@ export const TRIP_LIST_SELECT = {
     where: LINK_WHERE,
     orderBy: [...LINK_ORDER],
     select: { destination: { select: { id: true, name: true } } },
+  },
+  /** M3-10: the next departure is picked from these in `nextDepartureDate`. */
+  departures: {
+    where: { ...DEPARTURE_WHERE, status: 'scheduled' },
+    select: { startDate: true, status: true, priceOverride: true },
   },
 } satisfies Prisma.TripSelect;
 
@@ -108,11 +115,13 @@ export function toTripImage(row: AdminTripImageDto): AdminTripImageDto {
   return { id: row.id, url: row.url, caption: row.caption, sortOrder: row.sortOrder };
 }
 
-export function toTripListItem(row: TripListRow): AdminTripListItemDto {
+/** `today` is the Pakistan calendar day (`YYYY-MM-DD`). */
+export function toTripListItem(row: TripListRow, today: string): AdminTripListItemDto {
   return {
     ...toBase(row),
     coverImageUrl: pickCoverImageUrl(row.images),
     destinations: row.destinations.map(({ destination }) => destination),
+    nextDepartureDate: nextDepartureDate(row.departures, today),
   };
 }
 
@@ -128,6 +137,7 @@ export function toTripDetail(row: TripDetailRow): AdminTripDetailDto {
     destinations: row.destinations.map(({ destination }) => destination),
     images: row.images.map(toTripImage),
     days: row.days.map(toTripDay),
+    startsNightBefore: startsAtDayZero(row.days.map((day) => day.dayNumber)),
     inclusions: row.inclusions.map(toTripInclusion),
     departures: row.departures.map(toDeparture),
     createdAt: row.createdAt.toISOString(),
