@@ -3,8 +3,8 @@ import {
   buildCreateTripData,
   buildUpdateTripData,
   CUSTOM_CATEGORY_MESSAGE,
-  NO_CHANGES_MESSAGE,
   nextDepartureDate,
+  NO_CHANGES_MESSAGE,
   REPEATED_CITY_MESSAGE,
   type TripCreateInput,
 } from './trips.logic.js';
