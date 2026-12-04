@@ -4,6 +4,7 @@ import {
   ArrayMaxSize,
   ArrayUnique,
   IsArray,
+  IsBoolean,
   IsEnum,
   IsOptional,
   IsString,
@@ -73,12 +74,24 @@ export class TripDayInputDto {
   stops?: TripDayStopInputDto[];
 }
 
-/** The whole itinerary in order: day 1 first. `[]` clears it. */
+/** The whole itinerary in order: day 1 (or Day 0, M3-10) first. `[]` clears it. */
 export class ReplaceTripDaysDto {
-  @ApiProperty({ type: [TripDayInputDto], maxItems: MAX_DURATION_DAYS })
+  @ApiProperty({
+    type: [TripDayInputDto],
+    maxItems: MAX_DURATION_DAYS + 1,
+    description: 'One day per trip day, plus Day 0 first when `startsNightBefore` is true',
+  })
   @IsArray()
-  @ArrayMaxSize(MAX_DURATION_DAYS)
+  @ArrayMaxSize(MAX_DURATION_DAYS + 1)
   @ValidateNested({ each: true })
   @Type(() => TripDayInputDto)
   days!: TripDayInputDto[];
+
+  @ApiPropertyOptional({
+    default: false,
+    description: 'M3-10: the trip leaves the night before, so the first day is Day 0',
+  })
+  @IsOptional()
+  @IsBoolean({ message: 'startsNightBefore must be true or false' })
+  startsNightBefore?: boolean;
 }

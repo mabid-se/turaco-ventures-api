@@ -94,6 +94,15 @@ export class AdminTripListItemDto extends AdminTripBaseDto {
 
   @ApiProperty({ type: [TripDestinationRefDto], description: 'Active linked destinations' })
   destinations!: TripDestinationRefDto[];
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '2027-05-06',
+    description:
+      'M3-10: the earliest scheduled departure from today (Pakistan), full or not; null when none',
+  })
+  nextDepartureDate!: string | null;
 }
 
 export class AdminTripListResponseDto {
@@ -134,6 +143,12 @@ export class AdminTripDetailDto extends AdminTripBaseDto {
 
   @ApiProperty({ type: [AdminTripDayDto], description: 'The itinerary by day number (M3-06)' })
   days!: AdminTripDayDto[];
+
+  @ApiProperty({
+    example: false,
+    description: 'M3-10: true when the itinerary starts at Day 0 (the night before)',
+  })
+  startsNightBefore!: boolean;
 
   @ApiProperty({
     type: [AdminTripInclusionDto],

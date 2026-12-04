@@ -51,21 +51,34 @@ export type ItineraryDay = {
 
 type Refused = { ok: false; issues: FieldIssue[] };
 
-export function dayCountMessage(durationDays: number): string {
+export function dayCountMessage(durationDays: number, startsNightBefore = false): string {
+  const start = startsNightBefore ? 'Add Day 0 and one day' : 'Add one day';
   return durationDays === 1
-    ? "Add one day for the trip's 1 day"
-    : `Add one day for each of the trip's ${String(durationDays)} days`;
+    ? `${start} for the trip's 1 day`
+    : `${start} for each of the trip's ${String(durationDays)} days`;
 }
 
-/** Days are numbered in the order sent; a non-empty list matches the trip length (Q1 A). */
+/** M3-10: a trip starts the night before when its first saved day is Day 0. */
+export function startsAtDayZero(dayNumbers: readonly number[]): boolean {
+  return dayNumbers[0] === 0;
+}
+
+/**
+ * Days are numbered in the order sent; a non-empty list matches the trip length (M3-06 Q1 A).
+ * M3-10: Day 0 (the night before) is not counted in `durationDays`, so it adds one day.
+ */
 export function buildItinerary(
   days: readonly DayInput[],
   durationDays: number,
+  startsNightBefore = false,
 ): { ok: true; days: ItineraryDay[]; stopCount: number } | Refused {
-  if (days.length > 0 && days.length !== durationDays)
-    return { ok: false, issues: [{ field: 'days', message: dayCountMessage(durationDays) }] };
+  const firstDay = startsNightBefore ? 0 : 1;
+  if (days.length > 0 && days.length !== durationDays + 1 - firstDay) {
+    const message = dayCountMessage(durationDays, startsNightBefore);
+    return { ok: false, issues: [{ field: 'days', message }] };
+  }
   const built = days.map((input, index) => ({
-    dayNumber: index + 1,
+    dayNumber: index + firstDay,
     title: input.title.trim(),
     details: input.details.trim(),
     meals: [...(input.meals ?? [])],

@@ -10,6 +10,7 @@ import {
   planDepartureUpdate,
   REPEATED_INCLUSION_MESSAGE,
   SEATS_MESSAGE,
+  startsAtDayZero,
   type DepartureState,
 } from './trip-content.logic.js';
 
@@ -74,6 +75,39 @@ describe('itinerary rules (AC-2, AC-3)', () => {
     }
     expect(dayCountMessage(5)).toBe("Add one day for each of the trip's 5 days");
     expect(dayCountMessage(1)).toBe("Add one day for the trip's 1 day");
+  });
+});
+
+describe('M3-10 Day 0 (AC-4, AC-5, AC-6, AC-9)', () => {
+  const days = (count: number) =>
+    Array.from({ length: count }, (_, index) => day(`Day ${String(index)}`));
+
+  it('AC-4 numbers from Day 0 and expects one more day than the trip length', () => {
+    const result = buildItinerary(days(4), 3, true);
+    expect(result.ok && result.days.map((row) => row.dayNumber)).toEqual([0, 1, 2, 3]);
+  });
+
+  it('AC-5 refuses the trip length alone when Day 0 is on', () => {
+    expect(buildItinerary(days(3), 3, true)).toEqual({
+      ok: false,
+      issues: [{ field: 'days', message: "Add Day 0 and one day for each of the trip's 3 days" }],
+    });
+    expect(dayCountMessage(1, true)).toBe("Add Day 0 and one day for the trip's 1 day");
+  });
+
+  it('AC-6 Day 0 off keeps numbering from Day 1', () => {
+    const result = buildItinerary(days(3), 3, false);
+    expect(result.ok && result.days.map((row) => row.dayNumber)).toEqual([1, 2, 3]);
+  });
+
+  it('AC-9 a 30-day trip takes 31 days with Day 0', () => {
+    expect(buildItinerary(days(31), 30, true).ok).toBe(true);
+  });
+
+  it('AC-7 a trip starts the night before when its first day is Day 0', () => {
+    expect(startsAtDayZero([0, 1, 2])).toBe(true);
+    expect(startsAtDayZero([1, 2])).toBe(false);
+    expect(startsAtDayZero([])).toBe(false);
   });
 });
 

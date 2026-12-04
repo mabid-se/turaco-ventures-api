@@ -9,7 +9,11 @@ export function addDays(date: string, days: number): string {
   return value.toISOString().slice(0, 10);
 }
 
-/** AC-3 and AC-5: day N falls N - 1 days after the start; no start date, no dates. */
+/**
+ * AC-3 and AC-5: day N falls N - 1 days after the start; no start date, no dates.
+ * M3-10: when the itinerary starts at Day 0 (the night before), Day 0 falls on
+ * the start date, so every day and the end date move one day later.
+ */
 export function itineraryDates(
   startDate: string | null,
   durationDays: number,
@@ -18,10 +22,11 @@ export function itineraryDates(
   if (startDate === null) {
     return { startDate: null, endDate: null, dayDates: dayNumbers.map(() => null) };
   }
+  const firstDay = dayNumbers[0] === 0 ? 0 : 1;
   return {
     startDate,
-    endDate: addDays(startDate, Math.max(durationDays, 1) - 1),
-    dayDates: dayNumbers.map((dayNumber) => addDays(startDate, dayNumber - 1)),
+    endDate: addDays(startDate, Math.max(durationDays, 1) - firstDay),
+    dayDates: dayNumbers.map((dayNumber) => addDays(startDate, dayNumber - firstDay)),
   };
 }
 
