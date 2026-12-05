@@ -69,6 +69,8 @@ model User {
   updatedBookings       BookingRequest[]  @relation("BookingRequestUpdater")
   reviews               Review[]          @relation("ReviewUser")
   moderatedReviews      Review[]          @relation("ReviewModerator")
+  tripRuns              TripRun[]         @relation("TripRunCustomer")
+  createdTripRuns       TripRun[]         @relation("TripRunCreator")
 
   sentStaffInvites     StaffInvite[] @relation("StaffInviteInviter")
   acceptedStaffInvites StaffInvite[] @relation("StaffInviteAcceptedUser")
@@ -393,6 +395,7 @@ model Trip {
   quotationItems  QuotationItem[]
   bookingRequests BookingRequest[]
   reviews         Review[]
+  tripRuns        TripRun[]
 
   @@index([isPublished])
   @@index([isFeatured])
@@ -496,6 +499,7 @@ model Departure {
   trip           Trip            @relation(fields: [tripId], references: [id], onDelete: Cascade)
   leads          Lead[]
   quotationItems QuotationItem[]
+  tripRuns       TripRun[]
 
   @@index([tripId])
   @@index([startDate])
@@ -895,6 +899,7 @@ model Quotation {
   createdBy       User             @relation("QuotationCreator", fields: [createdById], references: [id], onDelete: Restrict)
   items           QuotationItem[]
   bookingRequests BookingRequest[]
+  tripRuns        TripRun[]
 
   @@index([leadId])
   @@index([status])
@@ -1037,4 +1042,53 @@ model Review {
   @@index([status, publishedAt])
   @@index([isFeatured])
   @@map("review")
+}
+
+enum TripRunStatus {
+  planned
+  ongoing
+  completed
+  cancelled
+
+  @@map("trip_run_status")
+}
+
+/// M6-01: a trip that is actually happening. The links are optional; a run
+/// from a quotation or a departure keeps the link, and each quotation and each
+/// departure has at most one run that is not archived (partial unique indexes
+/// in the migration, which Prisma does not model).
+model TripRun {
+  id           String        @id @default(uuid()) @db.Uuid
+  title        String
+  /// `YYYY-MM-DD` Pakistan calendar days.
+  startDate    DateTime      @map("start_date") @db.Date
+  endDate      DateTime      @map("end_date") @db.Date
+  status       TripRunStatus @default(planned)
+  customerName String        @map("customer_name")
+  peopleCount  Int           @map("people_count")
+  notes        String?
+  tripId       String?       @map("trip_id") @db.Uuid
+  departureId  String?       @map("departure_id") @db.Uuid
+  quotationId  String?       @map("quotation_id") @db.Uuid
+  /// The customer's account, from the quotation.
+  userId       String?       @map("user_id") @db.Uuid
+  createdById  String        @map("created_by_id") @db.Uuid
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt    DateTime?     @map("deleted_at") @db.Timestamptz(3)
+  trip         Trip?         @relation(fields: [tripId], references: [id], onDelete: Restrict)
+  departure    Departure?    @relation(fields: [departureId], references: [id], onDelete: Restrict)
+  quotation    Quotation?    @relation(fields: [quotationId], references: [id], onDelete: Restrict)
+  user         User?         @relation("TripRunCustomer", fields: [userId], references: [id], onDelete: Restrict)
+  createdBy    User          @relation("TripRunCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([tripId])
+  @@index([departureId])
+  @@index([quotationId])
+  @@index([userId])
+  @@index([createdById])
+  @@index([status])
+  @@index([startDate])
+  @@index([deletedAt])
+  @@map("trip_run")
 }

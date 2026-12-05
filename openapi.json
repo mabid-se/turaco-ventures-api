@@ -13744,6 +13744,708 @@
           "Admin Uploads"
         ]
       }
+    },
+    "/api/v1/admin/trip-runs": {
+      "get": {
+        "operationId": "listTripRuns",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "One or more statuses",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/TripRunStatus"
+              }
+            }
+          },
+          {
+            "name": "statusMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Title or customer name",
+            "schema": {
+              "example": "hunza",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Runs starting on or after",
+            "schema": {
+              "example": "2027-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Runs starting on or before",
+            "schema": {
+              "example": "2027-01-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripRunListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Trip runs, latest start date first, with filters and search",
+        "tags": [
+          "Admin Trip Runs"
+        ]
+      },
+      "post": {
+        "operationId": "createTripRun",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTripRunDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripRunDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A missing field, a reversed date range or both sources"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Quotation not found or Departure not found"
+          },
+          "409": {
+            "description": "The quotation is not accepted, the departure is cancelled, or either already has a trip run"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Create a trip run from scratch, an accepted quotation or a departure",
+        "tags": [
+          "Admin Trip Runs"
+        ]
+      }
+    },
+    "/api/v1/admin/trip-runs/{id}": {
+      "get": {
+        "operationId": "getTripRun",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripRunDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip run not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "One trip run",
+        "tags": [
+          "Admin Trip Runs"
+        ]
+      },
+      "patch": {
+        "operationId": "updateTripRun",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTripRunDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripRunDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty body, a reversed date range or a non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip run not found"
+          },
+          "409": {
+            "description": "A trip run that is completed cannot become ongoing"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Change the fields or the status",
+        "tags": [
+          "Admin Trip Runs"
+        ]
+      },
+      "delete": {
+        "operationId": "archiveTripRun",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Archived"
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip run not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Archive a trip run",
+        "tags": [
+          "Admin Trip Runs"
+        ]
+      }
     }
   },
   "info": {
@@ -18309,7 +19011,7 @@
             "type": "integer",
             "minimum": 0,
             "example": 0,
-            "description": "Always 0 until trip runs arrive in M6"
+            "description": "Planned trip runs starting today or later (Pakistan date)"
           }
         },
         "required": [
@@ -23190,6 +23892,322 @@
           "fileUrl",
           "expiresAt"
         ]
+      },
+      "TripRunStatus": {
+        "type": "string",
+        "enum": [
+          "planned",
+          "ongoing",
+          "completed",
+          "cancelled"
+        ]
+      },
+      "TripRunTripDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Hunza Valley"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ]
+      },
+      "TripRunDepartureDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2027-01-09"
+          }
+        },
+        "required": [
+          "id",
+          "startDate"
+        ]
+      },
+      "TripRunQuotationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "example": "QT-2026-0012"
+          }
+        },
+        "required": [
+          "id",
+          "number"
+        ]
+      },
+      "TripRunCustomerDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "TripRunStaffDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Usman Tariq"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "image"
+        ]
+      },
+      "TripRunDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Hunza Valley"
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2027-02-01"
+          },
+          "endDate": {
+            "type": "string",
+            "example": "2027-02-03"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripRunStatus"
+              }
+            ]
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "peopleCount": {
+            "type": "number",
+            "example": 3
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "trip": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripRunTripDto"
+              }
+            ]
+          },
+          "departure": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripRunDepartureDto"
+              }
+            ]
+          },
+          "quotation": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripRunQuotationDto"
+              }
+            ]
+          },
+          "customer": {
+            "nullable": true,
+            "description": "The customer's account",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripRunCustomerDto"
+              }
+            ]
+          },
+          "createdBy": {
+            "$ref": "#/components/schemas/TripRunStaffDto"
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-05T10:05:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-05T10:05:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "startDate",
+          "endDate",
+          "status",
+          "customerName",
+          "peopleCount",
+          "notes",
+          "trip",
+          "departure",
+          "quotation",
+          "customer",
+          "createdBy",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "TripRunListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Latest start date first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripRunDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "CreateTripRunDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Hunza Valley (Khan family)",
+            "minLength": 3
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2027-02-01",
+            "description": "First day (Pakistan date)"
+          },
+          "endDate": {
+            "type": "string",
+            "example": "2027-02-03",
+            "description": "Last day, not before the start"
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Ayesha Khan",
+            "description": "The customer or group name",
+            "minLength": 2
+          },
+          "peopleCount": {
+            "type": "number",
+            "example": 4,
+            "minimum": 1,
+            "maximum": 500
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "example": "Jeep from Skardu booked",
+            "maxLength": 1000
+          },
+          "quotationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "An accepted quotation"
+          },
+          "departureId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A scheduled departure"
+          }
+        }
+      },
+      "UpdateTripRunDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Hunza Valley (Khan family)",
+            "minLength": 3
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2027-02-01",
+            "description": "First day (Pakistan date)"
+          },
+          "endDate": {
+            "type": "string",
+            "example": "2027-02-03",
+            "description": "Last day, not before the start"
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Ayesha Khan",
+            "description": "The customer or group name",
+            "minLength": 2
+          },
+          "peopleCount": {
+            "type": "number",
+            "example": 4,
+            "minimum": 1,
+            "maximum": 500
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "example": "Jeep from Skardu booked",
+            "maxLength": 1000
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripRunStatus"
+              }
+            ]
+          }
+        }
       }
     }
   }
