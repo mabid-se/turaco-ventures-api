@@ -1,20 +1,20 @@
-import { readFileSync } from 'node:fs';
 import PDFDocument from 'pdfkit';
 import type { QuotationPdfLine, QuotationPdfView } from '../quotations/quotation-pdf.logic.js';
+import {
+  BRAND,
+  CONTENT_WIDTH,
+  MARGIN,
+  MUTED,
+  collect,
+  drawCompanyHeader,
+  type Doc,
+} from './pdf-layout.js';
 
 /**
  * M4-05 layout only: the printable words in, PDF bytes out. Every word and
  * amount comes ready from the view (quotation-pdf.logic.ts); nothing is
- * calculated here. Helvetica is built into PDF readers, so no font file ships.
+ * calculated here. Shared header and page settings live in pdf-layout.ts.
  */
-
-type Doc = PDFKit.PDFDocument;
-
-const MARGIN = 50;
-const PAGE_WIDTH = 595.28; // A4
-const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
-const BRAND = '#1f5f4a';
-const MUTED = '#555555';
 
 /** Table columns: description, quantity, unit price, amount. */
 const COLUMNS = [
@@ -24,14 +24,6 @@ const COLUMNS = [
   { x: 445, width: CONTENT_WIDTH + MARGIN - 445, align: 'right' },
 ] as const;
 
-let logo: Buffer | undefined;
-
-/** Read once; the build copies `assets/` next to this file (nest-cli.json). */
-function logoImage(): Buffer {
-  logo ??= readFileSync(new URL('./assets/logo.png', import.meta.url));
-  return logo;
-}
-
 export function renderQuotationPdf(view: QuotationPdfView): Promise<Buffer> {
   const doc = new PDFDocument({
     size: 'A4',
@@ -40,7 +32,7 @@ export function renderQuotationPdf(view: QuotationPdfView): Promise<Buffer> {
   });
   const done = collect(doc);
 
-  drawHeader(doc, view);
+  drawCompanyHeader(doc, view.company);
   drawSummary(doc, view);
   drawLines(doc, view.lines);
   drawTotals(doc, view);
@@ -48,32 +40,6 @@ export function renderQuotationPdf(view: QuotationPdfView): Promise<Buffer> {
 
   doc.end();
   return done;
-}
-
-function collect(doc: Doc): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    doc.on('data', (chunk: Buffer) => chunks.push(chunk));
-    doc.on('end', () => resolve(Buffer.concat(chunks)));
-    doc.on('error', reject);
-  });
-}
-
-function drawHeader(doc: Doc, view: QuotationPdfView): void {
-  const top = MARGIN;
-  doc.image(logoImage(), MARGIN, top, { fit: [80, 70] });
-
-  const { company } = view;
-  const right = { width: CONTENT_WIDTH - 100, align: 'right' as const };
-  doc.font('Helvetica-Bold').fontSize(14).fillColor(BRAND);
-  doc.text(company.name, MARGIN + 100, top, right);
-  doc.font('Helvetica').fontSize(9).fillColor(MUTED);
-  doc.text(`Phone: ${company.phone}`, right);
-  doc.text(`WhatsApp: ${company.whatsapp}`, right);
-  doc.text(company.email, right);
-  doc.text(company.address, right);
-
-  doc.y = Math.max(doc.y, top + 70) + 20;
 }
 
 function drawSummary(doc: Doc, view: QuotationPdfView): void {
