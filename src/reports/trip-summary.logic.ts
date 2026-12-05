@@ -32,6 +32,11 @@ export type TripSummaryFigures = {
   spentByCategory: CategorySpend[];
 };
 
+/** Highest amount first, then by name (M6-05 AC-2; the M6-06 range report too). */
+export function byAmountThenName(a: CategorySpend, b: CategorySpend): number {
+  return b.amount - a.amount || a.category.name.localeCompare(b.category.name);
+}
+
 /** AC-2: one row per category used, highest amount first, then by name. */
 export function spendByCategory(expenses: SummaryExpense[]): CategorySpend[] {
   const rows = new Map<string, CategorySpend>();
@@ -41,9 +46,7 @@ export function spendByCategory(expenses: SummaryExpense[]): CategorySpend[] {
     row.count += 1;
     rows.set(category.id, row);
   }
-  return [...rows.values()].sort(
-    (a, b) => b.amount - a.amount || a.category.name.localeCompare(b.category.name),
-  );
+  return [...rows.values()].sort(byAmountThenName);
 }
 
 /**
@@ -70,12 +73,37 @@ export function tripSummary(input: TripSummaryInput): TripSummaryFigures {
   }
   const totals = paymentTotals(input.expected, input.paymentAmounts);
   return {
-    ...totals,
+    ...runMoney({ expected: totals.expected, received: totals.received, spent }),
     paymentCount: input.paymentAmounts.length,
-    spent,
     expenseCount,
-    profit: totals.received - spent,
-    expectedProfit: totals.expected === null ? null : totals.expected - spent,
     spentByCategory,
+  };
+}
+
+export type RunMoney = {
+  expected: number | null;
+  received: number;
+  balanceDue: number | null;
+  spent: number;
+  profit: number;
+  expectedProfit: number | null;
+};
+
+/**
+ * One run's money from its sums: balance due as the payments list (M6-03),
+ * profit = received minus spent, expectedProfit (Q2 B) = expected minus spent.
+ * The M6-06 range report uses it too, so a report row equals its summary.
+ */
+export function runMoney(sums: {
+  expected: number | null;
+  received: number;
+  spent: number;
+}): RunMoney {
+  const { expected, received, spent } = sums;
+  return {
+    ...paymentTotals(expected, [received]),
+    spent,
+    profit: received - spent,
+    expectedProfit: expected === null ? null : expected - spent,
   };
 }

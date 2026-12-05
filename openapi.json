@@ -16710,6 +16710,281 @@
           "Admin Reports"
         ]
       }
+    },
+    "/api/v1/admin/reports/trip-runs": {
+      "get": {
+        "operationId": "getTripRunsReport",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "Runs starting on or after",
+            "schema": {
+              "format": "date",
+              "example": "2027-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Runs starting on or before; at most 366 days after from",
+            "schema": {
+              "format": "date",
+              "example": "2027-01-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripRunsReportDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "from or to missing or not a real day, to before from, or more than 366 days apart"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Every trip run in a date range with its money, the range totals and spending by category. Runs starting from `from` to `to` (Pakistan days); a run counts with all its money.",
+        "tags": [
+          "Admin Reports"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/trip-runs.csv": {
+      "get": {
+        "operationId": "exportTripRunsReportCsv",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "Runs starting on or after",
+            "schema": {
+              "format": "date",
+              "example": "2027-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Runs starting on or before; at most 366 days after from",
+            "schema": {
+              "format": "date",
+              "example": "2027-01-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The CSV file, named like trip-runs-2027-01-01-to-2027-01-31.csv",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "from or to missing or not a real day, to before from, or more than 366 days apart"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "The trip runs report as a CSV file for Excel, with a Total line. Runs starting from `from` to `to` (Pakistan days); a run counts with all its money.",
+        "tags": [
+          "Admin Reports"
+        ]
+      }
     }
   },
   "info": {
@@ -27126,6 +27401,167 @@
           "expenseCount",
           "profit",
           "expectedProfit",
+          "spentByCategory"
+        ]
+      },
+      "TripRunsReportRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Hunza Valley"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripRunStatus"
+              }
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2027-01-05"
+          },
+          "endDate": {
+            "type": "string",
+            "example": "2027-01-09"
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "expected": {
+            "type": "integer",
+            "nullable": true,
+            "example": 120000,
+            "description": "null when the run has no quotation"
+          },
+          "received": {
+            "type": "integer",
+            "example": 80000,
+            "description": "Whole PKR"
+          },
+          "balanceDue": {
+            "type": "integer",
+            "nullable": true,
+            "example": 40000,
+            "description": "expected minus received; negative when overpaid; null when the run has no quotation"
+          },
+          "spent": {
+            "type": "integer",
+            "example": 35000,
+            "description": "Whole PKR"
+          },
+          "profit": {
+            "type": "integer",
+            "example": 45000,
+            "description": "received minus spent"
+          },
+          "expectedProfit": {
+            "type": "integer",
+            "nullable": true,
+            "example": 85000,
+            "description": "expected minus spent; null when the run has no quotation"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "startDate",
+          "endDate",
+          "customerName",
+          "expected",
+          "received",
+          "balanceDue",
+          "spent",
+          "profit",
+          "expectedProfit"
+        ]
+      },
+      "TripRunsReportTotalsDto": {
+        "type": "object",
+        "properties": {
+          "runCount": {
+            "type": "integer",
+            "example": 2
+          },
+          "expected": {
+            "type": "integer",
+            "example": 120000,
+            "description": "only runs with a quotation count"
+          },
+          "received": {
+            "type": "integer",
+            "example": 90000
+          },
+          "balanceDue": {
+            "type": "integer",
+            "example": 40000,
+            "description": "only runs with a quotation count"
+          },
+          "spent": {
+            "type": "integer",
+            "example": 57000
+          },
+          "profit": {
+            "type": "integer",
+            "example": 33000
+          },
+          "expectedProfit": {
+            "type": "integer",
+            "example": 85000,
+            "description": "only runs with a quotation count"
+          }
+        },
+        "required": [
+          "runCount",
+          "expected",
+          "received",
+          "balanceDue",
+          "spent",
+          "profit",
+          "expectedProfit"
+        ]
+      },
+      "TripRunsReportDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2027-01-01"
+          },
+          "to": {
+            "type": "string",
+            "example": "2027-01-31"
+          },
+          "data": {
+            "description": "Oldest start first, then title",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripRunsReportRowDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/TripRunsReportTotalsDto"
+          },
+          "spentByCategory": {
+            "description": "Spending of every listed run by category, highest amount first, then by name",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategorySpendDto"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "data",
+          "totals",
           "spentByCategory"
         ]
       }
