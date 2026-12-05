@@ -1,0 +1,55 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { PaginationMetaDto } from '../../public/destinations/dto/public-destination-response.dto.js';
+import { TripRunStaffDto, TripRunTripDto } from '../../trip-runs/dto/trip-run-response.dto.js';
+import { EXPENSE_PAYMENT_METHODS, type ExpensePaymentMethodValue } from '../expenses.logic.js';
+import { ExpenseCategoryDto } from './expense-category.dto.js';
+
+/** M6-02: one expense, in the list and the detail. */
+export class ExpenseDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ type: TripRunTripDto, description: 'The trip run (id and title)' })
+  tripRun!: TripRunTripDto;
+
+  @ApiProperty({ example: 4500, description: 'Whole PKR' })
+  amount!: number;
+
+  @ApiProperty({ type: ExpenseCategoryDto })
+  category!: ExpenseCategoryDto;
+
+  @ApiProperty({ enum: EXPENSE_PAYMENT_METHODS, enumName: 'ExpensePaymentMethod' })
+  paymentMethod!: ExpensePaymentMethodValue;
+
+  @ApiProperty({ format: 'date-time' })
+  spentAt!: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  note!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  receiptUrl!: string | null;
+
+  @ApiProperty({ type: TripRunStaffDto })
+  addedBy!: TripRunStaffDto;
+
+  @ApiProperty({
+    format: 'date-time',
+    description: 'Operations can edit its own expense until then: 24 hours after the trip ends',
+  })
+  editableUntil!: string;
+
+  @ApiProperty({ format: 'date-time' })
+  createdAt!: string;
+
+  @ApiProperty({ format: 'date-time' })
+  updatedAt!: string;
+}
+
+export class ExpenseListDto {
+  @ApiProperty({ type: [ExpenseDto] })
+  data!: ExpenseDto[];
+
+  @ApiProperty({ type: PaginationMetaDto })
+  meta!: PaginationMetaDto;
+}

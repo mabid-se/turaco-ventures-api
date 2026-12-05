@@ -73,14 +73,17 @@ const EXPECTED: Record<string, Role[]> = {
   'trip-runs:update': ['super_admin', 'operations'],
   'trip-runs:delete': ['super_admin', 'operations'],
 
-  // Expenses (super_admin already has the full keys, so it gets no :own key)
+  // Expenses (M6-02): without the :all keys, operations works only on runs assigned to it
   'expenses:create': ['super_admin', 'accounts', 'operations'],
-  'expenses:read': ['super_admin', 'admin', 'accounts'],
+  'expenses:read': ['super_admin', 'admin', 'accounts', 'operations'],
+  'expenses:read:all': ['super_admin', 'admin', 'accounts'],
   // admin reads expenses only (section 7: Expenses R)
-  'expenses:update': ['super_admin', 'accounts'],
+  'expenses:update': ['super_admin', 'accounts', 'operations'],
+  'expenses:update:all': ['super_admin', 'accounts'],
   'expenses:delete': ['super_admin', 'accounts'],
-  'expenses:read:own': ['operations'],
-  'expenses:update:own': ['operations'],
+  'expense-categories:read': ['super_admin', 'admin', 'operations', 'accounts'],
+  'expense-categories:create': ['super_admin', 'accounts'],
+  'expense-categories:update': ['super_admin', 'accounts'],
 
   // Payments
   'payments:read': ['super_admin', 'admin', 'sales', 'accounts'],

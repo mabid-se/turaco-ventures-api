@@ -34,6 +34,7 @@ const BOOKING_WRITERS: readonly Role[] = ['super_admin', 'admin', 'sales', 'oper
 const ALL_STAFF: readonly Role[] = ['super_admin', 'admin', 'sales', 'operations', 'accounts'];
 const FINANCE_READ: readonly Role[] = ['super_admin', 'admin', 'accounts'];
 const FINANCE_WRITE: readonly Role[] = ['super_admin', 'accounts'];
+const EXPENSE_WRITERS: readonly Role[] = ['super_admin', 'accounts', 'operations'];
 const CUSTOMER: readonly Role[] = ['customer'];
 const EVERYONE: readonly Role[] = [...ROLES];
 
@@ -116,14 +117,19 @@ export const PERMISSIONS = {
   'trip-runs:update': OPS_AND_SA,
   'trip-runs:delete': OPS_AND_SA,
 
-  // Expenses (operations may only add, read and update their own)
-  'expenses:create': ['super_admin', 'accounts', 'operations'],
+  // Expenses (M6-02, as leads): without `expenses:read:all` (operations) only the
+  // runs assigned to the caller; without `expenses:update:all` only the caller's
+  // own expenses, until 24 hours after the trip ends.
+  'expenses:create': EXPENSE_WRITERS,
   // admin reads expenses but never changes them (section 7: Expenses R)
-  'expenses:read': FINANCE_READ,
-  'expenses:update': FINANCE_WRITE,
+  'expenses:read': [...FINANCE_READ, 'operations'],
+  'expenses:read:all': FINANCE_READ,
+  'expenses:update': EXPENSE_WRITERS,
+  'expenses:update:all': FINANCE_WRITE,
   'expenses:delete': FINANCE_WRITE,
-  'expenses:read:own': ['operations'],
-  'expenses:update:own': ['operations'],
+  'expense-categories:read': ['super_admin', 'admin', 'operations', 'accounts'],
+  'expense-categories:create': FINANCE_WRITE,
+  'expense-categories:update': FINANCE_WRITE,
 
   // Payments (operations has none, decision 29)
   'payments:read': ['super_admin', 'admin', 'sales', 'accounts'],
