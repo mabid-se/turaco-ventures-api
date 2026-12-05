@@ -198,6 +198,7 @@ describe('Route permissions audit (e2e)', () => {
       '/api/v1/admin/trip-runs/:id/expenses',
       '/api/v1/admin/trip-runs/:id/payments',
       '/api/v1/admin/trip-runs/:id/payments',
+      '/api/v1/admin/trip-runs/:id/summary',
       '/api/v1/admin/trips',
       '/api/v1/admin/trips',
       '/api/v1/admin/trips/:id',

@@ -16584,6 +16584,132 @@
           "Admin Payments"
         ]
       }
+    },
+    "/api/v1/admin/trip-runs/{id}/summary": {
+      "get": {
+        "operationId": "getTripRunSummary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripRunSummaryDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip run not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "A trip run's money: expected, received, balance due, spent by category and profit. Operations sees only runs assigned to them, and no payment figures (they are null).",
+        "tags": [
+          "Admin Reports"
+        ]
+      }
     }
   },
   "info": {
@@ -26861,6 +26987,146 @@
         "required": [
           "lang",
           "text"
+        ]
+      },
+      "TripRunSummaryRunDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Hunza Valley"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripRunStatus"
+              }
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2027-02-01"
+          },
+          "endDate": {
+            "type": "string",
+            "example": "2027-02-03"
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "peopleCount": {
+            "type": "integer",
+            "example": 4
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "startDate",
+          "endDate",
+          "customerName",
+          "peopleCount"
+        ]
+      },
+      "CategorySpendDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/ExpenseCategoryDto"
+          },
+          "amount": {
+            "type": "integer",
+            "example": 20000,
+            "description": "Whole PKR"
+          },
+          "count": {
+            "type": "integer",
+            "example": 2,
+            "description": "How many expenses"
+          }
+        },
+        "required": [
+          "category",
+          "amount",
+          "count"
+        ]
+      },
+      "TripRunSummaryDto": {
+        "type": "object",
+        "properties": {
+          "tripRun": {
+            "$ref": "#/components/schemas/TripRunSummaryRunDto"
+          },
+          "expected": {
+            "type": "integer",
+            "nullable": true,
+            "example": 120000,
+            "description": "The quotation total; null without a quotation; null for operations (no payment access)"
+          },
+          "received": {
+            "type": "integer",
+            "nullable": true,
+            "example": 80000,
+            "description": "Sum of the payments; null for operations (no payment access)"
+          },
+          "balanceDue": {
+            "type": "integer",
+            "nullable": true,
+            "example": 40000,
+            "description": "expected minus received; negative when overpaid; null without a quotation; null for operations (no payment access)"
+          },
+          "paymentCount": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2,
+            "description": "null for operations (no payment access)"
+          },
+          "spent": {
+            "type": "integer",
+            "example": 35000,
+            "description": "Sum of the expenses"
+          },
+          "expenseCount": {
+            "type": "integer",
+            "example": 2
+          },
+          "profit": {
+            "type": "integer",
+            "nullable": true,
+            "example": 45000,
+            "description": "received minus spent; negative is a loss; null for operations (no payment access)"
+          },
+          "expectedProfit": {
+            "type": "integer",
+            "nullable": true,
+            "example": 85000,
+            "description": "expected minus spent; null without a quotation; null for operations (no payment access)"
+          },
+          "spentByCategory": {
+            "description": "One row per category used, highest amount first, then by name",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategorySpendDto"
+            }
+          }
+        },
+        "required": [
+          "tripRun",
+          "expected",
+          "received",
+          "balanceDue",
+          "paymentCount",
+          "spent",
+          "expenseCount",
+          "profit",
+          "expectedProfit",
+          "spentByCategory"
         ]
       }
     }
