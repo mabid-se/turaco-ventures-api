@@ -11,6 +11,7 @@ import { HealthModule } from './health/health.module.js';
 import { HotelsModule } from './hotels/hotels.module.js';
 import { ItinerariesModule } from './itineraries/itineraries.module.js';
 import { LeadsModule } from './leads/leads.module.js';
+import { PaymentsModule } from './payments/payments.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProfileModule } from './profile/profile.module.js';
 import { PublicDestinationsModule } from './public/destinations/public-destinations.module.js';
@@ -64,6 +65,7 @@ export const DEFAULT_THROTTLE = { name: 'default', ttl: 60_000, limit: 60 } as c
     UploadsModule,
     TripRunsModule,
     ExpensesModule,
+    PaymentsModule,
     ThrottlerModule.forRoot([DEFAULT_THROTTLE]),
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

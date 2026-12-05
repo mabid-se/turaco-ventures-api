@@ -72,6 +72,7 @@ model User {
   tripRuns              TripRun[]         @relation("TripRunCustomer")
   createdTripRuns       TripRun[]         @relation("TripRunCreator")
   addedExpenses         Expense[]
+  receivedPayments      Payment[]
 
   sentStaffInvites     StaffInvite[] @relation("StaffInviteInviter")
   acceptedStaffInvites StaffInvite[] @relation("StaffInviteAcceptedUser")
@@ -1083,6 +1084,7 @@ model TripRun {
   user         User?         @relation("TripRunCustomer", fields: [userId], references: [id], onDelete: Restrict)
   createdBy    User          @relation("TripRunCreator", fields: [createdById], references: [id], onDelete: Restrict)
   expenses     Expense[]
+  payments     Payment[]
 
   @@index([tripId])
   @@index([departureId])
@@ -1139,4 +1141,51 @@ model Expense {
   @@index([addedById])
   @@index([deletedAt])
   @@map("expense")
+}
+
+/// How a customer paid (M6-03, database reference 6.5).
+enum PaymentMethod {
+  cash
+  bank_transfer
+  mobile_wallet
+  cheque
+  other
+
+  @@map("payment_method")
+}
+
+/// Money received from a customer for a trip run (M6-03). Offline only
+/// (decision 7). Never hard deleted: archiving keeps the receipt number used.
+model Payment {
+  id            String        @id @default(uuid()) @db.Uuid
+  tripRunId     String        @map("trip_run_id") @db.Uuid
+  /// `RC-YYYY-####`, given out when the payment is recorded; never reused.
+  receiptNumber String        @unique @map("receipt_number")
+  amount        Int
+  method        PaymentMethod
+  paidAt        DateTime      @map("paid_at") @db.Timestamptz(3)
+  reference     String?
+  note          String?
+  /// The staff member who recorded it.
+  receivedById  String        @map("received_by_id") @db.Uuid
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt     DateTime?     @map("deleted_at") @db.Timestamptz(3)
+  tripRun       TripRun       @relation(fields: [tripRunId], references: [id], onDelete: Restrict)
+  receivedBy    User          @relation(fields: [receivedById], references: [id], onDelete: Restrict)
+
+  @@index([tripRunId, paidAt])
+  @@index([receivedById])
+  @@index([deletedAt])
+  @@map("payment")
+}
+
+/// The last receipt serial used in each Pakistan year (`YYYY`), M6-03.
+/// Raised in the same transaction that saves the payment, like quotation numbers.
+model ReceiptNumberCounter {
+  year       String   @id
+  lastSerial Int      @map("last_serial")
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("receipt_number_counter")
 }
