@@ -13,20 +13,27 @@ export class DashboardService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Live counts on every call; no cache. Trip runs (M6) are 0 for now.
+   * Live counts on every call; no cache.
    * `newLeads` follows the lead scope: everyone with `leads:read:all` counts
    * every new lead, `sales` counts only the leads assigned to them, and roles
    * with no lead access get 0 (M2-10, AC-10). `openQuotations` (M4-04 Q5 A)
    * counts sent quotations not yet expired, scoped like the quotation list.
    */
   async getCounts(user: SessionUser): Promise<AdminDashboardResponseDto> {
-    const [newLeads, openQuotations] = await Promise.all([
+    const today = toPakistanDateOnly(new Date());
+    const [newLeads, openQuotations, upcomingTripRuns] = await Promise.all([
       this.countNewLeads(user),
-      this.prisma.quotation.count({
-        where: openQuotationsWhere(user, toPakistanDateOnly(new Date())),
+      this.prisma.quotation.count({ where: openQuotationsWhere(user, today) }),
+      // M6-01 AC-9: planned runs starting today or later (Pakistan date), the same for every role.
+      this.prisma.tripRun.count({
+        where: {
+          status: 'planned',
+          deletedAt: null,
+          startDate: { gte: new Date(`${today}T00:00:00.000Z`) },
+        },
       }),
     ]);
-    return { newLeads, openQuotations, upcomingTripRuns: 0 };
+    return { newLeads, openQuotations, upcomingTripRuns };
   }
 
   private async countNewLeads(user: SessionUser): Promise<number> {

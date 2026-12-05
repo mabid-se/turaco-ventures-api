@@ -59,7 +59,8 @@ describe('Admin dashboard counts (e2e)', () => {
 
   beforeEach(async () => {
     // Leads cascade to their items and notes, so each test counts from zero.
-    // Quotations block a lead's delete, so they go first.
+    // Trip runs block a quotation's delete and quotations a lead's, so they go first.
+    await prisma.tripRun.deleteMany({});
     await prisma.quotation.deleteMany({});
     await prisma.lead.deleteMany({});
   });
@@ -228,6 +229,37 @@ describe('Admin dashboard counts (e2e)', () => {
         openQuotations: 0,
         upcomingTripRuns: 0,
       });
+    }
+  });
+
+  it('M6-01 AC-9 counts upcoming planned trip runs', async () => {
+    const createdById = userIds.get('operations') as string;
+    const run = (startDays: number, status: 'planned' | 'cancelled', archived = false) => {
+      const local = new Date(Date.now() + 5 * 60 * 60 * 1000);
+      local.setUTCDate(local.getUTCDate() + startDays);
+      const day = new Date(`${local.toISOString().slice(0, 10)}T00:00:00.000Z`);
+      return prisma.tripRun.create({
+        data: {
+          title: 'Dashboard run',
+          startDate: day,
+          endDate: day,
+          customerName: 'Group',
+          peopleCount: 2,
+          status,
+          createdById,
+          deletedAt: archived ? new Date() : null,
+        },
+      });
+    };
+    await run(0, 'planned');
+    await run(5, 'planned');
+    await run(-1, 'planned');
+    await run(3, 'cancelled');
+    await run(4, 'planned', true);
+
+    for (const role of STAFF_ROLES) {
+      const response = await dashboard(role).expect(200);
+      expect({ role, upcoming: response.body.upcomingTripRuns }).toEqual({ role, upcoming: 2 });
     }
   });
 

@@ -22,7 +22,7 @@ export class AdminDashboardResponseDto {
     type: 'integer',
     minimum: 0,
     example: 0,
-    description: 'Always 0 until trip runs arrive in M6',
+    description: 'Planned trip runs starting today or later (Pakistan date)',
   })
   upcomingTripRuns!: number;
 }
