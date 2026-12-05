@@ -23,7 +23,7 @@ const RUN_SELECT = {
   quotation: { select: { total: true } },
 } as const;
 
-/** M6-05 trip summary; M6-06 adds the range report and CSV here. */
+/** M6-05 trip summary; the M6-06 range report is in TripRunsReportService. */
 @Injectable()
 export class ReportsService {
   constructor(private readonly prisma: PrismaService) {}
