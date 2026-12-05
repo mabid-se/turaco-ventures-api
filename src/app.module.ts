@@ -22,6 +22,7 @@ import { PublicReviewsModule } from './public/reviews/public-reviews.module.js';
 import { PublicTripsModule } from './public/trips/public-trips.module.js';
 import { PublicVehiclesModule } from './public/vehicles/public-vehicles.module.js';
 import { QuotationsModule } from './quotations/quotations.module.js';
+import { ReportsModule } from './reports/reports.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
 import { StaffModule } from './staff/staff.module.js';
 import { TripRunsModule } from './trip-runs/trip-runs.module.js';
@@ -66,6 +67,7 @@ export const DEFAULT_THROTTLE = { name: 'default', ttl: 60_000, limit: 60 } as c
     TripRunsModule,
     ExpensesModule,
     PaymentsModule,
+    ReportsModule,
     ThrottlerModule.forRoot([DEFAULT_THROTTLE]),
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
