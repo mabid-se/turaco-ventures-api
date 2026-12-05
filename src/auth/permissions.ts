@@ -133,6 +133,8 @@ export const PERMISSIONS = {
 
   // Payments (operations has none, decision 29)
   'payments:read': ['super_admin', 'admin', 'sales', 'accounts'],
+  // M6-03 Q2 B: without it (sales) only runs from quotations of the caller's leads
+  'payments:read:all': FINANCE_READ,
   'payments:create': FINANCE_WRITE,
   'payments:update': FINANCE_WRITE,
   'payments:delete': FINANCE_WRITE,

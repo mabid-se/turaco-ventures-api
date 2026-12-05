@@ -87,6 +87,7 @@ const EXPECTED: Record<string, Role[]> = {
 
   // Payments
   'payments:read': ['super_admin', 'admin', 'sales', 'accounts'],
+  'payments:read:all': ['super_admin', 'admin', 'accounts'],
   'payments:create': ['super_admin', 'accounts'],
   'payments:update': ['super_admin', 'accounts'],
   'payments:delete': ['super_admin', 'accounts'],
