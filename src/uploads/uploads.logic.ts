@@ -7,6 +7,9 @@
 export const UPLOAD_PURPOSES = ['destination', 'trip', 'hotel', 'vehicle'] as const;
 export type UploadPurpose = (typeof UPLOAD_PURPOSES)[number];
 
+/** Every first folder: the photo purposes plus expense receipts (M6-02, own upload route). */
+export type UploadFolder = UploadPurpose | 'expense';
+
 export const UPLOAD_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export type UploadContentType = (typeof UPLOAD_CONTENT_TYPES)[number];
 
@@ -27,7 +30,7 @@ export function extensionFor(contentType: UploadContentType): string {
 }
 
 export type UploadKeyInput = {
-  purpose: UploadPurpose;
+  purpose: UploadFolder;
   contentType: UploadContentType;
   now: Date;
   /** A random UUID; the staff member's own file name is never used. */
@@ -47,4 +50,13 @@ export function buildFileUrl(publicUrl: string, key: string): string {
 
 export function uploadExpiresAt(now: Date): Date {
   return new Date(now.getTime() + UPLOAD_LINK_SECONDS * 1000);
+}
+
+const UPLOADED_FILE_NAME =
+  /^\d{4}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$/;
+
+/** True when `url` is a file our upload links make, in `folder` (for example a receipt photo). */
+export function isUploadedFileUrl(publicUrl: string, folder: UploadFolder, url: string): boolean {
+  const prefix = `${publicUrl.replace(/\/+$/, '')}/${folder}/`;
+  return url.startsWith(prefix) && UPLOADED_FILE_NAME.test(url.slice(prefix.length));
 }

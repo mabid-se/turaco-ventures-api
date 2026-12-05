@@ -10,5 +10,6 @@ import { UploadsService } from './uploads.service.js';
   imports: [AppConfigModule, AuthModule],
   controllers: [AdminUploadsController],
   providers: [UploadsService, StorageService],
+  exports: [UploadsService],
 })
 export class UploadsModule {}

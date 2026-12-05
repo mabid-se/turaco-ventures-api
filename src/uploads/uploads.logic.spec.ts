@@ -2,6 +2,7 @@ import {
   buildFileUrl,
   buildUploadKey,
   extensionFor,
+  isUploadedFileUrl,
   MAX_UPLOAD_BYTES,
   UPLOAD_CONTENT_TYPES,
   UPLOAD_LINK_SECONDS,
@@ -61,5 +62,26 @@ describe('upload rules (M3-07)', () => {
     expect(uploadExpiresAt(new Date('2026-11-29T10:00:00.000Z')).toISOString()).toBe(
       '2026-11-29T10:05:00.000Z',
     );
+  });
+
+  it('M6-02 AC-9 builds expense receipt keys and recognises our own receipt addresses', () => {
+    const key = buildUploadKey({
+      purpose: 'expense',
+      contentType: 'image/png',
+      now: new Date('2026-12-05T10:00:00.000Z'),
+      id: ID,
+    });
+    expect(key).toBe(`expense/2026/${ID}.png`);
+
+    const base = 'https://images.example.com/';
+    expect(isUploadedFileUrl(base, 'expense', `https://images.example.com/${key}`)).toBe(true);
+    expect(
+      isUploadedFileUrl(base, 'expense', `https://images.example.com/trip/2026/${ID}.jpg`),
+    ).toBe(false);
+    expect(isUploadedFileUrl(base, 'expense', `https://evil.example.com/${key}`)).toBe(false);
+    expect(isUploadedFileUrl(base, 'expense', `https://images.example.com/${key}?x=1`)).toBe(false);
+    expect(
+      isUploadedFileUrl(base, 'expense', 'https://images.example.com/expense/2026/a.jpg'),
+    ).toBe(false);
   });
 });

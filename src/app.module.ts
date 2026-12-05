@@ -6,6 +6,7 @@ import { BookingRequestsModule } from './booking-requests/booking-requests.modul
 import { AppConfigModule } from './config/config.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { DestinationsModule } from './destinations/destinations.module.js';
+import { ExpensesModule } from './expenses/expenses.module.js';
 import { HealthModule } from './health/health.module.js';
 import { HotelsModule } from './hotels/hotels.module.js';
 import { ItinerariesModule } from './itineraries/itineraries.module.js';
@@ -62,6 +63,7 @@ export const DEFAULT_THROTTLE = { name: 'default', ttl: 60_000, limit: 60 } as c
     VehiclesModule,
     UploadsModule,
     TripRunsModule,
+    ExpensesModule,
     ThrottlerModule.forRoot([DEFAULT_THROTTLE]),
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

@@ -2,14 +2,23 @@ import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common'
 import { randomUUID } from 'node:crypto';
 import type { SessionUser } from '../auth/auth.types.js';
 import type { PresignUploadResponseDto } from './dto/presign-upload-response.dto.js';
-import type { PresignUploadDto } from './dto/presign-upload.dto.js';
 import { StorageService } from './storage.service.js';
 import {
   buildFileUrl,
   buildUploadKey,
+  isUploadedFileUrl,
   UPLOAD_LINK_SECONDS,
   uploadExpiresAt,
+  type UploadContentType,
+  type UploadFolder,
 } from './uploads.logic.js';
+
+/** What a caller asks a link for: the folder, the file type and the exact size. */
+export type PresignRequest = {
+  purpose: UploadFolder;
+  contentType: UploadContentType;
+  sizeBytes: number;
+};
 
 @Injectable()
 export class UploadsService {
@@ -18,7 +27,7 @@ export class UploadsService {
   constructor(private readonly storage: StorageService) {}
 
   /** One short-lived link for one photo (spec M3-07). Nothing is saved. */
-  async presign(dto: PresignUploadDto, actor: SessionUser): Promise<PresignUploadResponseDto> {
+  async presign(dto: PresignRequest, actor: SessionUser): Promise<PresignUploadResponseDto> {
     const publicUrl = this.storage.publicUrl;
     if (!this.storage.isConfigured() || publicUrl === undefined) {
       this.logger.warn('Upload link refused: storage is not set up (STORAGE_* settings are empty)');
@@ -40,7 +49,7 @@ export class UploadsService {
     };
   }
 
-  private async sign(key: string, dto: PresignUploadDto): Promise<string> {
+  private async sign(key: string, dto: PresignRequest): Promise<string> {
     try {
       return await this.storage.presignPut({
         key,
@@ -53,5 +62,11 @@ export class UploadsService {
       this.logger.error(`Upload link signing failed: ${reason} key=${key}`);
       throw new ServiceUnavailableException();
     }
+  }
+
+  /** True when `url` came from one of our upload links in `folder`; false without storage. */
+  isOwnFileUrl(folder: UploadFolder, url: string): boolean {
+    const publicUrl = this.storage.publicUrl;
+    return publicUrl !== undefined && isUploadedFileUrl(publicUrl, folder, url);
   }
 }
