@@ -1,12 +1,12 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type { SessionUser } from '../auth/auth.types.js';
-import { hasPermission } from '../auth/permissions.js';
 import { PageQueryDto, resolvePage } from '../common/http/page-query.dto.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreatePaymentDto, UpdatePaymentDto } from './dto/payment-request.dto.js';
 import type { PaymentDto, PaymentListDto } from './dto/payment-response.dto.js';
 import { PAYMENT_SELECT, toPayment, type PaymentRow } from './payment.mapper.js';
+import { runScope } from './payment-scope.js';
 import {
   FUTURE_PAID_AT_MESSAGE,
   NOTHING_TO_CHANGE_MESSAGE,
@@ -30,16 +30,6 @@ function changedFields(dto: UpdatePaymentDto): string {
     .filter(([, value]) => value !== undefined)
     .map(([key]) => key)
     .join(',');
-}
-
-/**
- * Q2 B: the runs the caller may see. Without `payments:read:all` (sales) only
- * runs made from quotations of leads assigned to the caller, as quotations do.
- */
-function runScope(actor: SessionUser): Prisma.TripRunWhereInput {
-  return hasPermission(actor.role, 'payments:read:all')
-    ? { deletedAt: null }
-    : { deletedAt: null, quotation: { lead: { assignedToId: actor.id } } };
 }
 
 /**

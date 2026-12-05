@@ -166,6 +166,8 @@ describe('Route permissions audit (e2e)', () => {
       '/api/v1/admin/payments/:id',
       '/api/v1/admin/payments/:id',
       '/api/v1/admin/payments/:id',
+      '/api/v1/admin/payments/:id/receipt',
+      '/api/v1/admin/payments/:id/whatsapp-text',
       '/api/v1/admin/quotations',
       '/api/v1/admin/quotations',
       '/api/v1/admin/quotations/:id',
