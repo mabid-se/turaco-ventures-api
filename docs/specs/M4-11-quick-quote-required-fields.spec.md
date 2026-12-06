@@ -90,6 +90,7 @@ Unchanged. The request log never contains the city, phone or email.
 ## Migration and rollout notes
 
 - Merge the API, then the web's `M4-07-quick-quote-review` right after (Q3 A). In between, website quote requests without both fields get `400`.
+- Changed December 7th, 2026 (web `M4-07` Q1 A): web M4-07 now waits for `M4-13-quick-quote-rules`. Until it ships, the live web forms that leave out `city` (the M1-05 hotel and vehicle dialog always does) get `400`.
 
 ## Test evidence
 
