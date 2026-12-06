@@ -1,0 +1,108 @@
+name: backup
+
+# Nightly backup of the production database, with a restore test on every run
+# (spec docs/specs/M7-02-backups-and-restore-test.spec.md, runbook
+# docs/reference/backup-and-restore.md).
+# 1. Count production's rows, then dump it (read-only database user).
+# 2. Upload the dump to the private R2 bucket.
+# 3. Restore it into an empty Postgres 17 here, check every migration is
+#    applied and no table lost rows.
+# 4. Only then delete old dumps (keep the newest 14 and the first of each of
+#    the last 12 months). A failed step stops the run, so nothing is deleted,
+#    and GitHub emails the owner.
+on:
+  schedule:
+    # 21:00 UTC = 02:00 Pakistan time. Scheduled runs use the workflow on main.
+    - cron: '0 21 * * *'
+  # "Run workflow" button, for example before a risky migration.
+  workflow_dispatch:
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: 0
+  # The dump and restore tools must match Neon's Postgres version (17).
+  PG_IMAGE: postgres:17-alpine
+
+jobs:
+  backup:
+    name: Backup and restore test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      # The throwaway database the dump is restored into; gone after the job.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: turaco_restore
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      RESTORE_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/turaco_restore
+      BACKUP_STORAGE_ENDPOINT: ${{ secrets.BACKUP_STORAGE_ENDPOINT }}
+      BACKUP_STORAGE_BUCKET: ${{ secrets.BACKUP_STORAGE_BUCKET }}
+      BACKUP_STORAGE_ACCESS_KEY_ID: ${{ secrets.BACKUP_STORAGE_ACCESS_KEY_ID }}
+      BACKUP_STORAGE_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_STORAGE_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run build
+
+      - name: Name this backup
+        id: name
+        run: echo "file=$(npm run --silent backup -- name)" >> "$GITHUB_OUTPUT"
+
+      # Neon may be asleep: each production step is tried twice.
+      - name: Count production rows
+        run: npm run --silent backup -- count counts.json || (sleep 20 && npm run --silent backup -- count counts.json)
+
+      - name: Dump production
+        env:
+          FILE: ${{ steps.name.outputs.file }}
+        run: |
+          mkdir -p backup
+          dump() {
+            docker run --rm --network host -e BACKUP_DATABASE_URL -v "$PWD/backup:/backup" "$PG_IMAGE" \
+              sh -c 'pg_dump --format=custom --no-owner --no-privileges --file="/backup/$0" "$BACKUP_DATABASE_URL"' "$FILE"
+          }
+          dump || (sleep 20 && dump)
+
+      - name: Upload the dump
+        run: npm run --silent backup -- upload "backup/${{ steps.name.outputs.file }}"
+
+      - name: Restore into an empty database
+        env:
+          FILE: ${{ steps.name.outputs.file }}
+        run: |
+          docker run --rm --network host -e RESTORE_DATABASE_URL -v "$PWD/backup:/backup" "$PG_IMAGE" \
+            sh -c 'pg_restore --no-owner --no-privileges --exit-on-error --dbname="$RESTORE_DATABASE_URL" "/backup/$0"' "$FILE"
+
+      - name: Check every migration is applied
+        run: npx prisma migrate status
+        env:
+          # prisma.config.ts reads DIRECT_URL; here it is the restored copy.
+          DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:5432/turaco_restore
+
+      - name: Check no table lost rows
+        run: npm run --silent backup -- check counts.json
+
+      - name: Delete old dumps
+        run: npm run --silent backup -- prune "${{ steps.name.outputs.file }}"
