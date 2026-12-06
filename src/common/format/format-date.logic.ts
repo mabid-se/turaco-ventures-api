@@ -53,16 +53,16 @@ function formatParts(year: number, month: number, day: number): string {
 }
 
 function formatInPakistan(value: Date): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
+  // The en-CA locale writes dates as YYYY-MM-DD.
+  const [year, month, day] = new Intl.DateTimeFormat('en-CA', {
     timeZone: PAKISTAN_TIME_ZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).formatToParts(value);
-
-  const year = Number(parts.find((part) => part.type === 'year')?.value ?? '0');
-  const month = Number(parts.find((part) => part.type === 'month')?.value ?? '0');
-  const day = Number(parts.find((part) => part.type === 'day')?.value ?? '0');
+  })
+    .format(value)
+    .split('-')
+    .map(Number);
 
   return formatParts(year, month, day);
 }

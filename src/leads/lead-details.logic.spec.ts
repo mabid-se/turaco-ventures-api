@@ -46,6 +46,27 @@ describe('toDetailsPatch (M4-01 AC-5, AC-10)', () => {
   it('leaves out fields that were not sent', () => {
     expect(toDetailsPatch({})).toEqual({});
   });
+
+  it('keeps the other sent fields as they are, with room and vehicle counts', () => {
+    expect(
+      toDetailsPatch({
+        adults: 2,
+        days: null,
+        travelStartDate: '2027-05-12',
+        hotels: [{ hotelId: 'hotel-1', roomTypeId: 'deluxe', rooms: 2 }],
+        vehicles: [{ vehicleId: 'prado' }, { vehicleId: 'coaster', vehicles: 2 }],
+      }),
+    ).toEqual({
+      travelStartDate: '2027-05-12',
+      days: null,
+      adults: 2,
+      hotels: [{ hotelId: 'hotel-1', roomTypeId: 'deluxe', rooms: 2 }],
+      vehicles: [
+        { vehicleId: 'prado', vehicles: null },
+        { vehicleId: 'coaster', vehicles: 2 },
+      ],
+    });
+  });
 });
 
 describe('mergeLeadDetails (M4-01 AC-5, AC-10)', () => {

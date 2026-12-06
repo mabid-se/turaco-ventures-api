@@ -1,96 +1,18 @@
 import type { INestApplication } from '@nestjs/common';
-import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
-import { DiscoveryModule, DiscoveryService, MetadataScanner } from '@nestjs/core';
+import { DiscoveryModule, DiscoveryService } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
-import { PERMISSION_METADATA_KEY } from '../src/auth/permissions.js';
-import { API_PREFIX, configureApp } from '../src/common/setup-app.js';
+import { configureApp } from '../src/common/setup-app.js';
 import { RbacProbeModule } from './fixtures/rbac-probe.module.js';
+import {
+  collectRoutes,
+  type DiscoveredRoute,
+  needsPermission,
+  staysPublic,
+} from './helpers/route-discovery.js';
 
 vi.setConfig({ testTimeout: 60_000 });
-
-type AuditedRoute = {
-  path: string;
-  permission: string | undefined;
-};
-
-function toPaths(value: unknown): string[] {
-  if (Array.isArray(value)) {
-    return value.filter((entry): entry is string => typeof entry === 'string');
-  }
-  if (typeof value === 'string' && value.length > 0) {
-    return [value];
-  }
-  return [''];
-}
-
-function joinRoute(controllerPath: string, methodPath: string): string {
-  const segments = [API_PREFIX, controllerPath, methodPath]
-    .flatMap((segment) => segment.split('/'))
-    .filter((segment) => segment.length > 0);
-  return `/${segments.join('/')}`;
-}
-
-function readPermission(metatype: Function | null, handler: Function): string | undefined {
-  const fromHandler: unknown = Reflect.getMetadata(PERMISSION_METADATA_KEY, handler);
-  if (typeof fromHandler === 'string') {
-    return fromHandler;
-  }
-  const fromClass: unknown =
-    metatype === null ? undefined : Reflect.getMetadata(PERMISSION_METADATA_KEY, metatype);
-  return typeof fromClass === 'string' ? fromClass : undefined;
-}
-
-/** Lists every controller route with the permission its decorator set, if any. */
-function collectRoutes(discovery: DiscoveryService): AuditedRoute[] {
-  const scanner = new MetadataScanner();
-  const routes: AuditedRoute[] = [];
-
-  for (const wrapper of discovery.getControllers()) {
-    const metatype = wrapper.metatype;
-    const instance = wrapper.instance as object | null;
-    if (metatype === null || instance === null) {
-      continue;
-    }
-
-    const prototype = Object.getPrototypeOf(instance) as object;
-    const controllerPaths = toPaths(Reflect.getMetadata(PATH_METADATA, metatype));
-
-    for (const methodName of scanner.getAllMethodNames(prototype)) {
-      const handler = (instance as Record<string, unknown>)[methodName];
-      if (typeof handler !== 'function') {
-        continue;
-      }
-      if (Reflect.getMetadata(METHOD_METADATA, handler) === undefined) {
-        continue;
-      }
-
-      const methodPaths = toPaths(Reflect.getMetadata(PATH_METADATA, handler));
-      for (const controllerPath of controllerPaths) {
-        for (const methodPath of methodPaths) {
-          routes.push({
-            path: joinRoute(controllerPath, methodPath),
-            permission: readPermission(metatype, handler),
-          });
-        }
-      }
-    }
-  }
-
-  return routes;
-}
-
-function needsPermission(path: string): boolean {
-  const mePath = `/${API_PREFIX}/me`;
-  return (
-    path.startsWith(`/${API_PREFIX}/admin/`) || path === mePath || path.startsWith(`${mePath}/`)
-  );
-}
-
-function staysPublic(path: string): boolean {
-  return path.startsWith(`/${API_PREFIX}/public/`) || path.startsWith(`/${API_PREFIX}/health`);
-}
 
 async function createApp(): Promise<INestApplication> {
   const moduleRef = await Test.createTestingModule({
@@ -104,7 +26,7 @@ async function createApp(): Promise<INestApplication> {
 
 describe('Route permissions audit (e2e)', () => {
   let app: INestApplication;
-  let routes: AuditedRoute[];
+  let routes: DiscoveredRoute[];
 
   beforeAll(async () => {
     app = await createApp();

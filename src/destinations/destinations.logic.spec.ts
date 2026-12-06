@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { describeDestinationChange } from './destination-audit.logic.js';
 import type { DestinationWriteResult } from './destination.types.js';
 import { buildCreateDestinationData, buildUpdateDestinationData } from './destinations.logic.js';
 
@@ -112,12 +111,62 @@ describe('destination write rules', () => {
     });
   });
 
-  it('lists changed field names only, never values', () => {
+  it('uses a sent slug, or makes one from the name', () => {
+    expect(buildCreateDestinationData({ ...GOOD, slug: 'hunza' })).toMatchObject({
+      ok: true,
+      data: { slug: 'hunza' },
+    });
+    expect(buildCreateDestinationData({ ...GOOD })).toMatchObject({
+      ok: true,
+      data: { slug: 'hunza-valley' },
+    });
+    expect(issueFields(buildCreateDestinationData({ ...GOOD, slug: 'Hunza Valley' }))).toEqual([
+      'slug',
+    ]);
+    expect(buildCreateDestinationData({ ...GOOD, name: '!!!' })).toEqual({
+      ok: false,
+      issues: [{ field: 'name', message: 'Add a slug: this name has no letters or numbers' }],
+    });
+  });
+
+  it('updates every optional field that is sent', () => {
     expect(
-      describeDestinationChange(
-        { name: 'Hunza', region: 'punjab', summary: 'old' },
-        { name: 'Hunza Valley', region: 'gilgit_baltistan', summary: 'new' },
+      buildUpdateDestinationData({
+        region: 'punjab',
+        slug: 'lahore-fort',
+        latitude: 31.58,
+        longitude: 74.31,
+        isFeatured: true,
+        isPublished: false,
+        sortOrder: 3,
+      }),
+    ).toEqual({
+      ok: true,
+      data: {
+        region: 'punjab',
+        slug: 'lahore-fort',
+        latitude: 31.58,
+        longitude: 74.31,
+        isFeatured: true,
+        isPublished: false,
+        sortOrder: 3,
+      },
+    });
+  });
+
+  it('refuses each invalid optional field on update', () => {
+    expect(
+      issueFields(
+        buildUpdateDestinationData({
+          region: 'sindh',
+          slug: 'Bad Slug',
+          seasonMonths: ['best'],
+          latitude: 91,
+          longitude: 74,
+          isFeatured: null,
+          sortOrder: -1,
+        }),
       ),
-    ).toEqual(['name', 'region', 'summary']);
+    ).toEqual(['region', 'slug', 'seasonMonths', 'latitude', 'isFeatured', 'sortOrder']);
   });
 });

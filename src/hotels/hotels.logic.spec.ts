@@ -41,6 +41,29 @@ describe('hotel write rules', () => {
     });
   });
 
+  it('keeps the optional fields a create sends', () => {
+    expect(
+      buildCreateHotelData({
+        destinationId: 'dest-1',
+        vendorId: 'vendor-1',
+        name: 'Serena Gilgit',
+        address: 'Jutial, Gilgit',
+        starRating: 4,
+        isPublished: true,
+        isPricePublic: true,
+      }),
+    ).toEqual({
+      destinationId: 'dest-1',
+      vendorId: 'vendor-1',
+      name: 'Serena Gilgit',
+      address: 'Jutial, Gilgit',
+      starRating: 4,
+      amenities: [],
+      isPublished: true,
+      isPricePublic: true,
+    });
+  });
+
   it('keeps only the fields that were sent and lets null clear a field', () => {
     const result = pickChanges({ name: 'New name', starRating: null, vendorId: undefined }, [
       'name',
@@ -88,5 +111,23 @@ describe('hotel conflict messages', () => {
     expect(roomTypeNameConflictMessage('Deluxe')).toBe(
       'This hotel already has a room type named Deluxe',
     );
+  });
+
+  it('shows an open-ended, archived rate with null dates and the archive time', () => {
+    const view = presentRate(
+      {
+        ...RATE_ROW,
+        validFrom: null,
+        validTo: null,
+        deletedAt: new Date('2026-11-24T10:00:00.000Z'),
+      },
+      false,
+    );
+
+    expect(view).toMatchObject({
+      validFrom: null,
+      validTo: null,
+      archivedAt: '2026-11-24T10:00:00.000Z',
+    });
   });
 });

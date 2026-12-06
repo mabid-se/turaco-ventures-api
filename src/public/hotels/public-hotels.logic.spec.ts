@@ -71,4 +71,33 @@ describe('toPublicHotelCard', () => {
 
     expect(card.startingPrice).toBeNull();
   });
+
+  it('starts from the rate valid today, ignoring a dated rate that has ended', () => {
+    const card = toPublicHotelCard(
+      hotel({
+        roomTypes: [
+          {
+            id: 'room-1',
+            name: 'Deluxe',
+            capacity: 2,
+            rates: [
+              {
+                pricePerNight: 9_000,
+                validFrom: new Date('2026-06-01T00:00:00.000Z'),
+                validTo: new Date('2026-08-31T00:00:00.000Z'),
+              },
+              {
+                pricePerNight: 11_000,
+                validFrom: new Date('2026-11-01T00:00:00.000Z'),
+                validTo: new Date('2027-02-28T00:00:00.000Z'),
+              },
+            ],
+          },
+        ],
+      }),
+      '2026-11-09',
+    );
+
+    expect(card.startingPrice).toBe(11_000);
+  });
 });

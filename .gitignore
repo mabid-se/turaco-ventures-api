@@ -1,6 +1,8 @@
 node_modules
 dist
-coverage
+/coverage
+# Partial test reports merged by npm run test:coverage (M7-03).
+.vitest-reports
 *.tsbuildinfo
 .env
 .env.*
