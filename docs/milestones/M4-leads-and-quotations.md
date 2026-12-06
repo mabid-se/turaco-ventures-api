@@ -24,6 +24,8 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M4-07-whatsapp-text`: English and Urdu templates
 - `M4-08-dashboard-insights`: per staff member and team insights for the web's `/admin` (owner, November 26th, 2026)
 - `M4-09-fast-local-e2e` (owner, December 3rd, 2026): the HTTP tests can run against a local Postgres 17 (`docs/SETUP-LOCAL-TEST-DB.md`), so a full local `npm test` takes minutes instead of about 1.5 hours; when that Postgres is not running, the fallback rule in `AGENTS.md` says which tests are enough before pushing. No app code, test, schema or CI change (Tests: n/a, test setup and docs). Built and merged December 3rd, 2026 (PR #67)
+- `M4-10-drop-quotation-level` (owner, December 6th, 2026; web `M4-09` Q8 and Q9 A): a quick quote is the guest's website request (a lead from `POST /public/quote-requests`), so staff quotations are all detailed. Remove `level` from quotations: the column and its enum (migration), create, update, read, list and duplicate, the list's `level` and `levelMode` filters, and `openapi.json`. Needs its own approved spec; the web regenerates its client after it
+- `M4-11-quick-quote-required-fields` (owner, December 6th, 2026; web `M4-09` Q10): `POST /public/quote-requests` requires `city` and `preferredContact` (WhatsApp or call); `email` stays optional. Same endpoint, no migration expected (older leads keep empty values). Needs its own approved spec; goes with the web's `M4-07-quick-quote-review`
 
 ---
 
@@ -47,7 +49,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 | ------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | POST   | `/admin/leads`                                              | Create a lead manually (phone required; by `sales`: assigned to the creator; by `admin` or `super_admin`: unassigned or the chosen assignee)             |
 | GET    | `/admin/quotations`                                         | List quotations (filters)                                                                                                                                |
-| POST   | `/admin/quotations`                                         | Create from a lead (`leadId`, `type`, `level` and items); staff choose `quick` or `detailed`                                                             |
+| POST   | `/admin/quotations`                                         | Create from a lead (`leadId`, `type`, `level` and items); `level` is removed by `M4-10-drop-quotation-level`                                             |
 | GET    | `/admin/quotations/:id`                                     | Read one                                                                                                                                                 |
 | PATCH  | `/admin/quotations/:id`                                     | Update items, discount, status, validity                                                                                                                 |
 | POST   | `/admin/quotations/preview`                                 | Calculate totals without saving (for live totals in the UI)                                                                                              |
@@ -56,7 +58,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 | GET    | `/admin/quotations/:id/whatsapp-text?lang=en` or `?lang=ur` | Generated highlights text                                                                                                                                |
 | GET    | `/public/quotes/:token`                                     | Read-only public quote data (no staff-only fields)                                                                                                       |
 | GET    | `/admin/staff/options`                                      | Active staff for assigning leads (id, name, role); super_admin and admin (the people who assign, decision 32). `GET /admin/staff` stays super_admin only |
-| POST   | `/admin/quotations/:id/duplicate`                           | Copy a quotation into a new `draft` with its own number (a detailed quote from a quick one, or a change after `sent`)                                    |
+| POST   | `/admin/quotations/:id/duplicate`                           | Copy a quotation into a new `draft` with its own number (a change after `sent`)                                                                          |
 
 **Business rules**
 
@@ -68,7 +70,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Share token: long random string, not guessable; staff can rotate it to revoke the old link.
 - The public quote response contains no vendor names, internal notes or cost data.
 - When a lead gets a quotation, move it to `quoted` (if it was `new` or `in_discussion`).
-- Quote types are `trip`, `hotel`, `transport` and `custom`; levels are `quick` and `detailed`, both created by staff from leads. A lead can have several quotations; a detailed quote can start as a copy of the quick one.
+- Quote types are `trip`, `hotel`, `transport` and `custom`; levels are `quick` and `detailed`, both created by staff from leads (owner, December 6th, 2026, web `M4-09` Q8: a quick quote now means the guest's website request, which is a lead from `POST /public/quote-requests`; staff quotations are all detailed. Q9 A, the same day: `M4-10-drop-quotation-level` removes it). A lead can have several quotations; a detailed quote can start as a copy of the quick one.
 - Team members can see customer quote prices, but never vendor cost prices; cost data is owner-only and not returned in public or normal staff responses.
 - Rollout plan: use customer-facing sell prices first; finalize one margin formula in `M4-02-pricing-logic` and then enforce it consistently.
 
