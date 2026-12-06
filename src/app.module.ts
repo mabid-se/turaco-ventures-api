@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AuditModule } from './audit/audit.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { BookingRequestsModule } from './booking-requests/booking-requests.module.js';
 import { AppConfigModule } from './config/config.module.js';
@@ -68,6 +69,7 @@ export const DEFAULT_THROTTLE = { name: 'default', ttl: 60_000, limit: 60 } as c
     ExpensesModule,
     PaymentsModule,
     ReportsModule,
+    AuditModule,
     ThrottlerModule.forRoot([DEFAULT_THROTTLE]),
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

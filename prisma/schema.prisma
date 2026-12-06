@@ -73,6 +73,7 @@ model User {
   createdTripRuns       TripRun[]         @relation("TripRunCreator")
   addedExpenses         Expense[]
   receivedPayments      Payment[]
+  auditEntries          AuditLog[]
 
   sentStaffInvites     StaffInvite[] @relation("StaffInviteInviter")
   acceptedStaffInvites StaffInvite[] @relation("StaffInviteAcceptedUser")
@@ -1188,4 +1189,36 @@ model ReceiptNumberCounter {
   updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("receipt_number_counter")
+}
+
+/// M7-01: what an audit entry is about.
+enum AuditEntity {
+  user
+  payment
+  expense
+  quotation
+
+  @@map("audit_entity")
+}
+
+/// M7-01: who changed a role, money or a quotation status, and when.
+/// Insert only: no code updates or deletes a row, and rows are kept forever.
+model AuditLog {
+  id        String      @id @default(uuid()) @db.Uuid
+  actorId   String      @map("actor_id") @db.Uuid
+  entity    AuditEntity
+  entityId  String      @map("entity_id") @db.Uuid
+  /// `created`, `updated`, `archived`, `status_changed`, `role_changed`, `deactivated`, `reactivated`.
+  action    String
+  summary   String
+  /// Only the changed fields; free text is stored as "changed".
+  before    Json?
+  after     Json?
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  actor     User        @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([entity, entityId])
+  @@index([actorId])
+  @@index([createdAt])
+  @@map("audit_log")
 }

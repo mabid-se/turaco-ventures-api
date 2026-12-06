@@ -1,11 +1,12 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { AuditService } from '../audit/audit.service.js';
 import type { SessionUser } from '../auth/auth.types.js';
 import { PageQueryDto, resolvePage } from '../common/http/page-query.dto.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreatePaymentDto, UpdatePaymentDto } from './dto/payment-request.dto.js';
 import type { PaymentDto, PaymentListDto } from './dto/payment-response.dto.js';
-import { PAYMENT_SELECT, toPayment, type PaymentRow } from './payment.mapper.js';
+import { PAYMENT_SELECT, paymentAuditDraft, toPayment, type PaymentRow } from './payment.mapper.js';
 import { runScope } from './payment-scope.js';
 import {
   FUTURE_PAID_AT_MESSAGE,
@@ -53,7 +54,10 @@ async function nextReceiptNumber(tx: Tx, at: Date): Promise<string> {
 export class PaymentsService {
   private readonly logger = new Logger(PaymentsService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   async list(runId: string, query: PageQueryDto, actor: SessionUser): Promise<PaymentListDto> {
     const run = await this.prisma.tripRun.findFirst({
@@ -98,7 +102,7 @@ export class PaymentsService {
       if (run === null) {
         throw new NotFoundException(TRIP_RUN_NOT_FOUND_MESSAGE);
       }
-      return tx.payment.create({
+      const created = await tx.payment.create({
         data: {
           tripRunId: runId,
           receiptNumber: await nextReceiptNumber(tx, now),
@@ -111,6 +115,8 @@ export class PaymentsService {
         },
         select: PAYMENT_SELECT,
       });
+      await this.audit.record(tx, paymentAuditDraft('created', actor.id, null, created));
+      return created;
     });
     this.logger.log(
       `Payment recorded id=${row.id} receipt=${row.receiptNumber} run=${runId} by=${actor.id}`,
@@ -125,8 +131,8 @@ export class PaymentsService {
     }
     const paidAt = this.readPaidAt(dto.paidAt, new Date());
     const row = await this.prisma.$transaction(async (tx) => {
-      await this.loadPayment(tx, id, actor);
-      return tx.payment.update({
+      const current = await this.loadPayment(tx, id, actor);
+      const updated = await tx.payment.update({
         where: { id },
         data: {
           amount: dto.amount,
@@ -137,6 +143,8 @@ export class PaymentsService {
         },
         select: PAYMENT_SELECT,
       });
+      await this.audit.record(tx, paymentAuditDraft('updated', actor.id, current, updated));
+      return updated;
     });
     this.logger.log(
       `Payment updated id=${id} receipt=${row.receiptNumber} run=${row.tripRun.id} fields=${fields} by=${actor.id}`,
@@ -148,6 +156,7 @@ export class PaymentsService {
     const row = await this.prisma.$transaction(async (tx) => {
       const current = await this.loadPayment(tx, id, actor);
       await tx.payment.update({ where: { id }, data: { deletedAt: new Date() } });
+      await this.audit.record(tx, paymentAuditDraft('archived', actor.id, current, null));
       return current;
     });
     this.logger.log(

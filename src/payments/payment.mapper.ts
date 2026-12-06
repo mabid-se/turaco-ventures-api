@@ -1,3 +1,4 @@
+import type { AuditAction, AuditDraft, Snapshot } from '../audit/audit.logic.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { PaymentDto } from './dto/payment-response.dto.js';
 
@@ -31,5 +32,38 @@ export function toPayment(row: PaymentRow): PaymentDto {
     receivedBy: row.receivedBy,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+/** M7-01 Q2 B: free text is audited only as "changed". */
+const PAYMENT_MASKED = ['reference', 'note'] as const;
+
+function paymentSnapshot(row: PaymentRow): Snapshot {
+  return {
+    amount: row.amount,
+    method: row.method,
+    paidAt: row.paidAt.toISOString(),
+    reference: row.reference,
+    note: row.note,
+  };
+}
+
+/** M7-01: the audit entry for a payment; `before` is null on create, `after` on archive. */
+export function paymentAuditDraft(
+  action: AuditAction,
+  actorId: string,
+  before: PaymentRow | null,
+  after: PaymentRow | null,
+): AuditDraft {
+  const row = (after ?? before) as PaymentRow;
+  return {
+    entity: 'payment',
+    entityId: row.id,
+    actorId,
+    action,
+    subject: `Payment ${row.receiptNumber}`,
+    before: before === null ? null : paymentSnapshot(before),
+    after: after === null ? null : paymentSnapshot(after),
+    masked: PAYMENT_MASKED,
   };
 }

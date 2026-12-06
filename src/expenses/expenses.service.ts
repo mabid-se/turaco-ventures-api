@@ -5,6 +5,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { AuditService } from '../audit/audit.service.js';
 import type { SessionUser } from '../auth/auth.types.js';
 import { hasPermission } from '../auth/permissions.js';
 import { resolvePage } from '../common/http/page-query.dto.js';
@@ -20,7 +21,7 @@ import type {
   UpdateExpenseDto,
 } from './dto/expense-request.dto.js';
 import type { ExpenseDto, ExpenseListDto } from './dto/expense-response.dto.js';
-import { EXPENSE_SELECT, toExpense, type ExpenseRow } from './expense.mapper.js';
+import { EXPENSE_SELECT, expenseAuditDraft, toExpense, type ExpenseRow } from './expense.mapper.js';
 import {
   EXPENSE_NOT_FOUND_MESSAGE,
   FUTURE_SPENT_AT_MESSAGE,
@@ -75,6 +76,7 @@ export class ExpensesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly uploads: UploadsService,
+    private readonly audit: AuditService,
   ) {}
 
   async list(
@@ -116,7 +118,7 @@ export class ExpensesService {
     const row = await this.prisma.$transaction(async (tx) => {
       await this.openRun(tx, runId, actor);
       await this.checkActiveCategory(tx, dto.categoryId);
-      return tx.expense.create({
+      const created = await tx.expense.create({
         data: {
           tripRunId: runId,
           categoryId: dto.categoryId,
@@ -129,6 +131,8 @@ export class ExpensesService {
         },
         select: EXPENSE_SELECT,
       });
+      await this.audit.record(tx, expenseAuditDraft('created', actor.id, null, created));
+      return created;
     });
     this.logger.log(`Expense added id=${row.id} run=${runId} by=${actor.id}`);
     return toExpense(row);
@@ -148,7 +152,7 @@ export class ExpensesService {
       if (dto.categoryId !== undefined && dto.categoryId !== current.category.id) {
         await this.checkActiveCategory(tx, dto.categoryId);
       }
-      return tx.expense.update({
+      const updated = await tx.expense.update({
         where: { id },
         data: {
           amount: dto.amount,
@@ -160,6 +164,8 @@ export class ExpensesService {
         },
         select: EXPENSE_SELECT,
       });
+      await this.audit.record(tx, expenseAuditDraft('updated', actor.id, current, updated));
+      return updated;
     });
     this.logger.log(
       `Expense updated id=${id} run=${row.tripRun.id} fields=${fields} by=${actor.id}`,
@@ -168,13 +174,18 @@ export class ExpensesService {
   }
 
   async archive(id: string, actor: SessionUser): Promise<void> {
-    const { count } = await this.prisma.expense.updateMany({
-      where: { id, deletedAt: null, tripRun: { deletedAt: null } },
-      data: { deletedAt: new Date() },
+    await this.prisma.$transaction(async (tx) => {
+      const current = await this.loadExpense(tx, id);
+      // Only one of two archives at the same moment changes the row and is audited.
+      const { count } = await tx.expense.updateMany({
+        where: { id, deletedAt: null },
+        data: { deletedAt: new Date() },
+      });
+      if (count === 0) {
+        throw new NotFoundException(EXPENSE_NOT_FOUND_MESSAGE);
+      }
+      await this.audit.record(tx, expenseAuditDraft('archived', actor.id, current, null));
     });
-    if (count === 0) {
-      throw new NotFoundException(EXPENSE_NOT_FOUND_MESSAGE);
-    }
     this.logger.log(`Expense archived id=${id} by=${actor.id}`);
   }
 

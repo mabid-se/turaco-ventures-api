@@ -1,3 +1,4 @@
+import type { AuditAction, AuditDraft, Snapshot } from '../audit/audit.logic.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { toDateOnly } from '../trip-runs/trip-run.mapper.js';
 import type { ExpenseDto } from './dto/expense-response.dto.js';
@@ -35,5 +36,39 @@ export function toExpense(row: ExpenseRow): ExpenseDto {
     editableUntil: expenseEditableUntil(toDateOnly(row.tripRun.endDate)).toISOString(),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+/** M7-01 Q2 B: free text and the receipt photo are audited only as "changed". */
+const EXPENSE_MASKED = ['note', 'receiptUrl'] as const;
+
+function expenseSnapshot(row: ExpenseRow): Snapshot {
+  return {
+    amount: row.amount,
+    category: row.category.name,
+    paymentMethod: row.paymentMethod,
+    spentAt: row.spentAt.toISOString(),
+    note: row.note,
+    receiptUrl: row.receiptUrl,
+  };
+}
+
+/** M7-01: the audit entry for an expense; `before` is null on create, `after` on archive. */
+export function expenseAuditDraft(
+  action: AuditAction,
+  actorId: string,
+  before: ExpenseRow | null,
+  after: ExpenseRow | null,
+): AuditDraft {
+  const row = (after ?? before) as ExpenseRow;
+  return {
+    entity: 'expense',
+    entityId: row.id,
+    actorId,
+    action,
+    subject: `${row.category.name} expense`,
+    before: before === null ? null : expenseSnapshot(before),
+    after: after === null ? null : expenseSnapshot(after),
+    masked: EXPENSE_MASKED,
   };
 }

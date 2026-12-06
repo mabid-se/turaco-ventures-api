@@ -1,4 +1,5 @@
 import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { AuditService } from '../audit/audit.service.js';
 import type { SessionUser } from '../auth/auth.types.js';
 import { toPakistanDateOnly } from '../common/listing/public-listing.logic.js';
 import { historyNoteRows } from '../leads/lead-writes.js';
@@ -24,6 +25,7 @@ export class QuotationStatusService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly quotations: QuotationsService,
+    private readonly audit: AuditService,
   ) {}
 
   async change(id: string, to: StatusTarget, actor: SessionUser): Promise<QuotationDetailDto> {
@@ -60,6 +62,15 @@ export class QuotationStatusService {
           [statusChangedNote(current.number, to)],
           at,
         ),
+      });
+      await this.audit.record(tx, {
+        entity: 'quotation',
+        entityId: id,
+        actorId: actor.id,
+        action: 'status_changed',
+        subject: `Quotation ${current.number}`,
+        before: { status: from },
+        after: { status: to },
       });
     });
 

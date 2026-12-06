@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuditModule } from '../audit/audit.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { AppConfigModule } from '../config/config.module.js';
 import { PrismaModule } from '../prisma/prisma.module.js';
@@ -13,7 +14,7 @@ import { StaffService } from './staff.service.js';
  * matched before any `:id` route on `/admin/staff`.
  */
 @Module({
-  imports: [AuthModule, AppConfigModule, PrismaModule],
+  imports: [AuditModule, AuthModule, AppConfigModule, PrismaModule],
   controllers: [AdminStaffInvitesController, AdminStaffController, PublicStaffInvitesController],
   providers: [StaffService, StaffInvitesService],
 })

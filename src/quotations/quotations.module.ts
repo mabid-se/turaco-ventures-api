@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuditModule } from '../audit/audit.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { AppConfigModule } from '../config/config.module.js';
 import { AdminQuotationsController } from './admin-quotations.controller.js';
@@ -15,7 +16,7 @@ import { QuotationsService } from './quotations.service.js';
 
 /** Staff quotations (M4-03 to M4-07). Pricing rules live in the pure `pricing.ts`. */
 @Module({
-  imports: [AuthModule, AppConfigModule],
+  imports: [AuditModule, AuthModule, AppConfigModule],
   controllers: [
     AdminQuotationsController,
     QuotationPdfController,

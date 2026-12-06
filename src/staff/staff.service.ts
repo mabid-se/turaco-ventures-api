@@ -6,6 +6,8 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { staffAuditAction } from '../audit/audit.logic.js';
+import { AuditService } from '../audit/audit.service.js';
 import type { SessionUser } from '../auth/auth.types.js';
 import { phoneSearchDigits } from '../common/phone/phone.logic.js';
 import { hasPermission, STAFF_ROLES, type StaffRole } from '../auth/permissions.js';
@@ -79,7 +81,10 @@ function issueToException(issue: StaffChangeIssue): HttpException {
 export class StaffService {
   private readonly logger = new Logger(StaffService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   /**
    * The assignee picker (M2-13): active staff who can hold leads. The roles come
@@ -185,6 +190,7 @@ export class StaffService {
       data: { role: dto.role, isActive: dto.isActive },
       select: STAFF_SELECT,
     });
+    await this.recordChange(tx, target, updated, actor);
 
     // Only deactivation ends sessions; a role change applies on the next
     // request because the guard reads the role from the database.
@@ -197,6 +203,25 @@ export class StaffService {
     const leadsUnassigned = await this.unassignOpenLeads(tx, target, dto, actor);
 
     return { target, updated, sessionsRevoked, leadsUnassigned };
+  }
+
+  /** M7-01 AC-1: one audit entry, in the same transaction; none when nothing changed. */
+  private async recordChange(
+    tx: Prisma.TransactionClient,
+    target: { id: string; name: string; role: UserRole; isActive: boolean },
+    updated: { role: UserRole; isActive: boolean },
+    actor: SessionUser,
+  ): Promise<void> {
+    const before = { role: target.role, isActive: target.isActive };
+    await this.audit.record(tx, {
+      entity: 'user',
+      entityId: target.id,
+      actorId: actor.id,
+      action: staffAuditAction(before, updated),
+      subject: target.name,
+      before,
+      after: { role: updated.role, isActive: updated.isActive },
+    });
   }
 
   /**
