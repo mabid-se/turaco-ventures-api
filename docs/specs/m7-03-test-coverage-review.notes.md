@@ -39,28 +39,33 @@ Logic files with no co-located `*.logic.spec.ts`:
 - Sequence concurrency already tested: receipt numbers (`admin-payments-concurrency`), quotation numbers (`quotations-create` AC-1), destination slugs, lead capture duplicates.
 - CI runs `test:unit` and `test:e2e` without coverage today.
 
-## Critical flows map (AC-7, filled during the build)
+## Critical flows map (AC-7)
 
-| Flow               | Test file | Test name |
-| ------------------ | --------- | --------- |
-| Quote request      |           |           |
-| Login              |           |           |
-| Quotation creation |           |           |
-| Expense add        |           |           |
-| Payment record     |           |           |
+Every flow already had an HTTP test; none was added.
 
-## Gap checklist (AC-8, filled during the build)
+| Flow               | Test file                              | Test name                                                       |
+| ------------------ | -------------------------------------- | --------------------------------------------------------------- |
+| Quote request      | `test/public-lead-capture.e2e-spec.ts` | AC-1 creates exactly one website lead from a trip quote request |
+| Login              | `test/auth.e2e-spec.ts`                | AC-7 verifies the email and then allows email/password sign-in  |
+| Quotation creation | `test/quotations-create.e2e-spec.ts`   | AC-1 creates a priced draft with its number                     |
+| Expense add        | `test/admin-expenses.e2e-spec.ts`      | AC-3 adds an expense; spentAt defaults to now                   |
+| Payment record     | `test/admin-payments.e2e-spec.ts`      | AC-1 records a payment; paidAt defaults to now                  |
 
-| Item                                                     | Test file | Test name |
-| -------------------------------------------------------- | --------- | --------- |
-| Quotation totals ignore a client total                   |           |           |
-| Quotation items keep the name and price snapshot         |           |           |
-| Payments, expenses and quotations are never hard deleted |           |           |
-| `/me` routes: customer A cannot read customer B's data   |           |           |
-| Public routes never return unpublished data              |           |           |
-| Two payments at once get different receipt numbers       |           |           |
-| Two quotations at once get different numbers             |           |           |
-| Trip summary totals match the recorded money             |           |           |
+## Gap checklist (AC-8)
+
+Every item already had a test; none was added.
+
+| Item                                                   | Test file                                                              | Test name                                               |
+| ------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------- |
+| Quotation totals ignore a client total                 | `test/quotations-create.e2e-spec.ts`                                   | AC-1 creates a priced draft (sends `total: 1`)          |
+| Quotation items keep the name and price snapshot       | `test/quotations-create.e2e-spec.ts`                                   | AC-3 later rate change keeps the snapshot               |
+| Payments and expenses are archived, never deleted      | `admin-payments`, `admin-expenses`                                     | AC-8 archive (row kept with `deletedAt`)                |
+| Quotations cannot be deleted                           | `test/route-permissions.e2e-spec.ts`                                   | the route list has no `DELETE` quotation route          |
+| `/me` routes: customer A cannot read customer B's data | `me-quotes`, `me-booking-requests`, `me-reviews`, `me-itineraries`     | two customers never see each other's                    |
+| Public routes never return unpublished data            | `public-destinations`, `public-hotels-vehicles`, `public-lead-capture` | excludes unpublished and archived                       |
+| Two payments at once get different receipt numbers     | `test/admin-payments-concurrency.e2e-spec.ts`                          | AC-3 two at once get two numbers                        |
+| Two quotations at once get different numbers           | `test/quotations-create.e2e-spec.ts`                                   | AC-1 two quotations saved at once get different numbers |
+| Trip summary totals match the recorded money           | `test/admin-trip-run-summary.e2e-spec.ts`                              | AC-3 totals equal the list rows; archived out           |
 
 ## Owner decisions (December 6th, 2026)
 

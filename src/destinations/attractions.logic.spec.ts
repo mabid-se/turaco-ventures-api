@@ -19,4 +19,39 @@ describe('destination attraction input rules', () => {
       'attractions.0.imageUrl',
     ]);
   });
+
+  it('reports a too-long description and a too-long image address', () => {
+    const result = cleanAttractionInputs([
+      { name: 'Altit Fort', description: 'Old fort' },
+      {
+        name: 'Baltit Fort',
+        description: 'd'.repeat(1001),
+        imageUrl: `https://example.com/${'a'.repeat(2048)}.jpg`,
+      },
+    ]);
+
+    expect(result).toEqual({
+      ok: false,
+      issues: [
+        {
+          field: 'attractions.1.description',
+          message: 'description must be 1 to 1000 characters',
+        },
+        { field: 'attractions.1.imageUrl', message: 'imageUrl must be at most 2048 characters' },
+      ],
+    });
+  });
+
+  it('keeps a valid https image address', () => {
+    expect(
+      cleanAttractionInputs([
+        { name: 'Altit Fort', description: 'Old fort', imageUrl: ' https://example.com/a.jpg ' },
+      ]),
+    ).toEqual({
+      ok: true,
+      data: [
+        { name: 'Altit Fort', description: 'Old fort', imageUrl: 'https://example.com/a.jpg' },
+      ],
+    });
+  });
 });

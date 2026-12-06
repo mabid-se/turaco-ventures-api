@@ -1,6 +1,7 @@
 import {
   canCustomerChange,
   checkReviewText,
+  duplicateReviewMessage,
   reviewDisplayName,
   TEXT_MAX,
   TEXT_MIN,
@@ -29,6 +30,11 @@ describe('M5-07 review rules', () => {
 });
 
 describe('M5-08 public display name', () => {
+  it('AC-3 a second review of a trip, or a second general one, gets its own message', () => {
+    expect(duplicateReviewMessage('trip-1')).toBe('You have already reviewed this trip');
+    expect(duplicateReviewMessage(null)).toBe('You have already posted a general review');
+  });
+
   it('AC-7 display name is first name and initial', () => {
     expect(reviewDisplayName('Ayesha Khan')).toBe('Ayesha K.');
     expect(reviewDisplayName('  muhammad  ali raza ')).toBe('muhammad R.');

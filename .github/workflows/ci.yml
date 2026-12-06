@@ -79,7 +79,9 @@ jobs:
       - run: npm run test:unit
       # A fresh database must migrate from zero before the HTTP tests use it.
       - run: npm run db:migrate:test
-      - run: npm run test:e2e
+      # Unit and HTTP tests with coverage, merged; fails below the floors
+      # (90% per *.logic.ts file, 80% overall; M7-03).
+      - run: npm run test:coverage
       - run: npm run openapi:check
       # Audit exactly what production installs: Render prunes and the Docker
       # runtime installs with --omit=dev --omit=optional (M0-10). Build and test

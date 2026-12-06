@@ -1,11 +1,13 @@
 import { defineConfig } from 'vitest/config';
 import tsconfigPaths from 'vite-tsconfig-paths';
+import { coverage } from './vitest.coverage.js';
 
 export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
     globals: true,
     root: './',
+    coverage,
     include: ['**/*.e2e-spec.ts'],
     // Every file truncates the shared test database, so files must run one
     // after another. Tests inside a file already run sequentially.

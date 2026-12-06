@@ -24,4 +24,15 @@ describe('formatDate (human-readable Pakistan dates)', () => {
   it('moves a late UTC timestamp to the next Pakistan day', () => {
     expect(formatDate(new Date('2026-05-12T20:30:00.000Z'))).toBe('May 13th, 2026');
   });
+
+  it('formats a timestamp string in Pakistan time', () => {
+    expect(formatDate('2026-05-12T20:30:00.000Z')).toBe('May 13th, 2026');
+  });
+
+  it.each(['2026-13-01', '2026-00-10', '2026-05-00', '2026-05-32'])(
+    'refuses the impossible date-only value %s',
+    (input) => {
+      expect(() => formatDate(input)).toThrow(RangeError);
+    },
+  );
 });

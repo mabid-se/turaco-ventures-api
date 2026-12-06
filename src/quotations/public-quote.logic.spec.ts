@@ -56,6 +56,7 @@ describe('M4-06 public quote view', () => {
     expect(view.issuedOn).toBe(TODAY);
     expect(view.status).toBe('draft');
     expect(view.notes).toBeNull();
+    expect(buildPublicQuote(source({ notes: null }), TODAY).notes).toBeNull();
   });
 
   it('AC-8 a sent quotation past its date shows expired', () => {

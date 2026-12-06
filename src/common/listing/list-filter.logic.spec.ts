@@ -1,9 +1,11 @@
 import {
   FEATURED_STATUS_FLAGS,
+  inOrNotIn,
   PRICE_STATUS_FLAGS,
   readTextFilter,
   readValueFilter,
   resolveStatusFlags,
+  statusWhere,
   toQueryList,
 } from './list-filter.logic.js';
 
@@ -91,5 +93,21 @@ describe('resolveStatusFlags (M3-09 AC-5 to AC-7, Q3 B)', () => {
     expect(
       resolveStatusFlags(PRICE_STATUS_FLAGS, ['price_shown', 'price_hidden'], 'exclude'),
     ).toEqual({ flags: {}, none: true });
+  });
+});
+
+describe('database conditions for the list filters', () => {
+  it('inOrNotIn keeps or leaves out the chosen values', () => {
+    expect(inOrNotIn({ values: ['Hunza'], exclude: false })).toEqual({ in: ['Hunza'] });
+    expect(inOrNotIn({ values: ['Hunza'], exclude: true })).toEqual({ notIn: ['Hunza'] });
+  });
+
+  it('statusWhere gives the flags, or a condition no row matches', () => {
+    expect(statusWhere(FEATURED_STATUS_FLAGS, ['featured'], 'include')).toEqual({
+      isFeatured: true,
+    });
+    expect(statusWhere(PRICE_STATUS_FLAGS, ['price_shown', 'price_hidden'], 'exclude')).toEqual({
+      id: { in: [] },
+    });
   });
 });

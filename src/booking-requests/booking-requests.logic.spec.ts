@@ -1,6 +1,7 @@
 import {
   canCustomerCancel,
   checkBookingDates,
+  cleanNotes,
   ONE_ITEM_MESSAGE,
   pickBookingItem,
 } from './booking-requests.logic.js';
@@ -31,6 +32,18 @@ describe('M5-04 booking request rules', () => {
     expect(
       checkBookingDates({ travelStartDate: '2026-02-30', travelEndDate: null, today }),
     ).toEqual([{ field: 'travelStartDate', message: 'must be a real date' }]);
+    expect(
+      checkBookingDates({ travelStartDate: '2026-12-10', travelEndDate: '2026-12-32', today }),
+    ).toEqual([{ field: 'travelEndDate', message: 'must be a real date' }]);
+    expect(
+      checkBookingDates({ travelStartDate: '2026-12-10', travelEndDate: '2026-12-12', today }),
+    ).toEqual([]);
+  });
+
+  it('notes are trimmed, and only spaces become null', () => {
+    expect(cleanNotes('  Two kids, one wheelchair  ')).toBe('Two kids, one wheelchair');
+    expect(cleanNotes('   ')).toBeNull();
+    expect(cleanNotes(undefined)).toBeNull();
   });
 
   it('AC-7 only pending requests can be cancelled', () => {
