@@ -5,7 +5,7 @@ Repo: api
 Related spec: API `M4-03-quotation-crud-and-preview` (where `level` was added), `M4-11-quick-quote-required-fields` (built on the same branch); web `M4-09-m4-mockups` Q8 and Q9 A, web `M4-03-quotation-builder` (waits for this slice)
 Drafted: December 7th, 2026
 Approved: December 7th, 2026 (owner)
-Implemented: December 7th, 2026
+Implemented: December 7th, 2026 (merged in PR #82)
 Notes: `docs/specs/m4-10-drop-quotation-level.notes.md` (owner Q&A)
 Decisions: Q2 B (owner, December 7th, 2026): never delete data for good; the column stays, unused
 Tests: first (HTTP e2e), see Test evidence
