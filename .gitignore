@@ -18,3 +18,6 @@ src/generated
 .agents/skills/prisma-postgres/
 .agents/skills/prisma-postgres-setup/
 .agents/skills/prisma-upgrade-v7/
+# Backup job working files (M7-02): dumps hold customer data, never commit them.
+/backup/
+/counts.json

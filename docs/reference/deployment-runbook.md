@@ -162,6 +162,9 @@ every error message and the Windows `P1001` workaround):
 - Migrations are forward-only. If a release must be undone together with its
   database change, restore the Neon database (Neon → **Restore**, point in time)
   and then roll back the service. Never edit an applied migration.
+- Before a risky migration, run the backup job by hand (GitHub → **Actions** →
+  **backup** → **Run workflow**). Restoring from Neon (last 6 hours) or from a
+  nightly dump: `docs/reference/backup-and-restore.md` (M7-02).
 
 ## Logs and monitoring
 

@@ -895,7 +895,7 @@ This is the most important rule in the system, so here it is step by step.
 - [ ] CORS allows only your own domains
 - [ ] Passwords handled only by Better Auth (never store plain text)
 - [ ] Database user for the app has only the permissions it needs
-- [ ] Backups run automatically and a restore has been tested
+- [ ] Backups run automatically and a restore has been tested (M7-02: nightly job, restore test on every run, and the drill in `docs/reference/backup-and-restore.md`; tick with the drill's date)
 - [ ] Error messages do not leak internal details to the browser
 - [ ] Customer phone numbers and emails are visible only to staff and the owner of the record
 - [ ] Vendor cost prices are owner-only and never exposed to public visitors or non-owner staff
@@ -929,7 +929,7 @@ Testing is not optional and not an afterthought: **development is strictly test 
 ## 14. Open items to verify before building
 
 - **Hosting for NestJS:** decided November 1st, 2026 (M0-07 revision 1): Render, free plan with an uptime ping on `/api/v1/health/live` until the business moves it to a paid always-on plan. Google Cloud Run (not free in practice) and Oracle Cloud (no free capacity, server upkeep) were dropped.
-- **Database:** confirm Neon's current free limits (storage, compute, branching) and backup options on the free plan. Supabase is an alternative; free projects can pause when idle.
+- **Database:** confirm Neon's current free limits (storage, compute, branching). Backups settled December 6th, 2026 (M7-02): the free plan's instant restore covers only 6 hours, so a nightly GitHub Actions job keeps dumps in a private R2 bucket and restore-tests each one (`docs/reference/backup-and-restore.md`). Supabase is an alternative; free projects can pause when idle.
 - **Better Auth + NestJS:** resolved in M2-01 (November 9th, 2026): no integration package; Better Auth 1.7.18 is mounted as Express middleware at `/api/auth/*` with the Prisma adapter, Google and Facebook. Production `BETTER_AUTH_URL` settled November 16th, 2026: `https://turacoventures.vercel.app` on Render, because the web's Next.js rewrites (web spec M2-00) forward `/api/auth/*` and `/api/v1/*` to this API. Still open: the Google and Facebook redirect URIs on the web origin (web M2-02), and `render.yaml` listing the auth variables.
 - **File storage:** choose Supabase Storage or Cloudflare R2 and confirm free limits.
 - **PDF generation approach:** pick a library that renders on the chosen host (headless-browser approaches can be heavy on free tiers; PDFKit is lighter).
