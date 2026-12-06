@@ -408,6 +408,8 @@ describe('Starter content seed (e2e)', () => {
       days: trip.durationDays,
       hotels: [{ hotelId: hotel.id, roomTypeId: roomType.id, rooms: 1 }],
       vehicles: [{ vehicleId: vehicle.id, vehicles: 1 }],
+      city: 'Islamabad',
+      preferredContact: 'whatsapp',
     };
 
     await request(app.getHttpServer()).post('/api/v1/public/quote-requests').send(body).expect(201);

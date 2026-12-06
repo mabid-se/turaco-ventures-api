@@ -98,7 +98,6 @@ describe('M4-03 quotations: change a draft and duplicate (e2e)', () => {
 
     const response = await patch(id, {
       type: 'custom',
-      level: 'detailed',
       validUntil,
       notes: '  Includes breakfast  ',
       discount: 16_000,
@@ -106,7 +105,6 @@ describe('M4-03 quotations: change a draft and duplicate (e2e)', () => {
 
     expect(response.body).toMatchObject({
       type: 'custom',
-      level: 'detailed',
       validUntil,
       notes: 'Includes breakfast',
       subtotal: 336_000,
@@ -165,5 +163,37 @@ describe('M4-03 quotations: change a draft and duplicate (e2e)', () => {
       discount: 0,
     }).expect(200);
     expect(repriced.body.items[0]).toMatchObject({ unitPrice: 11_000, lineTotal: 132_000 });
+  });
+
+  it('AC-2 M4-10 ignores a level sent on update', async () => {
+    const { id } = await draft();
+
+    const response = await patch(id, { level: 'detailed', notes: 'Window seats' }).expect(200);
+
+    expect(response.body).not.toHaveProperty('level');
+    expect(response.body.notes).toBe('Window seats');
+    expect((await prisma.quotation.findUniqueOrThrow({ where: { id } })).level).toBeNull();
+  });
+
+  it('AC-3 M4-10 update answer has no level', async () => {
+    const { id } = await draft();
+
+    const response = await patch(id, { discount: 0 }).expect(200);
+
+    expect(response.body).not.toHaveProperty('level');
+    expect(response.body.total).toBe(336_000);
+  });
+
+  it('AC-7 M4-10 keeps a saved level, writes none', async () => {
+    const { id } = await draft();
+    // A row saved before M4-10 still holds its level (Q2 B: never deleted).
+    await prisma.quotation.update({ where: { id }, data: { level: 'quick' } });
+
+    await patch(id, { notes: 'Late check-out' }).expect(200);
+    const copy = await agent('sales').post(`/api/v1/admin/quotations/${id}/duplicate`).expect(201);
+
+    expect((await prisma.quotation.findUniqueOrThrow({ where: { id } })).level).toBe('quick');
+    const copied = await prisma.quotation.findUniqueOrThrow({ where: { id: copy.body.id } });
+    expect(copied.level).toBeNull();
   });
 });

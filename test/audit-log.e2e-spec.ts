@@ -220,7 +220,6 @@ describe('M7-01 audit log (e2e)', () => {
         leadId: lead.id,
         createdById: idOf('sales'),
         type: 'trip',
-        level: 'quick',
         status: 'sent',
         sentAt: new Date(),
         validUntil: new Date('2099-01-01T00:00:00.000Z'),

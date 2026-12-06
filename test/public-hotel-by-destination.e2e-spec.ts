@@ -53,6 +53,8 @@ function hotelBody(overrides: Record<string, unknown> = {}): Record<string, unkn
     requestType: 'hotel',
     travelStartDate: daysFromToday(10),
     travelEndDate: daysFromToday(13),
+    city: 'Islamabad',
+    preferredContact: 'whatsapp',
     ...overrides,
   };
 }

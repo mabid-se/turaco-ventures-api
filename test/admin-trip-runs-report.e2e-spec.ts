@@ -82,7 +82,6 @@ describe('M6-06 trip runs report and CSV (e2e)', () => {
         leadId: lead.id,
         createdById: idOf('admin'),
         type: 'trip',
-        level: 'quick',
         status: 'accepted',
         validUntil: day('2027-01-01'),
         subtotal: total,

@@ -16,7 +16,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { QuotationLevel, QuotationType } from '../../generated/prisma/client.js';
+import { QuotationType } from '../../generated/prisma/client.js';
 import {
   DATE_ONLY_PATTERN,
   OmitOrValidate,
@@ -42,10 +42,6 @@ export class CreateQuotationDto {
   @ApiProperty({ enum: QuotationType, example: QuotationType.trip })
   @IsEnum(QuotationType)
   type!: QuotationType;
-
-  @ApiProperty({ enum: QuotationLevel, example: QuotationLevel.quick })
-  @IsEnum(QuotationLevel)
-  level!: QuotationLevel;
 
   @ApiPropertyOptional({
     type: String,
@@ -95,11 +91,6 @@ export class UpdateQuotationDto {
   @OmitOrValidate()
   @IsEnum(QuotationType)
   type?: QuotationType;
-
-  @ApiPropertyOptional({ enum: QuotationLevel })
-  @OmitOrValidate()
-  @IsEnum(QuotationLevel)
-  level?: QuotationLevel;
 
   @ApiPropertyOptional({ type: String, nullable: true, example: '2026-07-05' })
   @IsOptional()

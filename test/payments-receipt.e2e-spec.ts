@@ -66,7 +66,6 @@ describe('M6-04 receipt PDF and WhatsApp text (e2e)', () => {
         leadId: lead.id,
         createdById: idOf('admin'),
         type: 'trip',
-        level: 'quick',
         status: 'accepted',
         validUntil: new Date('2027-01-01T00:00:00.000Z'),
         subtotal: total,

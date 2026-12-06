@@ -84,7 +84,6 @@ export class QuotationsService {
           userId: lead.userId,
           createdById: actor.id,
           type: dto.type,
-          level: dto.level,
           travelStartDate: dto.travelStartDate ? fromDateOnly(dto.travelStartDate) : null,
           validUntil: fromDateOnly(dto.validUntil ?? defaultValidUntil(today)),
           ...this.totalColumns(price),
@@ -144,7 +143,6 @@ export class QuotationsService {
       dto.travelStartDate === undefined ? current.travelStartDate : dto.travelStartDate;
     const changes: Prisma.QuotationUpdateInput = {
       type: dto.type,
-      level: dto.level,
       validUntil: dto.validUntil === undefined ? undefined : fromDateOnly(dto.validUntil),
       notes: dto.notes,
       travelStartDate: travelStartDate === null ? null : fromDateOnly(travelStartDate),
@@ -194,7 +192,6 @@ export class QuotationsService {
           userId: original.userId,
           createdById: actor.id,
           type: original.type,
-          level: original.level,
           travelStartDate:
             original.travelStartDate === null ? null : fromDateOnly(original.travelStartDate),
           validUntil: fromDateOnly(defaultValidUntil(today)),

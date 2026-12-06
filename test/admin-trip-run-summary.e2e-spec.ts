@@ -77,7 +77,6 @@ describe('M6-05 trip run summary (e2e)', () => {
         leadId: lead.id,
         createdById: idOf('admin'),
         type: 'trip',
-        level: 'quick',
         status: 'accepted',
         validUntil: new Date('2027-01-01T00:00:00.000Z'),
         subtotal: total,

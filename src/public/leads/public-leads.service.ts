@@ -195,9 +195,9 @@ export class PublicLeadsService {
     return {
       name: dto.name.trim(),
       phone: input.phone,
-      preferredContact: dto.preferredContact ?? 'whatsapp',
+      preferredContact: dto.preferredContact,
       email: trimOrNull(dto.email),
-      city: trimOrNull(dto.city),
+      city: dto.city.trim(),
       requestType: input.requestType,
       tripId: references.tripId,
       departureId: dto.departureId ?? null,

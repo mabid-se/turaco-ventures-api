@@ -3207,35 +3207,6 @@
             }
           },
           {
-            "name": "level",
-            "required": false,
-            "in": "query",
-            "description": "Any of them matches",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "quick",
-                  "detailed"
-                ]
-              }
-            }
-          },
-          {
-            "name": "levelMode",
-            "required": false,
-            "in": "query",
-            "description": "`include` (default) or `exclude` the values sent for this filter",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "include",
-                "exclude"
-              ]
-            }
-          },
-          {
             "name": "q",
             "required": false,
             "in": "query",
@@ -18513,7 +18484,9 @@
           },
           "city": {
             "type": "string",
-            "example": "Islamabad"
+            "example": "Islamabad",
+            "minLength": 1,
+            "maxLength": 120
           },
           "preferredContact": {
             "type": "string",
@@ -18599,7 +18572,9 @@
           "name",
           "countryCode",
           "phoneNumber",
-          "adults"
+          "adults",
+          "city",
+          "preferredContact"
         ]
       },
       "LeadCreatedDto": {
@@ -20710,13 +20685,6 @@
               "custom"
             ]
           },
-          "level": {
-            "type": "string",
-            "enum": [
-              "quick",
-              "detailed"
-            ]
-          },
           "status": {
             "type": "string",
             "enum": [
@@ -20745,7 +20713,6 @@
           "number",
           "lead",
           "type",
-          "level",
           "status",
           "total",
           "validUntil",
@@ -20895,14 +20862,6 @@
             ],
             "example": "trip"
           },
-          "level": {
-            "type": "string",
-            "enum": [
-              "quick",
-              "detailed"
-            ],
-            "example": "quick"
-          },
           "travelStartDate": {
             "type": "string",
             "nullable": true,
@@ -20936,7 +20895,6 @@
         "required": [
           "leadId",
           "type",
-          "level",
           "discount",
           "items"
         ]
@@ -21268,13 +21226,6 @@
               "custom"
             ]
           },
-          "level": {
-            "type": "string",
-            "enum": [
-              "quick",
-              "detailed"
-            ]
-          },
           "lead": {
             "$ref": "#/components/schemas/QuotationLeadDto"
           },
@@ -21335,7 +21286,6 @@
           "number",
           "status",
           "type",
-          "level",
           "lead",
           "createdBy",
           "travelStartDate",
@@ -21359,13 +21309,6 @@
               "hotel",
               "transport",
               "custom"
-            ]
-          },
-          "level": {
-            "type": "string",
-            "enum": [
-              "quick",
-              "detailed"
             ]
           },
           "travelStartDate": {

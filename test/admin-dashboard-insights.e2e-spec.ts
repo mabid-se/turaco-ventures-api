@@ -87,7 +87,6 @@ describe('Admin dashboard insights (e2e)', () => {
         leadId,
         createdById: id('admin'),
         type: 'trip',
-        level: 'quick',
         status: 'sent',
         sentAt: new Date('2026-11-12T06:00:00.000Z'),
         validUntil: new Date('2026-12-31T00:00:00.000Z'),

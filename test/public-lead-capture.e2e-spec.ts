@@ -57,8 +57,16 @@ function quoteBody(overrides: Record<string, unknown> = {}): Record<string, unkn
     requestType: 'trip',
     travelStartDate: daysFromToday(10),
     travelEndDate: daysFromToday(14),
+    city: 'Islamabad',
+    preferredContact: 'whatsapp',
     ...overrides,
   };
+}
+
+function withoutField(body: Record<string, unknown>, field: string): Record<string, unknown> {
+  const copy = { ...body };
+  delete copy[field];
+  return copy;
 }
 
 function contactBody(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -709,6 +717,76 @@ describe('Public lead capture (e2e)', () => {
       expect(response.body.errors).toEqual(
         expect.arrayContaining([expect.objectContaining({ field: 'tripId' })]),
       );
+    });
+  });
+
+  describe('M4-11 required city and preferred contact', () => {
+    function fieldErrors(body: { errors?: { field: string }[] }): string[] {
+      return (body.errors ?? []).map((error) => error.field);
+    }
+
+    it('AC-1 M4-11 refuses a quote request with no city', async () => {
+      for (const requestType of ['trip', 'hotel', 'transport']) {
+        const response = await postQuote(withoutField(quoteBody({ requestType }), 'city')).expect(
+          400,
+        );
+        expect(response.body.message).toBe('Validation failed');
+        expect(fieldErrors(response.body)).toContain('city');
+      }
+      expect(await prisma.lead.count()).toBe(0);
+    });
+
+    it('AC-2 M4-11 refuses a blank city', async () => {
+      const trip = await createTrip(prisma, { title: 'Hunza Explorer' });
+      const response = await postQuote(quoteBody({ tripId: trip.id, city: '   ' })).expect(400);
+      expect(fieldErrors(response.body)).toContain('city');
+      expect(await prisma.lead.count()).toBe(0);
+    });
+
+    it('AC-3 M4-11 refuses a missing or unknown preferred contact', async () => {
+      const trip = await createTrip(prisma, { title: 'Hunza Explorer' });
+      const missing = await postQuote(
+        withoutField(quoteBody({ tripId: trip.id }), 'preferredContact'),
+      ).expect(400);
+      expect(fieldErrors(missing.body)).toContain('preferredContact');
+
+      const unknown = await postQuote(
+        quoteBody({ tripId: trip.id, preferredContact: 'email' }),
+      ).expect(400);
+      expect(fieldErrors(unknown.body)).toContain('preferredContact');
+      expect(await prisma.lead.count()).toBe(0);
+    });
+
+    it('AC-4 M4-11 saves the trimmed city and the contact', async () => {
+      const trip = await createTrip(prisma, { title: 'Hunza Explorer' });
+      await postQuote(
+        quoteBody({ tripId: trip.id, city: '  Lahore ', preferredContact: 'call' }),
+      ).expect(201);
+
+      const lead = await prisma.lead.findFirstOrThrow();
+      expect(lead).toMatchObject({ city: 'Lahore', preferredContact: 'call' });
+    });
+
+    it('AC-5 M4-11 accepts a request with no email', async () => {
+      const trip = await createTrip(prisma, { title: 'Hunza Explorer' });
+      await postQuote(withoutField(quoteBody({ tripId: trip.id }), 'email')).expect(201);
+
+      expect((await prisma.lead.findFirstOrThrow()).email).toBeNull();
+    });
+
+    it('AC-6 M4-11 contact form still needs neither field', async () => {
+      await postContact(contactBody()).expect(201);
+
+      const lead = await prisma.lead.findFirstOrThrow();
+      expect(lead).toMatchObject({ city: null, preferredContact: 'whatsapp' });
+    });
+
+    it('AC-7 M4-11 OpenAPI marks city and contact required', async () => {
+      const response = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
+      const required: string[] = response.body.components.schemas.CreateQuoteRequestDto.required;
+
+      expect(required).toEqual(expect.arrayContaining(['city', 'preferredContact']));
+      expect(required).not.toContain('email');
     });
   });
 

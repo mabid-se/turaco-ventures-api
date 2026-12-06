@@ -109,7 +109,6 @@ describe('M4-03 quotations: create, preview, snapshot, lead status (e2e)', () =>
       number: expect.stringMatching(NUMBER_PATTERN),
       status: 'draft',
       type: 'trip',
-      level: 'quick',
       travelStartDate: '2027-07-05',
       validUntil: pakistanDayPlus(7),
       subtotal: 336_000,
@@ -352,7 +351,6 @@ describe('M4-03 quotations: create, preview, snapshot, lead status (e2e)', () =>
     for (const body of [
       quotationBody(lead.id, content, { items: [] }),
       quotationBody(lead.id, content, { items: [{ kind: 'boat' }] }),
-      quotationBody(lead.id, content, { level: 'huge' }),
       quotationBody(lead.id, content, {
         items: [{ kind: 'hotel', roomTypeId: content.roomTypeId, rooms: 0, nights: 1 }],
       }),
@@ -362,5 +360,27 @@ describe('M4-03 quotations: create, preview, snapshot, lead status (e2e)', () =>
     }
 
     await create(quotationBody(randomUUID(), content)).expect(404);
+  });
+
+  it('AC-1 M4-10 creates a quotation with no level', async () => {
+    const lead = await salesLead({ name: 'Ayesha Khan', phone: '+923001112244' });
+
+    const response = await create(quotationBody(lead.id, content)).expect(201);
+
+    expect(response.body).not.toHaveProperty('level');
+    const row = await prisma.quotation.findUniqueOrThrow({ where: { id: response.body.id } });
+    expect(row.level).toBeNull();
+  });
+
+  it('AC-2 M4-10 ignores a level sent on create', async () => {
+    const lead = await salesLead({ name: 'Ayesha Khan', phone: '+923001112255' });
+
+    for (const level of ['quick', 'huge']) {
+      const response = await create(quotationBody(lead.id, content, { level })).expect(201);
+
+      expect(response.body).not.toHaveProperty('level');
+      const row = await prisma.quotation.findUniqueOrThrow({ where: { id: response.body.id } });
+      expect(row.level).toBeNull();
+    }
   });
 });

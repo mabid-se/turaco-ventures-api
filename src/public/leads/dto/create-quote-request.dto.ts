@@ -120,16 +120,17 @@ export class CreateQuoteRequestDto {
   @MaxLength(254)
   email?: string;
 
-  @ApiPropertyOptional({ example: 'Islamabad' })
-  @IsOptional()
+  /** Required since M4-11: where the guest lives, so staff know how to reach them. */
+  @ApiProperty({ example: 'Islamabad', minLength: 1, maxLength: 120 })
   @IsString()
+  @Matches(/\S/, { message: 'must not be blank' })
   @MaxLength(120)
-  city?: string;
+  city: string;
 
-  @ApiPropertyOptional({ enum: PreferredContact, example: PreferredContact.whatsapp })
-  @IsOptional()
+  /** Required since M4-11: WhatsApp or a phone call. */
+  @ApiProperty({ enum: PreferredContact, example: PreferredContact.whatsapp })
   @IsEnum(PreferredContact)
-  preferredContact?: PreferredContact;
+  preferredContact: PreferredContact;
 
   @ApiPropertyOptional({ enum: TripCategory, example: TripCategory.families })
   @IsOptional()

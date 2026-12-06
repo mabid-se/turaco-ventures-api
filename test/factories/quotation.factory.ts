@@ -82,7 +82,6 @@ export function quotationBody(
   return {
     leadId,
     type: 'trip',
-    level: 'quick',
     travelStartDate: '2027-07-05',
     discount: 6_000,
     items: workedExampleItems(content),

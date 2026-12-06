@@ -1,5 +1,5 @@
 import { hasPermission } from '../auth/permissions.js';
-import type { Prisma, QuotationStatus } from '../generated/prisma/client.js';
+import type { Prisma, QuotationStatus, QuotationType } from '../generated/prisma/client.js';
 import type { FilterMode } from '../leads/lead-list.logic.js';
 import type { ListQuotationsQueryDto } from './dto/list-quotations-query.dto.js';
 import { formatQuotationNumber, quotationNumberYear } from './quotations.logic.js';
@@ -53,14 +53,9 @@ function statusTerm(
   return mode === 'exclude' ? { NOT: any } : any;
 }
 
-function valuesTerm<F extends 'type' | 'level'>(
-  field: F,
-  values: string[] | undefined,
-  mode: FilterMode | undefined,
-): Where | null {
+function typeTerm(values: QuotationType[] | undefined, mode: FilterMode | undefined): Where | null {
   if (values === undefined || values.length === 0) return null;
-  const filter = mode === 'exclude' ? { notIn: values } : { in: values };
-  return { [field]: filter } as Where;
+  return { type: mode === 'exclude' ? { notIn: values } : { in: values } };
 }
 
 function searchTerm(value: string | undefined): Where | null {
@@ -80,8 +75,7 @@ export function buildQuotationListWhere(
     quotationScopeWhere(actor),
     query.leadId === undefined ? null : { leadId: query.leadId },
     statusTerm(query.status, query.statusMode, today),
-    valuesTerm('type', query.type, query.typeMode),
-    valuesTerm('level', query.level, query.levelMode),
+    typeTerm(query.type, query.typeMode),
     searchTerm(query.q),
   ];
   const filters = candidates.filter((candidate): candidate is Where => candidate !== null);
