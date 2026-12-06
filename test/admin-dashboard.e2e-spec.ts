@@ -164,7 +164,6 @@ describe('Admin dashboard counts (e2e)', () => {
         leadId,
         createdById: userIds.get('admin') as string,
         type: 'trip',
-        level: 'quick',
         status,
         validUntil: new Date(`${local.toISOString().slice(0, 10)}T00:00:00.000Z`),
         subtotal: 10_000,

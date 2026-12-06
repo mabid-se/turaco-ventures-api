@@ -878,7 +878,10 @@ model Quotation {
   userId          String?          @map("user_id") @db.Uuid
   createdById     String           @map("created_by_id") @db.Uuid
   type            QuotationType
-  level           QuotationLevel
+  /// History only since M4-10: old rows keep `quick` or `detailed`; the API
+  /// never reads or writes it again, and new rows leave it empty (owner Q2 B,
+  /// never delete data for good).
+  level           QuotationLevel?
   status          QuotationStatus  @default(draft)
   travelStartDate DateTime?        @map("travel_start_date") @db.Date
   validUntil      DateTime         @map("valid_until") @db.Date

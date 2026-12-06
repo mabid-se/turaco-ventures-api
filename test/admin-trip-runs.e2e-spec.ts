@@ -108,7 +108,6 @@ describe('M6-01 trip runs (e2e)', () => {
         userId: ids.get('customer'),
         createdById: ids.get('admin') as string,
         type: 'trip',
-        level: 'quick',
         status,
         travelStartDate: new Date('2027-02-01T00:00:00.000Z'),
         validUntil: new Date('2027-01-01T00:00:00.000Z'),

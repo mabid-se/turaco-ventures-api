@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { QuotationLevel, QuotationStatus, QuotationType } from '../../generated/prisma/client.js';
+import { QuotationStatus, QuotationType } from '../../generated/prisma/client.js';
 import { PaginationMetaDto } from '../../public/destinations/dto/public-destination-response.dto.js';
 import { QUOTATION_ITEM_KINDS, type QuotationItemKindValue } from './quotation-item-input.dto.js';
 
@@ -160,9 +160,6 @@ export class QuotationDetailDto extends QuotationTotalsDto {
   @ApiProperty({ enum: QuotationType })
   type!: QuotationType;
 
-  @ApiProperty({ enum: QuotationLevel })
-  level!: QuotationLevel;
-
   @ApiProperty({ type: QuotationLeadDto })
   lead!: QuotationLeadDto;
 
@@ -224,9 +221,6 @@ export class QuotationListItemDto {
 
   @ApiProperty({ enum: QuotationType })
   type!: QuotationType;
-
-  @ApiProperty({ enum: QuotationLevel })
-  level!: QuotationLevel;
 
   @ApiProperty({ enum: QuotationStatus })
   status!: QuotationStatus;

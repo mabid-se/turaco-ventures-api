@@ -11,7 +11,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { QuotationLevel, QuotationStatus, QuotationType } from '../../generated/prisma/client.js';
+import { QuotationStatus, QuotationType } from '../../generated/prisma/client.js';
 import { FILTER_MODES, type FilterMode } from '../../leads/lead-list.logic.js';
 
 export const DEFAULT_PAGE = 1;
@@ -75,17 +75,6 @@ export class ListQuotationsQueryDto {
   @IsOptional()
   @IsIn(FILTER_MODES)
   typeMode?: FilterMode;
-
-  @ApiPropertyOptional({ enum: QuotationLevel, isArray: true, description: 'Any of them matches' })
-  @IsOptional()
-  @Transform(toArray)
-  @IsEnum(QuotationLevel, { each: true })
-  level?: QuotationLevel[];
-
-  @ApiPropertyOptional({ description: MODE_DESCRIPTION, enum: FILTER_MODES })
-  @IsOptional()
-  @IsIn(FILTER_MODES)
-  levelMode?: FilterMode;
 
   @ApiPropertyOptional({
     description: 'Matches the quotation number or the lead name, case-insensitively',

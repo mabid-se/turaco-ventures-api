@@ -88,7 +88,7 @@ describe('M4-03 quotations: list, read, access and cost (e2e)', () => {
 
   it('AC-7 lists with filters and reads one', async () => {
     const first = await quotation({ name: 'Ayesha Khan' });
-    const second = await quotation({ name: 'Bilal Ahmed' }, { type: 'hotel', level: 'detailed' });
+    const second = await quotation({ name: 'Bilal Ahmed' }, { type: 'hotel' });
     const third = await quotation({ name: 'Omar Farooq' }, { type: 'custom' });
     await prisma.quotation.update({ where: { id: third.id }, data: { status: 'sent' } });
 
@@ -104,7 +104,6 @@ describe('M4-03 quotations: list, read, access and cost (e2e)', () => {
       number: first.number,
       lead: { id: first.leadId, leadNumber: expect.any(String), name: 'Ayesha Khan' },
       type: 'trip',
-      level: 'quick',
       status: 'draft',
       total: 330_000,
       validUntil: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
@@ -118,9 +117,6 @@ describe('M4-03 quotations: list, read, access and cost (e2e)', () => {
     ]);
     expect(await listNumbers('admin', { type: ['hotel', 'custom'] })).toEqual([
       third.number,
-      second.number,
-    ]);
-    expect(await listNumbers('admin', { level: 'quick', levelMode: 'exclude' })).toEqual([
       second.number,
     ]);
     expect(await listNumbers('admin', { leadId: first.leadId })).toEqual([first.number]);
@@ -138,9 +134,62 @@ describe('M4-03 quotations: list, read, access and cost (e2e)', () => {
     await agent('admin').get('/api/v1/admin/quotations').query({ pageSize: 51 }).expect(400);
 
     const one = await agent('admin').get(`/api/v1/admin/quotations/${second.id}`).expect(200);
-    expect(one.body).toMatchObject({ id: second.id, type: 'hotel', level: 'detailed' });
+    expect(one.body).toMatchObject({ id: second.id, type: 'hotel' });
     expect(one.body.items).toHaveLength(4);
     await agent('admin').get(`/api/v1/admin/quotations/${randomUUID()}`).expect(404);
+  });
+
+  it('AC-4 M4-10 list and detail have no level', async () => {
+    const made = await quotation();
+
+    const list = await agent('admin').get('/api/v1/admin/quotations').expect(200);
+    const one = await agent('admin').get(`/api/v1/admin/quotations/${made.id}`).expect(200);
+
+    expect(list.body.data[0]).not.toHaveProperty('level');
+    expect(one.body).not.toHaveProperty('level');
+  });
+
+  it('AC-5 M4-10 level filters are ignored', async () => {
+    await quotation();
+    await quotation({}, { type: 'hotel' });
+
+    const all = await listNumbers('admin');
+    expect(all).toHaveLength(2);
+    expect(await listNumbers('admin', { level: 'quick', levelMode: 'exclude' })).toEqual(all);
+    expect(await listNumbers('admin', { level: 'detailed' })).toEqual(all);
+  });
+
+  it('AC-6 M4-10 duplicate has no level', async () => {
+    const made = await quotation();
+
+    const copy = await agent('admin')
+      .post(`/api/v1/admin/quotations/${made.id}/duplicate`)
+      .expect(201);
+
+    expect(copy.body.number).not.toBe(made.number);
+    expect(copy.body).not.toHaveProperty('level');
+  });
+
+  it('AC-8 M4-10 OpenAPI has no level', async () => {
+    const response = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
+    const { paths, components } = response.body;
+    const parameters = (paths['/api/v1/admin/quotations'].get.parameters ?? []) as Array<{
+      name: string;
+    }>;
+
+    const names = parameters.map((parameter) => parameter.name);
+    expect(names).toContain('type');
+    expect(names).not.toContain('level');
+    expect(names).not.toContain('levelMode');
+    for (const name of [
+      'CreateQuotationDto',
+      'UpdateQuotationDto',
+      'QuotationDetailDto',
+      'QuotationListItemDto',
+    ]) {
+      expect(components.schemas[name].properties).not.toHaveProperty('level');
+    }
+    expect(components.schemas).not.toHaveProperty('QuotationLevel');
   });
 
   it('M4-04 AC-6 status filter matches the shown status', async () => {
