@@ -387,7 +387,8 @@ describe('Admin trip itinerary, inclusions and departures (e2e)', () => {
     const trip = await createTrip(prisma, { durationDays: 1 });
     const departure = await createDeparture(prisma, trip.id);
     for (const [index, role] of ROLES.entries()) {
-      const canWrite = role === 'super_admin' || role === 'operations';
+      // M4-12: admins manage content too.
+      const canWrite = role === 'super_admin' || role === 'admin' || role === 'operations';
       const write = canWrite ? 200 : 403;
       await detail(trip.id, role).expect(role === 'customer' ? 403 : 200);
       await putDays(trip.id, [day('Day')], role).expect(write);

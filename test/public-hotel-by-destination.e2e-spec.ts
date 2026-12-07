@@ -138,24 +138,19 @@ describe('Public hotel request by destination (e2e)', () => {
     expect(items[0]).toMatchObject({ kind: 'hotel', hotelId: null, rooms: 1 });
   });
 
-  it('AC-3 refuses a hotel request with no hotel and no destination', async () => {
-    const response = await postQuote(hotelBody()).expect(400);
+  it('AC-3 (changed by M4-13) saves a hotel request with no hotel and no destination', async () => {
+    await postQuote(hotelBody()).expect(201);
 
-    expect(response.body).toEqual({
-      statusCode: 400,
-      message: 'Validation failed',
-      errors: [{ field: 'destinationId', message: 'Choose a destination or a hotel' }],
-    });
-    expect(await prisma.lead.count()).toBe(0);
+    expect(await prisma.lead.count()).toBe(1);
+    expect(await prisma.leadItem.count()).toBe(0);
   });
 
-  it('AC-4 refuses missing, zero and decimal rooms', async () => {
+  it('AC-4 (changed by M4-13) accepts missing rooms and refuses zero and decimal rooms', async () => {
     const destination = await createDestination(prisma);
 
-    const missing = await postQuote(hotelBody({ destinationId: destination.id })).expect(400);
-    expect(missing.body.errors).toEqual([
-      { field: 'rooms', message: 'At least one room is required' },
-    ]);
+    await postQuote(hotelBody({ destinationId: destination.id })).expect(201);
+    expect(await prisma.leadItem.count()).toBe(0);
+    await prisma.lead.deleteMany();
 
     const zero = await postQuote(hotelBody({ destinationId: destination.id, rooms: 0 })).expect(
       400,

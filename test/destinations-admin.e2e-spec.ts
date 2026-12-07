@@ -131,7 +131,8 @@ describe('Admin destinations (e2e)', () => {
 
   async function checkRoleRoutes(role: Role, destinationId: string): Promise<void> {
     const canRead = role !== 'customer';
-    const canWrite = role === 'super_admin' || role === 'operations';
+    // M4-12: admins manage content too.
+    const canWrite = role === 'super_admin' || role === 'admin' || role === 'operations';
     await list({}, role).expect(expectedStatus(canRead, 200));
     await detail(destinationId, role).expect(expectedStatus(canRead, 200));
     const created = await agent(role)

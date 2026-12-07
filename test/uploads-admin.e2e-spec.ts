@@ -174,14 +174,14 @@ describe('Admin uploads presign (e2e)', () => {
       .expect(400);
   });
 
-  it('AC-9 allows ops and super admin, 403 others', async () => {
+  it('AC-9 allows ops, super admin and admin (M4-12 AC-4), 403 others', async () => {
     const statuses: Record<string, number> = {};
     for (const role of ROLES) {
       statuses[role] = (await presign(VALID, role)).status;
     }
     expect(statuses).toEqual({
       super_admin: 201,
-      admin: 403,
+      admin: 201,
       sales: 403,
       operations: 201,
       accounts: 403,

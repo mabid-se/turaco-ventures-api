@@ -215,7 +215,8 @@ describe('Admin vehicle rates (e2e)', () => {
 
   it('AC-10 lets each role use exactly the rate routes the matrix allows', async () => {
     for (const role of ROLES) {
-      const allowed = role === 'super_admin' || role === 'operations';
+      // M4-12: admins manage content too.
+      const allowed = role === 'super_admin' || role === 'admin' || role === 'operations';
       const code = (status: number) => (allowed ? status : 403);
       const vehicle = await createVehicle(prisma);
       const rate = await createVehicleRate(prisma, vehicle.id);

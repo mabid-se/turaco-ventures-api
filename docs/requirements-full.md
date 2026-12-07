@@ -355,21 +355,21 @@ The links between lead, quotation, booking and trip_run are **optional** (nullab
 
 Legend: C = create, R = read, U = update, D = archive/delete, - = no access.
 
-| Feature                               | super_admin     | admin         | sales                                         | operations                   | accounts | customer                            |
-| ------------------------------------- | --------------- | ------------- | --------------------------------------------- | ---------------------------- | -------- | ----------------------------------- |
-| Staff and roles                       | CRUD            | -             | -                                             | -                            | -        | -                                   |
-| Destinations, trips, hotels, vehicles | CRUD            | R             | R                                             | CRUD                         | R        | -                                   |
-| Vendors and rates                     | CRUD            | R             | R                                             | CRUD                         | R        | -                                   |
-| Vendor bank accounts                  | RU              | -             | -                                             | R                            | RU       | -                                   |
-| Leads                                 | CRUD, assigns   | CRUD, assigns | CRUD on leads assigned to them; cannot assign | -                            | -        | -                                   |
-| Quotations                            | CRUD            | CRUD          | CRUD on quotations of leads assigned to them  | R                            | R        | R (own only)                        |
-| Booking requests                      | CRUD            | CRU           | CRU                                           | CRU                          | R        | CR (own only)                       |
-| Reviews                               | CRUD (moderate) | RU (moderate) | RU (moderate)                                 | R                            | -        | CR (own); U and D own while pending |
-| Trip runs                             | CRUD            | R             | R                                             | CRUD                         | R        | -                                   |
-| Expenses                              | CRUD            | R             | -                                             | CRU (own entries; no delete) | CRUD     | -                                   |
-| Payments                              | CRUD            | R             | R                                             | -                            | CRUD     | R (own only)                        |
-| Reports                               | R               | R             | -                                             | R (trip level)               | R        | -                                   |
-| Audit log                             | R               | R             | -                                             | -                            | -        | -                                   |
+| Feature                               | super_admin     | admin                         | sales                                         | operations                   | accounts | customer                            |
+| ------------------------------------- | --------------- | ----------------------------- | --------------------------------------------- | ---------------------------- | -------- | ----------------------------------- |
+| Staff and roles                       | CRUD            | -                             | -                                             | -                            | -        | -                                   |
+| Destinations, trips, hotels, vehicles | CRUD            | CRUD (M4-12)                  | R                                             | CRUD                         | R        | -                                   |
+| Vendors and rates                     | CRUD            | R vendors; CRUD rates (M4-12) | R                                             | CRUD                         | R        | -                                   |
+| Vendor bank accounts                  | RU              | -                             | -                                             | R                            | RU       | -                                   |
+| Leads                                 | CRUD, assigns   | CRUD, assigns                 | CRUD on leads assigned to them; cannot assign | -                            | -        | -                                   |
+| Quotations                            | CRUD            | CRUD                          | CRUD on quotations of leads assigned to them  | R                            | R        | R (own only)                        |
+| Booking requests                      | CRUD            | CRU                           | CRU                                           | CRU                          | R        | CR (own only)                       |
+| Reviews                               | CRUD (moderate) | RU (moderate)                 | RU (moderate)                                 | R                            | -        | CR (own); U and D own while pending |
+| Trip runs                             | CRUD            | R                             | R                                             | CRUD                         | R        | -                                   |
+| Expenses                              | CRUD            | R                             | -                                             | CRU (own entries; no delete) | CRUD     | -                                   |
+| Payments                              | CRUD            | R                             | R                                             | -                            | CRUD     | R (own only)                        |
+| Reports                               | R               | R                             | -                                             | R (trip level)               | R        | -                                   |
+| Audit log                             | R               | R                             | -                                             | -                            | -        | -                                   |
 
 Owner decisions of November 9th, 2026: operations has no access to payments (decision 29), and the vendor `cost_price` on rates is `super_admin` only, although sales and accounts read rates and operations edits them (decision 30).
 

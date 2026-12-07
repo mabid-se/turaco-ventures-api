@@ -260,7 +260,8 @@ describe('Admin hotel room types and rates (e2e)', () => {
   it('AC-11 lets each role use exactly the room type and rate routes the matrix allows', async () => {
     const { hotel } = await setup();
     for (const role of ROLES) {
-      const allowed = role === 'super_admin' || role === 'operations';
+      // M4-12: admins manage content too.
+      const allowed = role === 'super_admin' || role === 'admin' || role === 'operations';
       const code = (status: number) => (allowed ? status : 403);
       const room = await createHotelRoomType(prisma, hotel.id);
       const rate = await createHotelRate(prisma, room.id);

@@ -231,25 +231,12 @@ describe('Public lead capture (e2e)', () => {
     });
 
     it('AC-3 rejects invalid per-request-type combinations', async () => {
-      const tripMissing = await postQuote(quoteBody({ requestType: 'trip' })).expect(400);
-      expect(tripMissing.body.message).toBe('Validation failed');
-      expect(tripMissing.body.errors).toEqual(
-        expect.arrayContaining([expect.objectContaining({ field: 'tripId' })]),
-      );
-
-      const hotelMissing = await postQuote(quoteBody({ requestType: 'hotel' })).expect(400);
-      expect(hotelMissing.body.errors).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({
-            field: 'destinationId',
-            message: 'Choose a destination or a hotel',
-          }),
-        ]),
-      );
-
-      const transportMissing = await postQuote(quoteBody({ requestType: 'transport' })).expect(400);
+      const transportMissing = await postQuote(
+        withoutField(quoteBody({ requestType: 'transport' }), 'travelStartDate'),
+      ).expect(400);
+      expect(transportMissing.body.message).toBe('Validation failed');
       expect(transportMissing.body.errors).toEqual(
-        expect.arrayContaining([expect.objectContaining({ field: 'vehicles' })]),
+        expect.arrayContaining([expect.objectContaining({ field: 'travelStartDate' })]),
       );
 
       const generalOnQuote = await postQuote(quoteBody({ requestType: 'general' })).expect(400);
@@ -790,6 +777,103 @@ describe('Public lead capture (e2e)', () => {
     });
   });
 
+  describe('M4-13 quick quote rules', () => {
+    function notSure(requestType: string): Record<string, unknown> {
+      // A hotel keeps check-in and check-out; transport keeps a pick-up date and days.
+      const dates: Record<string, Record<string, unknown>> = {
+        trip: { travelStartDate: undefined, travelEndDate: undefined },
+        hotel: {},
+        transport: { travelEndDate: undefined, days: 3 },
+      };
+      return quoteBody({ requestType, ...dates[requestType] });
+    }
+
+    it('AC-1 M4-13 saves a not-sure trip with no days and no dates', async () => {
+      const response = await postQuote(notSure('trip')).expect(201);
+
+      expect(response.body.data.addOnNote).toBe(ADD_ON_NOTE);
+      const lead = await prisma.lead.findFirstOrThrow();
+      expect(lead).toMatchObject({
+        requestType: 'trip',
+        tripId: null,
+        destinationId: null,
+        destinationText: null,
+        travelStartDate: null,
+        days: null,
+      });
+    });
+
+    it('AC-2 M4-13 saves a trip with a start date and no days', async () => {
+      const trip = await createTrip(prisma, { title: 'Hunza Explorer' });
+      await postQuote(quoteBody({ tripId: trip.id, travelEndDate: undefined })).expect(201);
+
+      expect((await prisma.lead.findFirstOrThrow()).days).toBeNull();
+    });
+
+    it('AC-3 and AC-8 M4-13 save a not-sure hotel with no hotel line and no add-on note', async () => {
+      const response = await postQuote(quoteBody({ requestType: 'hotel' })).expect(201);
+
+      expect(response.body.data).toEqual({ leadId: expect.any(String), requestType: 'hotel' });
+      const lead = await prisma.lead.findFirstOrThrow();
+      expect(lead).toMatchObject({ destinationId: null, destinationText: null });
+      expect(await prisma.leadItem.count()).toBe(0);
+    });
+
+    it('AC-4 M4-13 saves a hotel line with no room count', async () => {
+      const destination = await createDestination(prisma);
+      const hotel = await createHotel(prisma, destination.id);
+      await postQuote(quoteBody({ requestType: 'hotel', hotels: [{ hotelId: hotel.id }] })).expect(
+        201,
+      );
+
+      const item = await prisma.leadItem.findFirstOrThrow();
+      expect(item).toMatchObject({ kind: 'hotel', hotelId: hotel.id, rooms: null });
+    });
+
+    it('AC-5 and AC-8 M4-13 save a not-sure transport request with no add-on note', async () => {
+      const response = await postQuote(notSure('transport')).expect(201);
+
+      expect(response.body.data).toEqual({
+        leadId: expect.any(String),
+        requestType: 'transport',
+      });
+      expect(await prisma.leadItem.count()).toBe(0);
+    });
+
+    it('AC-6 M4-13 saves a vehicle line with no count', async () => {
+      const vehicle = await createVehicle(prisma);
+      await postQuote(
+        quoteBody({ requestType: 'transport', vehicles: [{ vehicleId: vehicle.id }] }),
+      ).expect(201);
+
+      const item = await prisma.leadItem.findFirstOrThrow();
+      expect(item).toMatchObject({ kind: 'vehicle', vehicleId: vehicle.id, vehicles: null });
+    });
+
+    it.each(['trip', 'hotel', 'transport'])(
+      'AC-7 M4-13 refuses a repeated not-sure %s request and adds one note',
+      async (requestType) => {
+        await postQuote(notSure(requestType)).expect(201);
+        const repeat = await postQuote(notSure(requestType)).expect(409);
+
+        expect(repeat.body.message).toBe('This request is already with our team');
+        expect(await prisma.lead.count()).toBe(1);
+        expect(await prisma.leadNote.count({ where: { text: { contains: 'same request' } } })).toBe(
+          1,
+        );
+      },
+    );
+
+    it('AC-7 M4-13 a transport lead with a vehicle does not block a not-sure one', async () => {
+      const vehicle = await createVehicle(prisma);
+      await postQuote(
+        quoteBody({ ...notSure('transport'), vehicles: [{ vehicleId: vehicle.id, vehicles: 1 }] }),
+      ).expect(201);
+
+      await postQuote(notSure('transport')).expect(201);
+    });
+  });
+
   describe('POST /api/v1/public/contact', () => {
     it('AC-2 creates a general website lead from the contact form', async () => {
       const response = await postContact(contactBody()).expect(201);
@@ -914,10 +998,10 @@ describe('Public lead capture (e2e)', () => {
 
     it('AC-9 throttles the quote form after five requests per hour', async () => {
       for (let attempt = 0; attempt < 5; attempt += 1) {
-        await postQuote(quoteBody({ requestType: 'trip' })).expect(400);
+        await postQuote(quoteBody({ requestType: 'general' })).expect(400);
       }
 
-      const response = await postQuote(quoteBody({ requestType: 'trip' })).expect(429);
+      const response = await postQuote(quoteBody({ requestType: 'general' })).expect(429);
       expect(response.body).toEqual({
         statusCode: 429,
         message: 'Too many requests',
@@ -927,16 +1011,16 @@ describe('Public lead capture (e2e)', () => {
 
     it('AC-9 throttles per visitor IP behind the Render proxy', async () => {
       for (let attempt = 0; attempt < 5; attempt += 1) {
-        await postQuote(quoteBody({ requestType: 'trip' }))
+        await postQuote(quoteBody({ requestType: 'general' }))
           .set('x-forwarded-for', '203.0.113.10')
           .expect(400);
       }
 
-      await postQuote(quoteBody({ requestType: 'trip' }))
+      await postQuote(quoteBody({ requestType: 'general' }))
         .set('x-forwarded-for', '203.0.113.10')
         .expect(429);
 
-      await postQuote(quoteBody({ requestType: 'trip' }))
+      await postQuote(quoteBody({ requestType: 'general' }))
         .set('x-forwarded-for', '203.0.113.11')
         .expect(400);
     });
