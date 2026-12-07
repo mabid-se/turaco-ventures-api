@@ -70,7 +70,11 @@ export class LeadDuplicatesService {
       }
     }
     if (input.requestType === 'transport') {
-      where.items = { some: { kind: 'vehicle', vehicleId: { in: [...input.vehicleIds] } } };
+      // M4-13: a "not sure" request (no vehicle) matches an open lead with no vehicle.
+      where.items =
+        input.vehicleIds.length > 0
+          ? { some: { kind: 'vehicle', vehicleId: { in: [...input.vehicleIds] } } }
+          : { none: { kind: 'vehicle', vehicleId: { not: null } } };
     }
 
     return where;

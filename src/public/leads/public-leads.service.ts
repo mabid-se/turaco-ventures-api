@@ -81,6 +81,7 @@ export class PublicLeadsService {
     }
 
     const addOnNote = buildAddOnNote({
+      requestType: prepared.requestType,
       hotelCount: (dto.hotels?.length ?? 0) + (prepared.rooms === null ? 0 : 1),
       vehicleCount: dto.vehicles?.length ?? 0,
     });

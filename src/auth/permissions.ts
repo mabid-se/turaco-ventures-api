@@ -30,6 +30,8 @@ const SA: readonly Role[] = ['super_admin'];
 const ADMIN_AND_SA: readonly Role[] = ['super_admin', 'admin'];
 const SALES_ADMIN_AND_SA: readonly Role[] = ['super_admin', 'admin', 'sales'];
 const OPS_AND_SA: readonly Role[] = ['super_admin', 'operations'];
+// M4-12: admins add, edit and archive content like operations (Q1 A).
+const CONTENT_WRITERS: readonly Role[] = ['super_admin', 'admin', 'operations'];
 const BOOKING_WRITERS: readonly Role[] = ['super_admin', 'admin', 'sales', 'operations'];
 const ALL_STAFF: readonly Role[] = ['super_admin', 'admin', 'sales', 'operations', 'accounts'];
 const FINANCE_READ: readonly Role[] = ['super_admin', 'admin', 'accounts'];
@@ -53,11 +55,12 @@ export const PERMISSIONS = {
 
   // Destinations, trips, hotels, vehicles
   'content:read': ALL_STAFF,
-  'content:create': OPS_AND_SA,
-  'content:update': OPS_AND_SA,
-  'content:delete': OPS_AND_SA,
+  'content:create': CONTENT_WRITERS,
+  'content:update': CONTENT_WRITERS,
+  'content:delete': CONTENT_WRITERS,
 
-  // Vendors and rates (cost price is owner-only, decision 30)
+  // Vendors and rates (cost price is owner-only, decision 30). Vendors stay with
+  // operations and the super admin (M4-12 Q2 C).
   'vendors:read': ALL_STAFF,
   'vendors:create': OPS_AND_SA,
   'vendors:update': OPS_AND_SA,

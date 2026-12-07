@@ -406,7 +406,8 @@ describe('Admin vehicles (e2e)', () => {
     const vehicle = await createVehicle(prisma);
     for (const role of ROLES) {
       const canRead = role !== 'customer';
-      const canWrite = role === 'super_admin' || role === 'operations';
+      // M4-12: admins manage content too.
+      const canWrite = role === 'super_admin' || role === 'admin' || role === 'operations';
       const read = canRead ? 200 : 403;
       await list({}, role).expect(read);
       await detail(vehicle.id, role).expect(read);

@@ -126,10 +126,8 @@ describe('validateLeadRequestRules', () => {
     ).toEqual([]);
   });
 
-  it('rejects a trip request without a trip or destination', () => {
-    expect(validateLeadRequestRules({ ...base, requestType: 'trip', days: 4 })).toEqual([
-      { field: 'tripId', message: 'Choose a trip or destination' },
-    ]);
+  it('AC-1 M4-13 accepts a not-sure trip with no days and no dates', () => {
+    expect(validateLeadRequestRules({ ...base, requestType: 'trip' })).toEqual([]);
   });
 
   it('rejects a departure without a trip', () => {
@@ -144,13 +142,18 @@ describe('validateLeadRequestRules', () => {
     ).toEqual([{ field: 'departureId', message: 'A departure needs a trip' }]);
   });
 
-  it('rejects a trip request without days or both dates', () => {
-    expect(validateLeadRequestRules({ ...base, requestType: 'trip', tripId: 'trip-1' })).toEqual([
-      { field: 'days', message: 'Add the number of days or both travel dates' },
-    ]);
+  it('AC-2 M4-13 accepts a trip with a start date but no days', () => {
+    expect(
+      validateLeadRequestRules({
+        ...base,
+        requestType: 'trip',
+        tripId: 'trip-1',
+        travelStartDate: '2026-11-10',
+      }),
+    ).toEqual([]);
   });
 
-  it('asks for a destination or a hotel when a hotel request has neither', () => {
+  it('AC-3 M4-13 accepts a not-sure hotel with no hotel, destination or rooms', () => {
     expect(
       validateLeadRequestRules({
         ...base,
@@ -158,7 +161,7 @@ describe('validateLeadRequestRules', () => {
         travelStartDate: '2026-11-10',
         travelEndDate: '2026-11-12',
       }),
-    ).toEqual([{ field: 'destinationId', message: 'Choose a destination or a hotel' }]);
+    ).toEqual([]);
   });
 
   it('accepts a hotel request with a destination and rooms and no hotel', () => {
@@ -174,12 +177,25 @@ describe('validateLeadRequestRules', () => {
     ).toEqual([]);
   });
 
-  it('requires rooms when a hotel request names no hotel', () => {
+  it('M4-13 accepts a destination-only hotel request with no rooms', () => {
     expect(
       validateLeadRequestRules({
         ...base,
         requestType: 'hotel',
         destinationText: 'Fairy Meadows',
+        travelStartDate: '2026-11-10',
+        travelEndDate: '2026-11-12',
+      }),
+    ).toEqual([]);
+  });
+
+  it('still refuses a room count below one', () => {
+    expect(
+      validateLeadRequestRules({
+        ...base,
+        requestType: 'hotel',
+        destinationText: 'Fairy Meadows',
+        rooms: 0,
         travelStartDate: '2026-11-10',
         travelEndDate: '2026-11-12',
       }),
@@ -234,7 +250,7 @@ describe('validateLeadRequestRules', () => {
     ).toEqual([]);
   });
 
-  it('rejects a hotel item without rooms', () => {
+  it('AC-4 M4-13 accepts a hotel item without rooms', () => {
     expect(
       validateLeadRequestRules({
         ...base,
@@ -243,15 +259,49 @@ describe('validateLeadRequestRules', () => {
         travelEndDate: '2026-11-12',
         hotels: [{ roomTypeId: null, rooms: null }],
       }),
+    ).toEqual([]);
+  });
+
+  it('still refuses a hotel item with zero rooms', () => {
+    expect(
+      validateLeadRequestRules({
+        ...base,
+        requestType: 'hotel',
+        travelStartDate: '2026-11-10',
+        travelEndDate: '2026-11-12',
+        hotels: [{ roomTypeId: null, rooms: 0 }],
+      }),
     ).toEqual([{ field: 'hotels.0.rooms', message: 'At least one room is required' }]);
   });
 
-  it('rejects a transport request without vehicles or a start date', () => {
+  it('rejects a transport request without a start date or days', () => {
     expect(validateLeadRequestRules({ ...base, requestType: 'transport' })).toEqual([
       { field: 'travelStartDate', message: 'Pick-up date is required' },
       { field: 'days', message: 'Add the number of days or an end date' },
-      { field: 'vehicles', message: 'Choose at least one vehicle' },
     ]);
+  });
+
+  it('AC-5 M4-13 accepts a not-sure transport request with no vehicles', () => {
+    expect(
+      validateLeadRequestRules({
+        ...base,
+        requestType: 'transport',
+        travelStartDate: '2026-11-10',
+        days: 2,
+      }),
+    ).toEqual([]);
+  });
+
+  it('AC-6 M4-13 accepts a vehicle item without a count', () => {
+    expect(
+      validateLeadRequestRules({
+        ...base,
+        requestType: 'transport',
+        travelStartDate: '2026-11-10',
+        days: 2,
+        vehicles: [{ vehicles: null }],
+      }),
+    ).toEqual([]);
   });
 
   it('rejects a vehicle item without a vehicle count', () => {
@@ -303,17 +353,22 @@ describe('buildDuplicateNoteText', () => {
 });
 
 describe('buildAddOnNote', () => {
-  it('returns the add-on note when no hotels and no vehicles are chosen', () => {
-    expect(buildAddOnNote({ hotelCount: 0, vehicleCount: 0 })).toBe(
+  it('returns the add-on note when a trip has no hotels and no vehicles', () => {
+    expect(buildAddOnNote({ requestType: 'trip', hotelCount: 0, vehicleCount: 0 })).toBe(
       'This request does not include hotels or vehicles; they are optional add-ons.',
     );
   });
 
   it('returns no add-on note when a hotel is chosen', () => {
-    expect(buildAddOnNote({ hotelCount: 1, vehicleCount: 0 })).toBeNull();
+    expect(buildAddOnNote({ requestType: 'trip', hotelCount: 1, vehicleCount: 0 })).toBeNull();
   });
 
   it('returns no add-on note when a vehicle is chosen', () => {
-    expect(buildAddOnNote({ hotelCount: 0, vehicleCount: 1 })).toBeNull();
+    expect(buildAddOnNote({ requestType: 'trip', hotelCount: 0, vehicleCount: 1 })).toBeNull();
+  });
+
+  it('AC-8 M4-13 returns no add-on note for a not-sure hotel or transport request', () => {
+    expect(buildAddOnNote({ requestType: 'hotel', hotelCount: 0, vehicleCount: 0 })).toBeNull();
+    expect(buildAddOnNote({ requestType: 'transport', hotelCount: 0, vehicleCount: 0 })).toBeNull();
   });
 });

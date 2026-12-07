@@ -15,9 +15,10 @@ const EXPECTED: Record<string, Role[]> = {
 
   // Destinations, trips, hotels, vehicles
   'content:read': ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
-  'content:create': ['super_admin', 'operations'],
-  'content:update': ['super_admin', 'operations'],
-  'content:delete': ['super_admin', 'operations'],
+  // M4-12: admins manage content too (Q1 A: archive included)
+  'content:create': ['super_admin', 'admin', 'operations'],
+  'content:update': ['super_admin', 'admin', 'operations'],
+  'content:delete': ['super_admin', 'admin', 'operations'],
 
   // Vendors and rates
   'vendors:read': ['super_admin', 'admin', 'sales', 'operations', 'accounts'],

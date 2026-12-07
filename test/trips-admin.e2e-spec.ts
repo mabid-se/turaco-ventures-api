@@ -623,7 +623,8 @@ describe('Admin trips (e2e)', () => {
     const trip = await createTrip(prisma);
     for (const role of ROLES) {
       const canRead = role !== 'customer';
-      const canWrite = role === 'super_admin' || role === 'operations';
+      // M4-12: admins manage content too.
+      const canWrite = role === 'super_admin' || role === 'admin' || role === 'operations';
       const read = canRead ? 200 : 403;
       await list({}, role).expect(read);
       await detail(trip.id, role).expect(read);

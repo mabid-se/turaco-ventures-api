@@ -101,19 +101,15 @@ export function validateLeadDates(input: LeadDateInput): LeadDateResult {
   return { ok: true, days };
 }
 
+// M4-13: a guest who is "not sure" leaves the trip, hotel or vehicle out, and
+// trip days, rooms and vehicle counts are optional. Staff fill the gaps on the
+// call back; nothing is invented here.
+
 function validateTripRules(input: LeadRulesInput): LeadRuleIssue[] {
   const issues: LeadRuleIssue[] = [];
-  const hasDestination =
-    input.tripId !== null || input.destinationId !== null || input.destinationText !== null;
 
-  if (!hasDestination) {
-    issues.push({ field: 'tripId', message: 'Choose a trip or destination' });
-  }
   if (input.departureId !== null && input.tripId === null) {
     issues.push({ field: 'departureId', message: 'A departure needs a trip' });
-  }
-  if (input.days === null && (input.travelStartDate === null || input.travelEndDate === null)) {
-    issues.push({ field: 'days', message: 'Add the number of days or both travel dates' });
   }
   if (input.rooms !== null) {
     issues.push({ field: 'rooms', message: 'Rooms are only for a hotel request' });
@@ -125,9 +121,8 @@ function validateTripRules(input: LeadRulesInput): LeadRuleIssue[] {
 function validateHotelItem(item: LeadHotelItemInput, index: number): LeadRuleIssue[] {
   const issues: LeadRuleIssue[] = [];
 
-  // The room type is optional: visitors who do not know it can still ask for a
-  // quote. "How many rooms" stays required.
-  if (item.rooms === undefined || item.rooms === null || item.rooms < 1) {
+  // The room type and the room count are optional; a sent count must be 1 or more.
+  if (item.rooms !== undefined && item.rooms !== null && item.rooms < 1) {
     issues.push({ field: `hotels.${index}.rooms`, message: 'At least one room is required' });
   }
 
@@ -135,15 +130,9 @@ function validateHotelItem(item: LeadHotelItemInput, index: number): LeadRuleIss
 }
 
 function validateHotelChoice(input: LeadRulesInput): LeadRuleIssue[] {
-  const namesHotel = input.hotels.length > 0;
-  const namesDestination = input.destinationId !== null || input.destinationText !== null;
-
-  // "Let us choose a hotel": a destination and a room count replace the chosen
-  // hotel. A request that names a hotel keeps its per-hotel room count.
-  if (!namesHotel && !namesDestination) {
-    return [{ field: 'destinationId', message: 'Choose a destination or a hotel' }];
-  }
-  if (!namesHotel) {
+  // "Let us choose a hotel": top-level rooms stand in for a chosen hotel. A
+  // request that names a hotel sends its rooms with each hotel instead.
+  if (input.hotels.length === 0) {
     return validateRoomsOnlyHotel(input.rooms);
   }
   if (input.rooms !== null) {
@@ -154,7 +143,7 @@ function validateHotelChoice(input: LeadRulesInput): LeadRuleIssue[] {
 }
 
 function validateRoomsOnlyHotel(rooms: number | null): LeadRuleIssue[] {
-  if (rooms === null || rooms < 1) {
+  if (rooms !== null && rooms < 1) {
     return [{ field: 'rooms', message: 'At least one room is required' }];
   }
   return [];
@@ -181,7 +170,7 @@ function validateHotelRules(input: LeadRulesInput): LeadRuleIssue[] {
 }
 
 function validateVehicleItem(item: LeadVehicleItemInput, index: number): LeadRuleIssue[] {
-  if (item.vehicles === undefined || item.vehicles === null || item.vehicles < 1) {
+  if (item.vehicles !== undefined && item.vehicles !== null && item.vehicles < 1) {
     return [{ field: `vehicles.${index}.vehicles`, message: 'At least one vehicle is required' }];
   }
   return [];
@@ -195,9 +184,6 @@ function validateTransportRules(input: LeadRulesInput): LeadRuleIssue[] {
   }
   if (input.days === null && input.travelEndDate === null) {
     issues.push({ field: 'days', message: 'Add the number of days or an end date' });
-  }
-  if (input.vehicles.length === 0) {
-    issues.push({ field: 'vehicles', message: 'Choose at least one vehicle' });
   }
   if (input.rooms !== null) {
     issues.push({ field: 'rooms', message: 'Rooms are only for a hotel request' });
@@ -252,6 +238,7 @@ export function buildDuplicateNoteText(date: Date): string {
 }
 
 export type AddOnCounts = {
+  requestType: LeadRequestTypeValue;
   hotelCount: number;
   vehicleCount: number;
 };
@@ -259,10 +246,14 @@ export type AddOnCounts = {
 const ADD_ON_NOTE = 'This request does not include hotels or vehicles; they are optional add-ons.';
 
 /**
- * A quote request only names hotels or vehicles when the visitor chose them.
+ * A trip request only names hotels or vehicles when the visitor chose them.
  * When neither is chosen, the thank-you response says so instead of leaving the
- * visitor to guess; the note carries no price and is not stored.
+ * visitor to guess; the note carries no price and is not stored. A hotel or
+ * transport request never gets it (M4-13: it may name nothing when "not sure").
  */
 export function buildAddOnNote(input: AddOnCounts): string | null {
+  if (input.requestType !== 'trip') {
+    return null;
+  }
   return input.hotelCount === 0 && input.vehicleCount === 0 ? ADD_ON_NOTE : null;
 }
