@@ -1,9 +1,10 @@
 # M4-14 Quote decided date and lead filters
 
-Status: draft
+Status: implemented
 Repo: api
 Related spec: API `M4-06-share-link-and-public-quote`, `M4-04-quotation-numbering-and-status` (`decidedAt`), `M4-01-manual-leads-and-filters`, `M4-08-dashboard-insights`; web `M4-06-public-quote-page` (Q1 B), `M4-08-dashboard-insights` (Q1 C), built after this slice
 Drafted: December 9th, 2026 (owner: "can we do both the date and filter in api alongside?")
+Approved: December 9th, 2026 (owner, in chat: "approved run prompt b"). Implemented the same day (Prompt B, before web M4-06 and M4-08).
 Notes: `docs/specs/m4-14-quote-decided-date-and-lead-filters.notes.md`
 Tests: first (unit and HTTP e2e), see Test evidence
 
@@ -51,7 +52,7 @@ Then those cities are left out and leads with no city stay; adding `none` leaves
 
 AC-7 Same numbers as insights
 Given any insights row for a trip, a city, "No trip chosen", or the `other` trip or city row
-When the leads list is called with the period, `status=invalid&statusMode=exclude` and the matching `trip` or `cityIs` values (the other rows: the top 10 with `exclude`)
+When the leads list is called with the period, `status=invalid&statusMode=exclude` and the matching `trip` or `cityIs` values (an `other` row: its top 10 with `exclude`, plus `none` when the no-trip or no-city row is among them)
 Then the list total equals the row's `handled`.
 
 AC-8 Bad values
@@ -106,3 +107,13 @@ No new logging. Cities, tokens and names are never logged.
 | AC-5, AC-6 | HTTP  | `test/leads-filters.e2e-spec.ts`            | `exact city: trimmed, any case, none, exclude`        |
 | AC-7       | HTTP  | `test/admin-dashboard-insights.e2e-spec.ts` | `trip and city rows equal the filtered list total`    |
 | AC-8       | HTTP  | `test/leads-filters.e2e-spec.ts`            | `bad trip or city values answer 400`                  |
+
+Red (December 9th, 2026): the new unit tests failed (no `decidedOn`, no trip or city selection helpers); the new HTTP tests failed with `400` for the unknown `trip`, `tripMode`, `cityIs` and `cityIsMode` parameters and with no `decidedOn` in the public quote.
+
+Green (December 9th, 2026, full local run): unit 1095 of 1095, HTTP 659 of 659. Lint, format check and typecheck clean. `openapi.json` exported (+72 lines: `decidedOn` and the four list parameters); `openapi:check` fails only until that file is committed, because it compares the export with git.
+
+Implementation notes:
+
+- `decidedOn` is also on `GET /me/quotes/:id`, whose answer extends the public quote (covered in `test/me-quotes.e2e-spec.ts`).
+- Exact city: the stored spellings come from `lead.groupBy({ by: ['city'] })` and are matched trimmed and in any case in `resolveCitySelection` (`lead-list.logic.ts`); no raw SQL.
+- `lead-filters.ts`: one `nullableTerm` builds the assignee, trip and city terms, so `none` and exclude keep leads with no value the same way.

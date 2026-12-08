@@ -21,6 +21,7 @@ type Prisma = ReturnType<typeof createTestPrismaClient>;
 
 const PUBLIC_KEYS = [
   'customerName',
+  'decidedOn',
   'discount',
   'issuedOn',
   'items',
@@ -172,12 +173,24 @@ describe('M4-06 public quote by share link (e2e)', () => {
       await mark(decided.id, decision);
       expect((await read(decided.token).expect(200)).body.status).toBe(decision);
     }
+    expect((await read(sent.token).expect(200)).body.decidedOn).toBeNull();
 
     await prisma.quotation.update({
       where: { id: sent.id },
       data: { validUntil: new Date(`${pakistanDayPlus(-1)}T00:00:00.000Z`) },
     });
     expect((await read(sent.token).expect(200)).body.status).toBe('expired');
+  });
+
+  it('M4-14 AC-1 accepted quote shows its decided day', async () => {
+    const accepted = await shared();
+    await mark(accepted.id, 'sent');
+    await mark(accepted.id, 'accepted');
+    expect((await read(accepted.token).expect(200)).body.decidedOn).toBe(pakistanDayPlus(0));
+
+    // M4-14 AC-2: an accepted quotation with no decided time kept answers null.
+    await prisma.quotation.update({ where: { id: accepted.id }, data: { decidedAt: null } });
+    expect((await read(accepted.token).expect(200)).body.decidedOn).toBeNull();
   });
 
   it('AC-9 answer is not cached', async () => {

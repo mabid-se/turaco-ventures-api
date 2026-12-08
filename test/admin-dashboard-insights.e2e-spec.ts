@@ -248,6 +248,51 @@ describe('Admin dashboard insights (e2e)', () => {
     expect(await listTotal('&city=Lahore')).toBe(lahore.handled);
   });
 
+  it('M4-14 AC-7 trip and city rows equal the filtered list total', async () => {
+    const trips = [];
+    for (let index = 0; index < 11; index += 1) {
+      trips.push(await createTrip(prisma, { title: `Trip ${String(index).padStart(2, '0')}` }));
+    }
+    // Trip 00 gets 13 leads, trip 01 12, and so on down to trip 10 with 3; 5 leads have no trip.
+    for (const [index, trip] of trips.entries()) {
+      await leads(13 - index, { tripId: trip.id, city: `City ${String(index).padStart(2, '0')}` });
+    }
+    await leads(5, { city: ' lahore ' });
+    await leads(1, { city: 'Lahore', status: 'invalid' });
+
+    const { body } = await insights('super_admin').expect(200);
+    const base = '/api/v1/admin/leads?createdFrom=2026-11-01&createdTo=2026-11-30';
+    async function listTotal(query: Record<string, string[] | string>): Promise<number> {
+      const list = await agent('super_admin')
+        .get(base)
+        .query({ status: 'invalid', statusMode: 'exclude', ...query })
+        .expect(200);
+      return list.body.meta.total as number;
+    }
+
+    type Row = { tripId: string | null; city: string | null; isOther: boolean; handled: number };
+    const tripRows = body.byTrip as Row[];
+    const cityRows = body.byCity as Row[];
+    const named = (rows: Row[], key: 'tripId' | 'city') =>
+      rows.filter((row) => !row.isOther).map((row) => row[key] ?? 'none');
+
+    for (const row of tripRows.filter((item) => !item.isOther)) {
+      expect(await listTotal({ trip: row.tripId ?? 'none' })).toBe(row.handled);
+    }
+    const otherTrip = tripRows.find((row) => row.isOther) as Row;
+    expect(await listTotal({ trip: named(tripRows, 'tripId'), tripMode: 'exclude' })).toBe(
+      otherTrip.handled,
+    );
+
+    for (const row of cityRows.filter((item) => !item.isOther)) {
+      expect(await listTotal({ cityIs: row.city ?? 'none' })).toBe(row.handled);
+    }
+    const otherCity = cityRows.find((row) => row.isOther) as Row;
+    expect(await listTotal({ cityIs: named(cityRows, 'city'), cityIsMode: 'exclude' })).toBe(
+      otherCity.handled,
+    );
+  });
+
   it('the body holds no lead names, phones or emails', async () => {
     await leads(1, { name: 'Private Person', phone: '+923009998877', email: 'p@example.com' });
 

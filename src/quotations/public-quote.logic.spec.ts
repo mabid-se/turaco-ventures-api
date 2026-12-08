@@ -15,6 +15,7 @@ function source(overrides: Partial<PublicQuoteSource> = {}): PublicQuoteSource {
     validUntil: '2026-12-10',
     travelStartDate: '2027-07-05',
     sentAt: new Date('2026-12-01T20:30:00.000Z'),
+    decidedAt: null,
     customerName: 'Ayesha Khan',
     notes: '  Breakfast included.  ',
     items: [
@@ -37,6 +38,7 @@ describe('M4-06 public quote view', () => {
       type: 'trip',
       // Sent at 20:30 UTC = 01:30 the next day in Pakistan.
       issuedOn: '2026-12-02',
+      decidedOn: null,
       customerName: 'Ayesha Khan',
       travelStartDate: '2027-07-05',
       validUntil: '2026-12-10',
@@ -78,6 +80,24 @@ describe('M4-06 public quote view', () => {
     for (const hidden of ['cost', 'Cost', 'margin', 'lead', 'phone', 'vendor', '5555', '77777']) {
       expect(text).not.toContain(hidden);
     }
+  });
+});
+
+describe('M4-14 decided day on the public quote', () => {
+  // 20:00 UTC on November 16th is November 17th, 01:00 in Pakistan.
+  const decidedAt = new Date('2026-11-16T20:00:00.000Z');
+
+  it('AC-1 decidedOn for accepted and rejected', () => {
+    for (const status of ['accepted', 'rejected'] as const) {
+      expect(buildPublicQuote(source({ status, decidedAt }), TODAY).decidedOn).toBe('2026-11-17');
+    }
+  });
+
+  it('AC-2 null for draft, sent and expired, and when no decided time was kept', () => {
+    for (const status of ['draft', 'sent', 'expired'] as const) {
+      expect(buildPublicQuote(source({ status, decidedAt }), TODAY).decidedOn).toBeNull();
+    }
+    expect(buildPublicQuote(source({ status: 'accepted' }), TODAY).decidedOn).toBeNull();
   });
 });
 

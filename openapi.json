@@ -2102,6 +2102,64 @@
             }
           },
           {
+            "name": "trip",
+            "required": false,
+            "in": "query",
+            "description": "M4-14: one or more trip ids or `none` (no trip); any of them matches the lead's trip",
+            "schema": {
+              "example": [
+                "none"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "tripMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
+          },
+          {
+            "name": "cityIs",
+            "required": false,
+            "in": "query",
+            "description": "M4-14: one or more of the lead's own cities, exact after trimming, any case, or `none` (no city). Unlike `city`, `Lahore` never finds `Lahore Cantt`",
+            "schema": {
+              "example": [
+                "Lahore"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "cityIsMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
+          },
+          {
             "name": "sort",
             "required": false,
             "in": "query",
@@ -18730,6 +18788,12 @@
             "example": "2026-12-02",
             "description": "The Pakistan day it was sent, else today"
           },
+          "decidedOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-11-17",
+            "description": "M4-14: the Pakistan day it was accepted or rejected; null for other statuses"
+          },
           "customerName": {
             "type": "string",
             "example": "Ayesha Khan"
@@ -18782,6 +18846,7 @@
           "status",
           "type",
           "issuedOn",
+          "decidedOn",
           "customerName",
           "travelStartDate",
           "validUntil",
@@ -21514,6 +21579,12 @@
             "example": "2026-12-02",
             "description": "The Pakistan day it was sent, else today"
           },
+          "decidedOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-11-17",
+            "description": "M4-14: the Pakistan day it was accepted or rejected; null for other statuses"
+          },
           "customerName": {
             "type": "string",
             "example": "Ayesha Khan"
@@ -21570,6 +21641,7 @@
           "status",
           "type",
           "issuedOn",
+          "decidedOn",
           "customerName",
           "travelStartDate",
           "validUntil",

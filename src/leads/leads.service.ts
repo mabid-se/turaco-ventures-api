@@ -10,7 +10,13 @@ import {
   type ListLeadsQueryDto,
 } from './dto/list-leads-query.dto.js';
 import { buildLeadListWhere, buildLeadOrderBy, leadScopeWhere } from './lead-filters.js';
-import { resolveAssigneeSelection, resolveLeadSort } from './lead-list.logic.js';
+import {
+  resolveAssigneeSelection,
+  resolveCitySelection,
+  resolveLeadSort,
+  resolveTripSelection,
+  type ValueSelection,
+} from './lead-list.logic.js';
 import {
   DETAIL_SELECT,
   LIST_SELECT,
@@ -42,6 +48,8 @@ export class LeadsService {
     const where = buildLeadListWhere({
       query,
       assignee: resolveAssigneeSelection(query.assignee, actor.id),
+      trip: resolveTripSelection(query.trip),
+      cityIs: await this.citySelection(query.cityIs),
       scope: leadScope(actor),
     });
     const page = query.page ?? DEFAULT_PAGE;
@@ -60,6 +68,23 @@ export class LeadsService {
     ]);
 
     return { data: rows.map((row) => toLeadListItem(row)), meta: { page, pageSize, total } };
+  }
+
+  /**
+   * M4-14: the exact city filter compares trimmed, any case, but cities are
+   * stored as typed, so it reads the stored spellings (one row per spelling)
+   * and matches them in `resolveCitySelection`.
+   */
+  private async citySelection(values: string[] | undefined): Promise<ValueSelection | null> {
+    if (values === undefined || values.length === 0) {
+      return null;
+    }
+    const groups = await this.prisma.lead.groupBy({
+      by: ['city'],
+      where: { city: { not: null } },
+    });
+    const stored = groups.flatMap((group) => (group.city === null ? [] : [group.city]));
+    return resolveCitySelection(values, stored);
   }
 
   async findOne(id: string, actor: SessionUser): Promise<LeadDetailResponseDto> {

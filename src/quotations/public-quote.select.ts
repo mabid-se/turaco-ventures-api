@@ -14,6 +14,7 @@ export const PUBLIC_QUOTE_SELECT = {
   validUntil: true,
   travelStartDate: true,
   sentAt: true,
+  decidedAt: true,
   subtotal: true,
   discount: true,
   total: true,
