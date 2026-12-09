@@ -30,6 +30,8 @@ export type PublicQuoteSource = {
   validUntil: string;
   travelStartDate: string | null;
   sentAt: Date | null;
+  /** When it was marked accepted or rejected (M4-04); older rows may have none. */
+  decidedAt: Date | null;
   customerName: string;
   notes: string | null;
   items: readonly PublicQuoteItem[];
@@ -43,6 +45,8 @@ export type PublicQuote = {
   status: QuotationStatusValue;
   type: QuotationTypeValue;
   issuedOn: string;
+  /** M4-14: the Pakistan day it was accepted or rejected, else null. */
+  decidedOn: string | null;
   customerName: string;
   travelStartDate: string | null;
   validUntil: string;
@@ -64,6 +68,12 @@ export function quotationShareUrl(webUrl: string, token: string): string {
   return `${webUrl}/q/${token}`;
 }
 
+/** M4-14: only an accepted or rejected quotation has a decided day. */
+function decidedOn(source: PublicQuoteSource): string | null {
+  const decided = source.status === 'accepted' || source.status === 'rejected';
+  return decided && source.decidedAt !== null ? toPakistanDateOnly(source.decidedAt) : null;
+}
+
 /**
  * The public view of a saved quotation; `today` is the Pakistan date. The issue
  * date is the Pakistan day it was sent, else today, as on the PDF.
@@ -75,6 +85,7 @@ export function buildPublicQuote(source: PublicQuoteSource, today: string): Publ
     status: shownStatus(source.status, source.validUntil, today),
     type: source.type,
     issuedOn: source.sentAt === null ? today : toPakistanDateOnly(source.sentAt),
+    decidedOn: decidedOn(source),
     customerName: source.customerName,
     travelStartDate: source.travelStartDate,
     validUntil: source.validUntil,

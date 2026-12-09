@@ -38,6 +38,11 @@ const MAX_ASSIGNEE_VALUES = 20;
 
 const MODE_DESCRIPTION = '`include` (default) or `exclude` the values sent for this filter';
 
+/** M4-14: an insights "other" link sends the top 10 plus `none`, so 20 leaves room. */
+const MAX_TRIP_OR_CITY_VALUES = 20;
+
+const TRIP_PATTERN = /^(none|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+
 const ASSIGNEE_PATTERN =
   /^(me|none|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
@@ -125,6 +130,41 @@ export class ListLeadsQueryDto {
   @IsOptional()
   @IsIn(FILTER_MODES)
   assigneeMode?: FilterMode;
+
+  @ApiPropertyOptional({
+    description:
+      "M4-14: one or more trip ids or `none` (no trip); any of them matches the lead's trip",
+    type: [String],
+    example: ['none'],
+  })
+  @IsOptional()
+  @Transform(toArray)
+  @ArrayMaxSize(MAX_TRIP_OR_CITY_VALUES)
+  @Matches(TRIP_PATTERN, { each: true, message: 'trip must be none or a trip id' })
+  trip?: string[];
+
+  @ApiPropertyOptional({ description: MODE_DESCRIPTION, enum: FILTER_MODES, example: 'include' })
+  @IsOptional()
+  @IsIn(FILTER_MODES)
+  tripMode?: FilterMode;
+
+  @ApiPropertyOptional({
+    description:
+      "M4-14: one or more of the lead's own cities, exact after trimming, any case, or `none` (no city). Unlike `city`, `Lahore` never finds `Lahore Cantt`",
+    type: [String],
+    example: ['Lahore'],
+  })
+  @IsOptional()
+  @Transform(toArray)
+  @ArrayMaxSize(MAX_TRIP_OR_CITY_VALUES)
+  @IsString({ each: true })
+  @MaxLength(100, { each: true })
+  cityIs?: string[];
+
+  @ApiPropertyOptional({ description: MODE_DESCRIPTION, enum: FILTER_MODES, example: 'include' })
+  @IsOptional()
+  @IsIn(FILTER_MODES)
+  cityIsMode?: FilterMode;
 
   @ApiPropertyOptional({
     description: 'Sort by received on (default), name or travel dates',

@@ -1,4 +1,10 @@
-import { resolveAssigneeSelection, resolveLeadSort } from './lead-list.logic.js';
+import {
+  cityKey,
+  resolveAssigneeSelection,
+  resolveCitySelection,
+  resolveLeadSort,
+  resolveTripSelection,
+} from './lead-list.logic.js';
 
 const ME = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
@@ -41,5 +47,36 @@ describe('lead list logic (pure)', () => {
       field: 'received_on',
       order: 'desc',
     });
+  });
+
+  it('M4-14 AC-3 resolveTripSelection splits trip ids and none; no values means no filter', () => {
+    expect(resolveTripSelection(undefined)).toBeNull();
+    expect(resolveTripSelection([])).toBeNull();
+    expect(resolveTripSelection([OTHER.toUpperCase(), 'None', OTHER])).toEqual({
+      values: [OTHER],
+      none: true,
+    });
+  });
+
+  it('M4-14 AC-5 cityKey trims and lowercases; empty and null are the same key', () => {
+    expect(cityKey(' Lahore ')).toBe('lahore');
+    expect(cityKey('   ')).toBe('');
+    expect(cityKey(null)).toBe('');
+  });
+
+  it('M4-14 AC-5 resolveCitySelection picks every stored spelling of the cities asked for', () => {
+    const stored = ['Lahore', ' lahore ', 'Lahore Cantt', 'Karachi', '   ', ''];
+    expect(resolveCitySelection(undefined, stored)).toBeNull();
+    expect(resolveCitySelection(['LAHORE'], stored)).toEqual({
+      values: ['Lahore', ' lahore '],
+      none: false,
+    });
+    // `none` is a lead with no city: null, or only spaces.
+    expect(resolveCitySelection(['none', 'karachi '], stored)).toEqual({
+      values: ['Karachi', '   ', ''],
+      none: true,
+    });
+    // A city nobody has still filters (it matches nothing).
+    expect(resolveCitySelection(['Quetta'], stored)).toEqual({ values: [], none: false });
   });
 });

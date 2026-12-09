@@ -111,7 +111,7 @@ Each call logs the actor id, role and period at `log` level. No names, phones or
 ## Assumptions
 
 - A lead counts for its current assignee; reassigning it moves it, with its quotations, to the new person.
-- The trip breakdown uses the lead's linked trip. The leads list has no trip filter yet, so AC-9 skips trips.
+- The trip breakdown uses the lead's linked trip. The leads list has no trip filter yet, so AC-9 skips trips (API `M4-14-quote-decided-date-and-lead-filters`, drafted December 9th, 2026, adds trip and exact city filters).
 - Quotations follow their lead's received date (one date rule for everything, Q2).
 
 ## Decisions (owner, December 3rd, 2026)

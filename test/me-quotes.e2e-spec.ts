@@ -166,6 +166,7 @@ describe('M5-01 customer quotes (e2e)', () => {
         'status',
         'type',
         'issuedOn',
+        'decidedOn',
         'customerName',
         'travelStartDate',
         'validUntil',

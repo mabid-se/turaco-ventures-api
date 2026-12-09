@@ -34,6 +34,14 @@ export class PublicQuoteDto {
   @ApiProperty({ example: '2026-12-02', description: 'The Pakistan day it was sent, else today' })
   issuedOn!: string;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '2026-11-17',
+    description: 'M4-14: the Pakistan day it was accepted or rejected; null for other statuses',
+  })
+  decidedOn!: string | null;
+
   @ApiProperty({ example: 'Ayesha Khan' })
   customerName!: string;
 

@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { AppModule } from '../src/app.module.js';
 import type { Role } from '../src/auth/permissions.js';
 import { configureApp } from '../src/common/setup-app.js';
-import { createLead } from './factories/public-content.factory.js';
+import { createLead, createTrip } from './factories/public-content.factory.js';
 import type { SignedInAgent } from './helpers/auth-session.js';
 import { signInAs } from './helpers/auth-session.js';
 import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
@@ -309,5 +309,81 @@ describe('Admin leads list filters and sorting (e2e)', () => {
     expect(assignee.body.errors).toEqual([
       { field: 'assignee', message: 'assignee must be me, none or a user id' },
     ]);
+  });
+
+  it('M4-14 AC-3 trip filter: trip ids and none', async () => {
+    const hunza = await createTrip(prisma, { title: 'Hunza' });
+    const swat = await createTrip(prisma, { title: 'Swat' });
+    await createLead(prisma, { name: 'Hunza lead', tripId: hunza.id });
+    await createLead(prisma, { name: 'Swat lead', tripId: swat.id });
+    await createLead(prisma, { name: 'No trip lead' });
+
+    expect(await names({ trip: hunza.id })).toEqual(['Hunza lead']);
+    expect(await names({ trip: [hunza.id, 'none'] })).toEqual(['Hunza lead', 'No trip lead']);
+    expect(await names({ trip: 'none' })).toEqual(['No trip lead']);
+    // An unknown trip is not an error: nothing matches.
+    expect(await names({ trip: randomUUID() })).toEqual([]);
+  });
+
+  it('M4-14 AC-4 exclude trips keeps no-trip leads unless none is named', async () => {
+    const hunza = await createTrip(prisma, { title: 'Hunza' });
+    const swat = await createTrip(prisma, { title: 'Swat' });
+    const naran = await createTrip(prisma, { title: 'Naran' });
+    await createLead(prisma, { name: 'Hunza lead', tripId: hunza.id });
+    await createLead(prisma, { name: 'Swat lead', tripId: swat.id });
+    await createLead(prisma, { name: 'Naran lead', tripId: naran.id });
+    await createLead(prisma, { name: 'No trip lead' });
+
+    const both = { trip: [hunza.id, swat.id], tripMode: 'exclude' };
+    expect(await names(both)).toEqual(['Naran lead', 'No trip lead']);
+    expect(await names({ ...both, trip: [hunza.id, swat.id, 'none'] })).toEqual(['Naran lead']);
+  });
+
+  it('M4-14 AC-5 exact city: trimmed, any case, none', async () => {
+    await createLead(prisma, { name: 'Lahore', city: 'Lahore' });
+    await createLead(prisma, { name: 'Lower lahore', city: ' lahore ' });
+    await createLead(prisma, { name: 'Cantt', city: 'Lahore Cantt' });
+    await createLead(prisma, { name: 'Karachi', city: 'Karachi' });
+    await createLead(prisma, { name: 'No city' });
+    await createLead(prisma, { name: 'Blank city', city: '   ' });
+
+    expect(await names({ cityIs: 'Lahore' })).toEqual(['Lahore', 'Lower lahore']);
+    expect(await names({ cityIs: ['LAHORE', 'karachi'] })).toEqual([
+      'Karachi',
+      'Lahore',
+      'Lower lahore',
+    ]);
+    expect(await names({ cityIs: 'none' })).toEqual(['Blank city', 'No city']);
+    // The old city filter still finds every city that contains the text.
+    expect(await names({ city: 'lahore' })).toEqual(['Cantt', 'Lahore', 'Lower lahore']);
+  });
+
+  it('M4-14 AC-6 exclude cities keeps no-city leads unless none is named', async () => {
+    await createLead(prisma, { name: 'Lahore', city: 'Lahore' });
+    await createLead(prisma, { name: 'Karachi', city: ' karachi' });
+    await createLead(prisma, { name: 'Multan', city: 'Multan' });
+    await createLead(prisma, { name: 'No city' });
+
+    const both = { cityIs: ['Lahore', 'Karachi'], cityIsMode: 'exclude' };
+    expect(await names(both)).toEqual(['Multan', 'No city']);
+    expect(await names({ ...both, cityIs: ['Lahore', 'Karachi', 'none'] })).toEqual(['Multan']);
+  });
+
+  it('M4-14 AC-8 bad trip or city values answer 400', async () => {
+    const cases: Array<[Record<string, unknown>, string]> = [
+      [{ trip: 'abc' }, 'trip'],
+      [{ trip: [randomUUID(), 'everything'] }, 'trip'],
+      [{ cityIs: 'x'.repeat(101) }, 'cityIs'],
+      [{ tripMode: 'not' }, 'tripMode'],
+      [{ cityIsMode: 'EXCLUDE' }, 'cityIsMode'],
+    ];
+
+    for (const [query, field] of cases) {
+      const response = await list(query).expect(400);
+      expect(response.body.message).toBe('Validation failed');
+      expect(response.body.errors).toEqual(
+        expect.arrayContaining([expect.objectContaining({ field })]),
+      );
+    }
   });
 });

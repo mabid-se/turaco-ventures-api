@@ -1,7 +1,7 @@
 import { phoneSearchDigits } from '../common/phone/phone.logic.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { ListLeadsQueryDto } from './dto/list-leads-query.dto.js';
-import type { AssigneeSelection, FilterMode, LeadSort } from './lead-list.logic.js';
+import type { AssigneeSelection, FilterMode, LeadSort, ValueSelection } from './lead-list.logic.js';
 import { leadNumberSearchText } from './lead-number.logic.js';
 import { pakistanDayRange, type LeadScope } from './leads.logic.js';
 
@@ -63,38 +63,48 @@ function valuesTerm<T extends string>(
   return { [field]: condition } as Prisma.LeadWhereInput;
 }
 
+type NullableField = 'assignedToId' | 'tripId' | 'city';
+
 /**
- * `assignedToId` is nullable and SQL's `NOT IN` never matches NULL, so the
- * unassigned leads are named explicitly: excluding a person keeps them, and
- * only `none` removes them.
+ * A filter on a nullable column (assignee, trip, city). SQL's `NOT IN` never
+ * matches NULL, so the empty rows are named explicitly: excluding a value keeps
+ * them, and only `none` removes them.
  */
-function assigneeTerm(
-  selection: AssigneeSelection | null,
+function nullableTerm(
+  field: NullableField,
+  selection: ValueSelection | null,
   mode: FilterMode | undefined,
 ): Prisma.LeadWhereInput | null {
   if (selection === null) {
     return null;
   }
-  const { userIds, none } = selection;
+  const { values, none } = selection;
   const parts: Prisma.LeadWhereInput[] = [];
 
   if (mode === 'exclude') {
     if (none) {
-      parts.push({ assignedToId: { not: null } });
+      parts.push({ [field]: { not: null } });
     }
-    if (userIds.length > 0) {
-      parts.push({ OR: [{ assignedToId: null }, { assignedToId: { notIn: userIds } }] });
+    if (values.length > 0) {
+      parts.push({ OR: [{ [field]: null }, { [field]: { notIn: values } }] });
     }
     return { AND: parts };
   }
 
-  if (userIds.length > 0) {
-    parts.push({ assignedToId: { in: userIds } });
-  }
+  // An empty value list still filters: a city or trip nobody has matches nothing.
+  parts.push({ [field]: { in: values } });
   if (none) {
-    parts.push({ assignedToId: null });
+    parts.push({ [field]: null });
   }
   return { OR: parts };
+}
+
+function assigneeTerm(
+  selection: AssigneeSelection | null,
+  mode: FilterMode | undefined,
+): Prisma.LeadWhereInput | null {
+  const values = selection === null ? null : { values: selection.userIds, none: selection.none };
+  return nullableTerm('assignedToId', values, mode);
 }
 
 /** Received dates compare against the UTC bounds of the Pakistan day. */
@@ -142,6 +152,10 @@ function destinationFilter(value: string | undefined): Prisma.LeadWhereInput | n
 export type LeadListWhereInput = {
   query: ListLeadsQueryDto;
   assignee: AssigneeSelection | null;
+  /** M4-14: from `trip`. */
+  trip?: ValueSelection | null;
+  /** M4-14: the stored spellings that `cityIs` matches. */
+  cityIs?: ValueSelection | null;
   scope: LeadScope;
 };
 
@@ -162,6 +176,8 @@ export function buildLeadListWhere(input: LeadListWhereInput): Prisma.LeadWhereI
     valuesTerm('source', input.query.source, input.query.sourceMode),
     valuesTerm('requestType', input.query.requestType, input.query.requestTypeMode),
     assigneeTerm(input.assignee, input.query.assigneeMode),
+    nullableTerm('tripId', input.trip ?? null, input.query.tripMode),
+    nullableTerm('city', input.cityIs ?? null, input.query.cityIsMode),
     searchTerm(input.query),
     cityTerm(input.query.city),
     destinationFilter(input.query.destination),

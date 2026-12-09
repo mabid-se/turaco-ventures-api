@@ -40,6 +40,46 @@ export function resolveAssigneeSelection(
   return { userIds: [...userIds], none };
 }
 
+/**
+ * M4-14: the stored values a nullable filter matches, plus whether "none" (an
+ * empty column) was asked for. The filters file keeps empty rows in or out.
+ */
+export type ValueSelection = { values: string[]; none: boolean };
+
+/** Trip ids (any case) and `none` (no trip); `null` when no trip value was sent. */
+export function resolveTripSelection(values: string[] | undefined): ValueSelection | null {
+  if (values === undefined || values.length === 0) {
+    return null;
+  }
+  const ids = new Set(values.map((value) => value.toLowerCase()));
+  const none = ids.delete('none');
+  return { values: [...ids], none };
+}
+
+/** How cities compare: trimmed, any case; a missing or blank city is `''`, as in insights. */
+export function cityKey(city: string | null): string {
+  return city?.trim().toLowerCase() ?? '';
+}
+
+/**
+ * M4-14: every stored spelling of the cities asked for (`Lahore` also finds
+ * ` lahore `, never `Lahore Cantt`). `none` adds the blank spellings, and the
+ * filters file adds the leads with no city at all.
+ */
+export function resolveCitySelection(
+  values: string[] | undefined,
+  storedCities: readonly string[],
+): ValueSelection | null {
+  if (values === undefined || values.length === 0) {
+    return null;
+  }
+  const keys = new Set(
+    values.map((value) => (value.trim().toLowerCase() === 'none' ? '' : cityKey(value))),
+  );
+  const none = keys.has('');
+  return { values: storedCities.filter((city) => keys.has(cityKey(city))), none };
+}
+
 /** Received on sorts newest first by default; name and travel dates A to Z, soonest first. */
 export function resolveLeadSort(
   sort: LeadSortField | undefined,
