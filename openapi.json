@@ -3202,6 +3202,16 @@
             }
           },
           {
+            "name": "customerId",
+            "required": false,
+            "in": "query",
+            "description": "Only the quotations of this customer's account (M5-09)",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "name": "status",
             "required": false,
             "in": "query",

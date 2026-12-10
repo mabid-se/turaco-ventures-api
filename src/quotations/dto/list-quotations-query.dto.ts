@@ -54,6 +54,14 @@ export class ListQuotationsQueryDto {
   @IsUUID()
   leadId?: string;
 
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: "Only the quotations of this customer's account (M5-09)",
+  })
+  @IsOptional()
+  @IsUUID()
+  customerId?: string;
+
   @ApiPropertyOptional({ enum: QuotationStatus, isArray: true, description: 'Any of them matches' })
   @IsOptional()
   @Transform(toArray)
