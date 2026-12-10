@@ -12,3 +12,14 @@ export function runScope(actor: SessionUser): Prisma.TripRunWhereInput {
     ? { deletedAt: null }
     : { deletedAt: null, quotation: { lead: { assignedToId: actor.id } } };
 }
+
+/**
+ * M5-03: the customer's own live runs. A run is hers through its own account
+ * or, when it was made before her lead was linked (M5-06), its quotation's (Q1 A).
+ */
+export function customerRunScope(customerId: string): Prisma.TripRunWhereInput {
+  return {
+    deletedAt: null,
+    OR: [{ userId: customerId }, { quotation: { userId: customerId } }],
+  };
+}

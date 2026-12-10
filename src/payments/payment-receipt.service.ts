@@ -5,7 +5,7 @@ import { renderReceiptPdf } from '../pdf/receipt.template.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { WhatsappLang } from '../quotations/whatsapp-text.logic.js';
 import type { PaymentWhatsappTextDto } from './dto/payment-whatsapp-text.dto.js';
-import { runScope } from './payment-scope.js';
+import { customerRunScope, runScope } from './payment-scope.js';
 import { PAYMENT_NOT_FOUND_MESSAGE } from './payments.logic.js';
 import { buildReceiptWhatsappText } from './receipt-whatsapp.logic.js';
 import {
@@ -77,13 +77,13 @@ export class PaymentReceiptService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async pdf(id: string, actor: SessionUser): Promise<ReceiptPdfFile> {
-    const row = await this.load(id, actor);
-    const content = await renderReceiptPdf(buildReceiptPdfView(toSource(row)));
-    this.logger.log(
-      `Receipt PDF downloaded paymentId=${row.id} receipt=${row.receiptNumber} by=${actor.id}`,
-    );
-    return { fileName: receiptFileName(row.receiptNumber), content };
+  pdf(id: string, actor: SessionUser): Promise<ReceiptPdfFile> {
+    return this.renderPdf(id, runScope(actor), actor.id);
+  }
+
+  /** M5-03: the same receipt for the customer, only on her own runs. */
+  pdfForCustomer(id: string, customerId: string): Promise<ReceiptPdfFile> {
+    return this.renderPdf(id, customerRunScope(customerId), customerId);
   }
 
   async whatsappText(
@@ -91,7 +91,7 @@ export class PaymentReceiptService {
     lang: WhatsappLang,
     actor: SessionUser,
   ): Promise<PaymentWhatsappTextDto> {
-    const row = await this.load(id, actor);
+    const row = await this.load(id, runScope(actor));
     const text = buildReceiptWhatsappText(toSource(row), lang);
     this.logger.log(
       `Receipt WhatsApp text paymentId=${row.id} receipt=${row.receiptNumber} lang=${lang} by=${actor.id}`,
@@ -99,10 +99,23 @@ export class PaymentReceiptService {
     return { lang, text };
   }
 
-  /** A live payment on a live run the caller may see (sales: own leads only), else 404. */
-  private async load(id: string, actor: SessionUser): Promise<ReceiptRecord> {
+  private async renderPdf(
+    id: string,
+    scope: Prisma.TripRunWhereInput,
+    byId: string,
+  ): Promise<ReceiptPdfFile> {
+    const row = await this.load(id, scope);
+    const content = await renderReceiptPdf(buildReceiptPdfView(toSource(row)));
+    this.logger.log(
+      `Receipt PDF downloaded paymentId=${row.id} receipt=${row.receiptNumber} by=${byId}`,
+    );
+    return { fileName: receiptFileName(row.receiptNumber), content };
+  }
+
+  /** A live payment on a live run inside `scope` (who may see which runs), else 404. */
+  private async load(id: string, scope: Prisma.TripRunWhereInput): Promise<ReceiptRecord> {
     const row = await this.prisma.payment.findFirst({
-      where: { id, deletedAt: null, tripRun: runScope(actor) },
+      where: { id, deletedAt: null, tripRun: scope },
       select: RECEIPT_SELECT,
     });
     if (row === null) {
