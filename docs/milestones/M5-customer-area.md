@@ -23,7 +23,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M5-06-link-earlier-leads-to-account`
 - `M5-07-reviews-customer`: post, list, edit and delete own pending reviews
 - `M5-08-reviews-moderation-and-public`: staff publish, reject and feature; public list and trip average
-- `M5-09-quotations-customer-filter` (owner, December 10th, 2026; web `M5-06` Q1 B): a customer filter on `GET /admin/quotations` (`listQuotations`), so the staff booking request sheet lists only that customer's quotations to link
+- `M5-09-quotations-customer-filter` (owner, December 10th, 2026; web `M5-06` Q1 B): a customer filter on `GET /admin/quotations` (`listQuotations`), so the staff booking request sheet lists only that customer's quotations to link. Built and merged in PR #86 on December 10th, 2026
 
 ---
 
