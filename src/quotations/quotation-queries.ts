@@ -74,6 +74,8 @@ export function buildQuotationListWhere(
   const candidates: Array<Where | null> = [
     quotationScopeWhere(actor),
     query.leadId === undefined ? null : { leadId: query.leadId },
+    // M5-09: the same account check M5-05 makes before linking a quotation.
+    query.customerId === undefined ? null : { userId: query.customerId },
     statusTerm(query.status, query.statusMode, today),
     typeTerm(query.type, query.typeMode),
     searchTerm(query.q),
