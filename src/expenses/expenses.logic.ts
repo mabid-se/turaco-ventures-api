@@ -100,3 +100,21 @@ export function checkExpenseEdit(input: ExpenseEditInput): string | null {
 export function isSpentAtInFuture(spentAt: Date, now: Date): boolean {
   return spentAt.getTime() > now.getTime() + SPENT_AT_DRIFT_MS;
 }
+
+export type ExpenseDay = { date: string; count: number; amount: number };
+
+/** The `YYYY-MM-DD` Pakistan day an instant falls on. */
+function pakistanDayOf(instant: Date): string {
+  return new Date(instant.getTime() + PAKISTAN_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+/** M6-02b: each Pakistan day's expense count and amount, newest day first. */
+export function expenseDays(rows: ReadonlyArray<{ spentAt: Date; amount: number }>): ExpenseDay[] {
+  const days = new Map<string, ExpenseDay>();
+  for (const row of rows) {
+    const date = pakistanDayOf(row.spentAt);
+    const day = days.get(date) ?? { date, count: 0, amount: 0 };
+    days.set(date, { date, count: day.count + 1, amount: day.amount + row.amount });
+  }
+  return [...days.values()].sort((a, b) => b.date.localeCompare(a.date));
+}

@@ -5,6 +5,7 @@ import {
   NOT_YOUR_EXPENSE_MESSAGE,
   checkExpenseEdit,
   checkRunAccess,
+  expenseDays,
   expenseEditableUntil,
   isAssignedToRun,
   isSpentAtInFuture,
@@ -86,5 +87,37 @@ describe('M6-02 expense rules', () => {
   it('AC-5 date filters use Pakistan days', () => {
     expect(pakistanDayStart('2026-11-03').toISOString()).toBe('2026-11-02T19:00:00.000Z');
     expect(pakistanDayEnd('2026-11-03').toISOString()).toBe('2026-11-03T19:00:00.000Z');
+  });
+});
+
+describe('M6-02b expense day totals', () => {
+  it('AC-1 count and amount per Pakistan day, newest first', () => {
+    const rows = [
+      { spentAt: new Date('2026-12-10T07:00:00.000Z'), amount: 12_600 },
+      { spentAt: new Date('2026-12-09T05:00:00.000Z'), amount: 9_000 },
+      { spentAt: new Date('2026-12-10T04:00:00.000Z'), amount: 20_000 },
+      { spentAt: new Date('2026-12-09T10:00:00.000Z'), amount: 6_000 },
+      { spentAt: new Date('2026-12-10T12:00:00.000Z'), amount: 7_000 },
+    ];
+    expect(expenseDays(rows)).toEqual([
+      { date: '2026-12-10', count: 3, amount: 39_600 },
+      { date: '2026-12-09', count: 2, amount: 15_000 },
+    ]);
+  });
+
+  it('AC-4 Pakistan day of a spentAt', () => {
+    expect(
+      expenseDays([
+        { spentAt: new Date('2026-12-09T18:59:59.999Z'), amount: 700 },
+        { spentAt: new Date('2026-12-09T19:00:00.000Z'), amount: 400 },
+      ]),
+    ).toEqual([
+      { date: '2026-12-10', count: 1, amount: 400 },
+      { date: '2026-12-09', count: 1, amount: 700 },
+    ]);
+  });
+
+  it('AC-7 no rows, no days', () => {
+    expect(expenseDays([])).toEqual([]);
   });
 });

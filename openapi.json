@@ -27513,6 +27513,32 @@
           "updatedAt"
         ]
       },
+      "ExpenseDayTotalDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-10",
+            "description": "The Pakistan day"
+          },
+          "count": {
+            "type": "number",
+            "example": 5,
+            "description": "Expenses on that day"
+          },
+          "amount": {
+            "type": "number",
+            "example": 39600,
+            "description": "Whole PKR spent that day"
+          }
+        },
+        "required": [
+          "date",
+          "count",
+          "amount"
+        ]
+      },
       "ExpenseListDto": {
         "type": "object",
         "properties": {
@@ -27524,11 +27550,19 @@
           },
           "meta": {
             "$ref": "#/components/schemas/PaginationMetaDto"
+          },
+          "days": {
+            "description": "Every expense the filters match (not only this page), by Pakistan day, newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseDayTotalDto"
+            }
           }
         },
         "required": [
           "data",
-          "meta"
+          "meta",
+          "days"
         ]
       },
       "CreateExpenseDto": {

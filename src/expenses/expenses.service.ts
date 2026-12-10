@@ -31,6 +31,7 @@ import {
   TRIP_RUN_NOT_FOUND_MESSAGE,
   checkExpenseEdit,
   checkRunAccess,
+  expenseDays,
   expenseEditableUntil,
   isAssignedToRun,
   isSpentAtInFuture,
@@ -93,7 +94,8 @@ export class ExpensesService {
       paymentMethod: query.paymentMethod,
       ...spentAtWhere(query),
     };
-    const [total, rows] = await this.prisma.$transaction([
+    // M6-02b: the days cover every matching row, read in the same transaction as the page.
+    const [total, rows, all] = await this.prisma.$transaction([
       this.prisma.expense.count({ where }),
       this.prisma.expense.findMany({
         where,
@@ -102,8 +104,9 @@ export class ExpensesService {
         skip,
         take,
       }),
+      this.prisma.expense.findMany({ where, select: { spentAt: true, amount: true } }),
     ]);
-    return { data: rows.map(toExpense), meta: { page, pageSize, total } };
+    return { data: rows.map(toExpense), meta: { page, pageSize, total }, days: expenseDays(all) };
   }
 
   async findOne(id: string, actor: SessionUser): Promise<ExpenseDto> {

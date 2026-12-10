@@ -247,6 +247,37 @@ describe('M6-05 trip run summary (e2e)', () => {
     expect(byCategory).toBe(summary.spent);
   });
 
+  it('M6-02b AC-6 days add up to expenseCount and spent', async () => {
+    const runId = await createRun({ quotationTotal: 90_000 });
+    for (const [amount, spentAt] of [
+      [4_200, '2026-10-28T06:00:00.000Z'],
+      [1_800, '2026-10-28T19:30:00.000Z'],
+      [9_999, '2026-10-29T06:00:00.000Z'],
+    ] as const) {
+      await prisma.expense.create({
+        data: {
+          tripRunId: runId,
+          categoryId: categories.get('Fuel') as string,
+          amount,
+          paymentMethod: 'cash',
+          spentAt: new Date(spentAt),
+          addedById: idOf('operations'),
+        },
+      });
+    }
+    await addExpense(runId, 'Fuel', 50_000, true);
+
+    const summary = (await summaryOf('accounts', runId).expect(200)).body;
+    const { days } = (
+      await agent('accounts').get(`${ADMIN}/trip-runs/${runId}/expenses?pageSize=1`).expect(200)
+    ).body as { days: Array<{ count: number; amount: number }> };
+
+    expect(days).toHaveLength(2);
+    expect(days.reduce((sum, day) => sum + day.count, 0)).toBe(summary.expenseCount);
+    expect(days.reduce((sum, day) => sum + day.amount, 0)).toBe(summary.spent);
+    expect(summary.spent).toBe(15_999);
+  });
+
   it('AC-4 a loss is a negative profit', async () => {
     const runId = await createRun();
     await addPayment(runId, 10_000);

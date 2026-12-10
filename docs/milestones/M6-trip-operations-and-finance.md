@@ -17,6 +17,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 - `M6-01-trip-runs`
 - `M6-02-expenses-and-categories`: edit window rule, category endpoints
+- `M6-02b-expense-day-totals` (owner, December 11th, 2026; web M6-04 Q1 A): the expenses list also returns `days` (Pakistan day, count, amount) over every row the filters match, for the web's daily subtotals. Spec drafted and approved December 11th, 2026
 - `M6-03-payments-and-receipt-numbers`: RC numbers in a transaction, concurrency test
 - `M6-04-receipt-pdf-and-whatsapp-text`
 - `M6-05-trip-summary`

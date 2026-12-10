@@ -377,6 +377,94 @@ describe('M6-02 expenses (e2e)', () => {
     await agent('accounts').get(`${ADMIN}/expenses/${expenseId}`).expect(404);
   });
 
+  describe('M6-02b day totals', () => {
+    function daysOf(runId: string, query = '') {
+      return agent('admin').get(`${ADMIN}/trip-runs/${runId}/expenses${query}`).expect(200);
+    }
+
+    it('AC-1, AC-7 days: count and amount per day, newest first; empty', async () => {
+      const runId = await createRun();
+      for (const [amount, spentAt] of [
+        [20_000, '2026-12-10T04:00:00.000Z'],
+        [12_600, '2026-12-10T07:00:00.000Z'],
+        [7_000, '2026-12-10T12:00:00.000Z'],
+        [9_000, '2026-12-09T05:00:00.000Z'],
+        [6_000, '2026-12-09T10:00:00.000Z'],
+      ] as const) {
+        await createExpense(runId, { amount, spentAt });
+      }
+
+      const res = await daysOf(runId);
+      expect(res.body.days).toEqual([
+        { date: '2026-12-10', count: 3, amount: 39_600 },
+        { date: '2026-12-09', count: 2, amount: 15_000 },
+      ]);
+
+      const empty = await createRun();
+      expect((await daysOf(empty)).body.days).toEqual([]);
+      expect((await daysOf(runId, '?from=2026-12-11')).body.days).toEqual([]);
+    });
+
+    it('AC-2 days cover every page', async () => {
+      const runId = await createRun();
+      for (let index = 0; index < 5; index += 1) {
+        await createExpense(runId, { amount: 100, spentAt: `2026-12-0${index + 1}T06:00:00.000Z` });
+      }
+      const first = await daysOf(runId, '?pageSize=2');
+      const second = await daysOf(runId, '?pageSize=2&page=2');
+      expect(first.body.data).toHaveLength(2);
+      expect(first.body.days).toHaveLength(5);
+      expect(second.body.days).toEqual(first.body.days);
+      expect(first.body.days[0]).toEqual({ date: '2026-12-05', count: 1, amount: 100 });
+    });
+
+    it('AC-3 days follow the filters', async () => {
+      const runId = await createRun();
+      await createExpense(runId, { amount: 500, spentAt: '2026-12-10T06:00:00.000Z' });
+      await createExpense(runId, {
+        amount: 800,
+        categoryName: 'Meals',
+        paymentMethod: 'transaction',
+        spentAt: '2026-12-10T08:00:00.000Z',
+      });
+      await createExpense(runId, { amount: 300, spentAt: '2026-12-08T06:00:00.000Z' });
+
+      const meals = await daysOf(runId, `?categoryId=${category('Meals')}`);
+      expect(meals.body.days).toEqual([{ date: '2026-12-10', count: 1, amount: 800 }]);
+      const cash = await daysOf(runId, '?paymentMethod=cash');
+      expect(cash.body.days).toEqual([
+        { date: '2026-12-10', count: 1, amount: 500 },
+        { date: '2026-12-08', count: 1, amount: 300 },
+      ]);
+      const range = await daysOf(runId, '?from=2026-12-08&to=2026-12-08');
+      expect(range.body.days).toEqual([{ date: '2026-12-08', count: 1, amount: 300 }]);
+    });
+
+    it('AC-4 days split at Pakistan midnight', async () => {
+      const runId = await createRun();
+      // 11:30 PM on December 9th and 12:10 AM on December 10th in Pakistan (UTC+5): both December 9th in UTC.
+      await createExpense(runId, { amount: 700, spentAt: '2026-12-09T18:30:00.000Z' });
+      await createExpense(runId, { amount: 400, spentAt: '2026-12-09T19:10:00.000Z' });
+      expect((await daysOf(runId)).body.days).toEqual([
+        { date: '2026-12-10', count: 1, amount: 400 },
+        { date: '2026-12-09', count: 1, amount: 700 },
+      ]);
+    });
+
+    it('AC-5 archived expense not in the days', async () => {
+      const runId = await createRun();
+      await createExpense(runId, { amount: 1_200, spentAt: '2026-12-10T06:00:00.000Z' });
+      const archived = await createExpense(runId, {
+        amount: 9_999,
+        spentAt: '2026-12-10T07:00:00.000Z',
+      });
+      await prisma.expense.update({ where: { id: archived }, data: { deletedAt: new Date() } });
+      expect((await daysOf(runId)).body.days).toEqual([
+        { date: '2026-12-10', count: 1, amount: 1_200 },
+      ]);
+    });
+  });
+
   it('each role allowed or forbidden', async () => {
     const runId = await createRun({ by: 'super_admin' });
     const listPath = `${ADMIN}/trip-runs/${runId}/expenses`;
