@@ -28,6 +28,10 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M0-09-requirements-alignment-with-web`: docs only; owner decisions 26 to 31 (auth in this API, public card parity and room types, website content fields, operations without payments, owner-only `cost_price`, notifications after launch) written into the requirements and milestones (November 9th, 2026; web `M0-16`; Tests: n/a)
 - `M0-10-production-install-without-tooling`: production installs without build and test tooling, so the CI audit passes while `picomatch` has no fixed version (November 18th, 2026; Tests: n/a)
 - `M0-11-prisma-transaction-wait`: one shared transaction limit in `PrismaService` (10 seconds to start, 15 to run), because a transaction that opens the first database connection itself failed after Prisma's 2 seconds (November 24th, 2026)
+- `M0-12-render-auth-variables`: `render.yaml` lists the six sign-in variables, so a new Render service asks for them (December 3rd, 2026; Tests: n/a)
+- `M0-13-dev-tooling-audit`: safe `npm audit fix` and removal of the unused `@nestjs/mau`; tooling audit from 11 issues to 5 (December 12th, 2026; Tests: n/a)
+
+**Status (checked December 12th, 2026):** every M0 spec is `implemented` and the acceptance criteria hold: the live health URL and `/api/docs` answer `200`, CI migrates an empty database and runs every gate, and the hooks and the `_test` guard are in place. Two small items stay open in `docs/PROGRESS.md` (Decisions and known issues): the fallback Docker image is unbuilt since M0-10, and its health check calls the database route.
 
 ---
 
@@ -43,7 +47,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Swagger at `/api/docs` and OpenAPI JSON export
 - Health endpoint `GET /api/v1/health` (checks the database)
 - CORS, helmet (security headers), throttling
-- Dockerfile (needed by most free hosts) and a deployment pipeline; production installs without build and test tooling (M0-10)
+- Dockerfile (optional fallback for a host that runs Docker images; Render does not need it) and a deployment pipeline; production installs without build and test tooling (M0-10)
 - One shared database transaction limit (M0-11)
 - `.env.example` documenting every setting
 
