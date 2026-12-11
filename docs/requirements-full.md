@@ -456,7 +456,7 @@ Backend milestones match the frontend milestones, so both sides finish a slice t
 - Swagger at `/api/docs` and OpenAPI JSON export
 - Health endpoint `GET /api/v1/health` (checks the database)
 - CORS, helmet (security headers), throttling
-- Dockerfile (needed by most free hosts) and a deployment pipeline; production installs without build and test tooling (M0-10)
+- Dockerfile (optional fallback for a host that runs Docker images; Render does not need it) and a deployment pipeline; production installs without build and test tooling (M0-10)
 - One shared database transaction limit (M0-11)
 - `.env.example` documenting every setting
 

@@ -17,6 +17,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 - `M6-01-trip-runs`
 - `M6-01b-trip-run-staff` (owner, December 5th, 2026, M6-02 Q1; built December 12th, 2026): assign staff to a trip run; operations then see and add expenses (M6-02) and see the trip summary (M6-05) only on runs they are assigned to, instead of runs they created. Web counterpart: web `M6-09-trip-run-staff` (the staff picker on the run page and the runs list's Staff filter)
+- `M6-01c-staff-options-for-every-staff-role` (owner, December 12th, 2026; web M6-09 Q2 B): `GET /admin/trip-runs/staff-options` opens to every staff role (`trip-runs:read` instead of `trip-runs:update`; names and pictures only), so admin, sales and accounts can filter the runs list by staff. Who can change a run's staff is unchanged. M6-01b merged without it (pull request #90). Needs its own spec (or a Prompt C on M6-01b)
 - `M6-02-expenses-and-categories`: edit window rule, category endpoints
 - `M6-02b-expense-day-totals` (owner, December 11th, 2026; web M6-04 Q1 A): the expenses list also returns `days` (Pakistan day, count, amount) over every row the filters match, for the web's daily subtotals. Spec drafted and approved December 11th, 2026
 - `M6-03-payments-and-receipt-numbers`: RC numbers in a transaction, concurrency test
