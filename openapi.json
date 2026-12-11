@@ -14426,7 +14426,7 @@
             "better-auth-session": []
           }
         ],
-        "summary": "M6-01b: the operations people who can be put on a run",
+        "summary": "M6-01b: the operations people who can be put on a run (every staff role, M6-01c)",
         "tags": [
           "Admin Trip Runs"
         ]

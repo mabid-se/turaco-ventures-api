@@ -89,6 +89,7 @@ Then only matching runs come back.
 | guest                        | `401`                         | `401`         | `401`                         |
 
 Uses the existing `trip-runs:update` and `trip-runs:read` keys. Expense and summary access: AC-5.
+Changed by M6-01c (December 12th, 2026): staff options are open to every staff role (`trip-runs:read`).
 
 ## Error behavior
 

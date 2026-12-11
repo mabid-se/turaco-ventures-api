@@ -795,7 +795,7 @@ A template filled with quote data: customer name, destination, dates or days, pe
 | GET/POST  | `/admin/trip-runs`                       | operations, accounts, super_admin (admin: GET only)           | List / create                                    |
 | GET/PATCH | `/admin/trip-runs/:id`                   | same                                                          | Read / update (status, dates)                    |
 | PUT       | `/admin/trip-runs/:id/staff`             | operations (runs they are on), super_admin                    | Set the operations staff on a run (M6-01b)       |
-| GET       | `/admin/trip-runs/staff-options`         | operations, super_admin                                       | Operations people who can be put on a run        |
+| GET       | `/admin/trip-runs/staff-options`         | all staff (M6-01c)                                            | Operations people who can be put on a run        |
 | GET       | `/admin/trip-runs/:id/expenses`          | operations (assigned runs), accounts, super_admin, admin      | List expenses (filters)                          |
 | POST      | `/admin/trip-runs/:id/expenses`          | operations (assigned runs), accounts, super_admin             | Add expense                                      |
 | PATCH     | `/admin/expenses/:id`                    | author (operations) within edit window, accounts, super_admin | Edit                                             |
