@@ -46,10 +46,29 @@ export class ExpenseDto {
   updatedAt!: string;
 }
 
+/** M6-02b: one Pakistan day of the filtered expenses. */
+export class ExpenseDayTotalDto {
+  @ApiProperty({ format: 'date', example: '2026-12-10', description: 'The Pakistan day' })
+  date!: string;
+
+  @ApiProperty({ example: 5, description: 'Expenses on that day' })
+  count!: number;
+
+  @ApiProperty({ example: 39600, description: 'Whole PKR spent that day' })
+  amount!: number;
+}
+
 export class ExpenseListDto {
   @ApiProperty({ type: [ExpenseDto] })
   data!: ExpenseDto[];
 
   @ApiProperty({ type: PaginationMetaDto })
   meta!: PaginationMetaDto;
+
+  @ApiProperty({
+    type: [ExpenseDayTotalDto],
+    description:
+      'Every expense the filters match (not only this page), by Pakistan day, newest first',
+  })
+  days!: ExpenseDayTotalDto[];
 }
