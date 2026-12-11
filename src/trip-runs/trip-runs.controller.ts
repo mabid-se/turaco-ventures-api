@@ -62,10 +62,10 @@ export class TripRunsController {
 
   // Declared before `:id`, or "staff-options" would be read as a run id.
   @Get('staff-options')
-  @RequirePermission('trip-runs:update')
+  @RequirePermission('trip-runs:read')
   @ApiOperation({
     operationId: 'listTripRunStaffOptions',
-    summary: 'M6-01b: the operations people who can be put on a run',
+    summary: 'M6-01b: the operations people who can be put on a run (every staff role, M6-01c)',
   })
   @ApiOkResponse({ type: TripRunStaffOptionsDto })
   staffOptions(): Promise<TripRunStaffOptionsDto> {

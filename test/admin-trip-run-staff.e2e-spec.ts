@@ -14,6 +14,7 @@ const PATH = '/api/v1/admin/trip-runs';
 const OPTIONS = `${PATH}/staff-options`;
 const ROLES: Role[] = ['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer'];
 const WRITERS: Role[] = ['super_admin', 'operations'];
+const STAFF: Role[] = ROLES.filter((role) => role !== 'customer');
 const NOT_ELIGIBLE = 'Only active operations staff can be assigned';
 const NOT_ASSIGNED = 'You are not assigned to this trip run';
 
@@ -225,14 +226,18 @@ describe('M6-01b trip run staff (e2e)', () => {
   });
 
   it('AC-7 staff options list active operations', async () => {
-    const res = await agent('operations').get(OPTIONS).expect(200);
-    expect(res.body).toEqual({
+    // M6-01c AC-1 and AC-2: every staff role gets the same list.
+    const expected = {
       data: (['operations', 'omar', 'sana'] as Person[]).map((person) => ({
         id: idOf(person),
         name: NAMES[person],
         image: null,
       })),
-    });
+    };
+    for (const role of STAFF) {
+      const res = await agent(role).get(OPTIONS).expect(200);
+      expect(res.body).toEqual(expected);
+    }
   });
 
   it('each role allowed or forbidden', async () => {
@@ -241,9 +246,10 @@ describe('M6-01b trip run staff (e2e)', () => {
       const runId = await createRun(role === 'operations' ? ['operations'] : []);
       const people: Person[] = role === 'operations' ? ['operations'] : [];
       await put(role, runId, people).expect(writes ? 200 : 403);
+      // M6-01c: every staff role reads the options; only customers are refused.
       await agent(role)
         .get(OPTIONS)
-        .expect(writes ? 200 : 403);
+        .expect(role === 'customer' ? 403 : 200);
     }
     const guest = request(app.getHttpServer());
     const runId = await createRun();
