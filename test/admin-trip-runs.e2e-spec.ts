@@ -374,6 +374,57 @@ describe('M6-01 trip runs (e2e)', () => {
     await createRun({ quotationId: accepted.id });
   });
 
+  it('M6-01b AC-6 operations creator is assigned', async () => {
+    const byBilal = await agent('operations').post(PATH).send(scratch()).expect(201);
+    expect(byBilal.body.staff).toEqual([
+      { id: ids.get('operations'), name: 'operations test user', image: null, active: true },
+    ]);
+    const bySuperAdmin = await agent('super_admin').post(PATH).send(scratch()).expect(201);
+    expect(bySuperAdmin.body.staff).toEqual([]);
+  });
+
+  it('M6-01b AC-8 staff filter with me, none and ids', async () => {
+    const omar = await signInAs(app, 'operations', { name: 'Omar Farooq' });
+    const omarId = (await omar.get('/api/auth/get-session').expect(200)).body.user.id as string;
+    const bilalId = ids.get('operations') as string;
+    const run = async (title: string, staff: string[]): Promise<string> => {
+      const row = await prisma.tripRun.create({
+        data: {
+          title,
+          startDate: new Date('2027-03-01T00:00:00.000Z'),
+          endDate: new Date('2027-03-03T00:00:00.000Z'),
+          customerName: 'Filter family',
+          peopleCount: 2,
+          createdById: ids.get('super_admin') as string,
+          staff: { create: staff.map((userId) => ({ userId, addedById: userId })) },
+        },
+      });
+      return row.id;
+    };
+    const mine = await run('Staffcheck Bilal', [bilalId]);
+    const omars = await run('Staffcheck Omar', [omarId]);
+    const nobody = await run('Staffcheck nobody', []);
+    const both = await run('Staffcheck both', [bilalId, omarId]);
+
+    async function titlesFor(query: string): Promise<string[]> {
+      const res = await agent('operations').get(`${PATH}?q=Staffcheck&${query}`).expect(200);
+      return res.body.data.map((row: { id: string }) => row.id).sort();
+    }
+    expect(await titlesFor('staff=me')).toEqual([mine, both].sort());
+    expect(await titlesFor('staff=none')).toEqual([nobody]);
+    expect(await titlesFor(`staff=${omarId}`)).toEqual([omars, both].sort());
+    expect(await titlesFor('staff=me&staff=none')).toEqual([mine, nobody, both].sort());
+    expect(await titlesFor('staff=me&staffMode=exclude')).toEqual([omars, nobody].sort());
+    expect(await titlesFor('staff=none&staffMode=exclude')).toEqual([mine, omars, both].sort());
+    // A removed person no longer matches.
+    await prisma.tripRunStaff.updateMany({
+      where: { tripRunId: mine },
+      data: { deletedAt: new Date() },
+    });
+    expect(await titlesFor('staff=me')).toEqual([both]);
+    await agent('operations').get(`${PATH}?staff=someone`).expect(400);
+  });
+
   it('roles: each role allowed or forbidden', async () => {
     const id = await createRun();
 

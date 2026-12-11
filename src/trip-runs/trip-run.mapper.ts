@@ -1,5 +1,12 @@
 import type { Prisma } from '../generated/prisma/client.js';
 import type { TripRunDto } from './dto/trip-run-response.dto.js';
+import { canBeOnRun } from './trip-run-staff.logic.js';
+
+/** M6-01b: the people on a run now; removed people keep their row with `deletedAt`. */
+export const LIVE_STAFF_USER_IDS = {
+  where: { deletedAt: null },
+  select: { userId: true },
+} as const satisfies Prisma.TripRunStaffFindManyArgs;
 
 export const TRIP_RUN_SELECT = {
   id: true,
@@ -17,6 +24,11 @@ export const TRIP_RUN_SELECT = {
   quotation: { select: { id: true, number: true } },
   user: { select: { id: true, name: true } },
   createdBy: { select: { id: true, name: true, image: true } },
+  staff: {
+    where: { deletedAt: null },
+    orderBy: [{ user: { name: 'asc' } }, { userId: 'asc' }],
+    select: { user: { select: { id: true, name: true, image: true, role: true, isActive: true } } },
+  },
 } as const satisfies Prisma.TripRunSelect;
 
 type TripRunRow = Prisma.TripRunGetPayload<{ select: typeof TRIP_RUN_SELECT }>;
@@ -49,6 +61,12 @@ export function toTripRun(row: TripRunRow): TripRunDto {
     quotation: row.quotation,
     customer: row.user,
     createdBy: row.createdBy,
+    staff: row.staff.map(({ user }) => ({
+      id: user.id,
+      name: user.name,
+      image: user.image,
+      active: canBeOnRun(user),
+    })),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

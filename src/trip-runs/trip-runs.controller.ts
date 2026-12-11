@@ -8,12 +8,14 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiForbiddenResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -26,9 +28,11 @@ import { RequirePermission } from '../auth/require-permission.decorator.js';
 import {
   CreateTripRunDto,
   ListTripRunsQueryDto,
+  ReplaceTripRunStaffDto,
   UpdateTripRunDto,
 } from './dto/trip-run-request.dto.js';
-import { TripRunDto, TripRunListDto } from './dto/trip-run-response.dto.js';
+import { TripRunDto, TripRunListDto, TripRunStaffOptionsDto } from './dto/trip-run-response.dto.js';
+import { TripRunStaffService } from './trip-run-staff.service.js';
 import { TRIP_RUN_NOT_FOUND_MESSAGE } from './trip-runs.logic.js';
 import { TripRunsService } from './trip-runs.service.js';
 
@@ -36,7 +40,10 @@ import { TripRunsService } from './trip-runs.service.js';
 @ApiTags('Admin Trip Runs')
 @Controller('admin/trip-runs')
 export class TripRunsController {
-  constructor(private readonly tripRuns: TripRunsService) {}
+  constructor(
+    private readonly tripRuns: TripRunsService,
+    private readonly staff: TripRunStaffService,
+  ) {}
 
   @Get()
   @RequirePermission('trip-runs:read')
@@ -46,8 +53,23 @@ export class TripRunsController {
   })
   @ApiOkResponse({ type: TripRunListDto })
   @ApiBadRequestResponse({ description: 'Invalid query parameter' })
-  list(@Query() query: ListTripRunsQueryDto): Promise<TripRunListDto> {
-    return this.tripRuns.list(query);
+  list(
+    @Query() query: ListTripRunsQueryDto,
+    @CurrentUser() user: SessionUser,
+  ): Promise<TripRunListDto> {
+    return this.tripRuns.list(query, user);
+  }
+
+  // Declared before `:id`, or "staff-options" would be read as a run id.
+  @Get('staff-options')
+  @RequirePermission('trip-runs:update')
+  @ApiOperation({
+    operationId: 'listTripRunStaffOptions',
+    summary: 'M6-01b: the operations people who can be put on a run',
+  })
+  @ApiOkResponse({ type: TripRunStaffOptionsDto })
+  staffOptions(): Promise<TripRunStaffOptionsDto> {
+    return this.staff.options();
   }
 
   @Post()
@@ -90,6 +112,26 @@ export class TripRunsController {
     @CurrentUser() user: SessionUser,
   ): Promise<TripRunDto> {
     return this.tripRuns.update(id, dto, user);
+  }
+
+  @Put(':id/staff')
+  @RequirePermission('trip-runs:update')
+  @ApiOperation({
+    operationId: 'replaceTripRunStaff',
+    summary: "M6-01b: replace the run's staff list (operations only on runs they are on)",
+  })
+  @ApiOkResponse({ type: TripRunDto })
+  @ApiBadRequestResponse({
+    description: 'A bad or repeated id, more than 20, or someone who is not active operations',
+  })
+  @ApiForbiddenResponse({ description: 'You are not assigned to this trip run' })
+  @ApiNotFoundResponse({ description: TRIP_RUN_NOT_FOUND_MESSAGE })
+  replaceStaff(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: ReplaceTripRunStaffDto,
+    @CurrentUser() user: SessionUser,
+  ): Promise<TripRunDto> {
+    return this.staff.replace(id, dto, user);
   }
 
   @Delete(':id')

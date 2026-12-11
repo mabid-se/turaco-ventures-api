@@ -71,6 +71,8 @@ model User {
   moderatedReviews      Review[]          @relation("ReviewModerator")
   tripRuns              TripRun[]         @relation("TripRunCustomer")
   createdTripRuns       TripRun[]         @relation("TripRunCreator")
+  tripRunStaff          TripRunStaff[]    @relation("TripRunStaffMember")
+  addedTripRunStaff     TripRunStaff[]    @relation("TripRunStaffAddedBy")
   addedExpenses         Expense[]
   receivedPayments      Payment[]
   auditEntries          AuditLog[]
@@ -1064,31 +1066,32 @@ enum TripRunStatus {
 /// departure has at most one run that is not archived (partial unique indexes
 /// in the migration, which Prisma does not model).
 model TripRun {
-  id           String        @id @default(uuid()) @db.Uuid
+  id           String         @id @default(uuid()) @db.Uuid
   title        String
   /// `YYYY-MM-DD` Pakistan calendar days.
-  startDate    DateTime      @map("start_date") @db.Date
-  endDate      DateTime      @map("end_date") @db.Date
-  status       TripRunStatus @default(planned)
-  customerName String        @map("customer_name")
-  peopleCount  Int           @map("people_count")
+  startDate    DateTime       @map("start_date") @db.Date
+  endDate      DateTime       @map("end_date") @db.Date
+  status       TripRunStatus  @default(planned)
+  customerName String         @map("customer_name")
+  peopleCount  Int            @map("people_count")
   notes        String?
-  tripId       String?       @map("trip_id") @db.Uuid
-  departureId  String?       @map("departure_id") @db.Uuid
-  quotationId  String?       @map("quotation_id") @db.Uuid
+  tripId       String?        @map("trip_id") @db.Uuid
+  departureId  String?        @map("departure_id") @db.Uuid
+  quotationId  String?        @map("quotation_id") @db.Uuid
   /// The customer's account, from the quotation.
-  userId       String?       @map("user_id") @db.Uuid
-  createdById  String        @map("created_by_id") @db.Uuid
-  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt    DateTime?     @map("deleted_at") @db.Timestamptz(3)
-  trip         Trip?         @relation(fields: [tripId], references: [id], onDelete: Restrict)
-  departure    Departure?    @relation(fields: [departureId], references: [id], onDelete: Restrict)
-  quotation    Quotation?    @relation(fields: [quotationId], references: [id], onDelete: Restrict)
-  user         User?         @relation("TripRunCustomer", fields: [userId], references: [id], onDelete: Restrict)
-  createdBy    User          @relation("TripRunCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  userId       String?        @map("user_id") @db.Uuid
+  createdById  String         @map("created_by_id") @db.Uuid
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt    DateTime?      @map("deleted_at") @db.Timestamptz(3)
+  trip         Trip?          @relation(fields: [tripId], references: [id], onDelete: Restrict)
+  departure    Departure?     @relation(fields: [departureId], references: [id], onDelete: Restrict)
+  quotation    Quotation?     @relation(fields: [quotationId], references: [id], onDelete: Restrict)
+  user         User?          @relation("TripRunCustomer", fields: [userId], references: [id], onDelete: Restrict)
+  createdBy    User           @relation("TripRunCreator", fields: [createdById], references: [id], onDelete: Restrict)
   expenses     Expense[]
   payments     Payment[]
+  staff        TripRunStaff[]
 
   @@index([tripId])
   @@index([departureId])
@@ -1099,6 +1102,27 @@ model TripRun {
   @@index([startDate])
   @@index([deletedAt])
   @@map("trip_run")
+}
+
+/// M6-01b: the operations people on a trip run. Operations see and add the
+/// run's expenses and read its summary only while they are on it. Removing
+/// someone sets `deletedAt` (never a hard delete); one live row per run and
+/// person (a partial unique index in the migration, which Prisma does not model).
+model TripRunStaff {
+  id        String    @id @default(uuid()) @db.Uuid
+  tripRunId String    @map("trip_run_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  addedById String    @map("added_by_id") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  tripRun   TripRun   @relation(fields: [tripRunId], references: [id], onDelete: Restrict)
+  user      User      @relation("TripRunStaffMember", fields: [userId], references: [id], onDelete: Restrict)
+  addedBy   User      @relation("TripRunStaffAddedBy", fields: [addedById], references: [id], onDelete: Restrict)
+
+  @@index([tripRunId, deletedAt])
+  @@index([userId, deletedAt])
+  @@index([addedById])
+  @@map("trip_run_staff")
 }
 
 enum ExpensePaymentMethod {

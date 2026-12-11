@@ -63,11 +63,14 @@ export function expenseEditableUntil(runEndDate: string): Date {
 }
 
 /**
- * Q1: who is assigned to a run. Until M6-01b adds a staff list to runs, the
- * only assigned person is the one who created the run.
+ * Q1: who is assigned to a run: the people on its live staff list (M6-01b).
+ * Creating a run no longer counts on its own.
  */
-export function isAssignedToRun(run: { createdById: string }, userId: string): boolean {
-  return run.createdById === userId;
+export function isAssignedToRun(
+  run: { staff: ReadonlyArray<{ userId: string }> },
+  userId: string,
+): boolean {
+  return run.staff.some((member) => member.userId === userId);
 }
 
 /** Roles that see every run pass; others (operations) need to be assigned. */

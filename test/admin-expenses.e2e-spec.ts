@@ -86,10 +86,15 @@ describe('M6-02 expenses (e2e)', () => {
     return categories.get(name) as string;
   }
 
-  /** A run created by Bilal (the `operations` agent), so he is its assigned staff. */
+  /**
+   * A run created by Bilal (the `operations` agent). As the API does (M6-01b),
+   * an operations creator is put on its staff list, so he is assigned to it.
+   */
   async function createRun(
     options: { endDate?: string; status?: RunStatus; by?: Role | 'omar'; archived?: boolean } = {},
   ): Promise<string> {
+    const creator = options.by ?? 'operations';
+    const onStaff = creator === 'operations' || creator === 'omar';
     const row = await prisma.tripRun.create({
       data: {
         title: 'Hunza Valley',
@@ -98,8 +103,11 @@ describe('M6-02 expenses (e2e)', () => {
         status: options.status ?? 'ongoing',
         customerName: 'Ayesha Khan',
         peopleCount: 4,
-        createdById: idOf(options.by ?? 'operations'),
+        createdById: idOf(creator),
         deletedAt: options.archived === true ? new Date() : null,
+        ...(onStaff
+          ? { staff: { create: { userId: idOf(creator), addedById: idOf(creator) } } }
+          : {}),
       },
     });
     return row.id;
@@ -264,6 +272,28 @@ describe('M6-02 expenses (e2e)', () => {
     await agent('omar').post(`${ADMIN}/trip-runs/${runId}/expenses`).send(fuel()).expect(403);
     await agent('omar').patch(`${ADMIN}/expenses/${bilals}`).send({ amount: 1 }).expect(403);
     expect(await prisma.expense.count({ where: { tripRunId: runId } })).toBe(2);
+  });
+
+  it('M6-01b AC-5 expenses follow the staff list', async () => {
+    const runId = await createRun();
+    const bilals = await createExpense(runId);
+    await agent('operations')
+      .put(`${ADMIN}/trip-runs/${runId}/staff`)
+      .send({ userIds: [idOf('omar')] })
+      .expect(200);
+
+    await agent('omar').get(`${ADMIN}/trip-runs/${runId}/expenses`).expect(200);
+    await agent('omar').get(`${ADMIN}/expenses/${bilals}`).expect(200);
+    await agent('omar').post(`${ADMIN}/trip-runs/${runId}/expenses`).send(fuel()).expect(201);
+
+    // Bilal created the run and is inside the edit window, but is no longer on it.
+    const message = 'You are not assigned to this trip run';
+    const list = await agent('operations').get(`${ADMIN}/trip-runs/${runId}/expenses`).expect(403);
+    expect(list.body.message).toBe(message);
+    await agent('operations').post(`${ADMIN}/trip-runs/${runId}/expenses`).send(fuel()).expect(403);
+    await agent('operations').get(`${ADMIN}/expenses/${bilals}`).expect(403);
+    await agent('operations').patch(`${ADMIN}/expenses/${bilals}`).send({ amount: 1 }).expect(403);
+    expect(await prisma.expense.count({ where: { tripRunId: runId, deletedAt: null } })).toBe(2);
   });
 
   it('AC-7 edit after the window 403 for operations', async () => {

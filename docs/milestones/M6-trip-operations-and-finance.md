@@ -16,6 +16,7 @@
 Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 - `M6-01-trip-runs`
+- `M6-01b-trip-run-staff` (owner, December 5th, 2026, M6-02 Q1; built December 12th, 2026): assign staff to a trip run; operations then see and add expenses (M6-02) and see the trip summary (M6-05) only on runs they are assigned to, instead of runs they created. Web counterpart: web `M6-09-trip-run-staff` (the staff picker on the run page and the runs list's Staff filter)
 - `M6-02-expenses-and-categories`: edit window rule, category endpoints
 - `M6-02b-expense-day-totals` (owner, December 11th, 2026; web M6-04 Q1 A): the expenses list also returns `days` (Pakistan day, count, amount) over every row the filters match, for the web's daily subtotals. Spec drafted and approved December 11th, 2026
 - `M6-03-payments-and-receipt-numbers`: RC numbers in a transaction, concurrency test
@@ -40,14 +41,16 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 | --------- | ---------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------ |
 | GET/POST  | `/admin/trip-runs`                       | operations, accounts, super_admin (admin: GET only)           | List / create                                    |
 | GET/PATCH | `/admin/trip-runs/:id`                   | same                                                          | Read / update (status, dates)                    |
-| GET       | `/admin/trip-runs/:id/expenses`          | operations, accounts, super_admin, admin                      | List expenses (filters)                          |
-| POST      | `/admin/trip-runs/:id/expenses`          | operations, accounts, super_admin                             | Add expense                                      |
+| PUT       | `/admin/trip-runs/:id/staff`             | operations (runs they are on), super_admin                    | Set the operations staff on a run (M6-01b)       |
+| GET       | `/admin/trip-runs/staff-options`         | operations, super_admin                                       | Operations people who can be put on a run        |
+| GET       | `/admin/trip-runs/:id/expenses`          | operations (assigned runs), accounts, super_admin, admin      | List expenses (filters)                          |
+| POST      | `/admin/trip-runs/:id/expenses`          | operations (assigned runs), accounts, super_admin             | Add expense                                      |
 | PATCH     | `/admin/expenses/:id`                    | author (operations) within edit window, accounts, super_admin | Edit                                             |
 | DELETE    | `/admin/expenses/:id`                    | accounts, super_admin                                         | Archive                                          |
-| GET       | `/admin/trip-runs/:id/payments`          | accounts, super_admin, admin and sales (read)                 | List payments                                    |
+| GET       | `/admin/trip-runs/:id/payments`          | accounts, super_admin, admin; sales (runs from their leads)   | List payments                                    |
 | POST      | `/admin/trip-runs/:id/payments`          | accounts, super_admin                                         | Record a payment                                 |
 | GET       | `/admin/payments/:id/receipt`            | accounts, super_admin                                         | Receipt PDF                                      |
-| GET       | `/admin/trip-runs/:id/summary`           | operations, accounts, super_admin, admin                      | Totals: received, spent by category, profit/loss |
+| GET       | `/admin/trip-runs/:id/summary`           | operations (assigned runs), accounts, super_admin, admin      | Totals: received, spent by category, profit/loss |
 | GET       | `/admin/reports/trip-runs?from=&to=`     | accounts, super_admin, admin                                  | Range report                                     |
 | GET       | `/admin/reports/trip-runs.csv?from=&to=` | accounts, super_admin, admin                                  | CSV export                                       |
 | GET/POST  | `/admin/expense-categories`              | accounts, super_admin (operations and admin read)             | List and add expense categories                  |
@@ -60,7 +63,8 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Payment: amount greater than 0; each gets a sequential receipt number (`RC-2026-0001`); the receipt PDF is generated from the saved record.
 - Payments and expenses are never hard deleted. Corrections are edits with an audit entry, or a reversing entry.
 - Profit/loss = total payments received minus total expenses. Also show the **expected** amount (quotation total) and the **balance due**.
-- Operations staff can edit only their own entries and only within a short window (for example 24 hours).
+- Operations staff can edit only their own entries and only until 24 hours after the run ends (M6-02 Q2).
+- Operations see and add expenses, and read the trip summary, only on runs they are assigned to (M6-02 Q1; the staff list comes in M6-01b, until then the run's creator).
 - Receipt photos are uploaded straight to storage; the API stores only the URL.
 - Operations has no access to payments (owner, November 9th, 2026; decision 29).
 - The website's payment schedule is the list of payments with a running balance against the expected amount; there are no planned due dates.

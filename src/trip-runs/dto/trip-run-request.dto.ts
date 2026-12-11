@@ -1,6 +1,9 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayUnique,
+  IsArray,
   IsIn,
   IsInt,
   IsOptional,
@@ -14,6 +17,7 @@ import {
 } from 'class-validator';
 import { PageQueryDto } from '../../common/http/page-query.dto.js';
 import { ModeParam, ValuesParam } from '../../common/listing/list-filter.decorators.js';
+import { toQueryList } from '../../common/listing/list-filter.logic.js';
 import { trimString } from '../../destinations/dto/create-destination.dto.js';
 import type { FilterMode } from '../../leads/lead-list.logic.js';
 import {
@@ -27,9 +31,11 @@ import {
   TRIP_RUN_STATUSES,
   type TripRunStatusValue,
 } from '../trip-runs.logic.js';
+import { STAFF_MAX } from '../trip-run-staff.logic.js';
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const DATE_MESSAGE = 'must be a date like 2026-05-12';
+const STAFF_PATTERN = /^(me|none|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 /** The fields staff can type; on create they override what a quotation or departure fills in. */
 class TripRunFieldsDto {
@@ -133,4 +139,34 @@ export class ListTripRunsQueryDto extends PageQueryDto {
   @IsOptional()
   @Matches(DATE_ONLY, { message: DATE_MESSAGE })
   to?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'M6-01b: one or more of `me`, `none` (nobody on the run) or a user id; any of them matches',
+    type: [String],
+    example: ['me'],
+  })
+  @IsOptional()
+  @Transform(toQueryList)
+  @ArrayMaxSize(STAFF_MAX)
+  @Matches(STAFF_PATTERN, { each: true, message: 'staff must be me, none or a user id' })
+  staff?: string[];
+
+  @ModeParam()
+  staffMode?: FilterMode;
+}
+
+/** M6-01b: the whole staff list; people left out are removed. */
+export class ReplaceTripRunStaffDto {
+  @ApiProperty({
+    type: [String],
+    format: 'uuid',
+    maxItems: STAFF_MAX,
+    description: 'Every operations person on the run, each once; an empty list removes everyone',
+  })
+  @IsArray()
+  @ArrayMaxSize(STAFF_MAX)
+  @ArrayUnique((id: unknown) => String(id).toLowerCase(), { message: 'userIds must not repeat' })
+  @IsUUID('all', { each: true })
+  userIds!: string[];
 }
