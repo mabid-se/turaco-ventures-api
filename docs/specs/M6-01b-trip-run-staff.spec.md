@@ -76,7 +76,7 @@ Then only matching runs come back.
 ## Data and transaction behavior
 
 - Migration `m6_01b_trip_run_staff`: new table `trip_run_staff` (`id`, `trip_run_id`, `user_id`, `added_by_id`, `created_at`, `deleted_at`), one live row per run and person (unique where `deleted_at` is empty). Additive; no existing row changes. It adds a row for each live run whose creator is an `operations` user (AC-6).
-- A replace runs in one transaction: removed people get `deleted_at` (never hard deleted), new people get a new row. Expenses added by a removed person stay on the run.
+- A replace runs in one transaction that locks the run: removed people get `deleted_at` (never hard deleted), new people get a new row. Two saves at the same moment run one after the other; none fails and the last one wins. Expenses added by a removed person stay on the run.
 
 ## Authorization behavior
 
@@ -111,10 +111,10 @@ A replace logs the run id, the actor id and the added and removed user ids at `l
 ## Test evidence
 
 Red: unit 2 failed (`isAssignedToRun` read the creator; `trip-run-staff.logic.js` missing); HTTP 37 failed (no `tripRunStaff` table, no `staff` field, two routes missing from the route list).
-Green: lint, format and typecheck clean; unit 84 files, 1105 tests; HTTP 69 files, 692 tests; `openapi:export` adds 2 paths and the staff schemas, nothing removed. AC-6 backfill on the local test database: 6 live runs with an operations creator before, 6 live staff rows after, each the run's creator.
+Green: lint, format and typecheck clean; unit 84 files, 1105 tests; HTTP 69 files, 693 tests (Prompt C: the concurrent-save test failed first with two `500`s, then passed after the lock); `openapi:export` adds 2 paths and the staff schemas, nothing removed. AC-6 backfill on the local test database: 6 live runs with an operations creator before, 6 live staff rows after, each the run's creator.
 
 | AC                        | Level     | File                                                                                                                | Test name                                                                                              |
 | ------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| AC-1 to AC-4, AC-7, roles | e2e, unit | `test/admin-trip-run-staff.e2e-spec.ts`, `src/trip-runs/trip-run-staff.logic.spec.ts`                               | `AC-n ...` per criterion; `each role allowed or forbidden`                                             |
+| AC-1 to AC-4, AC-7, roles | e2e, unit | `test/admin-trip-run-staff.e2e-spec.ts`, `src/trip-runs/trip-run-staff.logic.spec.ts`                               | `AC-n ...` per criterion; `two saves at once both succeed`; `each role allowed or forbidden`           |
 | AC-5                      | e2e, unit | `test/admin-expenses.e2e-spec.ts`, `test/admin-trip-run-summary.e2e-spec.ts`, `src/expenses/expenses.logic.spec.ts` | `expenses follow the staff list`; `summary follows the staff list`; `assigned means on the staff list` |
 | AC-6, AC-8                | e2e       | `test/admin-trip-runs.e2e-spec.ts`                                                                                  | `operations creator is assigned`; `staff filter with me, none and ids`                                 |

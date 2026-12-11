@@ -38,4 +38,7 @@ Drafted December 12th, 2026. Spec `docs/specs/M6-01b-trip-run-staff.spec.md`.
 
 ## After the build
 
-- Remove the "until M6-01b" comments in `expenses.logic.ts` and `reports.service.ts`, and mark the M6-02 and M6-05 notes as superseded on that point.
+- Done December 12th, 2026: the "until M6-01b" comment is gone from `expenses.logic.ts`; the M6-02 and M6-05 notes say they are superseded on that point.
+- Built: migration `20261212120000_m6_01b_trip_run_staff`, applied to the local test database only. The development and production databases get it from `prisma migrate deploy`.
+- Changed December 12th, 2026 (Prompt C): two replaces of the same run at the same instant could both add one person, and the partial unique index made the second answer `500`. The replace now locks the run's row first (`FOR UPDATE`, as `src/trips/trip-lock.ts` does for trips), so the saves run one after the other and none fails. A `409` was the other option; it would make the web retry for no gain, since a replace is meant to win.
+- "Sees every run" (`expenses:read:all`) decides who changes any run's list and who is not added at create, so no new permission key is needed: of the roles that write trip runs, only `super_admin` has it.

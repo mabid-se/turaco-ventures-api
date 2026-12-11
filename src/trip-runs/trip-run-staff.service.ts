@@ -40,6 +40,9 @@ export class TripRunStaffService {
   ): Promise<TripRunDto> {
     const wanted = dto.userIds.map((id) => id.toLowerCase());
     const { add, remove } = await this.prisma.$transaction(async (tx) => {
+      // Locks the run until the transaction ends, so two saves at once run one
+      // after the other instead of both adding the same person.
+      await tx.$queryRaw`SELECT id FROM trip_run WHERE id = ${runId}::uuid FOR UPDATE`;
       const run = await tx.tripRun.findFirst({
         where: { id: runId, deletedAt: null },
         select: { staff: LIVE_STAFF_USER_IDS },

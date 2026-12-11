@@ -209,6 +209,21 @@ describe('M6-01b trip run staff (e2e)', () => {
     await agent('operations').get(`${PATH}/not-a-uuid`).expect(400);
   });
 
+  it('two saves at once both succeed', async () => {
+    // A few rounds, so the race between reading the list and adding to it shows up.
+    for (let round = 0; round < 5; round += 1) {
+      const runId = await createRun();
+      const saves = Array.from({ length: 4 }, () =>
+        put('super_admin', runId, ['operations', 'omar', 'sana']),
+      );
+      const responses = await Promise.all(saves);
+      expect(responses.map((response) => response.status)).toEqual([200, 200, 200, 200]);
+      expect(await liveStaff(runId)).toEqual(
+        [idOf('operations'), idOf('omar'), idOf('sana')].sort(),
+      );
+    }
+  });
+
   it('AC-7 staff options list active operations', async () => {
     const res = await agent('operations').get(OPTIONS).expect(200);
     expect(res.body).toEqual({
