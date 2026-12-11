@@ -7,7 +7,7 @@ Drafted December 6th, 2026. Spec `docs/specs/M6-05-trip-summary.spec.md`.
 - `permissions.ts` already has `reports:read:trip` (`super_admin`, `admin`, `operations`, `accounts`), matching section 7 ("Reports: operations R, trip level"). Sales has `payments:read` but no reports key, so sales gets `403` on the summary.
 - Decision 29 (operations has no access to payments) and section 7 (operations reads trip-level reports) pull in different directions; Q1 settles it.
 - `expected` and `balanceDue` use the same rule as the M6-03 payments list `totals`, so the two screens never disagree.
-- Operations' "assigned runs" are the runs it created until M6-01b, as in M6-02.
+- Operations' "assigned runs" are the runs it created until M6-01b, as in M6-02. Superseded by M6-01b (December 12th, 2026): the run's staff list decides.
 - No migration: the summary only adds up `payment` and `expense` rows.
 
 ## Owner answers (December 6th, 2026)

@@ -14052,6 +14052,35 @@
               "example": "2027-01-31",
               "type": "string"
             }
+          },
+          {
+            "name": "staff",
+            "required": false,
+            "in": "query",
+            "description": "M6-01b: one or more of `me`, `none` (nobody on the run) or a user id; any of them matches",
+            "schema": {
+              "example": [
+                "me"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "staffMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
           }
         ],
         "responses": {
@@ -14287,6 +14316,117 @@
           }
         ],
         "summary": "Create a trip run from scratch, an accepted quotation or a departure",
+        "tags": [
+          "Admin Trip Runs"
+        ]
+      }
+    },
+    "/api/v1/admin/trip-runs/staff-options": {
+      "get": {
+        "operationId": "listTripRunStaffOptions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripRunStaffOptionsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "M6-01b: the operations people who can be put on a run",
         "tags": [
           "Admin Trip Runs"
         ]
@@ -14667,6 +14807,142 @@
           }
         ],
         "summary": "Archive a trip run",
+        "tags": [
+          "Admin Trip Runs"
+        ]
+      }
+    },
+    "/api/v1/admin/trip-runs/{id}/staff": {
+      "put": {
+        "operationId": "replaceTripRunStaff",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceTripRunStaffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripRunDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A bad or repeated id, more than 20, or someone who is not active operations"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You are not assigned to this trip run\n\nYou do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip run not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "M6-01b: replace the run's staff list (operations only on runs they are on)",
         "tags": [
           "Admin Trip Runs"
         ]
@@ -27151,6 +27427,33 @@
           "image"
         ]
       },
+      "TripRunStaffMemberDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Usman Tariq"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean",
+            "description": "False when the person was deactivated or moved out of operations after being put on the run"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "image",
+          "active"
+        ]
+      },
       "TripRunDto": {
         "type": "object",
         "properties": {
@@ -27229,6 +27532,13 @@
           "createdBy": {
             "$ref": "#/components/schemas/TripRunStaffDto"
           },
+          "staff": {
+            "description": "M6-01b: the operations people on the run, A to Z; empty when nobody is assigned",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripRunStaffMemberDto"
+            }
+          },
           "createdAt": {
             "type": "string",
             "example": "2026-12-05T10:05:00.000Z"
@@ -27252,6 +27562,7 @@
           "quotation",
           "customer",
           "createdBy",
+          "staff",
           "createdAt",
           "updatedAt"
         ]
@@ -27273,6 +27584,21 @@
         "required": [
           "data",
           "meta"
+        ]
+      },
+      "TripRunStaffOptionsDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Active operations users, A to Z by name",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripRunStaffDto"
+            }
+          }
+        },
+        "required": [
+          "data"
         ]
       },
       "CreateTripRunDto": {
@@ -27367,6 +27693,23 @@
             ]
           }
         }
+      },
+      "ReplaceTripRunStaffDto": {
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "maxItems": 20,
+            "description": "Every operations person on the run, each once; an empty list removes everyone",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "userIds"
+        ]
       },
       "ExpenseCategoryDto": {
         "type": "object",

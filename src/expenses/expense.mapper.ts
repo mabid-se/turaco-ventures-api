@@ -1,6 +1,6 @@
 import type { AuditAction, AuditDraft, Snapshot } from '../audit/audit.logic.js';
 import type { Prisma } from '../generated/prisma/client.js';
-import { toDateOnly } from '../trip-runs/trip-run.mapper.js';
+import { LIVE_STAFF_USER_IDS, toDateOnly } from '../trip-runs/trip-run.mapper.js';
 import type { ExpenseDto } from './dto/expense-response.dto.js';
 import { expenseEditableUntil } from './expenses.logic.js';
 
@@ -14,7 +14,7 @@ export const EXPENSE_SELECT = {
   addedById: true,
   createdAt: true,
   updatedAt: true,
-  tripRun: { select: { id: true, title: true, endDate: true, createdById: true } },
+  tripRun: { select: { id: true, title: true, endDate: true, staff: LIVE_STAFF_USER_IDS } },
   category: { select: { id: true, name: true, isActive: true } },
   addedBy: { select: { id: true, name: true, image: true } },
 } as const satisfies Prisma.ExpenseSelect;

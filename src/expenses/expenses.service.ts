@@ -11,7 +11,7 @@ import { hasPermission } from '../auth/permissions.js';
 import { resolvePage } from '../common/http/page-query.dto.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { toDateOnly } from '../trip-runs/trip-run.mapper.js';
+import { LIVE_STAFF_USER_IDS, toDateOnly } from '../trip-runs/trip-run.mapper.js';
 import type { PresignUploadResponseDto } from '../uploads/dto/presign-upload-response.dto.js';
 import { UploadsService } from '../uploads/uploads.service.js';
 import type {
@@ -40,7 +40,7 @@ import {
 } from './expenses.logic.js';
 
 type Tx = Prisma.TransactionClient;
-type RunForAccess = { createdById: string };
+type RunForAccess = { staff: Array<{ userId: string }> };
 
 function validationFailed(field: string, message: string): BadRequestException {
   return new BadRequestException({ message: 'Validation failed', errors: [{ field, message }] });
@@ -201,7 +201,7 @@ export class ExpensesService {
   private async openRun(db: Tx, runId: string, actor: SessionUser): Promise<RunForAccess> {
     const run = await db.tripRun.findFirst({
       where: { id: runId, deletedAt: null },
-      select: { createdById: true },
+      select: { staff: LIVE_STAFF_USER_IDS },
     });
     if (run === null) {
       throw new NotFoundException(TRIP_RUN_NOT_FOUND_MESSAGE);

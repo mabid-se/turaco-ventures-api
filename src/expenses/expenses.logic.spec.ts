@@ -69,12 +69,20 @@ describe('M6-02 expense rules', () => {
   });
 
   it('AC-6 a run is open to its assigned staff, or to roles that see every run', () => {
-    const run = { createdById: BILAL };
+    const run = { staff: [{ userId: BILAL }] };
     expect(isAssignedToRun(run, BILAL)).toBe(true);
     expect(isAssignedToRun(run, SARA)).toBe(false);
     expect(checkRunAccess({ canSeeAllRuns: false, assigned: true })).toBeNull();
     expect(checkRunAccess({ canSeeAllRuns: true, assigned: false })).toBeNull();
     expect(checkRunAccess({ canSeeAllRuns: false, assigned: false })).toBe(NOT_ASSIGNED_MESSAGE);
+  });
+
+  it('M6-01b AC-5 assigned means on the staff list', () => {
+    // Bilal created the run but is no longer on its staff list; Sara is.
+    const run = { createdById: BILAL, staff: [{ userId: SARA }] };
+    expect(isAssignedToRun(run, SARA)).toBe(true);
+    expect(isAssignedToRun(run, BILAL)).toBe(false);
+    expect(isAssignedToRun({ staff: [] }, BILAL)).toBe(false);
   });
 
   it('AC-3 spentAt may not be in the future (5 minutes of clock drift allowed)', () => {

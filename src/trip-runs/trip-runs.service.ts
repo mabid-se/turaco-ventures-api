@@ -6,9 +6,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { SessionUser } from '../auth/auth.types.js';
+import { hasPermission } from '../auth/permissions.js';
 import { resolvePage } from '../common/http/page-query.dto.js';
 import { inOrNotIn, readValueFilter } from '../common/listing/list-filter.logic.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { resolveAssigneeSelection } from '../leads/lead-list.logic.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type {
   CreateTripRunDto,
@@ -57,6 +59,28 @@ function startDateWhere(query: ListTripRunsQueryDto): Where {
   };
 }
 
+/** M6-01b AC-8: `me`, `none` or user ids against the live staff list, as leads `assignee`. */
+function staffWhere(query: ListTripRunsQueryDto, actorId: string): Where {
+  const selection = resolveAssigneeSelection(query.staff, actorId);
+  if (selection === null) {
+    return {};
+  }
+  const live = { deletedAt: null };
+  const anyOf = { ...live, userId: { in: selection.userIds } };
+  if (query.staffMode === 'exclude') {
+    const parts: Where[] = [{ staff: { none: anyOf } }];
+    if (selection.none) {
+      parts.push({ staff: { some: live } });
+    }
+    return { AND: parts };
+  }
+  const parts: Where[] = [{ staff: { some: anyOf } }];
+  if (selection.none) {
+    parts.push({ staff: { none: live } });
+  }
+  return { OR: parts };
+}
+
 function isUniqueClash(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 }
@@ -68,13 +92,13 @@ export class TripRunsService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(query: ListTripRunsQueryDto): Promise<TripRunListDto> {
+  async list(query: ListTripRunsQueryDto, actor: SessionUser): Promise<TripRunListDto> {
     const { page, pageSize, skip, take } = resolvePage(query);
     const status = readValueFilter(query.status, query.statusMode);
     const where: Where = {
       deletedAt: null,
       ...(status === null ? {} : { status: inOrNotIn(status) }),
-      AND: [searchWhere(query.q), startDateWhere(query)],
+      AND: [searchWhere(query.q), startDateWhere(query), staffWhere(query, actor.id)],
     };
     const [total, rows] = await this.prisma.$transaction([
       this.prisma.tripRun.count({ where }),
@@ -119,6 +143,11 @@ export class TripRunsService {
           notes: dto.notes ?? null,
           ...source.links,
           createdById: actor.id,
+          // Q3 A: an operations creator goes on the staff list; the super admin
+          // sees every run anyway, so is not added.
+          ...(hasPermission(actor.role, 'expenses:read:all')
+            ? {}
+            : { staff: { create: { userId: actor.id, addedById: actor.id } } }),
         },
         select: TRIP_RUN_SELECT,
       });

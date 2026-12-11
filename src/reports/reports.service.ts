@@ -7,7 +7,7 @@ import {
   isAssignedToRun,
 } from '../expenses/expenses.logic.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { toDateOnly } from '../trip-runs/trip-run.mapper.js';
+import { LIVE_STAFF_USER_IDS, toDateOnly } from '../trip-runs/trip-run.mapper.js';
 import type { TripRunSummaryDto } from './dto/trip-run-summary.dto.js';
 import { tripSummary } from './trip-summary.logic.js';
 
@@ -19,7 +19,7 @@ const RUN_SELECT = {
   endDate: true,
   customerName: true,
   peopleCount: true,
-  createdById: true,
+  staff: LIVE_STAFF_USER_IDS,
   quotation: { select: { total: true } },
 } as const;
 

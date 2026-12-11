@@ -86,7 +86,7 @@ describe('M6-05 trip run summary (e2e)', () => {
     return row.id;
   }
 
-  /** A run created by Bilal (the `operations` agent), so he is its assigned staff. */
+  /** A run created by Bilal (the `operations` agent) and, as the API does (M6-01b), on its staff list. */
   async function createRun(
     options: { quotationTotal?: number; status?: RunStatus; archived?: boolean } = {},
   ): Promise<string> {
@@ -103,6 +103,7 @@ describe('M6-05 trip run summary (e2e)', () => {
         quotationId,
         createdById: idOf('operations'),
         deletedAt: options.archived === true ? new Date() : null,
+        staff: { create: { userId: idOf('operations'), addedById: idOf('operations') } },
       },
     });
     return row.id;
@@ -346,6 +347,19 @@ describe('M6-05 trip run summary (e2e)', () => {
 
     const omar = await summaryOf('omar', runId).expect(403);
     expect(omar.body.message).toBe('You are not assigned to this trip run');
+  });
+
+  it('M6-01b AC-5 summary follows the staff list', async () => {
+    const runId = await hunzaRun();
+    await agent('operations')
+      .put(`/api/v1/admin/trip-runs/${runId}/staff`)
+      .send({ userIds: [idOf('omar')] })
+      .expect(200);
+
+    const omar = await summaryOf('omar', runId).expect(200);
+    expect(omar.body).toMatchObject({ received: null, profit: null, spent: 35_000 });
+    const bilal = await summaryOf('operations', runId).expect(403);
+    expect(bilal.body.message).toBe('You are not assigned to this trip run');
   });
 
   it('AC-8 archived run 404, any status allowed', async () => {

@@ -45,6 +45,15 @@ export class TripRunStaffDto {
   image!: string | null;
 }
 
+/** M6-01b: a person on the run's staff list. */
+export class TripRunStaffMemberDto extends TripRunStaffDto {
+  @ApiProperty({
+    description:
+      'False when the person was deactivated or moved out of operations after being put on the run',
+  })
+  active!: boolean;
+}
+
 /** M6-01: a trip run as staff see it, in the list and the detail. */
 export class TripRunDto {
   @ApiProperty({ format: 'uuid' })
@@ -86,6 +95,12 @@ export class TripRunDto {
   @ApiProperty({ type: TripRunStaffDto })
   createdBy!: TripRunStaffDto;
 
+  @ApiProperty({
+    type: [TripRunStaffMemberDto],
+    description: 'M6-01b: the operations people on the run, A to Z; empty when nobody is assigned',
+  })
+  staff!: TripRunStaffMemberDto[];
+
   @ApiProperty({ example: '2026-12-05T10:05:00.000Z' })
   createdAt!: string;
 
@@ -99,4 +114,10 @@ export class TripRunListDto {
 
   @ApiProperty({ type: PaginationMetaDto })
   meta!: PaginationMetaDto;
+}
+
+/** M6-01b: the people who can be put on a run. */
+export class TripRunStaffOptionsDto {
+  @ApiProperty({ type: [TripRunStaffDto], description: 'Active operations users, A to Z by name' })
+  data!: TripRunStaffDto[];
 }
