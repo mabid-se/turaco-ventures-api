@@ -1,6 +1,6 @@
 # M7-09 Refused requests and IP blocks
 
-Status: approved
+Status: implemented
 Approved: December 12th, 2026 (owner, in chat: "approved, mark all four specs approved").
 Repo: api
 Related spec: API `M7-08-visitor-log` (location lookup, built first), `M7-05-security-review` Q3 A (no Cloudflare
@@ -103,3 +103,27 @@ Plan:
 | AC-7, AC-8 | HTTP  | `test/ip-blocks-admin.e2e-spec.ts`      | lists, filters, statuses                  |
 | AC-9       | HTTP  | `test/ip-blocks-admin.e2e-spec.ts`      | audit entry for block and unblock         |
 | roles      | HTTP  | `test/role-matrix.e2e-spec.ts`          | only `super_admin` and `admin`            |
+
+Red (December 13th, 2026):
+
+- The unit file failed to load (`ip-blocks.logic` did not exist); `permissions.spec` missed the two new keys; HTTP
+  files failed with no `refused_request` and `ip_block` tables and `404` on the admin routes.
+
+Green (December 13th, 2026, `npm run test:coverage`, local test database):
+
+- New: unit 41 (`ip-blocks.logic`); HTTP 38 (`refused-requests` 8, `ip-blocks-admin` 30).
+- Full run: unit 1256 of 1256 (92 files); HTTP 793 of 793 (76 files). Merged coverage lines 97.22%, branches 89.98%.
+- Lint, format check and typecheck clean; `openapi.json` exported (3 new paths; the audit filters gain `ip_block`
+  and `ended`, nothing removed).
+
+## Implementation notes
+
+- Migration `20261213180000_m7_09_refused_requests_and_ip_blocks`, applied to the test database only; no drift.
+- The check runs right after the client-IP middleware, before Better Auth. Blocks in force are kept in memory
+  (read again every minute and updated at once by block and unblock), so no request waits for the database.
+- A refusal is recorded after the answer is sent; a recording failure is one warning line, never an error.
+- A failed Turnstile check now throws `TurnstileFailedException` (same `400` body); the error filter marks the
+  response so the recorder can tell it from other `400`s.
+- One automatic block per IP: a per-address database lock (`pg_advisory_xact_lock`) around "already blocked?".
+- Better Auth's limiter is off in tests, so `auth_rate_limit` is checked in the unit tests (`/api/auth` + `429`).
+- Unblock writes the new audit action `ended`; the block reason is free text, shown as "changed" in the audit.

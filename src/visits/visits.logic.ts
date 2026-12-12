@@ -93,7 +93,7 @@ export type VisitFacts = {
   userId: string | null;
 };
 
-const NO_LOCATION = {
+export const NO_LOCATION = {
   countryCode: null,
   country: null,
   province: null,

@@ -23,7 +23,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M7-06-notification-module-scaffold`: spec approved December 12th, 2026 (Q1 B); built December 13th, 2026
 - `M7-07-docs-and-readme`: spec approved December 12th, 2026 (Q1 A to Q4 A, as web `M7-07`)
 - `M7-08-visitor-log` (logged November 21st, 2026, owner; spec approved December 12th, 2026, Q1 A, Q2 A, Q3 A; built December 13th, 2026; decisions in `docs/reference/open-items.md`, questions and research in `docs/specs/m7-08-visitor-log.notes.md`; web counterpart is the web `M7-08-visitor-log`)
-- `M7-09-refused-requests-and-ip-blocks` (logged November 21st, 2026, owner; spec approved December 12th, 2026, Q1 A, Q2 B, Q3 A; not built yet; after `M7-08`; web counterpart is the web `M7-09-refused-requests-and-ip-blocks`)
+- `M7-09-refused-requests-and-ip-blocks` (logged November 21st, 2026, owner; spec approved December 12th, 2026, Q1 A, Q2 B, Q3 A; built December 13th, 2026; web counterpart is the web `M7-09-refused-requests-and-ip-blocks`)
 - `M7-10-e2e-test-seed` (logged December 12th, 2026, owner; web `M7-05-maestro-critical-flows` Q1 A, Q2 A): one account per role, a verified customer and the starter content on a `_test` database only, for the web's nightly Maestro run; built before the web M7-05. Built and merged in PR #93 on December 12th, 2026
 
 ---

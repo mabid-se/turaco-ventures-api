@@ -77,6 +77,8 @@ model User {
   receivedPayments      Payment[]
   auditEntries          AuditLog[]
   visits                Visit[]
+  createdIpBlocks       IpBlock[]         @relation("IpBlockCreatedBy")
+  endedIpBlocks         IpBlock[]         @relation("IpBlockEndedBy")
 
   sentStaffInvites     StaffInvite[] @relation("StaffInviteInviter")
   acceptedStaffInvites StaffInvite[] @relation("StaffInviteAcceptedUser")
@@ -1225,6 +1227,7 @@ enum AuditEntity {
   payment
   expense
   quotation
+  ip_block
 
   @@map("audit_entity")
 }
@@ -1281,4 +1284,66 @@ model Visit {
   @@index([ip])
   @@index([userId])
   @@map("visit")
+}
+
+/// Why a request was refused (M7-09).
+enum RefusalReason {
+  rate_limit
+  auth_rate_limit
+  turnstile
+
+  @@map("refusal_reason")
+}
+
+enum IpBlockKind {
+  automatic
+  manual
+
+  @@map("ip_block_kind")
+}
+
+/// One request the API refused (M7-09): kept permanently, never edited.
+model RefusedRequest {
+  id          String        @id @default(uuid()) @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  ip          String?
+  /// Approximate, from the DB-IP City Lite file (M7-08); empty when unknown.
+  countryCode String?       @map("country_code")
+  country     String?
+  province    String?
+  city        String?
+  latitude    Float?
+  longitude   Float?
+  method      String
+  /// Without the query string.
+  path        String
+  reason      RefusalReason
+
+  @@index([createdAt])
+  @@index([ip, createdAt])
+  @@map("refused_request")
+}
+
+/// An address the API answers with 403 (M7-09). Ended, never deleted.
+model IpBlock {
+  id           String      @id @default(uuid()) @db.Uuid
+  ip           String
+  kind         IpBlockKind
+  reason       String
+  startsAt     DateTime    @default(now()) @map("starts_at") @db.Timestamptz(3)
+  /// When it ends by itself; null means until someone unblocks it.
+  endsAt       DateTime?   @map("ends_at") @db.Timestamptz(3)
+  /// Set when an admin unblocks it.
+  endedAt      DateTime?   @map("ended_at") @db.Timestamptz(3)
+  /// Null for an automatic block.
+  createdById  String?     @map("created_by_id") @db.Uuid
+  endedById    String?     @map("ended_by_id") @db.Uuid
+  /// Requests answered 403 while it was active.
+  stoppedCount Int         @default(0) @map("stopped_count")
+  createdBy    User?       @relation("IpBlockCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  endedBy      User?       @relation("IpBlockEndedBy", fields: [endedById], references: [id], onDelete: Restrict)
+
+  @@index([ip])
+  @@index([startsAt])
+  @@map("ip_block")
 }

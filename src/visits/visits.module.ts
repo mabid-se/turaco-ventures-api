@@ -12,5 +12,7 @@ import { VisitsService } from './visits.service.js';
   imports: [AppConfigModule, AuthModule, PrismaModule],
   controllers: [PublicVisitsController, AdminVisitsController],
   providers: [VisitsService, GeoIpService],
+  // M7-09 looks up where refused requests come from.
+  exports: [GeoIpService],
 })
 export class VisitsModule {}

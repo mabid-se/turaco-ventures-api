@@ -10,6 +10,7 @@ import { DestinationsModule } from './destinations/destinations.module.js';
 import { ExpensesModule } from './expenses/expenses.module.js';
 import { HealthModule } from './health/health.module.js';
 import { HotelsModule } from './hotels/hotels.module.js';
+import { IpBlocksModule } from './ip-blocks/ip-blocks.module.js';
 import { ItinerariesModule } from './itineraries/itineraries.module.js';
 import { LeadsModule } from './leads/leads.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
@@ -72,6 +73,7 @@ export const DEFAULT_THROTTLE = { name: 'default', ttl: 60_000, limit: 60 } as c
     ReportsModule,
     AuditModule,
     VisitsModule,
+    IpBlocksModule,
     ThrottlerModule.forRoot([DEFAULT_THROTTLE]),
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
