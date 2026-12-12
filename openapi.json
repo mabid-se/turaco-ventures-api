@@ -17751,6 +17751,261 @@
           "Admin Reports"
         ]
       }
+    },
+    "/api/v1/public/visits": {
+      "post": {
+        "operationId": "reportVisit",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportVisitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Saved, or already saved for this visit id"
+          },
+          "400": {
+            "description": "A bad visit id, a missing first page, a field too long, or a userId"
+          },
+          "429": {
+            "description": "More than 30 reports in a minute"
+          }
+        },
+        "summary": "Report a new visit. The API reads the IP, location, signed-in user and bot flag itself; a repeated visit id is ignored.",
+        "tags": [
+          "Public Visits"
+        ]
+      }
+    },
+    "/api/v1/admin/visits": {
+      "get": {
+        "operationId": "listVisits",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "On or after this Pakistan day",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "On or before this Pakistan day",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "visitor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/VisitorKind"
+            }
+          },
+          {
+            "name": "country",
+            "required": false,
+            "in": "query",
+            "description": "Country code or name, any case",
+            "schema": {
+              "example": "PK",
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "required": false,
+            "in": "query",
+            "description": "Exact city, any case",
+            "schema": {
+              "example": "Lahore",
+              "type": "string"
+            }
+          },
+          {
+            "name": "campaign",
+            "required": false,
+            "in": "query",
+            "description": "Exact `utm_campaign`, any case",
+            "schema": {
+              "example": "winter-hunza",
+              "type": "string"
+            }
+          },
+          {
+            "name": "ip",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "203.0.113.50",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the user's name or email",
+            "schema": {
+              "example": "amna",
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeBots",
+            "required": false,
+            "in": "query",
+            "description": "Also list bot visits (default false)",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A bad day, to before from, an unknown visitor kind, a bad IP, or bad paging"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Website visits, newest first, without bots unless `includeBots=true`. `from` and `to` are Pakistan days, both included; filters combine. Locations are approximate.",
+        "tags": [
+          "Admin Visits"
+        ]
+      }
     }
   },
   "info": {
@@ -28640,6 +28895,219 @@
           "data",
           "totals",
           "spentByCategory"
+        ]
+      },
+      "ReportVisitDto": {
+        "type": "object",
+        "properties": {
+          "visitId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The random id the browser keeps for this visit"
+          },
+          "path": {
+            "type": "string",
+            "example": "/trips/hunza-valley",
+            "maxLength": 500,
+            "description": "The first page, without its query string"
+          },
+          "referrer": {
+            "type": "string",
+            "example": "https://www.facebook.com",
+            "maxLength": 200,
+            "description": "The referring site's address only"
+          },
+          "utmSource": {
+            "type": "string",
+            "example": "facebook",
+            "maxLength": 200
+          },
+          "utmMedium": {
+            "type": "string",
+            "example": "paid",
+            "maxLength": 200
+          },
+          "utmCampaign": {
+            "type": "string",
+            "example": "winter-hunza",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "visitId",
+          "path"
+        ]
+      },
+      "VisitorKind": {
+        "type": "string",
+        "enum": [
+          "guest",
+          "registered"
+        ]
+      },
+      "VisitLocationDto": {
+        "type": "object",
+        "properties": {
+          "countryCode": {
+            "type": "string",
+            "example": "PK"
+          },
+          "country": {
+            "type": "string",
+            "nullable": true,
+            "example": "Pakistan"
+          },
+          "province": {
+            "type": "string",
+            "nullable": true,
+            "example": "Punjab"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "example": "Lahore"
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true,
+            "example": 31.5497
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true,
+            "example": 74.3436
+          }
+        },
+        "required": [
+          "countryCode",
+          "country",
+          "province",
+          "city",
+          "latitude",
+          "longitude"
+        ]
+      },
+      "VisitUserDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Amna Siddiqui"
+          },
+          "email": {
+            "type": "string",
+            "example": "amna.siddiqui@example.com"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "image"
+        ]
+      },
+      "VisitDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ip": {
+            "type": "string",
+            "nullable": true,
+            "example": "203.0.113.50"
+          },
+          "location": {
+            "nullable": true,
+            "description": "Approximate; null when the address is unknown",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisitLocationDto"
+              }
+            ]
+          },
+          "path": {
+            "type": "string",
+            "example": "/trips/hunza-valley"
+          },
+          "referrer": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://www.facebook.com"
+          },
+          "utmSource": {
+            "type": "string",
+            "nullable": true,
+            "example": "facebook"
+          },
+          "utmMedium": {
+            "type": "string",
+            "nullable": true,
+            "example": "paid"
+          },
+          "utmCampaign": {
+            "type": "string",
+            "nullable": true,
+            "example": "winter-hunza"
+          },
+          "isBot": {
+            "type": "boolean"
+          },
+          "user": {
+            "nullable": true,
+            "description": "null for a guest",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisitUserDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "startedAt",
+          "ip",
+          "location",
+          "path",
+          "referrer",
+          "utmSource",
+          "utmMedium",
+          "utmCampaign",
+          "isBot",
+          "user"
+        ]
+      },
+      "VisitListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
         ]
       }
     }

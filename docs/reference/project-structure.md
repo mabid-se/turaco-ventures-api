@@ -33,6 +33,7 @@ turaco-api/
     uploads/
     pdf/
     notifications/            # sends email (Gmail) now; WhatsApp reserved for later (M7-06)
+    visits/                   # visitor log: /public/visits and /admin/visits, DB-IP lookup (M7-08)
   test/
   .env.example
 ```

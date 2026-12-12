@@ -1,11 +1,12 @@
 # M7-08 Visitor log
 
-Status: approved
+Status: implemented
 Approved: December 12th, 2026 (owner, in chat: "approved, mark all four specs approved").
 Repo: api
 Related spec: web `M7-08-visitor-log` (draft; its proposed contract matches this one), web `M7-10-region-consent-banner`;
 API `M2-12-client-ip-behind-proxies`. Decisions also in `docs/reference/open-items.md`.
 Drafted: December 12th, 2026. Owner's answers the same day: Q1 A, Q2 A, Q3 A ("keep the suggestions"). Notes: `m7-08-visitor-log.notes.md`.
+Implemented: December 13th, 2026 (branch `M7-08-VisitorLog`).
 
 ## Goal
 
@@ -101,3 +102,25 @@ Plan:
 | AC-6, AC-7 | HTTP  | `test/visits-admin.e2e-spec.ts`       | order, bots hidden, each filter             |
 | roles      | HTTP  | `test/role-matrix.e2e-spec.ts`        | only `super_admin` and `admin` read         |
 | AC-9       | Unit  | `src/tools/geoip/geoip.logic.spec.ts` | file name for this month and on the 1st     |
+
+Red (December 13th, 2026):
+
+- Unit files failed to load (`visits.logic`, `geoip.logic`, `download-geoip` did not exist); HTTP files failed with
+  no `GeoIpService` and no `visit` table (`prisma.visit` undefined).
+
+Green (December 13th, 2026, `npm run test:coverage`, local test database):
+
+- New: unit 27 (`visits.logic` 19, `geoip.logic` 4, `download-geoip` 4); HTTP 42 (`visits-public` 16, `visits-admin` 26).
+- Full run: unit 1203 of 1203 (91 files); HTTP 755 of 755 (74 files). Merged coverage lines 97.19%, branches 89.97%.
+- Lint, format check and typecheck clean; `openapi.json` exported (2 new paths, 6 new schemas, nothing changed).
+- By hand: the real December file downloaded in 7 seconds; `39.32.0.1` gave Islamabad, Pakistan, a private
+  address gave no location; loading it added 126 MB of memory.
+
+## Implementation notes
+
+- Migration `20261213120000_m7_08_visits`, applied to the test database only; `prisma migrate diff` shows no drift.
+- The HTTP tests replace the location lookup with a fake (the file is outside data, like email); the app never
+  loads the 125 MB file in the test environment.
+- AC-2: `userId` is declared on the request with "must be empty", so sending one answers `400` (hidden in Swagger).
+- `npm run geoip:download` runs in Render's build after `nest build`; it always exits 0 (Q2 A). The file lives in
+  `data/geoip/` (git-ignored); the runbook explains the log lines.

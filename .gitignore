@@ -23,3 +23,5 @@ src/generated
 # Backup job working files (M7-02): dumps hold customer data, never commit them.
 /backup/
 /counts.json
+# DB-IP City Lite location file (M7-08): downloaded at every deploy, about 127 MB.
+/data/

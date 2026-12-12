@@ -76,6 +76,7 @@ model User {
   addedExpenses         Expense[]
   receivedPayments      Payment[]
   auditEntries          AuditLog[]
+  visits                Visit[]
 
   sentStaffInvites     StaffInvite[] @relation("StaffInviteInviter")
   acceptedStaffInvites StaffInvite[] @relation("StaffInviteAcceptedUser")
@@ -1248,4 +1249,36 @@ model AuditLog {
   @@index([actorId])
   @@index([createdAt])
   @@map("audit_log")
+}
+
+/// One visit session to the website (M7-08): reported once by the site, kept
+/// permanently, never edited or removed. The API fills in the IP, location,
+/// user and bot flag itself.
+model Visit {
+  id          String   @id @default(uuid()) @db.Uuid
+  /// The random id the browser keeps for this visit; a repeat is skipped.
+  visitId     String   @unique @map("visit_id") @db.Uuid
+  startedAt   DateTime @default(now()) @map("started_at") @db.Timestamptz(3)
+  ip          String?
+  /// Approximate, from the DB-IP City Lite file; empty when the address is unknown.
+  countryCode String?  @map("country_code")
+  country     String?
+  province    String?
+  city        String?
+  latitude    Float?
+  longitude   Float?
+  path        String
+  referrer    String?
+  utmSource   String?  @map("utm_source")
+  utmMedium   String?  @map("utm_medium")
+  utmCampaign String?  @map("utm_campaign")
+  userAgent   String?  @map("user_agent")
+  isBot       Boolean  @default(false) @map("is_bot")
+  userId      String?  @map("user_id") @db.Uuid
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([startedAt])
+  @@index([ip])
+  @@index([userId])
+  @@map("visit")
 }

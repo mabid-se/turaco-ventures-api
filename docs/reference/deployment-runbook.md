@@ -20,12 +20,21 @@ throwaway Postgres container (in CI).
    unit tests, migration from an empty database, HTTP tests, OpenAPI drift check,
    production-dependency audit).
 3. When `ci` passes, Render builds the commit (`render.yaml`):
-   `npm ci --include=dev`, `prisma generate`, `nest build`, `prisma migrate deploy`.
-   A failed build or migration stops the deploy; the previous version keeps serving.
+   `npm ci --include=dev`, `prisma generate`, `nest build`, `npm run geoip:download`,
+   `prisma migrate deploy`. A failed build or migration stops the deploy; the previous
+   version keeps serving. The location download never stops it (see below).
 4. Render starts `node dist/main.js` and waits for `/api/v1/health/live` to answer
    before sending traffic to the new version.
 
 Migrations are automatic. **Seeding is always manual** (see below).
+
+**Visitor locations (M7-08).** Each build downloads this month's free DB-IP City Lite
+file (last month's if this month's is not out yet) into `data/geoip/` (about 127 MB,
+git-ignored). At start the API logs `DB-IP location file loaded (2026-12)`; it holds the
+file in memory (about 126 MB, measured December 13th, 2026, inside the free plan's
+512 MB). If the download failed, the build log shows `DB-IP download failed`, the API
+logs `DB-IP location file missing`, and visits save without a location until the next
+deploy. To refresh by hand: **Manual Deploy → Deploy latest commit**.
 
 ## One-time setup
 
