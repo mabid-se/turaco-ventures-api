@@ -6,6 +6,7 @@ import { AuthService } from '../auth/auth.service.js';
 import { AppConfigService } from '../config/app-config.service.js';
 import { HttpExceptionFilter } from './errors/http-exception.filter.js';
 import { createClientIpMiddleware } from './http/client-ip.middleware.js';
+import { REQUEST_ID_HEADER } from './http/request-id.logic.js';
 import { requestIdMiddleware } from './http/request-id.middleware.js';
 import { docsRequestLoggingMiddleware } from './logging/docs-request-logging.middleware.js';
 import { RequestLoggingInterceptor } from './logging/request-logging.interceptor.js';
@@ -35,7 +36,13 @@ export function configureApp(app: INestApplication): void {
   app.use(requestIdMiddleware);
   app.use(createClientIpMiddleware(config.webProxySecret));
   app.use(docsRequestLoggingMiddleware);
-  app.enableCors({ origin: config.corsOrigins, credentials: true });
+  // `exposedHeaders` lets the website's browser code read the request id, so
+  // its own error reports can point at this API's log line (M7-04 AC-6).
+  app.enableCors({
+    origin: config.corsOrigins,
+    credentials: true,
+    exposedHeaders: [REQUEST_ID_HEADER],
+  });
   mountAuthRoutes(app, app.get(AuthService).auth);
 
   app.useGlobalPipes(

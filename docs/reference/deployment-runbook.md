@@ -84,7 +84,7 @@ return `400`. Copy it from the Turnstile widget in Cloudflare and paste it into
 Render (never into `render.yaml` or `.env`). If it leaks, rotate it in Cloudflare
 and update Render. Full flow: `docs/reference/public-form-setup.md`.
 
-### 3. Keep the free service awake (uptime ping)
+### 3. Uptime monitors (keep awake, database check)
 
 A free Render service sleeps after 15 minutes without traffic, and the first
 request afterwards takes about a minute. Until the service moves to a paid plan:
@@ -92,16 +92,51 @@ request afterwards takes about a minute. Until the service moves to a paid plan:
 1. Create a free monitor on cron-job.org or UptimeRobot.
 2. URL: `https://<service>.onrender.com/api/v1/health/live`, every 10 minutes.
 
-Ping `/health/live`, **not** `/health`: the live endpoint never queries the
+For this ping use `/health/live`, **not** `/health`: the live endpoint never queries the
 database, so Neon can still sleep and stays inside its free monthly compute.
 Render's free plan gives 750 instance hours a month, enough for this one service
-to run all month. Delete the monitor when you move to a paid plan.
+to run all month. Delete this keep-awake monitor when you move to a paid plan.
+
+A second free monitor checks the database (M7-04, Q2 A):
+
+1. In the same tool, add a monitor on `https://<service>.onrender.com/api/v1/health`.
+2. Interval: every 60 minutes. Alert: email the owner when it fails.
+
+`/health` answers `503` when the database is down, or when it has not answered
+after 10 seconds. Once an hour wakes Neon briefly and stays inside the free plan;
+do not shorten it to 10 minutes, or Neon never sleeps.
+
+| Monitor    | URL                   | Every      | Purpose                         |
+| ---------- | --------------------- | ---------- | ------------------------------- |
+| Keep awake | `/api/v1/health/live` | 10 minutes | Render does not sleep           |
+| Database   | `/api/v1/health`      | 60 minutes | Email when the database is down |
 
 ### 4. Custom domain (later)
 
 Service → **Settings → Custom Domains**, add `api.<your-domain>` and create the
 DNS record Render shows. Put the web app on the same domain
 (`www.<your-domain>`) so login cookies work in M2.
+
+### 5. Error reports (Sentry)
+
+The API sends a report to Sentry when a request fails with 500 or higher, or the
+process hits an error outside a request (M7-04). Reports carry the method, the
+route pattern, the status and the request id; never a body, cookie, header, IP
+address or user detail. Without `SENTRY_DSN` nothing is sent.
+
+1. Sign in to Sentry (the same organization as the website, free plan).
+2. **Projects → Create project**, platform **Node.js**, name `turaco-api`.
+3. Project **Settings → Security & Privacy**: turn on **Prevent storing of IP
+   addresses**.
+4. Project **Settings → Client Keys (DSN)**: copy the DSN.
+5. Render → service → **Environment**: add `SENTRY_DSN` with that value. Render
+   redeploys; the log shows `Error reporting on`.
+6. **Alerts**: keep the default "email on a new issue" rule for the owner.
+
+To find an error: copy `request_id` from the Sentry report and search the Render
+log for it; the log line has the user id and the full stack. If the free quota
+(5,000 errors a month) runs out, reports stop until the next month; the Render
+log is not affected.
 
 ## Seed data (manual)
 
@@ -170,12 +205,14 @@ every error message and the Windows `P1001` workaround):
 
 - Render dashboard → service → **Logs** (live tail and search).
 - `GET /api/v1/health` checks the database too; use it by hand after a release.
-  Monitors use `/api/v1/health/live`.
+  The monitors are listed in section 3.
+- Sentry → project `turaco-api` shows API errors (section 5). The website has its
+  own project; both carry the same `request_id` for one failed call.
 
 ## Upgrading when the business earns
 
 - Render: service → **Settings → Instance type** → a paid always-on plan. No code
-  change; remove the uptime ping afterwards.
+  change; remove the keep-awake ping afterwards (keep the database monitor).
 - Neon: upgrade the production project when the free compute or storage limit
   gets close (Neon → **Billing** shows usage).
 

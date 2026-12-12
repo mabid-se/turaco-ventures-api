@@ -278,3 +278,18 @@ export function readAuthEnv(
     ),
   };
 }
+
+/**
+ * Error reporting (M7-04). Both are optional: no DSN means reporting is off.
+ * `RENDER_GIT_COMMIT` is set by Render and becomes the report's release.
+ */
+export function readMonitoringEnv(
+  env: EnvSource,
+  issues: ConfigIssue[],
+): { SENTRY_DSN?: string; RENDER_GIT_COMMIT?: string } {
+  const dsn = readString(env, 'SENTRY_DSN');
+  if (dsn !== undefined && !dsn.startsWith('https://')) {
+    issues.push({ name: 'SENTRY_DSN', reason: 'must be an https:// address' });
+  }
+  return { SENTRY_DSN: dsn, RENDER_GIT_COMMIT: readString(env, 'RENDER_GIT_COMMIT') };
+}

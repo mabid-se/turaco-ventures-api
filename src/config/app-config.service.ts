@@ -51,6 +51,16 @@ export class AppConfigService {
     return this.config.get<string>('WEB_URL') ?? 'http://localhost:3000';
   }
 
+  /** Where error reports go (M7-04). Unset means reporting is off. */
+  get sentryDsn(): string | undefined {
+    return this.config.get<string>('SENTRY_DSN');
+  }
+
+  /** The deployed git commit, set by Render; tags error reports (M7-04). */
+  get release(): string | undefined {
+    return this.config.get<string>('RENDER_GIT_COMMIT');
+  }
+
   get turnstileSecretKey(): string | undefined {
     return this.config.get<string>('TURNSTILE_SECRET_KEY');
   }

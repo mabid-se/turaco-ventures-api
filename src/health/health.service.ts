@@ -2,7 +2,7 @@ import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { HealthResponseDto } from './dto/health-response.dto.js';
 import type { LivenessResponseDto } from './dto/liveness-response.dto.js';
-import { buildHealthyHealthResponse } from './health.logic.js';
+import { buildHealthyHealthResponse, HEALTH_PROBE_TIMEOUT_MS } from './health.logic.js';
 
 /**
  * Answers one question for uptime monitors: can this instance reach its
@@ -18,12 +18,32 @@ export class HealthService {
 
   async check(): Promise<HealthResponseDto> {
     try {
-      await this.prisma.$queryRaw`SELECT 1`;
+      await this.probeWithTimeout();
     } catch {
       throw new ServiceUnavailableException();
     }
 
     return buildHealthyHealthResponse(new Date());
+  }
+
+  /**
+   * A database that hangs (rather than refusing) would keep the request open
+   * forever; after the limit the check fails instead. The query itself is left
+   * to finish or fail on its own.
+   */
+  private async probeWithTimeout(): Promise<void> {
+    let timer: NodeJS.Timeout | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(
+        () => reject(new Error('Health probe timed out')),
+        HEALTH_PROBE_TIMEOUT_MS,
+      );
+    });
+    try {
+      await Promise.race([this.prisma.$queryRaw`SELECT 1`, timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   /**

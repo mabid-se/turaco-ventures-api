@@ -138,6 +138,30 @@ describe('parseEnv (pure env validation)', () => {
     expect(withSecret.TURNSTILE_SECRET_KEY).toBe('turnstile-secret-value');
   });
 
+  it('reads the optional Sentry DSN and release without requiring them (M7-04 AC-1)', () => {
+    const without = parseOrFail(validDevelopmentEnv());
+    const withBoth = parseOrFail({
+      ...validDevelopmentEnv(),
+      SENTRY_DSN: '  https://public-key@o123.ingest.sentry.io/456  ',
+      RENDER_GIT_COMMIT: ' 5ae178d0 ',
+    });
+
+    expect(without.SENTRY_DSN).toBeUndefined();
+    expect(without.RENDER_GIT_COMMIT).toBeUndefined();
+    expect(withBoth.SENTRY_DSN).toBe('https://public-key@o123.ingest.sentry.io/456');
+    expect(withBoth.RENDER_GIT_COMMIT).toBe('5ae178d0');
+  });
+
+  it('rejects a SENTRY_DSN that is not an https address without leaking it (M7-04)', () => {
+    const error = capture(() =>
+      parseEnv({ ...validDevelopmentEnv(), SENTRY_DSN: 'not-a-dsn-value' }),
+    );
+
+    expect(error).toBeInstanceOf(ConfigValidationError);
+    expect(messageOf(error)).toContain('- SENTRY_DSN: must be an https:// address');
+    expect(messageOf(error)).not.toContain('not-a-dsn-value');
+  });
+
   it('reads the Better Auth settings and trims secret values', () => {
     const config = parseOrFail({
       ...validDevelopmentEnv(),
