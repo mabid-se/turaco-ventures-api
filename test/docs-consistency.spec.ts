@@ -80,6 +80,15 @@ const repoPaths = (doc: string): string[] =>
     .filter((token) => /^[\w.@()[\]-]+(\/[\w.@()[\]-]+)*\/?$/.test(token))
     .filter((token) => token.includes('/') || FILE_EXTENSIONS.test(token));
 
+/** Root folders `.gitignore` lists as `/name/`: made by a script (such as `data/geoip/`), so never in a fresh clone or CI. */
+const ignoredRootFolders = (gitignore: string): string[] =>
+  gitignore
+    .split(/\r?\n/)
+    .filter((line) => /^\/[\w.-]+\/$/.test(line))
+    .map((line) => line.slice(1));
+
+const GENERATED_FOLDERS = ignoredRootFolders(read('.gitignore'));
+
 /** Every `src/` source file the app or a tool runs (no tests, no generated client). */
 const sourceText = (dir = 'src'): string =>
   readdirSync(path.join(ROOT, dir))
@@ -153,6 +162,7 @@ describe('the docs name only what exists (spec M7-07)', () => {
   it('every backticked path in the two READMEs exists (AC-5)', () => {
     const report = ['README.md', 'docs/README.md'].flatMap((file) =>
       repoPaths(read(file))
+        .filter((token) => !GENERATED_FOLDERS.some((folder) => token.startsWith(folder)))
         .filter((token) => !existsSync(path.join(ROOT, token)))
         .map((token) => `${file} names \`${token}\`, which does not exist`),
     );
@@ -187,5 +197,8 @@ describe('the docs name only what exists (spec M7-07)', () => {
         '`src/main.ts` `.env.example` `npm run lint` `/api/v1/health` `docs/<id>.md` `foo`',
       ),
     ).toEqual(['src/main.ts', '.env.example']);
+    expect(
+      ignoredRootFolders('node_modules\n/coverage\n# x\n/backup/\n/counts.json\n/data/'),
+    ).toEqual(['backup/', 'data/']);
   });
 });

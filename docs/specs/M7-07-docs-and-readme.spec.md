@@ -28,7 +28,7 @@ from the README and the guides alone, and every command, variable and path those
 - AC-3 Given the living docs (Scanned docs), when the guard test finds `npm run <name>`, then `<name>` is a script.
 - AC-4 Given the config's list of variables, when the guard test reads it, then each one is in `.env.example` and in
   `docs/reference/deployment-runbook.md`, and those two name no variable the config does not read.
-- AC-5 Given `README.md` and `docs/README.md`, when the guard test checks each backticked repo path, then it exists.
+- AC-5 Given `README.md` and `docs/README.md`, when the guard test checks each backticked repo path, then it exists, except paths inside a root folder `.gitignore` lists as `/name/` (made by a script, such as `data/geoip/`, so absent in CI).
 - AC-6 Given the README's "Deploy and restore" section, then it links the runbook's first deploy steps, the backup
   and restore guide, the Sentry and `turaco_app` setup, and says what to do when a deploy fails (roll back on Render).
 - AC-7 Given `docs/README.md`, then it gives a newcomer's reading order (README, AGENTS, STANDARDS, milestones,
