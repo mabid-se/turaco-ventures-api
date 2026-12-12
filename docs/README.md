@@ -1,8 +1,37 @@
-# Start here (turaco-api)
+# Start here (turaco-api docs)
 
-1. `docs/SETUP-M0.md`: create the project and install everything by hand (checked commands and config files).
-2. `docs/prompts/README.md`: the prompts to give the agent, in the right order, for M0 and the start of M1.
-3. `docs/milestones/`: one file per milestone. `docs/milestones/README.md` also says which repo goes first.
-4. `docs/STANDARDS.md`, `docs/specs/`: engineering rules and the spec template.
-5. `AGENTS.md` and `.agents/skills/`: what the agent reads on its own. Keep them short; add one line when the same mistake happens twice.
-6. `docs/PROGRESS.md`: update it at the end of every slice.
+## Reading order for a newcomer
+
+1. `README.md`: what the API is, how to run, test, export the OpenAPI spec and deploy it.
+2. `AGENTS.md`: the code rules (one feature per folder, thin controllers, money on the server, soft delete).
+   The coding agent reads it first; `.agents/skills/` holds its step-by-step skills.
+3. `docs/STANDARDS.md`: the engineering standards behind those rules.
+4. `docs/milestones/`: what each milestone delivers, M0 to M7. `docs/milestones/README.md` says which repo
+   goes first.
+5. `docs/specs/`: one approved spec per slice, plus its notes. New specs start from
+   `docs/specs/_TEMPLATE.spec.md`; the writing rules are in `docs/specs/README.md`.
+6. `docs/PROGRESS.md`: what is done, what is next and the decisions so far. Update it at the end of every
+   slice.
+
+Also useful: `docs/reference/` (requirements extracts, conventions, roles, glossary and the guides below) and
+`docs/prompts/README.md` (the prompts the owner gives the agent). `docs/SETUP-M0.md` is the M0 setup history;
+use `README.md` to set up a machine today.
+
+## Owner guides
+
+One-time setup and operations, step by step:
+
+| Task                                          | Guide                                              |
+| --------------------------------------------- | -------------------------------------------------- |
+| Deploy (Render and Neon), rollback, logs      | `docs/reference/deployment-runbook.md`             |
+| Backups and restore                           | `docs/reference/backup-and-restore.md`             |
+| Error reports (Sentry)                        | `docs/reference/deployment-runbook.md`, section 5  |
+| App database user (`turaco_app`)              | `docs/reference/deployment-runbook.md`, section 6  |
+| Seed data and the first super admin           | `docs/reference/seed-guide.md`                     |
+| Auth email (Gmail API)                        | `docs/reference/gmail-api-email-setup.md`          |
+| Google and Facebook sign-in (OAuth)           | `docs/reference/oauth-setup.md`                    |
+| Photo storage (Cloudflare R2)                 | `docs/reference/storage-setup.md`                  |
+| Public form protection (Cloudflare Turnstile) | `docs/reference/public-form-setup.md`              |
+| Local test database (Windows)                 | `docs/SETUP-LOCAL-TEST-DB.md`                      |
+| E2E test seed for the website's tests         | `docs/SETUP-LOCAL-TEST-DB.md`, "The e2e test seed" |
+| Launch security checklist                     | `docs/reference/security-checklist.md`             |

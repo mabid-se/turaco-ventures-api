@@ -7,7 +7,7 @@ import { PrismaService } from '../../src/prisma/prisma.service.js';
 /**
  * One place where a test becomes "signed in as <role>".
  *
- * The junk mailbox in `src/auth/auth-email.ts` records the sign-up email in
+ * The test outbox (`src/notifications/notifications.service.ts`) records the sign-up email in
  * memory, so nothing leaves the process. The role is then set with the test
  * Prisma client (sign-up always creates a `customer`) and the agent signs in
  * with the same password, keeping a real Better Auth session cookie.

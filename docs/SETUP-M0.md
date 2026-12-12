@@ -1,5 +1,8 @@
 # Milestone 0 setup guide (turaco-api)
 
+> **M0 history (M7-07).** This is how the project was first created in M0, kept as a record. To set up a
+> machine today, follow `README.md` instead.
+
 You create the project, install the packages and connect the database by hand. This saves agent credits and takes about 60 to 90 minutes, mostly waiting for installs and clicking through the Neon dashboard. Every command and config file below was run on a clean machine before it was written here, except the parts marked **not verified** (the Prisma engine download and the Neon dashboard could not be reached from the test machine; those steps follow the official Prisma 7 NestJS guide and need your attention).
 
 ## What this covers (and what it does not)

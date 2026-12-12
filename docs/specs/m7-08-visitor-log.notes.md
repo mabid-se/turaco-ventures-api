@@ -1,7 +1,7 @@
 # M7-08 and M7-09 notes: visitor log, refused requests and IP blocks
 
-Background for the future specs `M7-08-visitor-log` and `M7-09-refused-requests-and-ip-blocks` (no spec yet; planned
-November 21st, 2026). What the features do is in `docs/milestones/M7-hardening.md`; the short decision list is in
+Background for the specs `M7-08-visitor-log` and `M7-09-refused-requests-and-ip-blocks` (planned November 21st,
+2026; both approved December 12th, 2026). What the features do is in `docs/milestones/M7-hardening.md`; the short decision list is in
 `docs/reference/open-items.md` ("TODO: visitor log"). This file keeps the questions, the owner's answers and the
 research. Web side: the web repo's `docs/specs/M7-08-visitor-log-notes.md` and `docs/reference/privacy-policy-drafts.md`.
 
@@ -88,3 +88,20 @@ consent; the lawyer confirms with the legal review in the web repo's open items.
 - Whether to fix the live `/privacy` page's account gaps now with a small web spec (web
   `docs/reference/privacy-policy-drafts.md`, section 1).
 - How long sign-in records (the `session` table's IP and browser) are kept.
+
+## Spec answers (December 12th, 2026)
+
+Owner, in chat, for both specs: "keep the suggestions, but stay aligned with both docs".
+
+| Spec  | #   | Answer and why                                                                                                                                                                                                |
+| ----- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M7-08 | Q1  | A: build now, release only after the web's part of M2-12 is live. Until then every website request carries Render's internal address (live session showed `10.27.173.133`), so all visits would share one IP. |
+| M7-08 | Q2  | A: a failed DB-IP download does not fail the deploy; visits save with an empty location and a start-up warning. A missing map must not block a fix from going out.                                            |
+| M7-08 | Q3  | A: our own short list of crawler words; no `isbot` package (no new dependency).                                                                                                                               |
+| M7-09 | Q1  | A: 20 refusals in 10 minutes block for 1 hour (the milestone example); short because Pakistani mobile users share addresses.                                                                                  |
+| M7-09 | Q2  | B: Better Auth's sign-in limiter counts too (`auth_rate_limit`); password guessing is the flood most worth seeing.                                                                                            |
+| M7-09 | Q3  | A: released with M7-08. Private and Render-internal addresses are recorded but never blocked automatically (spec AC-4), so the website cannot lock itself out before web M2-12 is live.                       |
+
+The web's draft `M7-08-visitor-log` spec proposed `reportVisit` (`POST /public/visits`) and `listVisits`
+(`GET /admin/visits`) with the same filters (dates, guest or registered, country, city, campaign, IP, name or email,
+bots) and 20 rows a page; the API spec keeps those names, so the web needs no rename.

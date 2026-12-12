@@ -20,12 +20,21 @@ throwaway Postgres container (in CI).
    unit tests, migration from an empty database, HTTP tests, OpenAPI drift check,
    production-dependency audit).
 3. When `ci` passes, Render builds the commit (`render.yaml`):
-   `npm ci --include=dev`, `prisma generate`, `nest build`, `prisma migrate deploy`.
-   A failed build or migration stops the deploy; the previous version keeps serving.
+   `npm ci --include=dev`, `prisma generate`, `nest build`, `npm run geoip:download`,
+   `prisma migrate deploy`. A failed build or migration stops the deploy; the previous
+   version keeps serving. The location download never stops it (see below).
 4. Render starts `node dist/main.js` and waits for `/api/v1/health/live` to answer
    before sending traffic to the new version.
 
 Migrations are automatic. **Seeding is always manual** (see below).
+
+**Visitor locations (M7-08).** Each build downloads this month's free DB-IP City Lite
+file (last month's if this month's is not out yet) into `data/geoip/` (about 127 MB,
+git-ignored). At start the API logs `DB-IP location file loaded (2026-12)`; it holds the
+file in memory (about 126 MB, measured December 13th, 2026, inside the free plan's
+512 MB). If the download failed, the build log shows `DB-IP download failed`, the API
+logs `DB-IP location file missing`, and visits save without a location until the next
+deploy. To refresh by hand: **Manual Deploy → Deploy latest commit**.
 
 ## One-time setup
 
@@ -163,6 +172,47 @@ owner through `DIRECT_URL`, so a deploy works as before.
 
 A later feature that must delete one of the protected rows changes the script in
 its own spec; run the changed lines by hand in the same way.
+
+## Variables
+
+Every variable the app's config reads (`src/config/config.types.ts`), and where
+production gets it. "Secret" means `render.yaml` declares the key and Render
+asks for the value. What each one means, and which are needed locally:
+`.env.example`. A test in `test/docs-consistency.spec.ts` fails when this list,
+`.env.example` and the config disagree.
+
+| Variable                    | Production (Render)                                      |
+| --------------------------- | -------------------------------------------------------- |
+| `NODE_ENV`                  | `render.yaml` value (`production`)                       |
+| `PORT`                      | set by Render                                            |
+| `DATABASE_URL`              | secret, section 2; as `turaco_app` after section 6       |
+| `DIRECT_URL`                | secret, section 2 (the owner; migrations use it)         |
+| `TEST_DATABASE_URL`         | never; local tests and CI only                           |
+| `CORS_ORIGINS`              | secret, section 2                                        |
+| `WEB_URL`                   | `render.yaml` value                                      |
+| `TURNSTILE_SECRET_KEY`      | secret, section 2                                        |
+| `WEB_PROXY_SECRET`          | secret, section 2 (the same value as in Vercel)          |
+| `BETTER_AUTH_SECRET`        | secret, section 2                                        |
+| `BETTER_AUTH_URL`           | `render.yaml` value                                      |
+| `GMAIL_CLIENT_ID`           | secret, section 2                                        |
+| `GMAIL_CLIENT_SECRET`       | secret, section 2                                        |
+| `GMAIL_REFRESH_TOKEN`       | secret, section 2                                        |
+| `EMAIL_FROM`                | secret, section 2                                        |
+| `GOOGLE_CLIENT_ID`          | secret, `docs/reference/oauth-setup.md`                  |
+| `GOOGLE_CLIENT_SECRET`      | secret, `docs/reference/oauth-setup.md`                  |
+| `FACEBOOK_CLIENT_ID`        | secret, `docs/reference/oauth-setup.md`                  |
+| `FACEBOOK_CLIENT_SECRET`    | secret, `docs/reference/oauth-setup.md`                  |
+| `STORAGE_ENDPOINT`          | secret, `docs/reference/storage-setup.md`                |
+| `STORAGE_REGION`            | `render.yaml` value (`auto`)                             |
+| `STORAGE_BUCKET`            | secret, `docs/reference/storage-setup.md`                |
+| `STORAGE_ACCESS_KEY_ID`     | secret, `docs/reference/storage-setup.md`                |
+| `STORAGE_SECRET_ACCESS_KEY` | secret, `docs/reference/storage-setup.md`                |
+| `STORAGE_PUBLIC_URL`        | secret, `docs/reference/storage-setup.md`                |
+| `SENTRY_DSN`                | secret, section 5 (optional: without it nothing is sent) |
+| `RENDER_GIT_COMMIT`         | set by Render on every deploy; never set it by hand      |
+
+The seed, e2e seed and backup variables are not the app's: they are listed at the
+end of `.env.example` and never go into Render.
 
 ## Seed data (manual)
 

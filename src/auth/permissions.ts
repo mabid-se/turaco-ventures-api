@@ -150,6 +150,13 @@ export const PERMISSIONS = {
   // Audit log
   'audit-log:read': ADMIN_AND_SA,
 
+  // Visitor log (M7-08)
+  'visits:read': ADMIN_AND_SA,
+
+  // Refused requests and IP blocks (M7-09)
+  'ip-blocks:read': ADMIN_AND_SA,
+  'ip-blocks:update': ADMIN_AND_SA,
+
   // Extra keys from the M2 milestone: /me is any logged-in user, dashboard is staff
   'profile:read:own': EVERYONE,
   'profile:update:own': EVERYONE,

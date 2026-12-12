@@ -10,6 +10,7 @@ import { DestinationsModule } from './destinations/destinations.module.js';
 import { ExpensesModule } from './expenses/expenses.module.js';
 import { HealthModule } from './health/health.module.js';
 import { HotelsModule } from './hotels/hotels.module.js';
+import { IpBlocksModule } from './ip-blocks/ip-blocks.module.js';
 import { ItinerariesModule } from './itineraries/itineraries.module.js';
 import { LeadsModule } from './leads/leads.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
@@ -31,6 +32,7 @@ import { TripsModule } from './trips/trips.module.js';
 import { UploadsModule } from './uploads/uploads.module.js';
 import { VehiclesModule } from './vehicles/vehicles.module.js';
 import { VendorsModule } from './vendors/vendors.module.js';
+import { VisitsModule } from './visits/visits.module.js';
 
 /**
  * Global default: 60 requests per minute per IP and per route. Public forms get
@@ -70,6 +72,8 @@ export const DEFAULT_THROTTLE = { name: 'default', ttl: 60_000, limit: 60 } as c
     PaymentsModule,
     ReportsModule,
     AuditModule,
+    VisitsModule,
+    IpBlocksModule,
     ThrottlerModule.forRoot([DEFAULT_THROTTLE]),
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

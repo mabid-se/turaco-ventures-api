@@ -4,6 +4,9 @@ import helmet from 'helmet';
 import { mountAuthRoutes } from '../auth/auth.routes.js';
 import { AuthService } from '../auth/auth.service.js';
 import { AppConfigService } from '../config/app-config.service.js';
+import { createIpBlockMiddleware } from '../ip-blocks/ip-block.middleware.js';
+import { IpBlocksService } from '../ip-blocks/ip-blocks.service.js';
+import { RefusalsService } from '../ip-blocks/refusals.service.js';
 import { HttpExceptionFilter } from './errors/http-exception.filter.js';
 import { createClientIpMiddleware } from './http/client-ip.middleware.js';
 import { REQUEST_ID_HEADER } from './http/request-id.logic.js';
@@ -35,6 +38,8 @@ export function configureApp(app: INestApplication): void {
   app.use(helmet());
   app.use(requestIdMiddleware);
   app.use(createClientIpMiddleware(config.webProxySecret));
+  // Blocked addresses stop here, before Better Auth and every route (M7-09).
+  app.use(createIpBlockMiddleware(app.get(IpBlocksService), app.get(RefusalsService)));
   app.use(docsRequestLoggingMiddleware);
   // `exposedHeaders` lets the website's browser code read the request id, so
   // its own error reports can point at this API's log line (M7-04 AC-6).

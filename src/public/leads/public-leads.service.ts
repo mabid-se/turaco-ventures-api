@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, Logger } from '@nestjs/common';
 import { toPakistanDateOnly } from '../../common/listing/public-listing.logic.js';
 import { normalizePhone } from '../../common/phone/phone.logic.js';
+import { TurnstileFailedException } from '../../common/turnstile/turnstile-failed.exception.js';
 import { TurnstileVerifier } from '../../common/turnstile/turnstile.service.js';
 import type { LeadRequestType, Prisma } from '../../generated/prisma/client.js';
 import { nextLeadNumber } from '../../leads/lead-number.js';
@@ -330,9 +331,7 @@ export class PublicLeadsService {
 
     const result = await this.turnstile.verify(token, remoteIp);
     if (!result.success) {
-      throw validationError([
-        { field: 'turnstileToken', message: 'Turnstile verification failed' },
-      ]);
+      throw new TurnstileFailedException();
     }
   }
 

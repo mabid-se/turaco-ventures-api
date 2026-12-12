@@ -101,6 +101,13 @@ const EXPECTED: Record<string, Role[]> = {
   // Audit log
   'audit-log:read': ['super_admin', 'admin'],
 
+  // Visitor log (M7-08)
+  'visits:read': ['super_admin', 'admin'],
+
+  // Refused requests and IP blocks (M7-09)
+  'ip-blocks:read': ['super_admin', 'admin'],
+  'ip-blocks:update': ['super_admin', 'admin'],
+
   // Extra keys (milestone M2: /me is any logged-in user, dashboard is staff)
   'profile:read:own': ['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer'],
   'profile:update:own': ['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer'],

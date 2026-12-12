@@ -3,6 +3,7 @@ import type { Request, Response } from 'express';
 import { reportRequestError } from '../../monitoring/error-reporting.js';
 import { routePatternOf } from '../../monitoring/monitoring.logic.js';
 import { REQUEST_ID_HEADER } from '../http/request-id.logic.js';
+import { REFUSAL_REASON_LOCAL, refusalMarkOf } from '../turnstile/turnstile-failed.exception.js';
 import { normalizeHttpError } from './error-response.js';
 
 /**
@@ -25,6 +26,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
         exception instanceof Error ? (exception.stack ?? exception.message) : String(exception);
       this.logger.error(detail);
       this.report(exception, statusCode, http.getRequest<Request>(), response);
+    }
+
+    // A marked refusal (a failed Turnstile check) is recorded after the answer (M7-09).
+    const refusalReason = refusalMarkOf(exception);
+    if (refusalReason !== undefined) {
+      response.locals[REFUSAL_REASON_LOCAL] = refusalReason;
     }
 
     response.status(statusCode).json(normalizeHttpError(statusCode, payload));
