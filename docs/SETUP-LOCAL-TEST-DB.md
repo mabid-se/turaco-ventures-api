@@ -127,6 +127,14 @@ psql -U postgres -h 127.0.0.1 -c "CREATE DATABASE turaco_test;"
 npm run db:migrate:test
 ```
 
+### The e2e test seed (M7-10)
+
+`npm run db:seed:e2e` fills a database whose name ends in `_test` with the starter content and six test
+accounts, one per role, all with the password in `E2E_SEED_PASSWORD` (emails in
+`docs/specs/M7-10-e2e-test-seed.spec.md`). The web's nightly Maestro workflow runs it on a throwaway Postgres.
+It reads `DIRECT_URL` (else `DATABASE_URL`) and refuses any other database name, so on your laptop it refuses
+the Neon dev database. The HTTP tests empty `turaco_test` before each test, so seeding it by hand does not last.
+
 ## Troubleshooting
 
 | Message                                                                   | Cause and fix                                                                                   |
