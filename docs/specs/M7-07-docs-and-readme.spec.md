@@ -109,3 +109,9 @@ Results (December 13th, 2026):
   written, AC-5 also caught a bare `.ts` in it.
 - Green: the same file 6 passed. Full run: unit 1262 passed (93 files), HTTP 793 passed (76 files); lint, format
   and typecheck clean; `openapi.json` unchanged.
+
+## Revision 1 (December 13th, 2026, owner, Prompt C)
+
+Runbook section 2 said `render.yaml` does not list the sign-in variables; it has since `M0-12`. The Blueprint table now
+lists the secrets `render.yaml` asks for, including the sign-in, storage and Sentry ones, and `BETTER_AUTH_URL` joins the
+values `render.yaml` sets itself. Tests: n/a (docs only).
