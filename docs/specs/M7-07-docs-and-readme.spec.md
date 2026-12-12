@@ -20,7 +20,8 @@ from the README and the guides alone, and every command, variable and path those
 ## Acceptance criteria
 
 - AC-1 Given a fresh clone, Node 22 or newer and a local Postgres, when someone follows "Run it locally", then
-  `npm run start:dev` starts and `GET http://localhost:3000/api/v1/health` answers `200`.
+  `npm run start:dev` starts and `GET http://localhost:4000/api/v1/health` answers `200` (corrected while building:
+  the API listens on 4000; 3000 is the website).
 - AC-2 Given `package.json`, when the guard test reads the README's scripts table, then every script is listed once
   with its purpose, and the table names no script that does not exist.
 - AC-3 Given the living docs (Scanned docs), when the guard test finds `npm run <name>`, then `<name>` is a script.
@@ -99,3 +100,11 @@ Plan:
 | AC-4               | Unit   | `test/docs-consistency.spec.ts` | config variables match example and runbook  |
 | AC-5               | Unit   | `test/docs-consistency.spec.ts` | backticked paths exist                      |
 | AC-1, AC-6 to AC-8 | Manual | owner's fresh-clone run         | follow the README on a clean folder         |
+
+Results (December 13th, 2026):
+
+- Red: `npx vitest run test/docs-consistency.spec.ts`: 2 failed, 4 passed. AC-2 failed with 22 "README.md does not
+  list the script" lines; AC-4 failed with 27 "deployment-runbook.md does not list" lines. After the README was
+  written, AC-5 also caught a bare `.ts` in it.
+- Green: the same file 6 passed. Full run: unit 1262 passed (93 files), HTTP 793 passed (76 files); lint, format
+  and typecheck clean; `openapi.json` unchanged.
