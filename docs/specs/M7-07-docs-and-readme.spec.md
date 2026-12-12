@@ -1,10 +1,11 @@
 # M7-07 Docs and README
 
-Status: approved
+Status: implemented
 Approved: December 12th, 2026 (owner, in chat: "approved, mark all four specs approved").
 Repo: api
 Related spec: web `M7-07-docs-and-readme` (the web's own README); `M7-02` and `M7-04` runbooks
 Drafted: December 12th, 2026. Owner's answers the same day: Q1 A, Q2 A, Q3 A, Q4 A ("keep the suggestions"). Notes: `m7-07-docs-and-readme.notes.md`.
+Implemented: December 13th, 2026 (branch `M7-07-DocsReadme`).
 
 ## Goal
 
