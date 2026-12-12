@@ -150,6 +150,18 @@ describe('Global platform behavior (e2e)', () => {
     expect(line).toMatch(/\d+ms/);
   });
 
+  it('M7-05 AC-1 logs a password reset link without its token or query', async () => {
+    const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+
+    await request(app.getHttpServer()).get(
+      '/api/auth/reset-password/reset-secret-value?callbackURL=http://localhost:3000/reset',
+    );
+
+    const lines = log.mock.calls.map((call) => String(call[0]));
+    expect(lines.some((line) => line.includes('/api/auth/reset-password/[token] '))).toBe(true);
+    expect(lines.join('\n')).not.toMatch(/reset-secret-value|callbackURL/);
+  });
+
   it('applies helmet security headers', async () => {
     const response = await request(app.getHttpServer()).get('/api/v1/health').expect(200);
 

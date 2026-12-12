@@ -46,7 +46,7 @@ Migrations are automatic. **Seeding is always manual** (see below).
 
    | Variable                                                        | Value                                                                                                       |
    | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-   | `DATABASE_URL`                                                  | Neon pooled connection string                                                                               |
+   | `DATABASE_URL`                                                  | Neon pooled connection string; as `turaco_app` once section 6 is done                                       |
    | `DIRECT_URL`                                                    | Neon direct connection string                                                                               |
    | `CORS_ORIGINS`                                                  | the web app's origin(s), comma-separated, for example `https://turacoventures.vercel.app`                   |
    | `TURNSTILE_SECRET_KEY`                                          | Cloudflare Turnstile secret key for the public forms                                                        |
@@ -137,6 +137,32 @@ To find an error: copy `request_id` from the Sentry report and search the Render
 log for it; the log line has the user id and the full stack. If the free quota
 (5,000 errors a month) runs out, reports stop until the next month; the Render
 log is not affected.
+
+### 6. App database user (M7-05)
+
+The running API connects as `turaco_app`, not as the owner. It can read and
+write rows, but it cannot create or drop tables, edit or delete audit log
+entries, or delete payments, expenses or quotations. Migrations still run as the
+owner through `DIRECT_URL`, so a deploy works as before.
+
+1. Neon → production project → **SQL Editor**, on the production database.
+   Create the user with SQL, not on the **Roles** page: Neon gives roles made
+   there extra admin rights.
+2. Paste `src/tools/db-roles/app-role.sql`. Replace
+   `CHANGE_ME_LONG_RANDOM_PASSWORD` with a long random password (a password
+   manager can make one; letters and digits only keep the URL simple). If your
+   database or owner is not `neondb` / `neondb_owner` (see production's
+   `DIRECT_URL`), replace those names too. Run it.
+3. Build the new `DATABASE_URL` from the current **pooled** one (host has
+   `-pooler`): swap the user and password for `turaco_app` and its password.
+4. Render → service → **Environment**: set `DATABASE_URL` to it. Leave
+   `DIRECT_URL` unchanged (owner). Render redeploys.
+5. Open `https://<api>/api/v1/health`: expect `"status":"ok"`. Then sign in on
+   the website and open one admin list. If something fails, put the old
+   `DATABASE_URL` back and check the script ran in full.
+
+A later feature that must delete one of the protected rows changes the script in
+its own spec; run the changed lines by hand in the same way.
 
 ## Seed data (manual)
 

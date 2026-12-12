@@ -296,6 +296,30 @@ describe('parseEnv (pure env validation)', () => {
     expect(config.CORS_ORIGINS).toEqual(['http://localhost:3000', 'https://turaco.pk']);
   });
 
+  it('M7-05 AC-3 refuses a * or http:// origin in production without printing it', () => {
+    const message = (origins: string) =>
+      messageOf(
+        capture(() =>
+          parseEnv({ ...validDevelopmentEnv(), NODE_ENV: 'production', CORS_ORIGINS: origins }),
+        ),
+      );
+    const rule = '- CORS_ORIGINS: in production every origin must start with https://';
+
+    expect(message('https://turacoventures.vercel.app,http://not-ours.example')).toContain(rule);
+    expect(message('https://turacoventures.vercel.app,http://not-ours.example')).not.toContain(
+      'not-ours',
+    );
+    expect(message('*')).toContain(rule);
+    expect(message('https://turacoventures.vercel.app')).not.toContain('CORS_ORIGINS');
+  });
+
+  it('M7-05 AC-3 still accepts http://localhost origins outside production', () => {
+    expect(parseOrFail(validDevelopmentEnv()).CORS_ORIGINS).toEqual([
+      'http://localhost:3000',
+      'http://localhost:8000',
+    ]);
+  });
+
   it('rejects CORS_ORIGINS with an empty entry', () => {
     const error = capture(() =>
       parseEnv({
