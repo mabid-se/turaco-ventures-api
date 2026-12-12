@@ -1,7 +1,8 @@
+import { readCorsOrigins } from './config.cors.js';
 import {
   readAuthEnv,
   readConnectionString,
-  readCorsOrigins,
+  readMonitoringEnv,
   readNodeEnv,
   readPort,
   readString,
@@ -106,11 +107,17 @@ export function parseEnv(env: EnvSource, options: ParseEnvOptions = {}): AppConf
   );
   const directUrl = readConnectionString(env, 'DIRECT_URL', issues, requirements.databaseRequired);
   const testDatabaseUrl = readTestDatabaseUrl(env, issues, requirements.testDatabaseRequired);
-  const corsOrigins = readCorsOrigins(env, issues, requirements.databaseRequired);
+  const corsOrigins = readCorsOrigins(
+    env,
+    issues,
+    requirements.databaseRequired,
+    nodeEnv === 'production',
+  );
   const webUrl = readWebUrl(env, issues, requirements.webUrlRequired);
   const turnstileSecretKey = readString(env, 'TURNSTILE_SECRET_KEY');
   const webProxySecret = readWebProxySecret(env, issues, requirements.integrationsRequired);
   const storage = readStorageEnv(env, issues, requirements.integrationsRequired);
+  const monitoring = readMonitoringEnv(env, issues);
 
   if (nodeEnv === undefined || port === undefined || issues.length > 0) {
     throw new ConfigValidationError(issues);
@@ -128,5 +135,6 @@ export function parseEnv(env: EnvSource, options: ParseEnvOptions = {}): AppConf
     WEB_PROXY_SECRET: webProxySecret,
     ...auth,
     ...storage,
+    ...monitoring,
   };
 }

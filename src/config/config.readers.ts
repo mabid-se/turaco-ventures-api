@@ -143,28 +143,6 @@ export function readTestDatabaseUrl(
   return value;
 }
 
-export function readCorsOrigins(
-  env: EnvSource,
-  issues: ConfigIssue[],
-  required: boolean,
-): string[] {
-  const raw = readString(env, 'CORS_ORIGINS');
-  if (raw === undefined) {
-    if (required) {
-      issues.push({ name: 'CORS_ORIGINS', reason: 'required (comma-separated list of origins)' });
-    }
-    return [];
-  }
-
-  const origins = raw.split(',').map((origin) => origin.trim());
-  if (origins.some((origin) => origin.length === 0)) {
-    const reason = 'must be a comma-separated list of non-empty origins';
-    issues.push({ name: 'CORS_ORIGINS', reason });
-    return [];
-  }
-  return origins;
-}
-
 function readRequiredString(
   env: EnvSource,
   name: string,
@@ -277,4 +255,19 @@ export function readAuthEnv(
       integrationRequired,
     ),
   };
+}
+
+/**
+ * Error reporting (M7-04). Both are optional: no DSN means reporting is off.
+ * `RENDER_GIT_COMMIT` is set by Render and becomes the report's release.
+ */
+export function readMonitoringEnv(
+  env: EnvSource,
+  issues: ConfigIssue[],
+): { SENTRY_DSN?: string; RENDER_GIT_COMMIT?: string } {
+  const dsn = readString(env, 'SENTRY_DSN');
+  if (dsn !== undefined && !dsn.startsWith('https://')) {
+    issues.push({ name: 'SENTRY_DSN', reason: 'must be an https:// address' });
+  }
+  return { SENTRY_DSN: dsn, RENDER_GIT_COMMIT: readString(env, 'RENDER_GIT_COMMIT') };
 }

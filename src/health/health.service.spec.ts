@@ -42,4 +42,39 @@ describe('HealthService', () => {
 
     await expect(service.check()).rejects.toBeInstanceOf(ServiceUnavailableException);
   });
+
+  describe('when the database hangs (M7-04 AC-8)', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('gives up with a 503 after 10 seconds, not before', async () => {
+      const { prisma } = createFakePrisma(() => new Promise(() => undefined));
+      const service = new HealthService(prisma);
+      let settled = false;
+      const result = service.check().finally(() => {
+        settled = true;
+      });
+      result.catch(() => undefined);
+
+      await vi.advanceTimersByTimeAsync(9_999);
+      expect(settled).toBe(false);
+
+      await vi.advanceTimersByTimeAsync(1);
+      await expect(result).rejects.toBeInstanceOf(ServiceUnavailableException);
+    });
+
+    it('leaves no timer running after a quick answer', async () => {
+      const { prisma } = createFakePrisma(async () => [{ '?column?': 1 }]);
+      const service = new HealthService(prisma);
+
+      await service.check();
+
+      expect(vi.getTimerCount()).toBe(0);
+    });
+  });
 });

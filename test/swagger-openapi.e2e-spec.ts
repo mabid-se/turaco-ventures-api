@@ -4,6 +4,8 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/common/setup-app.js';
+import { AppConfigService } from './../src/config/app-config.service.js';
+import type { NodeEnv } from './../src/config/config.types.js';
 
 async function createApp(): Promise<INestApplication> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
@@ -209,5 +211,41 @@ describe('Swagger UI and OpenAPI JSON (e2e)', () => {
     expect(line).toContain('GET');
     expect(line).toContain('200');
     expect(line).toContain('requestId=docs-trace-1');
+  });
+});
+
+/** The real config, except that it reports production (M7-05 AC-6). */
+class ProductionConfig extends AppConfigService {
+  override get nodeEnv(): NodeEnv {
+    return 'production';
+  }
+}
+
+describe('API docs in production (M7-05 AC-6)', () => {
+  let app: INestApplication;
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(AppConfigService)
+      .useClass(ProductionConfig)
+      .compile();
+    app = moduleRef.createNestApplication({ logger: false });
+    configureApp(app);
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('answers 404 for the Swagger UI and the OpenAPI JSON', async () => {
+    for (const path of ['/api/docs', '/api/docs-json']) {
+      const response = await request(app.getHttpServer()).get(path).expect(404);
+      expect(response.body).toMatchObject({ statusCode: 404, message: 'Not found' });
+    }
+  });
+
+  it('keeps the API itself answering', async () => {
+    await request(app.getHttpServer()).get('/api/v1/health/live').expect(200);
   });
 });

@@ -68,7 +68,7 @@ export async function runSeed(
 }
 
 /** The seed reads the production URL only through the window it is run in. */
-function resolveSeedUrl(env: Record<string, string | undefined>): string {
+export function resolveSeedUrl(env: Record<string, string | undefined>): string {
   const url = env.DIRECT_URL?.trim() ?? env.DATABASE_URL?.trim();
   if (url === undefined || url.length === 0) {
     throw new Error('Set DIRECT_URL (or DATABASE_URL) in .env before seeding.');

@@ -26,6 +26,7 @@
     "backup": "node dist/tools/backup/backup.js",
     "db:migrate:test": "prisma migrate deploy --config prisma.test.config.ts",
     "db:seed": "nest build && node dist/prisma/seed.js",
+    "db:seed:e2e": "nest build && node dist/prisma/e2e-seed.js",
     "prepare": "husky"
   },
   "engines": {
@@ -46,6 +47,7 @@
     "@nestjs/throttler": "^6.7.1",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@sentry/node": "^11.27.0",
     "better-auth": "^1.7.18",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",

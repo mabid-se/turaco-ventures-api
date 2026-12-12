@@ -138,6 +138,30 @@ describe('parseEnv (pure env validation)', () => {
     expect(withSecret.TURNSTILE_SECRET_KEY).toBe('turnstile-secret-value');
   });
 
+  it('reads the optional Sentry DSN and release without requiring them (M7-04 AC-1)', () => {
+    const without = parseOrFail(validDevelopmentEnv());
+    const withBoth = parseOrFail({
+      ...validDevelopmentEnv(),
+      SENTRY_DSN: '  https://public-key@o123.ingest.sentry.io/456  ',
+      RENDER_GIT_COMMIT: ' 5ae178d0 ',
+    });
+
+    expect(without.SENTRY_DSN).toBeUndefined();
+    expect(without.RENDER_GIT_COMMIT).toBeUndefined();
+    expect(withBoth.SENTRY_DSN).toBe('https://public-key@o123.ingest.sentry.io/456');
+    expect(withBoth.RENDER_GIT_COMMIT).toBe('5ae178d0');
+  });
+
+  it('rejects a SENTRY_DSN that is not an https address without leaking it (M7-04)', () => {
+    const error = capture(() =>
+      parseEnv({ ...validDevelopmentEnv(), SENTRY_DSN: 'not-a-dsn-value' }),
+    );
+
+    expect(error).toBeInstanceOf(ConfigValidationError);
+    expect(messageOf(error)).toContain('- SENTRY_DSN: must be an https:// address');
+    expect(messageOf(error)).not.toContain('not-a-dsn-value');
+  });
+
   it('reads the Better Auth settings and trims secret values', () => {
     const config = parseOrFail({
       ...validDevelopmentEnv(),
@@ -270,6 +294,30 @@ describe('parseEnv (pure env validation)', () => {
     });
 
     expect(config.CORS_ORIGINS).toEqual(['http://localhost:3000', 'https://turaco.pk']);
+  });
+
+  it('M7-05 AC-3 refuses a * or http:// origin in production without printing it', () => {
+    const message = (origins: string) =>
+      messageOf(
+        capture(() =>
+          parseEnv({ ...validDevelopmentEnv(), NODE_ENV: 'production', CORS_ORIGINS: origins }),
+        ),
+      );
+    const rule = '- CORS_ORIGINS: in production every origin must start with https://';
+
+    expect(message('https://turacoventures.vercel.app,http://not-ours.example')).toContain(rule);
+    expect(message('https://turacoventures.vercel.app,http://not-ours.example')).not.toContain(
+      'not-ours',
+    );
+    expect(message('*')).toContain(rule);
+    expect(message('https://turacoventures.vercel.app')).not.toContain('CORS_ORIGINS');
+  });
+
+  it('M7-05 AC-3 still accepts http://localhost origins outside production', () => {
+    expect(parseOrFail(validDevelopmentEnv()).CORS_ORIGINS).toEqual([
+      'http://localhost:3000',
+      'http://localhost:8000',
+    ]);
   });
 
   it('rejects CORS_ORIGINS with an empty entry', () => {

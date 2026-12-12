@@ -103,3 +103,7 @@ services:
         sync: false
       - key: STORAGE_PUBLIC_URL
         sync: false
+      # Sentry error reports (M7-04). Optional: without it nothing is sent.
+      # Setup: docs/reference/deployment-runbook.md, section 5.
+      - key: SENTRY_DSN
+        sync: false

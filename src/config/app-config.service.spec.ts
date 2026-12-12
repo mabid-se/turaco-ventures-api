@@ -84,6 +84,19 @@ describe('AppConfigService', () => {
     expect(service.webProxySecret).toBe(secret);
   });
 
+  it('exposes the Sentry DSN and the release (M7-04)', async () => {
+    const dsn = 'https://public-key@o123.ingest.sentry.io/456';
+    const service = await build({
+      NODE_ENV: 'production',
+      PORT: 4000,
+      SENTRY_DSN: dsn,
+      RENDER_GIT_COMMIT: '5ae178d0',
+    });
+
+    expect(service.sentryDsn).toBe(dsn);
+    expect(service.release).toBe('5ae178d0');
+  });
+
   it('returns database URLs when they are configured and undefined otherwise', async () => {
     const service = await build({
       NODE_ENV: 'test',

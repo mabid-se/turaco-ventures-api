@@ -1,7 +1,9 @@
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import type { Request, Response } from 'express';
 import { shouldExposeAuthDocs } from '../auth/auth.logic.js';
 import { AppConfigService } from '../config/app-config.service.js';
+import { buildErrorBody } from './errors/error-response.js';
 
 /** Public docs paths. They sit outside the `/api/v1` business prefix on purpose. */
 export const SWAGGER_UI_PATH = 'api/docs';
@@ -50,9 +52,21 @@ export function buildOpenApiDocument(app: INestApplication) {
   return SwaggerModule.createDocument(app, config);
 }
 
-/** Serves Swagger UI at `/api/docs` and the raw document at `/api/docs-json`. */
+/**
+ * Serves Swagger UI at `/api/docs` and the raw document at `/api/docs-json`,
+ * outside production only (M7-05 AC-6): there both answer 404, so the map of
+ * every admin route is not public. The web syncs `openapi.json` from the repo.
+ */
 export function configureSwagger(app: INestApplication): void {
   const config = app.get(AppConfigService);
+  if (config.isProduction) {
+    // Outside `/api/v1`, Nest leaves unknown paths to Express's HTML page, so
+    // the two docs paths answer the shared error shape themselves.
+    app.use([`/${SWAGGER_UI_PATH}`, `/${SWAGGER_JSON_PATH}`], (_req: Request, res: Response) => {
+      res.status(404).json(buildErrorBody({ statusCode: 404 }));
+    });
+    return;
+  }
   const urls = [{ url: `/${SWAGGER_JSON_PATH}`, name: 'Business API' }];
   if (shouldExposeAuthDocs(config.nodeEnv)) {
     urls.push({ url: AUTH_OPENAPI_PATH, name: 'Auth' });

@@ -1,6 +1,8 @@
 import { Logger, type INestApplication } from '@nestjs/common';
 import { toNodeHandler } from 'better-auth/node';
 import type { NextFunction, Request, Response } from 'express';
+import { REQUEST_ID_HEADER } from '../common/http/request-id.logic.js';
+import { buildRequestLogEntry, formatRequestLogEntry } from '../common/logging/logging.logic.js';
 import type { AuthInstance } from './auth.js';
 
 const logger = new Logger('AuthRoutes');
@@ -15,10 +17,17 @@ export function mountAuthRoutes(app: INestApplication, auth: AuthInstance): void
   const logRequest = (req: Request, res: Response, next: NextFunction): void => {
     const startedAt = Date.now();
     res.on('finish', () => {
-      const requestId = String(res.getHeader('x-request-id') ?? '-');
-      logger.log(
-        `${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - startedAt}ms requestId=${requestId}`,
-      );
+      // Same line as every other request: no query string, and the password
+      // reset token shows as [token] (M7-05 AC-1).
+      const entry = buildRequestLogEntry({
+        method: req.method,
+        url: req.originalUrl,
+        statusCode: res.statusCode,
+        requestId: String(res.getHeader(REQUEST_ID_HEADER) ?? '-'),
+        startedAt,
+        finishedAt: Date.now(),
+      });
+      logger.log(formatRequestLogEntry(entry));
     });
     next();
   };
