@@ -62,21 +62,19 @@ deploy. To refresh by hand: **Manual Deploy → Deploy latest commit**.
    | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | Auth email sender, from `docs/reference/gmail-api-email-setup.md`                                           |
    | `EMAIL_FROM`                                                    | The sending Gmail address, for example `Turaco Ventures <turacoventures@gmail.com>` (no surrounding quotes) |
    | `WEB_PROXY_SECRET`                                              | 32+ random characters (`openssl rand -base64 32`); the same value as `WEB_PROXY_SECRET` in Vercel (M2-12)   |
+   | `BETTER_AUTH_SECRET`                                            | 32 random bytes, base64 (`openssl rand -base64 32`); never reused locally                                   |
+   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                      | From `docs/reference/oauth-setup.md`                                                                        |
+   | `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`                  | From `docs/reference/oauth-setup.md`                                                                        |
+   | `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY_ID`   | From `docs/reference/storage-setup.md`                                                                      |
+   | `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_PUBLIC_URL`               | From `docs/reference/storage-setup.md`                                                                      |
+   | `SENTRY_DSN`                                                    | From section 5; may stay empty (then nothing is sent)                                                       |
 
-   `render.yaml` does not list the sign-in variables yet. Add them by hand under
-   **Environment** (production refuses to start without them):
-
-   | Variable                                       | Value                                                                         |
-   | ---------------------------------------------- | ----------------------------------------------------------------------------- |
-   | `BETTER_AUTH_SECRET`                           | 32 random bytes, base64 (`openssl rand -base64 32`); never reused locally     |
-   | `BETTER_AUTH_URL`                              | `https://turacoventures.vercel.app` (the website forwards `/api/auth/*` here) |
-   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`     | From `docs/reference/oauth-setup.md`                                          |
-   | `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET` | From `docs/reference/oauth-setup.md`                                          |
-
-   `NODE_ENV`, `HUSKY` and `NODE_VERSION` are already set by `render.yaml`.
-   `PORT` is provided by Render and the app reads it. `WEB_URL` is set there too
-   (the website origin used in staff invite links); it is not a secret, so it
-   does not appear in this list.
+   Production refuses to start without the sign-in values.
+   `NODE_ENV`, `HUSKY`, `NODE_VERSION` and `STORAGE_REGION` are already set by
+   `render.yaml`. `PORT` is provided by Render and the app reads it. `WEB_URL`
+   (the website origin used in staff invite links) and `BETTER_AUTH_URL`
+   (`https://turacoventures.vercel.app`, the website forwards `/api/auth/*` here)
+   are set there too; they are not secrets, so they do not appear in this list.
 
 3. Apply. The first deploy builds, migrates the empty database and starts.
 4. Open `https://<service>.onrender.com/api/v1/health` (should show
