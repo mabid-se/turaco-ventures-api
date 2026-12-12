@@ -1,8 +1,17 @@
-import { Logger } from '@nestjs/common';
-import type { AppConfigService } from '../config/app-config.service.js';
+import type { EmailNotification } from '../notifications/notifications.logic.js';
+import {
+  clearNotificationOutbox,
+  getNotificationOutbox,
+  type Notifier,
+} from '../notifications/notifications.service.js';
 import { inviteEmailText, STAFF_INVITE_SUBJECT } from '../staff/staff.logic.js';
-import { createGmailClient, type GmailClient, type GmailClientOptions } from './gmail-client.js';
-import { buildGmailRaw, describeSendFailure } from './gmail-message.logic.js';
+
+/**
+ * The three auth emails (spec M2-11). Their subjects and texts live here; the
+ * notifications module sends them (spec M7-06 Q1 B). A failed send is logged
+ * there and never thrown, so sign-up and "Forgot password" answer the same
+ * whether or not the email went out.
+ */
 
 export type AuthEmailKind = 'verification' | 'reset' | 'staff-invite';
 
@@ -35,20 +44,7 @@ type SendInput =
   | ({ kind: 'verification' | 'reset' } & LinkEmailInput)
   | ({ kind: 'staff-invite' } & StaffInviteEmailInput);
 
-/**
- * Test-only outbox. In `NODE_ENV=test` the sender records messages here instead
- * of calling Gmail, which keeps the HTTP tests off the network while still
- * exercising Better Auth's real verification and reset flows.
- */
-const outbox: AuthEmailMessage[] = [];
-
-export function clearAuthEmails(): void {
-  outbox.length = 0;
-}
-
-export function getAuthEmails(kind?: AuthEmailKind): AuthEmailMessage[] {
-  return kind === undefined ? [...outbox] : outbox.filter((mail) => mail.kind === kind);
-}
+const KIND_PREFIX = 'auth.';
 
 const SUBJECTS: Record<AuthEmailKind, string> = {
   verification: 'Verify your email address',
@@ -68,67 +64,41 @@ function renderText(input: SendInput): string {
     : textFor(input.kind, input.url);
 }
 
-export type AuthEmailSenderOptions = GmailClientOptions;
+function toNotification(input: SendInput): EmailNotification {
+  return {
+    channel: 'email',
+    kind: `${KIND_PREFIX}${input.kind}`,
+    to: input.to,
+    subject: SUBJECTS[input.kind],
+    text: renderText(input),
+    data: { url: input.url, token: input.token },
+  };
+}
 
-const SKIPPED_WARNING =
-  'Auth email skipped: GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN or EMAIL_FROM is not configured';
-
-/**
- * Sends auth email from one Gmail account through the Gmail API (spec M2-11).
- * A failed send is logged with a reason and never thrown, so sign-up and
- * "Forgot password" answer the same whether or not the email went out.
- */
-export function createAuthEmailSender(
-  config: AppConfigService,
-  options: AuthEmailSenderOptions = {},
-): AuthEmailSender {
-  const logger = new Logger('AuthEmail');
-  let client: GmailClient | undefined;
-
-  function gmailClient(): GmailClient | undefined {
-    const { gmailClientId: clientId, gmailClientSecret: clientSecret } = config;
-    const refreshToken = config.gmailRefreshToken;
-    if (clientId === undefined || clientSecret === undefined || refreshToken === undefined) {
-      return undefined;
-    }
-    client ??= createGmailClient({ clientId, clientSecret, refreshToken }, options);
-    return client;
-  }
-
-  async function send(input: SendInput): Promise<void> {
-    const message: AuthEmailMessage = {
-      kind: input.kind,
-      to: input.to,
-      url: input.url,
-      token: input.token,
-      text: renderText(input),
-    };
-
-    if (config.nodeEnv === 'test') {
-      outbox.push(message);
-      return;
-    }
-
-    const from = config.emailFrom;
-    const gmail = gmailClient();
-    if (gmail === undefined || from === undefined) {
-      logger.warn(SKIPPED_WARNING);
-      return;
-    }
-
-    try {
-      const subject = SUBJECTS[input.kind];
-      await gmail.send(buildGmailRaw({ from, to: message.to, subject, text: message.text }));
-      logger.debug(`Auth email sent (${input.kind})`);
-    } catch (error) {
-      // The reason names the failure only: never the token, the link or the address.
-      logger.error(`Auth email failed to send (${input.kind}): ${describeSendFailure(error)}`);
-    }
-  }
-
+export function createAuthEmailSender(notifier: Notifier): AuthEmailSender {
+  const send = (input: SendInput) => notifier.send(toNotification(input));
   return {
     sendVerificationEmail: (message) => send({ kind: 'verification', ...message }),
     sendResetPasswordEmail: (message) => send({ kind: 'reset', ...message }),
     sendStaffInviteEmail: (message) => send({ kind: 'staff-invite', ...message }),
   };
+}
+
+/** Clears the test outbox (HTTP tests call it before each case). */
+export function clearAuthEmails(): void {
+  clearNotificationOutbox();
+}
+
+/** The auth emails in the test outbox, in the M2-11 shape the HTTP tests read. */
+export function getAuthEmails(kind?: AuthEmailKind): AuthEmailMessage[] {
+  return getNotificationOutbox()
+    .filter((mail) => mail.channel === 'email' && mail.kind.startsWith(KIND_PREFIX))
+    .map((mail) => ({
+      kind: mail.kind.slice(KIND_PREFIX.length) as AuthEmailKind,
+      to: mail.to,
+      url: mail.data?.url ?? '',
+      token: mail.data?.token ?? '',
+      text: mail.text,
+    }))
+    .filter((mail) => kind === undefined || mail.kind === kind);
 }

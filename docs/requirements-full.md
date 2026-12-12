@@ -231,7 +231,7 @@ turaco-api/
     reports/
     uploads/
     pdf/
-    notifications/            # empty at first, ready for email/WhatsApp later
+    notifications/            # sends email (Gmail) now; WhatsApp reserved for later (M7-06)
   test/
   .env.example
 ```

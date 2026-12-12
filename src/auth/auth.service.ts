@@ -3,6 +3,7 @@ import { hashPassword } from 'better-auth/crypto';
 import { fromNodeHeaders } from 'better-auth/node';
 import type { IncomingHttpHeaders } from 'node:http';
 import { AppConfigService } from '../config/app-config.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { createAuthEmailSender, type AuthEmailSender } from './auth-email.js';
 import { createAuth, type AuthInstance } from './auth.js';
@@ -13,8 +14,12 @@ export class AuthService {
   /** One sender for Better Auth's own mail and the staff invite mail. */
   readonly emailSender: AuthEmailSender;
 
-  constructor(prisma: PrismaService, config: AppConfigService) {
-    this.emailSender = createAuthEmailSender(config);
+  constructor(
+    prisma: PrismaService,
+    config: AppConfigService,
+    notifications: NotificationsService,
+  ) {
+    this.emailSender = createAuthEmailSender(notifications);
     this.auth = createAuth({
       prisma,
       config,

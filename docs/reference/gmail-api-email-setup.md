@@ -253,24 +253,25 @@ Nothing changes in Vercel.
 2. The **"Verify your email address"** email arrives from Turaco Ventures.
    Check Spam the first time; mark it "Not spam" if needed.
 3. Open the sending Gmail account's **Sent** folder: the email is there too.
-4. In Render → **Logs**, there is no `Auth email failed to send` line.
+4. In Render → **Logs**, there is no `Notification failed (email, ...)` line.
 
 ---
 
 ## 9. Troubleshooting
 
-The API logs one line per failed email: `Auth email failed to send (<kind>): <reason>`.
+The API logs one warning per failed email (M7-06): `Notification failed (email, <kind>): <reason>`, where `<kind>`
+names the message, for example `auth.verification`, `auth.reset` or `auth.staff-invite`.
 
-| Reason in Render's log                                | Meaning                                                                                                             | Fix                                                                                      |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `token refresh failed (400 invalid_grant)`            | The refresh token is dead: password changed, access removed, app left in Testing for 7 days, or unused for 6 months | Check 4.3 says **In production**, redo section 5, update `GMAIL_REFRESH_TOKEN` in Render |
-| `token refresh failed (401 invalid_client)`           | Client ID or secret is wrong, or the client was deleted                                                             | Copy both again from **Clients**, update Render                                          |
-| `gmail send failed (403 accessNotConfigured)`         | The Gmail API is not enabled in this project                                                                        | Section 3                                                                                |
-| `gmail send failed (403 insufficientPermissions)`     | The token was made without the `gmail.send` scope                                                                   | Redo section 5 with the exact scope                                                      |
-| `gmail send failed (429 ...)` or `dailyLimitExceeded` | Gmail's daily sending limit reached                                                                                 | Wait until the next day; for more volume, move to a domain-based provider                |
-| `timeout` / `network error`                           | Google did not answer in 10 seconds                                                                                 | Usually temporary; the user can ask for the email again                                  |
-| `Auth email skipped: ... not configured`              | A variable is missing (development only; production will not start)                                                 | Add the missing variable                                                                 |
-| No error, but no email                                | Landed in Spam, or `EMAIL_FROM` uses a different address than the sending account                                   | Check Spam; make `EMAIL_FROM` match the account from 5.4                                 |
+| Reason in Render's log                                  | Meaning                                                                                                             | Fix                                                                                      |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `token refresh failed (400 invalid_grant)`              | The refresh token is dead: password changed, access removed, app left in Testing for 7 days, or unused for 6 months | Check 4.3 says **In production**, redo section 5, update `GMAIL_REFRESH_TOKEN` in Render |
+| `token refresh failed (401 invalid_client)`             | Client ID or secret is wrong, or the client was deleted                                                             | Copy both again from **Clients**, update Render                                          |
+| `gmail send failed (403 accessNotConfigured)`           | The Gmail API is not enabled in this project                                                                        | Section 3                                                                                |
+| `gmail send failed (403 insufficientPermissions)`       | The token was made without the `gmail.send` scope                                                                   | Redo section 5 with the exact scope                                                      |
+| `gmail send failed (429 ...)` or `dailyLimitExceeded`   | Gmail's daily sending limit reached                                                                                 | Wait until the next day; for more volume, move to a domain-based provider                |
+| `timeout` / `network error`                             | Google did not answer in 10 seconds                                                                                 | Usually temporary; the user can ask for the email again                                  |
+| `Notification skipped (email, ...): ... not configured` | A variable is missing (development only; production will not start)                                                 | Add the missing variable                                                                 |
+| No error, but no email                                  | Landed in Spam, or `EMAIL_FROM` uses a different address than the sending account                                   | Check Spam; make `EMAIL_FROM` match the account from 5.4                                 |
 
 ---
 
