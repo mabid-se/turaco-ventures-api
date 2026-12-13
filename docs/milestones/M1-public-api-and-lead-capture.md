@@ -25,6 +25,8 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M1-08-public-listing-and-quote-parity` (added November 9th, 2026, spec `docs/specs/M0-09-requirements-alignment-with-web.spec.md`; build before the web's M1-03 to M1-06): hotel and vehicle `images[]` with captions, destination hotels with the full hotel card, public room types and an optional `roomTypeId` on hotel requests, captions on every public image, timed stops per trip day, destination `seasonMonths` with a derived `bestSeason`, `travelTips` as a list, attraction `sort_order`, `both` in the trip type filter and `sort=next_departure`
 - `M1-09-hotel-request-by-destination` (added November 14th, 2026, from the web spec `M1-06-request-quote-form`, Decision Q1; build before the web's M1-06; implemented November 14th, 2026): a hotel quote request may name a destination (`destinationId`, or `destinationText` for a place that is not listed) instead of a hotel, for "Let us choose a hotel" and for destinations with no listed hotels (for example Fairy Meadows, whose page offers a hotel quote). Today `validateHotelRules` answers "Choose at least one hotel". The spec decides where the room count goes when no hotel is named (for example a top-level `rooms`, or a hotel item without `hotelId`), how the duplicate check (`409`) compares such a request (phone, hotel request, destination or its text, check-in date), and the error messages; a request that names a listed hotel keeps today's rules. Then export `openapi.json` for the web. No other quote field changes: the destination dropdown and the visitor's own place are already `destinationId` and `destinationText` (web M1-06 Decision Q2), and `startCity` is already free text for any city in Pakistan (Decision Q5)
 
+**Status (checked December 14th, 2026):** every M1 spec is `implemented` and the acceptance criteria hold: the HTTP tests cover each one, and a real quote request was saved on the live site on November 25th, 2026 (M0-11 live check). The web built its M1 pages by November 15th, 2026. Later slices changed the quote request: `M4-11-quick-quote-required-fields` makes city and preferred contact required, `M4-13-quick-quote-rules` allows a "not sure" trip, hotel or vehicle with no days, rooms or vehicle count and shows the add-on note only on trip requests, and `M7-09-refused-requests-and-ip-blocks` records failed Turnstile checks and throttled requests. One owner item stays open in `docs/PROGRESS.md`: the Turnstile check on the live site.
+
 ---
 
 **Goal:** Serve the public website and save quote requests.
@@ -51,6 +53,8 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 | POST   | `/public/contact`            | Create a lead from the contact form                                                                                        |
 
 **Business rules**
+
+> These are the rules as built in M1. For quote requests, M4-11 and M4-13 changed the required fields and the "not sure" choices (see the status note above and those specs).
 
 - Only rows with `is_published = true` and not archived are returned.
 - Prices: a trip returns its base price and departure price overrides only when its `is_price_public` is true; a hotel returns its lowest current room rate and a vehicle its current day rate as the "From" price only when its `is_price_public` is true. Otherwise the price is `null` and the website shows "Price on request".
