@@ -5,6 +5,7 @@ import type {
   DestinationWriteInput,
   SeasonMonthValue,
 } from './destination.types.js';
+import { RICH_TEXT_LIMITS } from '../common/rich-text/rich-text.logic.js';
 
 export const DESTINATION_REGIONS = [
   'gilgit_baltistan',
@@ -17,7 +18,12 @@ export const SEASON_MONTHS_MESSAGE = 'Send exactly twelve months, from January';
 export const DESTINATION_SLUG_MESSAGE = 'Use lowercase letters, numbers and single hyphens';
 export const DEFAULT_SEASON: SeasonMonthValue[] = Array.from({ length: 12 }, () => 'possible');
 
-const TEXT_LIMITS = { name: 100, summary: 300, description: 10_000 } as const;
+// The description holds HTML (spec M7-11): its readable length is checked with the request; here the whole HTML.
+const TEXT_LIMITS = {
+  name: 100,
+  summary: 300,
+  description: RICH_TEXT_LIMITS.description.htmlMax,
+} as const;
 const REQUIRED_FIELDS = ['name', 'region', 'summary', 'description'] as const;
 type RequiredField = (typeof REQUIRED_FIELDS)[number];
 type RequiredTextField = keyof typeof TEXT_LIMITS;

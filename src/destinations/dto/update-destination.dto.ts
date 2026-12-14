@@ -16,6 +16,11 @@ import {
 } from 'class-validator';
 import { DestinationRegion, SeasonMonthState } from '../../generated/prisma/client.js';
 import { preserveNullAndNumber, trimString } from './create-destination.dto.js';
+import {
+  RICH_TEXT_LIMITS,
+  RichText,
+  richTextDoc,
+} from '../../common/rich-text/rich-text.decorator.js';
 
 export class UpdateDestinationDto {
   @ApiPropertyOptional({ example: 'Hunza Valley', maxLength: 100 })
@@ -43,11 +48,11 @@ export class UpdateDestinationDto {
   @MaxLength(300)
   summary?: string;
 
-  @ApiPropertyOptional({ maxLength: 10_000 })
+  @ApiPropertyOptional(
+    richTextDoc(RICH_TEXT_LIMITS.description.textMax, RICH_TEXT_LIMITS.description.htmlMax),
+  )
   @IsOptional()
-  @Transform(trimString)
-  @IsString()
-  @MaxLength(10_000)
+  @RichText({ label: 'Description', ...RICH_TEXT_LIMITS.description, required: false })
   description?: string;
 
   @ApiPropertyOptional({ enum: SeasonMonthState, isArray: true, minItems: 12, maxItems: 12 })

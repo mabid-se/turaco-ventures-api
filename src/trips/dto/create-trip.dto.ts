@@ -18,6 +18,11 @@ import {
   TextList,
   WholeNumber,
 } from './trip-input.rules.js';
+import {
+  RICH_TEXT_LIMITS,
+  RichText,
+  richTextDoc,
+} from '../../common/rich-text/rich-text.decorator.js';
 
 export class CreateTripDto {
   @ApiProperty({ example: 'Naran Kaghan Family Getaway', minLength: 1, maxLength: 120 })
@@ -64,8 +69,12 @@ export class CreateTripDto {
   @TextList(1, 5, 60)
   departureCities!: string[];
 
-  @ApiProperty({ example: 'Four days by the lakes of Naran.', minLength: 1, maxLength: 10_000 })
-  @RequiredText(10_000)
+  @ApiProperty({
+    example: '<p>Four days by the lakes of Naran.</p>',
+    minLength: 1,
+    ...richTextDoc(RICH_TEXT_LIMITS.description.textMax, RICH_TEXT_LIMITS.description.htmlMax),
+  })
+  @RichText({ label: 'Description', ...RICH_TEXT_LIMITS.description, required: true })
   description!: string;
 
   @ApiProperty({ example: 45_000, minimum: 1, description: 'Default sell price, whole PKR' })

@@ -15,6 +15,11 @@ import {
   Min,
 } from 'class-validator';
 import { DestinationRegion, SeasonMonthState } from '../../generated/prisma/client.js';
+import {
+  RICH_TEXT_LIMITS,
+  RichText,
+  richTextDoc,
+} from '../../common/rich-text/rich-text.decorator.js';
 
 export function trimString({ value }: { value: unknown }): unknown {
   return typeof value === 'string' ? value.trim() : value;
@@ -48,10 +53,11 @@ export class CreateDestinationDto {
   @MaxLength(300)
   summary!: string;
 
-  @ApiProperty({ example: 'Long destination page description.', maxLength: 10_000 })
-  @Transform(trimString)
-  @IsString()
-  @MaxLength(10_000)
+  @ApiProperty({
+    example: '<p>Long destination page description.</p>',
+    ...richTextDoc(RICH_TEXT_LIMITS.description.textMax, RICH_TEXT_LIMITS.description.htmlMax),
+  })
+  @RichText({ label: 'Description', ...RICH_TEXT_LIMITS.description, required: false })
   description!: string;
 
   @ApiPropertyOptional({ enum: SeasonMonthState, isArray: true, minItems: 12, maxItems: 12 })

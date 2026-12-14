@@ -28,6 +28,7 @@
     "db:migrate:test": "prisma migrate deploy --config prisma.test.config.ts",
     "db:seed": "nest build && node dist/prisma/seed.js",
     "db:seed:e2e": "nest build && node dist/prisma/e2e-seed.js",
+    "db:convert-rich-text": "nest build && node dist/prisma/rich-text-conversion.js",
     "prepare": "husky"
   },
   "engines": {
@@ -54,11 +55,13 @@
     "class-validator": "^0.15.1",
     "dotenv": "^18.0.8",
     "helmet": "^8.3.0",
+    "marked": "^18.4.1",
     "maxmind": "^5.1.1",
     "pdfkit": "^0.21.0",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
+    "sanitize-html": "^2.18.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -71,6 +74,7 @@
     "@types/node": "^24.0.0",
     "@types/pdfkit": "^0.17.7",
     "@types/pg": "^8.23.1",
+    "@types/sanitize-html": "^2.16.2",
     "@types/supertest": "^7.0.0",
     "@vitest/coverage-v8": "^4.1.2",
     "husky": "^9.1.7",

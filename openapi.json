@@ -25576,8 +25576,9 @@
           },
           "description": {
             "type": "string",
-            "example": "Long destination page description.",
-            "maxLength": 10000
+            "example": "<p>Long destination page description.</p>",
+            "maxLength": 60000,
+            "description": "HTML from the editor, cleaned on save (spec M7-11): at most 10,000 readable characters and 10 photos"
           },
           "seasonMonths": {
             "type": "array",
@@ -25669,7 +25670,8 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 10000
+            "maxLength": 60000,
+            "description": "HTML from the editor, cleaned on save (spec M7-11): at most 10,000 readable characters and 10 photos"
           },
           "seasonMonths": {
             "type": "array",
@@ -27095,9 +27097,10 @@
           },
           "description": {
             "type": "string",
-            "example": "Four days by the lakes of Naran.",
+            "example": "<p>Four days by the lakes of Naran.</p>",
             "minLength": 1,
-            "maxLength": 10000
+            "maxLength": 60000,
+            "description": "HTML from the editor, cleaned on save (spec M7-11): at most 10,000 readable characters and 10 photos"
           },
           "basePrice": {
             "type": "number",
@@ -27228,9 +27231,10 @@
           },
           "description": {
             "type": "string",
-            "example": "Four days by the lakes.",
+            "example": "<p>Four days by the lakes.</p>",
             "minLength": 1,
-            "maxLength": 10000
+            "maxLength": 60000,
+            "description": "HTML from the editor, cleaned on save (spec M7-11): at most 10,000 readable characters and 10 photos"
           },
           "basePrice": {
             "type": "number",
@@ -27349,9 +27353,10 @@
           },
           "details": {
             "type": "string",
-            "example": "Drive through Balakot and Kaghan.",
+            "example": "<p>Drive through Balakot and Kaghan.</p>",
             "minLength": 1,
-            "maxLength": 5000
+            "maxLength": 30000,
+            "description": "HTML from the editor, cleaned on save (spec M7-11): at most 5,000 readable characters and 10 photos"
           },
           "meals": {
             "type": "array",
@@ -27901,9 +27906,10 @@
           },
           "description": {
             "type": "string",
-            "example": "Four by four for the northern areas",
+            "example": "<p>Four by four for the northern areas</p>",
             "minLength": 1,
-            "maxLength": 1000
+            "maxLength": 6000,
+            "description": "HTML from the editor, cleaned on save (spec M7-11): at most 1,000 readable characters and 10 photos"
           },
           "features": {
             "maxItems": 20,
@@ -27966,9 +27972,10 @@
           },
           "description": {
             "type": "string",
-            "example": "Four by four",
+            "example": "<p>Four by four</p>",
             "minLength": 1,
-            "maxLength": 1000
+            "maxLength": 6000,
+            "description": "HTML from the editor, cleaned on save (spec M7-11): at most 1,000 readable characters and 10 photos"
           },
           "features": {
             "maxItems": 20,

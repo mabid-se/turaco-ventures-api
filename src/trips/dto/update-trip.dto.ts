@@ -18,6 +18,11 @@ import {
   TextList,
   WholeNumber,
 } from './trip-input.rules.js';
+import {
+  RICH_TEXT_LIMITS,
+  RichText,
+  richTextDoc,
+} from '../../common/rich-text/rich-text.decorator.js';
 
 /**
  * Any subset of the trip fields, at least one. Only `scheduleLabel`,
@@ -62,9 +67,13 @@ export class UpdateTripDto {
   @TextList(1, 5, 60)
   departureCities?: string[];
 
-  @ApiPropertyOptional({ example: 'Four days by the lakes.', minLength: 1, maxLength: 10_000 })
+  @ApiPropertyOptional({
+    example: '<p>Four days by the lakes.</p>',
+    minLength: 1,
+    ...richTextDoc(RICH_TEXT_LIMITS.description.textMax, RICH_TEXT_LIMITS.description.htmlMax),
+  })
   @OmitOrValidate()
-  @RequiredText(10_000)
+  @RichText({ label: 'Description', ...RICH_TEXT_LIMITS.description, required: true })
   description?: string;
 
   @ApiPropertyOptional({ example: 45_000, minimum: 1 })

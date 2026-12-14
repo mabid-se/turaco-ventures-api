@@ -17,6 +17,11 @@ import {
 import { OmitOrValidate, trimEach, trimText } from '../../hotels/dto/hotel-input.helpers.js';
 import { VEHICLE_TYPES, type VehicleTypeValue } from '../vehicles.logic.js';
 import { MAX_CAPACITY } from './create-vehicle.dto.js';
+import {
+  RICH_TEXT_LIMITS,
+  RichText,
+  richTextDoc,
+} from '../../common/rich-text/rich-text.decorator.js';
 
 /** Any subset of the vehicle fields, at least one. Only `vendorId` clears with null. */
 export class UpdateVehicleDto {
@@ -40,12 +45,16 @@ export class UpdateVehicleDto {
   @Max(MAX_CAPACITY)
   capacity?: number;
 
-  @ApiPropertyOptional({ example: 'Four by four', minLength: 1, maxLength: 1000 })
+  @ApiPropertyOptional({
+    example: '<p>Four by four</p>',
+    minLength: 1,
+    ...richTextDoc(
+      RICH_TEXT_LIMITS.vehicleDescription.textMax,
+      RICH_TEXT_LIMITS.vehicleDescription.htmlMax,
+    ),
+  })
   @OmitOrValidate()
-  @Transform(trimText)
-  @IsString()
-  @MinLength(1)
-  @MaxLength(1000)
+  @RichText({ label: 'Description', ...RICH_TEXT_LIMITS.vehicleDescription, required: true })
   description?: string;
 
   @ApiPropertyOptional({ type: [String], maxItems: 20, example: ['AC', 'Roof rack'] })

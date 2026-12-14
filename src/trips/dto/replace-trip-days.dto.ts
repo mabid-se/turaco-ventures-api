@@ -21,6 +21,11 @@ import {
   type TripMealValue,
 } from '../trip-content.logic.js';
 import { MAX_DURATION_DAYS, RequiredText } from './trip-input.rules.js';
+import {
+  RICH_TEXT_LIMITS,
+  RichText,
+  richTextDoc,
+} from '../../common/rich-text/rich-text.decorator.js';
 
 export class TripDayStopInputDto {
   @ApiProperty({ example: '07:30', description: '`HH:mm` from 00:00 to 23:59, Pakistan time' })
@@ -38,8 +43,12 @@ export class TripDayInputDto {
   @RequiredText(120)
   title!: string;
 
-  @ApiProperty({ example: 'Drive through Balakot and Kaghan.', minLength: 1, maxLength: 5000 })
-  @RequiredText(5000)
+  @ApiProperty({
+    example: '<p>Drive through Balakot and Kaghan.</p>',
+    minLength: 1,
+    ...richTextDoc(RICH_TEXT_LIMITS.dayDetails.textMax, RICH_TEXT_LIMITS.dayDetails.htmlMax),
+  })
+  @RichText({ label: 'Details', ...RICH_TEXT_LIMITS.dayDetails, required: true })
   details!: string;
 
   @ApiPropertyOptional({ enum: TRIP_MEALS, enumName: 'TripMeal', isArray: true })

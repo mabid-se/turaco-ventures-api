@@ -4,6 +4,7 @@ import type { RateWindow } from './starter-content.logic.js';
 import { buildPlaceholderImages } from './starter-content.logic.js';
 import type { SeedVehicle } from './starter-content.types.js';
 import { VEHICLE_SEEDS } from './vehicles.data.js';
+import { markdownToHtml } from '../../common/rich-text/rich-text.logic.js';
 
 export interface VehicleSeedResult {
   readonly rows: number;
@@ -16,7 +17,7 @@ function vehicleData(seed: SeedVehicle) {
     name: seed.name,
     type: seed.type,
     capacity: seed.capacity,
-    description: seed.description,
+    description: markdownToHtml(seed.description),
     features: [...seed.features],
     isPublished: seed.isPublished,
     isPricePublic: seed.isPricePublic,

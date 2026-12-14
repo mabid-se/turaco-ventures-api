@@ -4,6 +4,7 @@ import { addDaysToDateOnly, buildPlaceholderImages } from './starter-content.log
 import type { SeedTrip } from './starter-content.types.js';
 import { buildTripDays, TRIP_INCLUSIONS } from './trip-content.js';
 import { TRIP_SEEDS } from './trips.data.js';
+import { markdownToHtml } from '../../common/rich-text/rich-text.logic.js';
 
 export interface TripSeedResult {
   readonly rows: number;
@@ -25,7 +26,7 @@ function tripData(seed: SeedTrip) {
     departureCities: [...seed.departureCities],
     scheduleLabel: seed.scheduleLabel,
     highlights: [...seed.highlights],
-    description: seed.description,
+    description: markdownToHtml(seed.description),
     bestSeason: seed.bestSeason,
     cardNote: seed.cardNote,
     basePrice: seed.basePrice,
@@ -84,7 +85,7 @@ function pushDays(
       tripId,
       dayNumber,
       title: day.title,
-      details: day.details,
+      details: markdownToHtml(day.details),
       meals: [...day.meals],
       overnightPlace: day.overnightPlace,
       travelTime: day.travelTime,

@@ -16,6 +16,11 @@ import {
 } from 'class-validator';
 import { trimEach, trimText } from '../../hotels/dto/hotel-input.helpers.js';
 import { VEHICLE_TYPES, type VehicleTypeValue } from '../vehicles.logic.js';
+import {
+  RICH_TEXT_LIMITS,
+  RichText,
+  richTextDoc,
+} from '../../common/rich-text/rich-text.decorator.js';
 
 export const MAX_CAPACITY = 60;
 
@@ -37,11 +42,15 @@ export class CreateVehicleDto {
   @Max(MAX_CAPACITY)
   capacity!: number;
 
-  @ApiProperty({ example: 'Four by four for the northern areas', minLength: 1, maxLength: 1000 })
-  @Transform(trimText)
-  @IsString()
-  @MinLength(1)
-  @MaxLength(1000)
+  @ApiProperty({
+    example: '<p>Four by four for the northern areas</p>',
+    minLength: 1,
+    ...richTextDoc(
+      RICH_TEXT_LIMITS.vehicleDescription.textMax,
+      RICH_TEXT_LIMITS.vehicleDescription.htmlMax,
+    ),
+  })
+  @RichText({ label: 'Description', ...RICH_TEXT_LIMITS.vehicleDescription, required: true })
   description!: string;
 
   @ApiPropertyOptional({ type: [String], maxItems: 20, example: ['AC', 'Roof rack'] })

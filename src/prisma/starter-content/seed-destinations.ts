@@ -9,6 +9,7 @@ import {
   isValidStarterImageCount,
 } from './starter-content.logic.js';
 import type { SeedDestination } from './starter-content.types.js';
+import { markdownToHtml } from '../../common/rich-text/rich-text.logic.js';
 
 export interface DestinationSeedResult {
   readonly ids: Map<string, string>;
@@ -25,7 +26,7 @@ function destinationData(seed: SeedDestination) {
     slug: seed.slug,
     region: seed.region,
     summary: seed.summary,
-    description: seed.description,
+    description: markdownToHtml(seed.description),
     seasonMonths,
     bestSeason: deriveBestSeason(seasonMonths),
     travelTips: [...seed.travelTips],
