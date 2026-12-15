@@ -19177,12 +19177,6 @@
               "type": "string"
             }
           },
-          "startCity": {
-            "type": "string",
-            "example": "Lahore",
-            "deprecated": true,
-            "description": "The first of departureCities; use departureCities instead"
-          },
           "scheduleLabel": {
             "type": "string",
             "nullable": true,
@@ -19275,7 +19269,6 @@
           "type",
           "durationDays",
           "departureCities",
-          "startCity",
           "scheduleLabel",
           "highlights",
           "isFeatured",
@@ -19591,12 +19584,6 @@
               "type": "string"
             }
           },
-          "startCity": {
-            "type": "string",
-            "example": "Lahore",
-            "deprecated": true,
-            "description": "The first of departureCities; use departureCities instead"
-          },
           "scheduleLabel": {
             "type": "string",
             "nullable": true,
@@ -19678,7 +19665,6 @@
           "type",
           "durationDays",
           "departureCities",
-          "startCity",
           "scheduleLabel",
           "highlights",
           "bestSeason",

@@ -443,10 +443,12 @@ describe('Admin trips (e2e)', () => {
       await create({ ...base, departureCities }).expect(400);
 
     const card = (await publicList().expect(200)).body.data[0];
-    expect(card).toMatchObject({ departureCities: ['Lahore', 'Islamabad'], startCity: 'Lahore' });
+    expect(card).toMatchObject({ departureCities: ['Lahore', 'Islamabad'] });
+    expect(card).not.toHaveProperty('startCity');
     await patch(created.body.id, { departureCities: ['Islamabad'] }).expect(200);
     const page = (await publicDetail(created.body.slug).expect(200)).body.data;
-    expect(page).toMatchObject({ departureCities: ['Islamabad'], startCity: 'Islamabad' });
+    expect(page).toMatchObject({ departureCities: ['Islamabad'] });
+    expect(page).not.toHaveProperty('startCity');
   });
 
   it('AC-7 returns the full detail with destinations by name and ordered active images', async () => {

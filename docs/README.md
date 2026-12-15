@@ -1,5 +1,7 @@
 # Start here (turaco-api docs)
 
+**Owner:** what is left for you to do by hand, in both repos, is in one list: `docs/OWNER-CHECKLIST.md`.
+
 ## Reading order for a newcomer
 
 1. `README.md`: what the API is, how to run, test, export the OpenAPI spec and deploy it.
