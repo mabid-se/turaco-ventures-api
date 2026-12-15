@@ -1,0 +1,85 @@
+# Owner checklist (both repos)
+
+Only the steps the owner does by hand. Everything else (code, docs, test runs, visual checks) the agent does when
+asked. Tick a box when it is done, or tell the agent and it ticks it. Updated December 16th, 2026.
+
+Paths starting `web:` are in the `turaco-ventures` repo; the others are in this repo.
+
+## 1. Now: release the open work
+
+- [ ] Web `M1-08-m1-close-out` (branch `M1-08-M1CloseOut`): review, then merge the code in main with CI passed.
+- [ ] API `M1-10-remove-public-start-city` (branch `M1-10-RemovePublicStartCity`): only after the web above is live,
+      review, then merge the code in main with CI passed.
+
+## 2. Rich text (API M7-11 is live; web M7-15 is not built yet)
+
+Until step 4 below is done: do not edit long descriptions in the admin, and do not run the conversion.
+
+1. [ ] Open `web: docs/design/mockups/m7-15-rich-text-editor.html` in a browser; reply "approved" or the changes.
+2. [ ] Say OK to the new package Tiptap 3 (free), which replaces `@mdxeditor/editor` and `react-markdown`.
+3. [ ] Ask the agent to build web M7-15, then merge the code in main with CI passed.
+4. [ ] When Vercel shows the release as Ready, run the conversion once on each database (PowerShell, API folder):
+   - Development: `npm run db:convert-rich-text`
+   - Production: set `$env:DIRECT_URL = "<production direct URL from Neon>"`, run `npm run db:convert-rich-text`,
+     then `Remove-Item Env:DIRECT_URL`. A second run changes nothing, so it is safe.
+
+## 3. M1 public website
+
+- [ ] Turnstile, hidden field: on `/contact` fill name and phone, run
+      `document.querySelector('input[name="website"]').value = 'x'` in the Console (F12), press Send. Pass: an error,
+      and no new lead in Admin → Leads.
+- [ ] Turnstile, too many requests: note your IP ("what is my IP"). On `/contact` send 6 times within an hour. Pass: the
+      6th shows "You have sent several messages in the last hour…", and Admin → IP blocks → Refused requests shows
+      your IP on those rows.
+- [ ] Destinations page (M1-03): tell the agent A or B for each. Filter card: A match the mockup (search and region
+      in one row), B keep. Gallery with 2 photos: A add more photos, B stretch the tiles.
+- [ ] `/transport` and `/hotels` on the live site: vehicle cards, the vehicle popup on a phone, real photos.
+- [ ] Read `/privacy` and `/terms` and approve them (tell the agent the day, for "Last updated").
+- [ ] A lawyer reads the two "not responsible" lines in `/terms`.
+- [ ] One trip page in the Schema Markup Validator (validator.schema.org): no errors.
+- [ ] Share a trip link in WhatsApp: the preview shows the photo and title.
+
+## 4. M2 sign-in and roles
+
+- [ ] Google and Facebook: add the website's redirect addresses (`docs/reference/oauth-setup.md`), then sign in
+      with each on the live site.
+- [ ] Each role sees only its menu items; a customer who types `/admin` is refused; a staff member you invite signs
+      in with the role you gave.
+
+## 5. M3 to M6 live checks (one sitting, as the super admin plus one test user per role)
+
+- [ ] M3: an operations user creates and publishes a full trip (5 days, inclusions, 2 departures); overlapping
+      rate dates are refused with a clear message; a sales user can read but not change; only the super admin
+      sees cost prices.
+- [ ] M4: the same choices give the same total; changing a hotel rate later does not change an old quotation; the
+      PDF shows the logo, number, items, total, validity and terms; a replaced share link no longer opens.
+- [ ] M5: two test customers cannot open each other's data by changing the id in the address; staff see a new
+      booking request at once; a new review is hidden until published; a customer cannot change another's review,
+      or their own once published.
+- [ ] M6: recording a payment gives a receipt number and a PDF; an operations user cannot see payments.
+
+## 6. M7 launch setup
+
+- [ ] Sentry for the API: create project `turaco-api`, set `SENTRY_DSN` on Render (runbook section 5). For the
+      website: `web: docs/specs/M7-03-error-tracking-and-analytics-sentry-setup.md`.
+- [ ] Uptime monitor on `/api/v1/health`, every 60 minutes (runbook section 3).
+- [ ] App database user `turaco_app` on Neon, and Render's `DATABASE_URL` pointed at it (runbook section 6).
+- [ ] Backups: the setup, one manual run, then the restore drill (`docs/reference/backup-and-restore.md`).
+- [ ] Maintenance page: switch it on once on a preview (`web: docs/specs/M7-04-error-pages-maintenance-guide.md`).
+- [ ] Consent banner: on a preview, with a VPN in Germany the banner shows; from Pakistan it does not.
+- [ ] Devices: run `web: docs/specs/M7-06-device-testing-checklist.md` (your Android, a borrowed iPhone; Chrome,
+      Edge, Firefox). It includes filling a quote request on a phone in about 2 minutes.
+- [ ] Lighthouse on the live site (Chrome, F12 → Lighthouse, mobile): accessibility 90+ and SEO 90+ on `/` and
+      one trip page.
+- [ ] Test accounts for the automatic website tests: add four test staff on the development database, put them in
+      `web: .maestro/env/env`, and add `E2E_SEED_PASSWORD` as a GitHub secret (web `M7-05`). Then the agent runs
+      the remaining flows.
+- [ ] Vendor photos: tell the agent A (each linked hotel and vehicle shows its photo; small API change) or B (links
+      only).
+
+## Done
+
+- Render deploys start again (December 16th, 2026: `CORS_ORIGINS` holds `https://` origins only).
+- Turnstile: both hostnames, widget, quote requests, form reset, duplicate message, retry and clean-up.
+- M1-01 and M1-04 checks; the M1-02 contact send (local).
+- The About page figures (December 16th, 2026): 2018, 235 trips, 7,380 travellers, 14 destinations.

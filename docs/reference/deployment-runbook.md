@@ -53,21 +53,21 @@ deploy. To refresh by hand: **Manual Deploy → Deploy latest commit**.
 2. **New → Blueprint**, choose the repo and branch `main`. Render reads
    `render.yaml` and asks for the secret values:
 
-   | Variable                                                        | Value                                                                                                       |
-   | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-   | `DATABASE_URL`                                                  | Neon pooled connection string; as `turaco_app` once section 6 is done                                       |
-   | `DIRECT_URL`                                                    | Neon direct connection string                                                                               |
-   | `CORS_ORIGINS`                                                  | the web app's origin(s), comma-separated, for example `https://turacoventures.vercel.app`                   |
-   | `TURNSTILE_SECRET_KEY`                                          | Cloudflare Turnstile secret key for the public forms                                                        |
-   | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | Auth email sender, from `docs/reference/gmail-api-email-setup.md`                                           |
-   | `EMAIL_FROM`                                                    | The sending Gmail address, for example `Turaco Ventures <turacoventures@gmail.com>` (no surrounding quotes) |
-   | `WEB_PROXY_SECRET`                                              | 32+ random characters (`openssl rand -base64 32`); the same value as `WEB_PROXY_SECRET` in Vercel (M2-12)   |
-   | `BETTER_AUTH_SECRET`                                            | 32 random bytes, base64 (`openssl rand -base64 32`); never reused locally                                   |
-   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                      | From `docs/reference/oauth-setup.md`                                                                        |
-   | `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`                  | From `docs/reference/oauth-setup.md`                                                                        |
-   | `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY_ID`   | From `docs/reference/storage-setup.md`                                                                      |
-   | `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_PUBLIC_URL`               | From `docs/reference/storage-setup.md`                                                                      |
-   | `SENTRY_DSN`                                                    | From section 5; may stay empty (then nothing is sent)                                                       |
+   | Variable                                                        | Value                                                                                                                                        |
+   | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `DATABASE_URL`                                                  | Neon pooled connection string; as `turaco_app` once section 6 is done                                                                        |
+   | `DIRECT_URL`                                                    | Neon direct connection string                                                                                                                |
+   | `CORS_ORIGINS`                                                  | the web app's origin(s), comma-separated, for example `https://turacoventures.vercel.app`; `https://` only, never `http://localhost` (M7-05) |
+   | `TURNSTILE_SECRET_KEY`                                          | Cloudflare Turnstile secret key for the public forms                                                                                         |
+   | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | Auth email sender, from `docs/reference/gmail-api-email-setup.md`                                                                            |
+   | `EMAIL_FROM`                                                    | The sending Gmail address, for example `Turaco Ventures <turacoventures@gmail.com>` (no surrounding quotes)                                  |
+   | `WEB_PROXY_SECRET`                                              | 32+ random characters (`openssl rand -base64 32`); the same value as `WEB_PROXY_SECRET` in Vercel (M2-12)                                    |
+   | `BETTER_AUTH_SECRET`                                            | 32 random bytes, base64 (`openssl rand -base64 32`); never reused locally                                                                    |
+   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                      | From `docs/reference/oauth-setup.md`                                                                                                         |
+   | `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`                  | From `docs/reference/oauth-setup.md`                                                                                                         |
+   | `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY_ID`   | From `docs/reference/storage-setup.md`                                                                                                       |
+   | `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_PUBLIC_URL`               | From `docs/reference/storage-setup.md`                                                                                                       |
+   | `SENTRY_DSN`                                                    | From section 5; may stay empty (then nothing is sent)                                                                                        |
 
    Production refuses to start without the sign-in values.
    `NODE_ENV`, `HUSKY`, `NODE_VERSION` and `STORAGE_REGION` are already set by
@@ -293,4 +293,13 @@ every error message and the Windows `P1001` workaround):
 ## Fallback
 
 The `Dockerfile` still builds a production image, so any host that runs Docker
-images can run the API if Render ever stops fitting.
+images can run the API if Render ever stops fitting. Render does not use it, and
+it has not been built since M0-10 (owner, December 16th, 2026: optional while
+Render is the host). When the host changes to one that runs the image:
+
+1. In the `Dockerfile`, point `HEALTHCHECK` at `/api/v1/health/live` (today it
+   calls `/api/v1/health`, which queries the database and keeps Neon awake).
+2. Build it once (`docker build .`), run it with the production variables, and
+   open `/api/v1/health/live`.
+3. Move the variables from the "Variables" section and the uptime monitors
+   (section 3) to the new host.

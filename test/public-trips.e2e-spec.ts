@@ -99,7 +99,6 @@ describe('Public trips (e2e)', () => {
         'savings',
         'scheduleLabel',
         'slug',
-        'startCity',
         'startingPrice',
         'title',
         'type',
@@ -111,7 +110,6 @@ describe('Public trips (e2e)', () => {
         type: 'scheduled',
         durationDays: 3,
         departureCities: ['Lahore', 'Islamabad'],
-        startCity: 'Lahore',
         scheduleLabel: 'Every Thursday',
         highlights: ['Saif-ul-Malook', 'Babusar views'],
         isFeatured: true,
@@ -632,12 +630,12 @@ describe('Public trips (e2e)', () => {
         type: 'both',
         durationDays: 5,
         departureCities: ['Islamabad', 'Gilgit'],
-        startCity: 'Islamabad',
         scheduleLabel: 'Every Thursday',
         highlights: ['Baltit Fort', 'Attabad Lake'],
         defaultPrice: 80_000,
         startingPrice: 75_000,
       });
+      expect(data).not.toHaveProperty('startCity');
       expect(data.destinations).toEqual([
         {
           id: destination.id,

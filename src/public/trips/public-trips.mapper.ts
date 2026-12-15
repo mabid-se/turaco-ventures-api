@@ -90,14 +90,6 @@ export interface TripDetailRow extends TripListRow {
   }>;
 }
 
-/**
- * The first departure city, kept as `startCity` while the web still reads the
- * one-city field (M3-05). Every trip has at least one city.
- */
-function mainCity(departureCities: readonly string[]): string {
-  return departureCities[0] ?? '';
-}
-
 export function toTripListItem(
   trip: TripListRow,
   today: string,
@@ -116,7 +108,6 @@ export function toTripListItem(
     type: trip.type,
     durationDays: trip.durationDays,
     departureCities: trip.departureCities,
-    startCity: mainCity(trip.departureCities),
     scheduleLabel: trip.scheduleLabel,
     highlights: trip.highlights,
     isFeatured: trip.isFeatured,
@@ -150,7 +141,6 @@ export function toTripDetail(trip: TripDetailRow): PublicTripDetailDto {
     type: trip.type,
     durationDays: trip.durationDays,
     departureCities: trip.departureCities,
-    startCity: mainCity(trip.departureCities),
     scheduleLabel: trip.scheduleLabel,
     highlights: trip.highlights,
     bestSeason: trip.bestSeason,
