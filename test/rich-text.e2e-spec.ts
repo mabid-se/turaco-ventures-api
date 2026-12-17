@@ -170,4 +170,26 @@ describe('Rich text fields (e2e, spec M7-11)', () => {
       tripDays: 0,
     });
   });
+
+  it('AC-7 gives each table one transaction with room for a slow, distant database', async () => {
+    // Bug (December 18th, 2026): on the development database (Neon), the trip days took over Prisma's 5 second
+    // default and the table was rolled back. Each table now gets one transaction with a long limit.
+    const { body } = await destination('Skardu', '<p>Skardu</p>').expect(201);
+    await prisma.destination.update({
+      where: { id: body.id },
+      data: { description: 'Plain **text**.' },
+    });
+    const transactions = vi.spyOn(prisma, '$transaction');
+
+    await convertRichText(prisma);
+
+    expect(transactions).toHaveBeenCalledTimes(1);
+    const [work, options] = transactions.mock.calls[0] as unknown as [
+      unknown,
+      { timeout?: number },
+    ];
+    expect(typeof work).toBe('function');
+    expect(options.timeout).toBeGreaterThanOrEqual(10 * 60_000);
+    transactions.mockRestore();
+  });
 });

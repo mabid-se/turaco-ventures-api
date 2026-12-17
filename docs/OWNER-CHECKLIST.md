@@ -1,27 +1,32 @@
 # Owner checklist (both repos)
 
 Only the steps the owner does by hand. Everything else (code, docs, test runs, visual checks) the agent does when
-asked. Tick a box when it is done, or tell the agent and it ticks it. Updated December 16th, 2026.
+asked. Tick a box when it is done, or tell the agent and it ticks it. Updated December 17th, 2026.
 
 Paths starting `web:` are in the `turaco-ventures` repo; the others are in this repo.
 
 ## 1. Now: release the open work
 
-- [ ] Web `M1-08-m1-close-out` (branch `M1-08-M1CloseOut`): review, then merge the code in main with CI passed.
-- [ ] API `M1-10-remove-public-start-city` (branch `M1-10-RemovePublicStartCity`): only after the web above is live,
+- [x] Web `M1-08-m1-close-out` (branch `M1-08-M1CloseOut`): review, then merge the code in main with CI passed.
+- [x] API `M1-10-remove-public-start-city` (branch `M1-10-RemovePublicStartCity`): only after the web above is live,
       review, then merge the code in main with CI passed.
 
-## 2. Rich text (API M7-11 is live; web M7-15 is not built yet)
+## 2. Rich text and scrollbars (API M7-11 is live; web M7-15 and M7-16 are built, not merged)
 
-Until step 4 below is done: do not edit long descriptions in the admin, and do not run the conversion.
+Until step 5 below is done: do not edit long descriptions in the live admin, and do not run the conversion on
+production.
 
-1. [ ] Open `web: docs/design/mockups/m7-15-rich-text-editor.html` in a browser; reply "approved" or the changes.
-2. [ ] Say OK to the new package Tiptap 3 (free), which replaces `@mdxeditor/editor` and `react-markdown`.
-3. [ ] Ask the agent to build web M7-15, then merge the code in main with CI passed.
-4. [ ] When Vercel shows the release as Ready, run the conversion once on each database (PowerShell, API folder):
-   - Development: `npm run db:convert-rich-text`
-   - Production: set `$env:DIRECT_URL = "<production direct URL from Neon>"`, run `npm run db:convert-rich-text`,
-     then `Remove-Item Env:DIRECT_URL`. A second run changes nothing, so it is safe.
+1. [x] Open `web: docs/design/mockups/m7-15-rich-text-editor.html` in a browser; reply "approved" or the changes.
+2. [x] Say OK to the new package Tiptap 3 (free), which replaces `@mdxeditor/editor` and `react-markdown`.
+3. [x] Ask the agent to build web M7-15 (built December 18th, 2026, with M7-16 thin scrollbars).
+4. [ ] On your computer, convert the development database once (PowerShell, API folder):
+       `npm run db:convert-rich-text`. Then review web branch `M7-15-16-RichTextEditor-Scrollbars` in Chrome, light and dark: edit a destination's
+       Description in Edit details (each tool, a table, a photo), then look at the scrollbar in that dialog and on a long
+       admin list. Confirm the "Build changes" in `web: docs/specs/M7-15-rich-text-editor.spec.md`. Then merge the code
+       in main with CI passed.
+5. [ ] When Vercel shows the release as Ready, convert production once (PowerShell, API folder): set
+       `$env:DIRECT_URL = "<production direct URL from Neon>"`, run `npm run db:convert-rich-text`, then
+       `Remove-Item Env:DIRECT_URL`. A second run changes nothing, so it is safe.
 
 ## 3. M1 public website
 
@@ -31,8 +36,9 @@ Until step 4 below is done: do not edit long descriptions in the admin, and do n
 - [ ] Turnstile, too many requests: note your IP ("what is my IP"). On `/contact` send 6 times within an hour. Pass: the
       6th shows "You have sent several messages in the last hour…", and Admin → IP blocks → Refused requests shows
       your IP on those rows.
-- [ ] Destinations page (M1-03): tell the agent A or B for each. Filter card: A match the mockup (search and region
-      in one row), B keep. Gallery with 2 photos: A add more photos, B stretch the tiles.
+- [ ] Destinations page (M1-03): tell the agent A or B for each. Filter card: A (owner, December 17th, 2026: match the
+      mockup, search and region in one row). Gallery with 2 photos: B (owner, December 17th, 2026: stretch the tiles); the agent
+      builds both when asked.
 - [ ] `/transport` and `/hotels` on the live site: vehicle cards, the vehicle popup on a phone, real photos.
 - [ ] Read `/privacy` and `/terms` and approve them (tell the agent the day, for "Last updated").
 - [ ] A lawyer reads the two "not responsible" lines in `/terms`.
@@ -74,8 +80,7 @@ Until step 4 below is done: do not edit long descriptions in the admin, and do n
 - [ ] Test accounts for the automatic website tests: add four test staff on the development database, put them in
       `web: .maestro/env/env`, and add `E2E_SEED_PASSWORD` as a GitHub secret (web `M7-05`). Then the agent runs
       the remaining flows.
-- [ ] Vendor photos: tell the agent A (each linked hotel and vehicle shows its photo; small API change) or B (links
-      only).
+- [x] Vendor photos: B, links only for now (owner, December 17th, 2026).
 
 ## Done
 

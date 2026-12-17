@@ -123,6 +123,15 @@ Green (December 15th, 2026, local test database): unit 1,276 of 1,276; HTTP 800 
 check clean. `openapi.json` exported (field descriptions and `maxLength` only); `openapi:check` passes once it is
 committed.
 
+## Fix: conversion timeout (December 18th, 2026)
+
+- Owner's report: on the development database, `npm run db:convert-rich-text` stopped at the trip days ("expired
+  transaction", Prisma's 5 second default); that table was rolled back, earlier tables were saved.
+- Fix: each table with changes runs its updates in one transaction with a 10 minute limit; a table with nothing to
+  change opens none. A table still converts fully or not at all, and a second run still changes nothing.
+- Test: `test/rich-text.e2e-spec.ts`, "gives each table one transaction with room for a slow, distant database"
+  (red: four short batches; green after the fix).
+
 ## Implementation notes
 
 - `RichText` (`src/common/rich-text/rich-text.decorator.ts`) cleans in the request transform, then checks the limits.
