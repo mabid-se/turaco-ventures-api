@@ -22,6 +22,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ContentCreatorListResponseDto } from '../common/listing/content-creator.dto.js';
 import { CreateTripDto } from './dto/create-trip.dto.js';
 import { ListAdminTripsQueryDto } from './dto/list-admin-trips-query.dto.js';
 import { ReplaceTripImagesDto } from './dto/replace-trip-images.dto.js';
@@ -50,6 +51,18 @@ export class AdminTripsController {
   @ApiBadRequestResponse({ description: 'Invalid query parameters' })
   list(@Query() query: ListAdminTripsQueryDto): Promise<AdminTripListResponseDto> {
     return this.trips.findAll(query);
+  }
+
+  // Declared before ':id' so "creators" is not read as an id.
+  @Get('creators')
+  @RequirePermission('content:read')
+  @ApiOperation({
+    operationId: 'listTripCreators',
+    summary: 'People who added at least one trip, for the list filter',
+  })
+  @ApiOkResponse({ description: 'Staff by name', type: ContentCreatorListResponseDto })
+  creators(): Promise<ContentCreatorListResponseDto> {
+    return this.trips.listCreators();
   }
 
   @Get(':id')

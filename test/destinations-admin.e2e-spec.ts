@@ -23,6 +23,7 @@ import { createTestPrismaClient, resetDatabase } from './helpers/test-database.j
 vi.setConfig({ testTimeout: 180_000, hookTimeout: 300_000 });
 
 const DESTINATION_KEYS = [
+  'createdBy',
   'archivedAt',
   'attractions',
   'bestSeason',
@@ -177,6 +178,7 @@ describe('Admin destinations (e2e)', () => {
         'archivedAt',
         'bestSeason',
         'coverImageUrl',
+        'createdBy',
         'id',
         'isFeatured',
         'isPublished',

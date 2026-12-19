@@ -6,6 +6,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { SessionUser } from '../auth/auth.types.js';
+import type { ContentCreatorListResponseDto } from '../common/listing/content-creator.dto.js';
+import { CREATOR_ORDER } from '../common/listing/content-creator.select.js';
+import { createdByWhere } from '../common/listing/created-by.logic.js';
 import {
   FEATURED_STATUS_FLAGS,
   inOrNotIn,
@@ -67,6 +70,8 @@ function buildListWhere(query: ListAdminTripsQueryDto): Prisma.TripWhereInput {
   if (query.destinationId !== undefined)
     filters.push({ destinations: { some: { destinationId: query.destinationId } } });
   filters.push(statusWhere(FEATURED_STATUS_FLAGS, query.status, query.statusMode));
+  const createdBy = createdByWhere(query.createdBy, query.createdByMode);
+  if (createdBy !== null) filters.push(createdBy);
   const search = query.q?.trim();
   if (search !== undefined && search.length > 0)
     filters.push({
@@ -125,11 +130,25 @@ export class TripsService {
     return toTripDetail(row);
   }
 
+  /** M3-11 AC-5: everyone who added a trip, archived ones included. */
+  async listCreators(): Promise<ContentCreatorListResponseDto> {
+    const data = await this.prisma.user.findMany({
+      where: { createdTrips: { some: {} } },
+      select: { id: true, name: true },
+      orderBy: [...CREATOR_ORDER],
+    });
+    return { data };
+  }
+
   async create(dto: CreateTripDto, actor: SessionUser): Promise<AdminTripDetailDto> {
     const built = buildCreateTripData(dto);
     if (!built.ok) throw validationError(built.issues);
     await this.checkDestinations(built.destinationIds);
-    const row = await this.insertWithSlug(built.data, built.destinationIds, built.slugGenerated);
+    const row = await this.insertWithSlug(
+      { ...built.data, createdById: actor.id },
+      built.destinationIds,
+      built.slugGenerated,
+    );
     this.logger.log(
       `Trip created tripId=${row.id} slug=${row.slug} categories=<${row.categories.join(',')}> destinations=${String(built.destinationIds.length)} published=${String(row.isPublished)} by=${actor.id}`,
     );
@@ -179,7 +198,7 @@ export class TripsService {
    * another save takes at the same moment is picked again, up to three times.
    */
   private async insertWithSlug(
-    data: TripWriteData,
+    data: TripWriteData & { createdById: string },
     destinationIds: string[],
     generated: boolean,
   ): Promise<TripDetailRow> {

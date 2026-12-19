@@ -10,7 +10,12 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { ModeParam, UuidsParam, ValuesParam } from '../../common/listing/list-filter.decorators.js';
+import {
+  CreatedByParam,
+  ModeParam,
+  UuidsParam,
+  ValuesParam,
+} from '../../common/listing/list-filter.decorators.js';
 import { PRICE_STATUSES, type PriceStatus } from '../../common/listing/list-filter.logic.js';
 import type { FilterMode } from '../../leads/lead-list.logic.js';
 import { parseBoolean } from './hotel-input.helpers.js';
@@ -62,6 +67,12 @@ export class ListAdminHotelsQueryDto {
 
   @ModeParam()
   statusMode?: FilterMode;
+
+  @CreatedByParam()
+  createdBy?: string[];
+
+  @ModeParam()
+  createdByMode?: FilterMode;
 
   @ApiPropertyOptional({ description: 'true lists only archived hotels', example: false })
   @IsOptional()

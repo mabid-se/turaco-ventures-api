@@ -1,5 +1,8 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type { SessionUser } from '../auth/auth.types.js';
+import type { ContentCreatorListResponseDto } from '../common/listing/content-creator.dto.js';
+import { CREATOR_ORDER } from '../common/listing/content-creator.select.js';
+import { createdByWhere } from '../common/listing/created-by.logic.js';
 import {
   inOrNotIn,
   PRICE_STATUS_FLAGS,
@@ -53,6 +56,8 @@ function buildListWhere(query: ListAdminHotelsQueryDto): Prisma.HotelWhereInput 
   if (destination !== null) filters.push({ destinationId: inOrNotIn(destination) });
   if (query.vendorId !== undefined) filters.push({ vendorId: query.vendorId });
   filters.push(statusWhere(PRICE_STATUS_FLAGS, query.status, query.statusMode));
+  const createdBy = createdByWhere(query.createdBy, query.createdByMode);
+  if (createdBy !== null) filters.push(createdBy);
   const search = query.q?.trim();
   if (search !== undefined && search.length > 0)
     filters.push({ name: { contains: search, mode: 'insensitive' } });
@@ -91,10 +96,23 @@ export class HotelsService {
     return toHotelDetail(row, canSeeCostPrice(actor.role));
   }
 
+  /** M3-11 AC-5: everyone who added a hotel, archived ones included. */
+  async listCreators(): Promise<ContentCreatorListResponseDto> {
+    const data = await this.prisma.user.findMany({
+      where: { createdHotels: { some: {} } },
+      select: { id: true, name: true },
+      orderBy: [...CREATOR_ORDER],
+    });
+    return { data };
+  }
+
   async create(dto: CreateHotelDto, actor: SessionUser): Promise<AdminHotelDetailDto> {
     const data = buildCreateHotelData(dto);
     await this.checkLinks(data);
-    const row = await this.prisma.hotel.create({ data, select: HOTEL_DETAIL_SELECT });
+    const row = await this.prisma.hotel.create({
+      data: { ...data, createdById: actor.id },
+      select: HOTEL_DETAIL_SELECT,
+    });
     this.logger.log(
       `Hotel created hotelId=${row.id} destinationId=${data.destinationId} vendor=${data.vendorId === null ? 'none' : 'set'} published=${String(data.isPublished)} by=${actor.id}`,
     );

@@ -79,6 +79,11 @@ model User {
   visits                Visit[]
   createdIpBlocks       IpBlock[]         @relation("IpBlockCreatedBy")
   endedIpBlocks         IpBlock[]         @relation("IpBlockEndedBy")
+  // M3-11: the content each staff member added.
+  createdDestinations   Destination[]     @relation("DestinationCreator")
+  createdHotels         Hotel[]           @relation("HotelCreator")
+  createdVehicles       Vehicle[]         @relation("VehicleCreator")
+  createdTrips          Trip[]            @relation("TripCreator")
 
   sentStaffInvites     StaffInvite[] @relation("StaffInviteInviter")
   acceptedStaffInvites StaffInvite[] @relation("StaffInviteAcceptedUser")
@@ -199,6 +204,9 @@ model Destination {
   createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt    DateTime?          @map("deleted_at") @db.Timestamptz(3)
+  /// M3-11: the staff member who added it; null for items added before.
+  createdById  String?            @map("created_by_id") @db.Uuid
+  createdBy    User?              @relation("DestinationCreator", fields: [createdById], references: [id], onDelete: Restrict)
 
   images      DestinationImage[]
   attractions Attraction[]
@@ -210,6 +218,7 @@ model Destination {
   @@index([isPublished])
   @@index([isFeatured])
   @@index([deletedAt])
+  @@index([createdById])
   @@map("destination")
 }
 
@@ -260,6 +269,9 @@ model Hotel {
   deletedAt       DateTime?        @map("deleted_at") @db.Timestamptz(3)
   destination     Destination      @relation(fields: [destinationId], references: [id], onDelete: Cascade)
   vendor          Vendor?          @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  /// M3-11: the staff member who added it; null for items added before.
+  createdById     String?          @map("created_by_id") @db.Uuid
+  createdBy       User?            @relation("HotelCreator", fields: [createdById], references: [id], onDelete: Restrict)
   images          HotelImage[]
   roomTypes       HotelRoomType[]
   leadItems       LeadItem[]
@@ -269,6 +281,7 @@ model Hotel {
   @@index([vendorId])
   @@index([isPublished])
   @@index([deletedAt])
+  @@index([createdById])
   @@map("hotel")
 }
 
@@ -394,6 +407,9 @@ model Trip {
   createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt       DateTime?         @map("deleted_at") @db.Timestamptz(3)
+  /// M3-11: the staff member who added it; null for items added before.
+  createdById     String?           @map("created_by_id") @db.Uuid
+  createdBy       User?             @relation("TripCreator", fields: [createdById], references: [id], onDelete: Restrict)
   destinations    TripDestination[]
   days            TripDay[]
   inclusions      TripInclusion[]
@@ -410,6 +426,7 @@ model Trip {
   @@index([deletedAt])
   @@index([type])
   @@index([sortOrder])
+  @@index([createdById])
   @@map("trip")
 }
 
@@ -541,6 +558,9 @@ model Vehicle {
   updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt       DateTime?        @map("deleted_at") @db.Timestamptz(3)
   vendor          Vendor?          @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  /// M3-11: the staff member who added it; null for items added before.
+  createdById     String?          @map("created_by_id") @db.Uuid
+  createdBy       User?            @relation("VehicleCreator", fields: [createdById], references: [id], onDelete: Restrict)
   images          VehicleImage[]
   rates           VehicleRate[]
   leadItems       LeadItem[]
@@ -551,6 +571,7 @@ model Vehicle {
   @@index([type])
   @@index([isPublished])
   @@index([deletedAt])
+  @@index([createdById])
   @@map("vehicle")
 }
 

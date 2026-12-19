@@ -21,6 +21,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ContentCreatorListResponseDto } from '../common/listing/content-creator.dto.js';
 import { CreateVehicleDto } from './dto/create-vehicle.dto.js';
 import { ListAdminVehiclesQueryDto } from './dto/list-admin-vehicles-query.dto.js';
 import { ReplaceVehicleImagesDto } from './dto/replace-vehicle-images.dto.js';
@@ -49,6 +50,18 @@ export class AdminVehiclesController {
   @ApiBadRequestResponse({ description: 'Invalid query parameters' })
   list(@Query() query: ListAdminVehiclesQueryDto): Promise<AdminVehicleListResponseDto> {
     return this.vehicles.findAll(query);
+  }
+
+  // Declared before ':id' so "creators" is not read as an id.
+  @Get('creators')
+  @RequirePermission('content:read')
+  @ApiOperation({
+    operationId: 'listVehicleCreators',
+    summary: 'People who added at least one vehicle, for the list filter',
+  })
+  @ApiOkResponse({ description: 'Staff by name', type: ContentCreatorListResponseDto })
+  creators(): Promise<ContentCreatorListResponseDto> {
+    return this.vehicles.listCreators();
   }
 
   @Get(':id')

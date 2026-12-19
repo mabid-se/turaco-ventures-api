@@ -21,6 +21,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ContentCreatorListResponseDto } from '../common/listing/content-creator.dto.js';
 import { DESTINATION_NOT_FOUND_MESSAGE } from './destinations.logic.js';
 import { DestinationsService } from './destinations.service.js';
 import { CreateDestinationDto } from './dto/create-destination.dto.js';
@@ -43,6 +44,18 @@ export class AdminDestinationsController {
   @ApiBadRequestResponse({ description: 'Invalid query parameters' })
   list(@Query() query: ListAdminDestinationsQueryDto): Promise<AdminDestinationListResponseDto> {
     return this.destinations.findAll(query);
+  }
+
+  // Declared before ':id' so "creators" is not read as an id.
+  @Get('creators')
+  @RequirePermission('content:read')
+  @ApiOperation({
+    operationId: 'listDestinationCreators',
+    summary: 'People who added at least one destination, for the list filter',
+  })
+  @ApiOkResponse({ description: 'Staff by name', type: ContentCreatorListResponseDto })
+  creators(): Promise<ContentCreatorListResponseDto> {
+    return this.destinations.listCreators();
   }
 
   @Get(':id')

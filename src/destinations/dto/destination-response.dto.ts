@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { DestinationRegion, SeasonMonthState } from '../../generated/prisma/client.js';
+import { ContentCreatorDto } from '../../common/listing/content-creator.dto.js';
 import { PaginationMetaDto } from '../../public/destinations/dto/public-destination-response.dto.js';
 
 export class AdminDestinationListItemDto {
@@ -32,6 +33,13 @@ export class AdminDestinationListItemDto {
 
   @ApiProperty({ type: String, nullable: true, example: 'https://images.example.com/hunza.jpg' })
   coverImageUrl!: string | null;
+
+  @ApiProperty({
+    type: ContentCreatorDto,
+    nullable: true,
+    description: 'Who added it; null for items added before this was recorded',
+  })
+  createdBy!: ContentCreatorDto | null;
 
   @ApiProperty({ type: String, nullable: true, example: null })
   archivedAt!: string | null;
@@ -127,6 +135,13 @@ export class AdminDestinationDetailDto {
 
   @ApiProperty({ type: [AdminAttractionDto] })
   attractions!: AdminAttractionDto[];
+
+  @ApiProperty({
+    type: ContentCreatorDto,
+    nullable: true,
+    description: 'Who added it; null for items added before this was recorded',
+  })
+  createdBy!: ContentCreatorDto | null;
 
   @ApiProperty({ type: String, nullable: true, example: null })
   archivedAt!: string | null;

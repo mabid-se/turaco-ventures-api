@@ -5,6 +5,7 @@
  */
 
 import { pickCoverImageUrl } from '../common/listing/public-listing.logic.js';
+import { CREATOR_SELECT } from '../common/listing/content-creator.select.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { formatVendorCode } from '../vendors/vendors.logic.js';
 import type {
@@ -37,6 +38,7 @@ export const VEHICLE_LIST_SELECT = {
   isPricePublic: true,
   deletedAt: true,
   updatedAt: true,
+  createdBy: CREATOR_SELECT,
   vendor: { select: { id: true, name: true } },
   images: { where: ACTIVE, select: { url: true, sortOrder: true }, orderBy: [...IMAGE_ORDER] },
   _count: { select: { rates: { where: ACTIVE } } },
@@ -54,6 +56,7 @@ export const VEHICLE_DETAIL_SELECT = {
   createdAt: true,
   deletedAt: true,
   updatedAt: true,
+  createdBy: CREATOR_SELECT,
   vendor: { select: { id: true, name: true, codeNumber: true } },
   images: {
     where: ACTIVE,
@@ -89,6 +92,7 @@ export function toVehicleListItem(row: VehicleListRow): AdminVehicleListItemDto 
     isPricePublic: row.isPricePublic,
     coverImageUrl: pickCoverImageUrl(row.images),
     rateCount: row._count.rates,
+    createdBy: row.createdBy,
     archivedAt: iso(row.deletedAt),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -114,6 +118,7 @@ export function toVehicleDetail(
     isPricePublic: row.isPricePublic,
     images: row.images.map(toVehicleImage),
     rates: row.rates.map((rate) => presentVehicleRate(rate, showCostPrice)),
+    createdBy: row.createdBy,
     archivedAt: iso(row.deletedAt),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),

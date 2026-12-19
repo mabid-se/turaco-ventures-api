@@ -6,6 +6,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { SessionUser } from '../auth/auth.types.js';
+import type { ContentCreatorListResponseDto } from '../common/listing/content-creator.dto.js';
+import { CREATOR_ORDER } from '../common/listing/content-creator.select.js';
 import { pickFreeSlug } from '../common/slug/slug.logic.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -56,8 +58,11 @@ function isPrismaError(
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === code;
 }
 
-function asCreateData(data: DestinationWriteData): Prisma.DestinationUncheckedCreateInput {
-  return data;
+function asCreateData(
+  data: DestinationWriteData,
+  createdById: string,
+): Prisma.DestinationUncheckedCreateInput {
+  return { ...data, createdById };
 }
 
 function asUpdateData(data: DestinationUpdateData): Prisma.DestinationUpdateInput {
@@ -117,11 +122,21 @@ export class DestinationsService {
     const result = buildCreateDestinationData(dto);
     if (!result.ok) throw validationError(result.issues);
     const generated = dto.slug === undefined;
-    const row = await this.insertWithSlug(result.data, generated);
+    const row = await this.insertWithSlug(result.data, generated, actor.id);
     this.logger.log(
       `Destination created destinationId=${row.id} slug=${row.slug} region=${row.region} published=${String(row.isPublished)} by=${actor.id}`,
     );
     return toAdminDestinationDetail(row);
+  }
+
+  /** M3-11 AC-5: everyone who added a destination, archived ones included. */
+  async listCreators(): Promise<ContentCreatorListResponseDto> {
+    const data = await this.prisma.user.findMany({
+      where: { createdDestinations: { some: {} } },
+      select: { id: true, name: true },
+      orderBy: [...CREATOR_ORDER],
+    });
+    return { data };
   }
 
   async update(
@@ -149,12 +164,13 @@ export class DestinationsService {
   private async insertWithSlug(
     data: DestinationWriteData,
     generated: boolean,
+    createdById: string,
   ): Promise<DestinationDetailRow> {
     for (let attempt = 1; attempt <= 3; attempt += 1) {
       const slug = generated ? await this.nextSlug(data.slug) : data.slug;
       try {
         return await this.prisma.destination.create({
-          data: asCreateData({ ...data, slug }),
+          data: asCreateData({ ...data, slug }, createdById),
           select: DESTINATION_DETAIL_SELECT,
         });
       } catch (error) {

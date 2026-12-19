@@ -1,7 +1,7 @@
 # Owner checklist (both repos)
 
 Only the steps the owner does by hand. Everything else (code, docs, test runs, visual checks) the agent does when
-asked. Tick a box when it is done, or tell the agent and it ticks it. Updated December 18th, 2026.
+asked. Tick a box when it is done, or tell the agent and it ticks it. Updated December 19th, 2026.
 
 Paths starting `web:` are in the `turaco-ventures` repo; the others are in this repo.
 
@@ -31,23 +31,21 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
 - [ ] Turnstile, hidden field: on `/contact` fill name and phone, run
       `document.querySelector('input[name="website"]').value = 'x'` in the Console (F12), press Send. Pass: an error,
       and no new lead in Admin → Leads.
-- [ ] Turnstile, too many requests: note your IP ("what is my IP"). On `/contact` send 6 times within an hour. Pass: the
-      6th shows "You have sent several messages in the last hour…", and Admin → IP blocks → Refused requests shows
-      your IP on those rows. On hold (December 18th, 2026): on the live site 7 sends got through and no refusal was
-      listed, though the same test passes locally. Suspected cause: the live API reads the wrong visitor address
-      when the browser calls Render directly. To check: does the IP in Admin → Visits match "what is my IP"?
-- [ ] Destinations page: filter card A and gallery B, web `M1-11`, pushed December 18th, 2026 (branch
-      `M1-11-DestinationsFilterAndGallery`). Open its pull request, merge the code in main with CI passed, then on the
-      live site look at `/destinations` (search and Region in one row, "Sort by" above the cards) and one destination.
-- [ ] Admin destinations "uploaded by" filter: API spec drafted December 18th, 2026
-      (`docs/specs/M3-11-content-created-by-filter.spec.md`), for all four content lists. Approve it.
-- [ ] Fix the Nathia Gali summary in Admin → Destinations: it ends with stray text (a "```markdown" block with blank
-      lines), which shows in link previews and Google's description (found December 18th, 2026).
+- [x] Turnstile, too many requests: the 6th send in an hour is refused with "You have sent several messages in the
+      last hour…", and Admin → Blocked addresses → Refused requests lists it (3 rows, December 18th, 2026). The
+      visitor's IP is read correctly (Admin → Visitors matches "what is my IP"). The hourly count restarts when the API
+      redeploys.
+- [x] Destinations page: filter card A and gallery B, web `M1-11`, merged December 18th, 2026 (pull request #95).
+      Checked live the same day: search and Region in one row, "Sort by" above the cards, one photo fills the row.
+- [x] Admin destinations "uploaded by" filter: API spec `M3-11-content-created-by-filter` approved December 19th,
+      2026, for all four content lists.
+- [ ] API `M3-11` (branch `M3-11-ContentCreatedByFilter`, built December 19th, 2026): review, commit, then merge the code
+      in main with CI passed. Render applies the new migration on deploy. Then ask the agent for the web filter.
+- [x] Fix the Nathia Gali summary in Admin → Destinations (stray "```markdown" text; fixed December 18th, 2026).
 - [ ] `/transport` and `/hotels` on the live site: vehicle cards, the vehicle popup on a phone, real photos. Checked
       December 18th, 2026: nothing is published yet, so both show their empty state (fine at phone and laptop size,
       light and dark, no console errors). Publish vehicles and hotels, then check the cards and the popup.
-- [x] Read `/privacy` and `/terms` and approve them (approved December 18th, 2026; "Last updated" set on web branch
-      `M1-11-DestinationsFilterAndGallery`, live after that merge).
+- [x] Read `/privacy` and `/terms` and approve them (approved December 18th, 2026; "Last updated" is live).
 - [ ] A lawyer reads the two "not responsible" lines in `/terms`.
 - [ ] One trip page in the Schema Markup Validator (validator.schema.org): no errors. No trip is published yet; the
       destination pages' data reads correctly (December 18th, 2026). Do this once a trip is published.

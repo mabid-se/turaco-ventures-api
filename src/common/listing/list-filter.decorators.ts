@@ -1,8 +1,9 @@
 import { applyDecorators } from '@nestjs/common';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 import { FILTER_MODES } from '../../leads/lead-list.logic.js';
+import { UNKNOWN_CREATOR } from './created-by.logic.js';
 import { toQueryList } from './list-filter.logic.js';
 
 /**
@@ -61,5 +62,29 @@ export function ModeParam(): PropertyDecorator {
     }),
     IsOptional(),
     IsIn(FILTER_MODES),
+  );
+}
+
+const UUID_OR_UNKNOWN = new RegExp(
+  `^(${UNKNOWN_CREATOR}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$`,
+  'i',
+);
+
+/** M3-11: staff ids, or `unknown` for items added before the creator was recorded. */
+export function CreatedByParam(): PropertyDecorator {
+  return applyDecorators(
+    ApiPropertyOptional({
+      description:
+        'Who added the item: one or more staff ids, or `unknown` for items with no recorded creator; any of them matches',
+      type: [String],
+      example: ['unknown'],
+    }),
+    IsOptional(),
+    Transform(toQueryList),
+    IsString({ each: true }),
+    Matches(UUID_OR_UNKNOWN, {
+      each: true,
+      message: `$property must hold staff ids or "${UNKNOWN_CREATOR}"`,
+    }),
   );
 }

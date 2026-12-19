@@ -38,6 +38,8 @@ export interface DestinationOverrides {
   isPublished?: boolean;
   sortOrder?: number;
   deletedAt?: Date | null;
+  /** M3-11: the staff member who added it; null for older items. */
+  createdById?: string | null;
 }
 
 export async function createDestination(
@@ -118,6 +120,8 @@ export interface HotelOverrides {
   isPublished?: boolean;
   isPricePublic?: boolean;
   deletedAt?: Date | null;
+  /** M3-11: the staff member who added it; null for older items. */
+  createdById?: string | null;
 }
 
 export async function createHotel(
@@ -212,6 +216,8 @@ export interface VehicleOverrides {
   isPublished?: boolean;
   isPricePublic?: boolean;
   deletedAt?: Date | null;
+  /** M3-11: the staff member who added it; null for older items. */
+  createdById?: string | null;
 }
 
 export async function createVehicle(prisma: PrismaClient, overrides: VehicleOverrides = {}) {
@@ -288,6 +294,8 @@ export interface TripOverrides {
   isPublished?: boolean;
   sortOrder?: number;
   deletedAt?: Date | null;
+  /** M3-11: the staff member who added it; null for older items. */
+  createdById?: string | null;
 }
 
 export async function createTrip(prisma: PrismaClient, overrides: TripOverrides = {}) {
