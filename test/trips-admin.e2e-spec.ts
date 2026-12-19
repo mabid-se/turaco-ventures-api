@@ -24,6 +24,7 @@ const ROLES: Role[] = ['super_admin', 'admin', 'sales', 'operations', 'accounts'
 const NOT_FOUND = 'Trip not found';
 const DESTINATIONS_MESSAGE = 'Choose active destinations';
 const DETAIL_KEYS = [
+  'createdBy',
   'archivedAt',
   'basePrice',
   'bestSeason',
@@ -52,6 +53,7 @@ const DETAIL_KEYS = [
   'updatedAt',
 ].sort();
 const LIST_KEYS = [
+  'createdBy',
   'archivedAt',
   'basePrice',
   'categories',

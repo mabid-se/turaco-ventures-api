@@ -1,3 +1,4 @@
+import { createdByWhere } from '../common/listing/created-by.logic.js';
 import {
   FEATURED_STATUS_FLAGS,
   inOrNotIn,
@@ -28,6 +29,8 @@ export function buildAdminDestinationWhere(
   const region = readValueFilter(query.region, query.regionMode);
   if (region !== null) filters.push({ region: inOrNotIn(region) });
   filters.push(statusWhere(FEATURED_STATUS_FLAGS, query.status, query.statusMode));
+  const createdBy = createdByWhere(query.createdBy, query.createdByMode);
+  if (createdBy !== null) filters.push(createdBy);
   const search = searchTerm(query.q);
   if (search !== null) filters.push(search);
   return { AND: filters };

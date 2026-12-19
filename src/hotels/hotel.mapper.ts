@@ -5,6 +5,7 @@
  */
 
 import { pickCoverImageUrl } from '../common/listing/public-listing.logic.js';
+import { CREATOR_SELECT } from '../common/listing/content-creator.select.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { formatVendorCode } from '../vendors/vendors.logic.js';
 import type {
@@ -51,6 +52,7 @@ export const HOTEL_LIST_SELECT = {
   isPricePublic: true,
   deletedAt: true,
   updatedAt: true,
+  createdBy: CREATOR_SELECT,
   destination: { select: { id: true, name: true } },
   vendor: { select: { id: true, name: true } },
   images: { where: ACTIVE, select: { url: true, sortOrder: true }, orderBy: [...IMAGE_ORDER] },
@@ -68,6 +70,7 @@ export const HOTEL_DETAIL_SELECT = {
   createdAt: true,
   deletedAt: true,
   updatedAt: true,
+  createdBy: CREATOR_SELECT,
   destination: { select: { id: true, name: true } },
   vendor: { select: { id: true, name: true, codeNumber: true } },
   images: {
@@ -113,6 +116,7 @@ export function toHotelListItem(row: HotelListRow): AdminHotelListItemDto {
     isPricePublic: row.isPricePublic,
     coverImageUrl: pickCoverImageUrl(row.images),
     roomTypeCount: row._count.roomTypes,
+    createdBy: row.createdBy,
     archivedAt: iso(row.deletedAt),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -135,6 +139,7 @@ export function toHotelDetail(row: HotelDetailRow, showCostPrice: boolean): Admi
     isPricePublic: row.isPricePublic,
     images: row.images.map(toHotelImage),
     roomTypes: row.roomTypes.map((room) => toRoomType(room, showCostPrice)),
+    createdBy: row.createdBy,
     archivedAt: iso(row.deletedAt),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),

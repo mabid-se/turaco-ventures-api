@@ -1,6 +1,7 @@
 /** Prisma selects and row-to-response mapping for the admin trip routes (M3-05, M3-06). */
 
 import { pickCoverImageUrl } from '../common/listing/public-listing.logic.js';
+import { CREATOR_SELECT } from '../common/listing/content-creator.select.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type {
   AdminTripDetailDto,
@@ -42,6 +43,7 @@ const BASE_SELECT = {
   sortOrder: true,
   deletedAt: true,
   updatedAt: true,
+  createdBy: CREATOR_SELECT,
 } satisfies Prisma.TripSelect;
 
 export const TRIP_LIST_SELECT = {
@@ -106,6 +108,7 @@ function toBase(row: TripBaseRow) {
     isPublished: row.isPublished,
     isFeatured: row.isFeatured,
     sortOrder: row.sortOrder,
+    createdBy: row.createdBy,
     archivedAt: iso(row.deletedAt),
     updatedAt: row.updatedAt.toISOString(),
   };

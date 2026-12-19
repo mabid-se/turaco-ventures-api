@@ -1,10 +1,10 @@
 # M3-11 "Added by" on content and its list filter
 
-Status: draft
+Status: implemented
 Repo: api
 Related spec: API `M3-02` to `M3-05` (the four content modules), `M3-09-vendor-code-and-list-filters` (the filter
 style); web admin destinations, hotels, transport and trips panels (wait for this)
-Drafted: December 18th, 2026. The owner asked for an "uploaded by" filter on the admin destinations list, then chose
+Approved: December 19th, 2026. Drafted: December 18th, 2026. The owner asked for an "uploaded by" filter on the admin destinations list, then chose
 all four content lists (Q1 B).
 Tests: first (unit + HTTP e2e), see Test evidence
 
@@ -79,9 +79,19 @@ Not applicable: no new logs or events; names are not written to logs.
 
 ## Test evidence
 
-| AC               | Level       | File                                                                           | Test                                                       |
-| ---------------- | ----------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| AC-1, AC-2       | HTTP        | `test/destinations-admin`, `hotels-admin`, `vehicles-admin`, `trips-admin` e2e | create records the caller; rows show `createdBy` or `null` |
-| AC-3, AC-4, AC-7 | Unit + HTTP | `src/common/listing/` spec; the four e2e files                                 | include, exclude, `unknown`, combined                      |
-| AC-5             | HTTP        | the four e2e files                                                             | creators listed once, by name; roles allowed and forbidden |
-| AC-6             | HTTP        | the four e2e files                                                             | bad value or mode gives `400`                              |
+| AC               | Level | File                                          | Test                                                         |
+| ---------------- | ----- | --------------------------------------------- | ------------------------------------------------------------ |
+| AC-3, AC-4       | unit  | `src/common/listing/created-by.logic.spec.ts` | include, exclude, `unknown`, alone and with ids              |
+| AC-1, AC-2       | HTTP  | `test/content-created-by.e2e-spec.ts`         | create records the caller; detail and rows show it or `null` |
+| AC-3, AC-4, AC-7 | HTTP  | `test/content-created-by.e2e-spec.ts`         | filters by people and `unknown`; with `q`, archived, paging  |
+| AC-5             | HTTP  | `test/content-created-by.e2e-spec.ts`         | people once, by name; every staff role allowed, others not   |
+| AC-6             | HTTP  | `test/content-created-by.e2e-spec.ts`         | bad value or mode gives `400` naming the field               |
+
+The HTTP file runs each case for all four kinds. The four older admin e2e files now expect `createdBy` in every
+answer, and the route audit lists the four `creators` routes.
+
+Red (December 19th, 2026): unit 5 failed (`created-by.logic.ts` missing). HTTP: 24 of 24 failed (no `createdBy` in the
+answers, no `created_by_id` column, `/creators` read as an id and answered `400`, a bad `createdBy` accepted).
+
+Green (December 19th, 2026): unit 5 of 5 and HTTP 24 of 24 passing. Full local run: unit 1,281 and HTTP 825 passing;
+lint, format and typecheck clean; `openapi.json` exported.

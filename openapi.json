@@ -8540,6 +8540,35 @@
             }
           },
           {
+            "name": "createdBy",
+            "required": false,
+            "in": "query",
+            "description": "Who added the item: one or more staff ids, or `unknown` for items with no recorded creator; any of them matches",
+            "schema": {
+              "example": [
+                "unknown"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "createdByMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
+          },
+          {
             "name": "archived",
             "required": false,
             "in": "query",
@@ -8780,6 +8809,117 @@
           }
         ],
         "summary": "Create a destination",
+        "tags": [
+          "Admin Destinations"
+        ]
+      }
+    },
+    "/api/v1/admin/destinations/creators": {
+      "get": {
+        "operationId": "listDestinationCreators",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Staff by name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentCreatorListResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "People who added at least one destination, for the list filter",
         "tags": [
           "Admin Destinations"
         ]
@@ -9553,6 +9693,35 @@
             }
           },
           {
+            "name": "createdBy",
+            "required": false,
+            "in": "query",
+            "description": "Who added the item: one or more staff ids, or `unknown` for items with no recorded creator; any of them matches",
+            "schema": {
+              "example": [
+                "unknown"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "createdByMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
+          },
+          {
             "name": "archived",
             "required": false,
             "in": "query",
@@ -9790,6 +9959,117 @@
           }
         ],
         "summary": "Create a hotel",
+        "tags": [
+          "Admin Hotels"
+        ]
+      }
+    },
+    "/api/v1/admin/hotels/creators": {
+      "get": {
+        "operationId": "listHotelCreators",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Staff by name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentCreatorListResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "People who added at least one hotel, for the list filter",
         "tags": [
           "Admin Hotels"
         ]
@@ -11253,6 +11533,35 @@
             }
           },
           {
+            "name": "createdBy",
+            "required": false,
+            "in": "query",
+            "description": "Who added the item: one or more staff ids, or `unknown` for items with no recorded creator; any of them matches",
+            "schema": {
+              "example": [
+                "unknown"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "createdByMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
+          },
+          {
             "name": "archived",
             "required": false,
             "in": "query",
@@ -11493,6 +11802,117 @@
           }
         ],
         "summary": "Create a trip",
+        "tags": [
+          "Admin Trips"
+        ]
+      }
+    },
+    "/api/v1/admin/trips/creators": {
+      "get": {
+        "operationId": "listTripCreators",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Staff by name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentCreatorListResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "People who added at least one trip, for the list filter",
         "tags": [
           "Admin Trips"
         ]
@@ -12679,6 +13099,35 @@
             }
           },
           {
+            "name": "createdBy",
+            "required": false,
+            "in": "query",
+            "description": "Who added the item: one or more staff ids, or `unknown` for items with no recorded creator; any of them matches",
+            "schema": {
+              "example": [
+                "unknown"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "createdByMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
+          },
+          {
             "name": "archived",
             "required": false,
             "in": "query",
@@ -12916,6 +13365,117 @@
           }
         ],
         "summary": "Create a vehicle",
+        "tags": [
+          "Admin Vehicles"
+        ]
+      }
+    },
+    "/api/v1/admin/vehicles/creators": {
+      "get": {
+        "operationId": "listVehicleCreators",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Staff by name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentCreatorListResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "People who added at least one vehicle, for the list filter",
         "tags": [
           "Admin Vehicles"
         ]
@@ -25237,6 +25797,23 @@
           "bankAccounts"
         ]
       },
+      "ContentCreatorDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Hina Raza"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
       "AdminDestinationListItemDto": {
         "type": "object",
         "properties": {
@@ -25288,6 +25865,16 @@
             "nullable": true,
             "example": "https://images.example.com/hunza.jpg"
           },
+          "createdBy": {
+            "nullable": true,
+            "description": "Who added it; null for items added before this was recorded",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContentCreatorDto"
+              }
+            ]
+          },
           "archivedAt": {
             "type": "string",
             "nullable": true,
@@ -25309,6 +25896,7 @@
           "sortOrder",
           "bestSeason",
           "coverImageUrl",
+          "createdBy",
           "archivedAt",
           "updatedAt"
         ]
@@ -25329,6 +25917,20 @@
         "required": [
           "data",
           "meta"
+        ]
+      },
+      "ContentCreatorListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentCreatorDto"
+            }
+          }
+        },
+        "required": [
+          "data"
         ]
       },
       "AdminDestinationImageDto": {
@@ -25498,6 +26100,16 @@
               "$ref": "#/components/schemas/AdminAttractionDto"
             }
           },
+          "createdBy": {
+            "nullable": true,
+            "description": "Who added it; null for items added before this was recorded",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContentCreatorDto"
+              }
+            ]
+          },
           "archivedAt": {
             "type": "string",
             "nullable": true,
@@ -25527,6 +26139,7 @@
           "sortOrder",
           "images",
           "attractions",
+          "createdBy",
           "archivedAt",
           "createdAt",
           "updatedAt"
@@ -25880,6 +26493,16 @@
             "type": "boolean",
             "example": false
           },
+          "createdBy": {
+            "nullable": true,
+            "description": "Who added it; null for items added before this was recorded",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContentCreatorDto"
+              }
+            ]
+          },
           "archivedAt": {
             "type": "string",
             "nullable": true,
@@ -25917,6 +26540,7 @@
           "destination",
           "isPublished",
           "isPricePublic",
+          "createdBy",
           "archivedAt",
           "updatedAt",
           "vendor",
@@ -26120,6 +26744,16 @@
             "type": "boolean",
             "example": false
           },
+          "createdBy": {
+            "nullable": true,
+            "description": "Who added it; null for items added before this was recorded",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContentCreatorDto"
+              }
+            ]
+          },
           "archivedAt": {
             "type": "string",
             "nullable": true,
@@ -26175,6 +26809,7 @@
           "destination",
           "isPublished",
           "isPricePublic",
+          "createdBy",
           "archivedAt",
           "updatedAt",
           "amenities",
@@ -26536,6 +27171,16 @@
             "type": "number",
             "example": 0
           },
+          "createdBy": {
+            "nullable": true,
+            "description": "Who added it; null for items added before this was recorded",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContentCreatorDto"
+              }
+            ]
+          },
           "archivedAt": {
             "type": "string",
             "nullable": true,
@@ -26576,6 +27221,7 @@
           "isPublished",
           "isFeatured",
           "sortOrder",
+          "createdBy",
           "archivedAt",
           "updatedAt",
           "coverImageUrl",
@@ -26904,6 +27550,16 @@
             "type": "number",
             "example": 0
           },
+          "createdBy": {
+            "nullable": true,
+            "description": "Who added it; null for items added before this was recorded",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContentCreatorDto"
+              }
+            ]
+          },
           "archivedAt": {
             "type": "string",
             "nullable": true,
@@ -27009,6 +27665,7 @@
           "isPublished",
           "isFeatured",
           "sortOrder",
+          "createdBy",
           "archivedAt",
           "updatedAt",
           "departureCities",
@@ -27600,6 +28257,16 @@
             "type": "boolean",
             "example": false
           },
+          "createdBy": {
+            "nullable": true,
+            "description": "Who added it; null for items added before this was recorded",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContentCreatorDto"
+              }
+            ]
+          },
           "archivedAt": {
             "type": "string",
             "nullable": true,
@@ -27636,6 +28303,7 @@
           "capacity",
           "isPublished",
           "isPricePublic",
+          "createdBy",
           "archivedAt",
           "updatedAt",
           "vendor",
@@ -27798,6 +28466,16 @@
             "type": "boolean",
             "example": false
           },
+          "createdBy": {
+            "nullable": true,
+            "description": "Who added it; null for items added before this was recorded",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContentCreatorDto"
+              }
+            ]
+          },
           "archivedAt": {
             "type": "string",
             "nullable": true,
@@ -27856,6 +28534,7 @@
           "capacity",
           "isPublished",
           "isPricePublic",
+          "createdBy",
           "archivedAt",
           "updatedAt",
           "description",

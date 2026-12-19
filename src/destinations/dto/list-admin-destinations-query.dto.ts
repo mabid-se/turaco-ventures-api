@@ -1,7 +1,11 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
-import { ModeParam, ValuesParam } from '../../common/listing/list-filter.decorators.js';
+import {
+  CreatedByParam,
+  ModeParam,
+  ValuesParam,
+} from '../../common/listing/list-filter.decorators.js';
 import { FEATURED_STATUSES, type FeaturedStatus } from '../../common/listing/list-filter.logic.js';
 import { DestinationRegion } from '../../generated/prisma/client.js';
 import type { FilterMode } from '../../leads/lead-list.logic.js';
@@ -58,6 +62,12 @@ export class ListAdminDestinationsQueryDto {
 
   @ModeParam()
   statusMode?: FilterMode;
+
+  @CreatedByParam()
+  createdBy?: string[];
+
+  @ModeParam()
+  createdByMode?: FilterMode;
 
   @ApiPropertyOptional({ description: 'true lists only archived destinations', example: false })
   @IsOptional()

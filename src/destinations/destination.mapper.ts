@@ -1,3 +1,4 @@
+import { CREATOR_SELECT } from '../common/listing/content-creator.select.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { deriveBestSeason } from '../public/destinations/public-destinations.logic.js';
 import type {
@@ -28,6 +29,7 @@ export const DESTINATION_LIST_SELECT = {
   sortOrder: true,
   deletedAt: true,
   updatedAt: true,
+  createdBy: CREATOR_SELECT,
   images: { ...ACTIVE_IMAGES, take: 1, select: { url: true } },
 } satisfies Prisma.DestinationSelect;
 
@@ -48,6 +50,7 @@ export const DESTINATION_DETAIL_SELECT = {
   deletedAt: true,
   createdAt: true,
   updatedAt: true,
+  createdBy: CREATOR_SELECT,
   images: { ...ACTIVE_IMAGES, select: { id: true, url: true, caption: true, sortOrder: true } },
   attractions: {
     ...ACTIVE_ATTRACTIONS,
@@ -92,6 +95,7 @@ export function toAdminDestinationListItem(row: DestinationListRow): AdminDestin
     sortOrder: row.sortOrder,
     bestSeason: deriveBestSeason(row.seasonMonths),
     coverImageUrl: row.images[0]?.url ?? null,
+    createdBy: row.createdBy,
     archivedAt: row.deletedAt?.toISOString() ?? null,
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -129,6 +133,7 @@ export function toAdminDestinationDetail(row: DestinationDetailRow): AdminDestin
     sortOrder: row.sortOrder,
     images: row.images.map(toImage),
     attractions: row.attractions.map(toAttraction),
+    createdBy: row.createdBy,
     archivedAt: row.deletedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),

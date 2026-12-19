@@ -23,6 +23,7 @@ vi.setConfig({ testTimeout: 180_000, hookTimeout: 300_000 });
 const ROLES: Role[] = ['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer'];
 const NOT_FOUND = 'Hotel not found';
 const DETAIL_KEYS = [
+  'createdBy',
   'address',
   'amenities',
   'archivedAt',
@@ -39,6 +40,7 @@ const DETAIL_KEYS = [
   'vendor',
 ].sort();
 const LIST_KEYS = [
+  'createdBy',
   'address',
   'archivedAt',
   'coverImageUrl',

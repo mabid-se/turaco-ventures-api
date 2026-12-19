@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { ContentCreatorDto } from '../../common/listing/content-creator.dto.js';
 import { PaginationMetaDto } from '../../public/destinations/dto/public-destination-response.dto.js';
 import {
   TRIP_CATEGORIES,
@@ -80,6 +81,13 @@ class AdminTripBaseDto {
 
   @ApiProperty({ example: 0 })
   sortOrder!: number;
+
+  @ApiProperty({
+    type: ContentCreatorDto,
+    nullable: true,
+    description: 'Who added it; null for items added before this was recorded',
+  })
+  createdBy!: ContentCreatorDto | null;
 
   @ApiProperty({ type: String, nullable: true, example: null })
   archivedAt!: string | null;

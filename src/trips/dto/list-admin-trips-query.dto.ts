@@ -10,7 +10,11 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { ModeParam, ValuesParam } from '../../common/listing/list-filter.decorators.js';
+import {
+  CreatedByParam,
+  ModeParam,
+  ValuesParam,
+} from '../../common/listing/list-filter.decorators.js';
 import { FEATURED_STATUSES, type FeaturedStatus } from '../../common/listing/list-filter.logic.js';
 import { parseBoolean } from '../../hotels/dto/hotel-input.helpers.js';
 import type { FilterMode } from '../../leads/lead-list.logic.js';
@@ -88,6 +92,12 @@ export class ListAdminTripsQueryDto {
 
   @ModeParam()
   statusMode?: FilterMode;
+
+  @CreatedByParam()
+  createdBy?: string[];
+
+  @ModeParam()
+  createdByMode?: FilterMode;
 
   @ApiPropertyOptional({ description: 'true lists only archived trips', example: false })
   @IsOptional()

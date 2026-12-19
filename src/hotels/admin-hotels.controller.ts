@@ -20,6 +20,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ContentCreatorListResponseDto } from '../common/listing/content-creator.dto.js';
 import { CreateHotelDto } from './dto/create-hotel.dto.js';
 import { AdminHotelDetailDto, AdminHotelListResponseDto } from './dto/hotel-response.dto.js';
 import { ListAdminHotelsQueryDto } from './dto/list-admin-hotels-query.dto.js';
@@ -39,6 +40,18 @@ export class AdminHotelsController {
   @ApiBadRequestResponse({ description: 'Invalid query parameters' })
   list(@Query() query: ListAdminHotelsQueryDto): Promise<AdminHotelListResponseDto> {
     return this.hotels.findAll(query);
+  }
+
+  // Declared before ':id' so "creators" is not read as an id.
+  @Get('creators')
+  @RequirePermission('content:read')
+  @ApiOperation({
+    operationId: 'listHotelCreators',
+    summary: 'People who added at least one hotel, for the list filter',
+  })
+  @ApiOkResponse({ description: 'Staff by name', type: ContentCreatorListResponseDto })
+  creators(): Promise<ContentCreatorListResponseDto> {
+    return this.hotels.listCreators();
   }
 
   @Get(':id')
