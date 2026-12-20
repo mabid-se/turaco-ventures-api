@@ -6,8 +6,11 @@ Anything not listed here, the agent does when asked.
 ## A. Quick wins (about 30 minutes)
 
 - [x] **Approve spec M3-11.** Approved December 19th, 2026.
-- [ ] **Merge API M3-11.** Review branch `M3-11-ContentCreatedByFilter`, then merge the code in main with CI passed.
-      Then ask the agent for the web "Added by" filter.
+- [x] **Merge API M3-11.** Merged December 20th, 2026 (pull request #100).
+- [x] **Web "Added by" spec.** Approved December 20th, 2026.
+- [x] **Merge web M3-10.** Merged December 20th, 2026 (pull request #96).
+- [ ] **Live check "Added by".** When Vercel shows Ready: Admin → Destinations, add a test destination, filter
+      "Added by" with your name. Pass: only it shows, with "Added by <your name>" under its name. Then archive it.
 - [ ] **Hidden-field test.** On the live `/contact`:
   1. Fill name and phone.
   2. Press F12, open Console, paste: `document.querySelector('input[name="website"]').value = 'x'`

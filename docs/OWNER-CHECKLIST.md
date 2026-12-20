@@ -1,7 +1,7 @@
 # Owner checklist (both repos)
 
 Only the steps the owner does by hand. Everything else (code, docs, test runs, visual checks) the agent does when
-asked. Tick a box when it is done, or tell the agent and it ticks it. Updated December 19th, 2026.
+asked. Tick a box when it is done, or tell the agent and it ticks it. Updated December 20th, 2026.
 
 Paths starting `web:` are in the `turaco-ventures` repo; the others are in this repo.
 
@@ -28,9 +28,10 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
 
 ## 3. M1 public website
 
-- [ ] Turnstile, hidden field: on `/contact` fill name and phone, run
-      `document.querySelector('input[name="website"]').value = 'x'` in the Console (F12), press Send. Pass: an error,
-      and no new lead in Admin → Leads.
+- [x] Turnstile, hidden field: on `/contact` fill name and phone, fill the hidden `website` box from the Console
+      (F12) so the form notices (set the value with the native setter, then send an `input` event), press Send.
+      Pass: an error, and no new lead in Admin → Leads (passed December 20th, 2026: the API answered 400, the form
+      showed an error, reset the check and kept the typed data).
 - [x] Turnstile, too many requests: the 6th send in an hour is refused with "You have sent several messages in the
       last hour…", and Admin → Blocked addresses → Refused requests lists it (3 rows, December 18th, 2026). The
       visitor's IP is read correctly (Admin → Visitors matches "what is my IP"). The hourly count restarts when the API
@@ -39,14 +40,19 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
       Checked live the same day: search and Region in one row, "Sort by" above the cards, one photo fills the row.
 - [x] Admin destinations "uploaded by" filter: API spec `M3-11-content-created-by-filter` approved December 19th,
       2026, for all four content lists.
-- [ ] API `M3-11` (branch `M3-11-ContentCreatedByFilter`, built December 19th, 2026): review, commit, then merge the code
-      in main with CI passed. Render applies the new migration on deploy. Then ask the agent for the web filter.
+- [x] API `M3-11` merged December 20th, 2026 (pull request #100). Render applies the new migration on deploy.
+- [x] Web "Added by" filter: spec `M3-10-content-added-by-filter` approved December 20th, 2026 (Q1 A, Q2 A).
+- [x] Web `M3-10` merged December 20th, 2026 (pull request #96).
+- [x] Live check: when Vercel shows the release as Ready, open Admin → Destinations, add a test destination, then
+      filter by "Added by" with your name. Pass: only it shows, and its row reads "Added by <your name>". Then
+      archive it (it stays a draft, so the website never shows it). Passed December 20th, 2026.
 - [x] Fix the Nathia Gali summary in Admin → Destinations (stray "```markdown" text; fixed December 18th, 2026).
-- [ ] `/transport` and `/hotels` on the live site: vehicle cards, the vehicle popup on a phone, real photos. Checked
-      December 18th, 2026: nothing is published yet, so both show their empty state (fine at phone and laptop size,
-      light and dark, no console errors). Publish vehicles and hotels, then check the cards and the popup.
+- [x] `/transport` and `/hotels` on the live site: vehicle cards, the vehicle popup on a phone, real photos.
+      Passed December 20th, 2026 with published vehicles and hotels, on laptop and phone. Later (agent, web): more
+      padding inside the dialogs on phones.
 - [x] Read `/privacy` and `/terms` and approve them (approved December 18th, 2026; "Last updated" is live).
-- [ ] A lawyer reads the two "not responsible" lines in `/terms`.
+- [x] A lawyer reads the two "not responsible" lines in `/terms` (sent to the lawyer December 20th, 2026; tell the
+      agent if the lawyer asks for changes).
 - [ ] One trip page in the Schema Markup Validator (validator.schema.org): no errors. No trip is published yet; the
       destination pages' data reads correctly (December 18th, 2026). Do this once a trip is published.
 - [ ] Share a trip link in WhatsApp: the preview shows the photo and title. Waits for a published trip; a destination
@@ -54,16 +60,24 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
 
 ## 4. M2 sign-in and roles
 
-- [ ] Google and Facebook: add the website's redirect addresses (`docs/reference/oauth-setup.md`), then sign in
-      with each on the live site.
-- [ ] Each role sees only its menu items; a customer who types `/admin` is refused; a staff member you invite signs
-      in with the role you gave.
+- [x] Google and Facebook: add the website's redirect addresses (`docs/reference/oauth-setup.md`), then sign in
+      with each on the live site (sign-up and sign-in with both work; checked by the owner about November 2026).
+- [x] Each role sees only its menu items; a customer who types `/admin` is refused; a staff member you invite signs
+      in with the role you gave. Passed December 20th, 2026: all five staff menus match the web's rules, and a
+      customer at `/admin` gets the 403 page.
+- [ ] Customer account tabs (My trips, My quotes, My bookings) show "Something went wrong", then work on Try again
+      (December 20th, 2026). Cause found (browser, not the API): the Console shows "TypeError: i is not a
+      function"; `web: src/app/(public)/account/_components/AccountTabs.tsx` line 20 returns the result of
+      `scrollIntoView` from a `useEffect`, and React calls it as a clean-up when you change tab. Fixed in the web
+      repo December 20th, 2026 (uncommitted, on branch `ContentUpdate`; owner asked to skip a spec for this
+      one-line fix). Merge it, then check live: click every account tab in a row, no error.
 
 ## 5. M3 to M6 live checks (one sitting, as the super admin plus one test user per role)
 
 - [ ] M3: an operations user creates and publishes a full trip (5 days, inclusions, 2 departures); overlapping
       rate dates are refused with a clear message; a sales user can read but not change; only the super admin
-      sees cost prices.
+      sees cost prices. December 20th, 2026: the operations user published a full trip (passed); the other three
+      are still to check.
 - [ ] M4: the same choices give the same total; changing a hotel rate later does not change an old quotation; the
       PDF shows the logo, number, items, total, validity and terms; a replaced share link no longer opens.
 - [ ] M5: two test customers cannot open each other's data by changing the id in the address; staff see a new
