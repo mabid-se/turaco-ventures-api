@@ -106,6 +106,8 @@
 
 ## Next
 
+**M9, owner requests (recorded December 27th, 2026, not started):** M9-01 to M9-11 in `docs/milestones/M9-owner-requests.md`; the owner answered the questions, and each item needs its approved spec. The hand test of every role is `docs/reference/full-test-flow.md`. Both files are the same in both repos.
+
 The owner's own steps to close the milestones (both repos) are in one list: `docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
 
 - M1 to M5 API work is built and merged on `main` (M1 to M4 by December 3rd, 2026; M5 in PR #71 on December 3rd, 2026, except M5-03, which waits for M6 payments); what is left is the owner's checks and web work. `M3-10-trip-next-departure-and-day-zero` is merged (PR #72, December 5th, 2026). The API milestone in progress is **M6 (trip operations and finance)**:

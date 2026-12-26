@@ -25,3 +25,5 @@ src/generated
 /counts.json
 # DB-IP City Lite location file (M7-08): downloaded at every deploy, about 127 MB.
 /data/
+# The owner's signature files (M9-11): private, never commit them.
+/docs/signatures/

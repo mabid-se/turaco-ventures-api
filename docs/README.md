@@ -37,3 +37,6 @@ One-time setup and operations, step by step:
 | Local test database (Windows)                 | `docs/SETUP-LOCAL-TEST-DB.md`                      |
 | E2E test seed for the website's tests         | `docs/SETUP-LOCAL-TEST-DB.md`, "The e2e test seed" |
 | Launch security checklist                     | `docs/reference/security-checklist.md`             |
+| Test every role and module by hand            | `docs/reference/full-test-flow.md`                 |
+| Google Contacts setup (M9-03, for later)      | `docs/reference/google-contacts-setup.md`          |
+| Company stamp (M9-11)                         | `docs/design/stamp/README.md`                      |
