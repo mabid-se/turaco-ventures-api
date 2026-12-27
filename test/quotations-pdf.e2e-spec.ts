@@ -1,17 +1,27 @@
 import type { INestApplication } from '@nestjs/common';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { Test } from '@nestjs/testing';
+import sharp from 'sharp';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import type { Role } from '../src/auth/permissions.js';
 import { configureApp } from '../src/common/setup-app.js';
-import { createLead, createLeadNote } from './factories/public-content.factory.js';
+import { AppConfigService } from '../src/config/app-config.service.js';
+import { defaultHeaderPhoto } from '../src/pdf/header-photo.js';
+import {
+  createLead,
+  createLeadNote,
+  createTripImage,
+  createVehicleImage,
+} from './factories/public-content.factory.js';
 import {
   createPricedContent,
   quotationBody,
   type PricedContent,
 } from './factories/quotation.factory.js';
 import { signInAs, type SignedInAgent } from './helpers/auth-session.js';
-import { binaryParser, pdfText, pdfTextLines } from './helpers/pdf-text.js';
+import { binaryParser, pdfPages, pdfText, pdfTextLines } from './helpers/pdf-text.js';
 import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 
 vi.setConfig({ testTimeout: 180_000, hookTimeout: 300_000 });
@@ -19,6 +29,26 @@ vi.setConfig({ testTimeout: 180_000, hookTimeout: 300_000 });
 type Prisma = ReturnType<typeof createTestPrismaClient>;
 
 const ALL_ROLES: Role[] = ['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer'];
+const PLAN = {
+  title: 'Family Tour to Naran',
+  departureCity: 'Islamabad',
+  adults: 10,
+  children: 2,
+  days: [
+    {
+      title: 'Drive to Shogran',
+      details: 'Along the Kunhar River.\n- Tea stop in Balakot',
+      meals: ['breakfast', 'dinner'],
+      overnightPlace: 'Shogran',
+      travelTime: 'About 7 hours',
+    },
+    { title: 'Lake day', details: '- Jeep ride' },
+  ],
+  inclusions: [
+    { kind: 'included', text: 'Private Coaster' },
+    { kind: 'excluded', text: 'Lunches' },
+  ],
+};
 const FORBIDDEN_MESSAGE = 'You do not have permission to do this';
 
 describe('M4-05 quotations: PDF download (e2e)', () => {
@@ -100,31 +130,80 @@ describe('M4-05 quotations: PDF download (e2e)', () => {
     expect(body.subarray(0, 4).toString('latin1')).toBe('%PDF');
   });
 
-  it('AC-2 to AC-4, AC-7, AC-9 the PDF shows the saved quotation in words', async () => {
-    const { id, number, leadName } = await draft({ notes: 'Breakfast included.' });
+  /** Every page's words in one line, so a phrase is found across line breaks. */
+  async function wordsOf(id: string, role: Role = 'sales'): Promise<string> {
+    return pdfPages((await download(id, role).expect(200)).body as Buffer).join(' ');
+  }
 
-    const text = await textOf(id);
+  it('M9-10 AC-4 to AC-7 the PDF shows the plan in order, then the total and the terms', async () => {
+    const { id, number, leadName } = await draft({
+      ...PLAN,
+      notes: 'Rooms are held until the quotation expires.',
+    });
+
+    const words = await wordsOf(id);
+    let from = 0;
     for (const expected of [
-      'Turaco Ventures',
-      '+92 330 5978097',
-      '+92 305 3554532',
-      'turacoventures@gmail.com',
+      'Quotation',
       number,
+      'Issued',
+      PLAN.title,
       leadName,
       'July 5th, 2027',
-      'Valid until',
-      'PKR 8,000',
-      'PKR 336,000',
-      '- PKR 6,000',
+      'Islamabad',
+      '10 adults + 2 children',
+      'Thank you for choosing Turaco Ventures.',
+      'Drive to Shogran',
+      'July 5th, 2027',
+      'Tea stop in Balakot',
+      'Breakfast, dinner',
+      'Lake day',
+      'July 6th, 2027',
+      'Included',
+      'Private Coaster',
+      'Not included',
+      'Lunches',
+      'Total price',
       'PKR 330,000',
-      'Breakfast included.',
-      'Full terms are signed at the start of the trip.',
+      'for 10 adults',
+      '+ 2 children',
+      'Notes',
+      'Rooms are held until the quotation expires.',
+      'Terms',
+      '100% at 24 hours or less, or if you do not show up.',
+      '/terms',
+      'We look forward to travelling with you.',
+      'Team Turaco Ventures',
     ]) {
-      expect(text).toContain(expected);
+      const at = words.indexOf(expected, from);
+      expect({ expected, found: at >= from }).toEqual({ expected, found: true });
+      from = at;
+    }
+    for (const contact of ['+92 330 5978097', '+92 305 3554532', 'turacoventures@gmail.com']) {
+      expect(words).toContain(contact);
     }
   });
 
-  it('AC-5 rate change after save: PDF keeps totals', async () => {
+  it('M9-10 AC-7 the terms line is a link to the website', async () => {
+    const { id } = await draft();
+    const body = (await download(id).expect(200)).body as Buffer;
+    const { webUrl } = app.get(AppConfigService);
+    expect(body.toString('latin1')).toContain(`/URI (${webUrl}/terms)`);
+  });
+
+  it('M9-10 AC-6, AC-8 without a plan: number as title, services as included', async () => {
+    const { id, number } = await draft({ adults: 3 });
+    const words = await wordsOf(id);
+    expect(words).toContain(`Quotation ${number}`);
+    for (const name of [content.vehicleName, content.hotelName, content.tripTitle, 'Guide']) {
+      expect(words).toContain(name);
+    }
+    expect(words).toContain('PKR 110,000 a person for 3 adults');
+    expect(words).not.toContain('Not included');
+    expect(words).not.toContain('Day 1');
+  });
+
+  it('AC-5, M9-10 AC-9 only the saved total, never a service price', async () => {
     const own = await createPricedContent(prisma);
     const { id } = await draft({}, own);
     await prisma.hotelRate.update({
@@ -132,12 +211,154 @@ describe('M4-05 quotations: PDF download (e2e)', () => {
       data: { pricePerNight: 9_500 },
     });
 
-    const detail = await agent('sales').get(`/api/v1/admin/quotations/${id}`).expect(200);
-    expect(detail.body.total).toBe(330_000);
-    const text = await textOf(id);
-    expect(text).toContain('PKR 330,000');
-    expect(text).toContain('PKR 8,000');
-    expect(text).not.toContain('9,500');
+    const words = await wordsOf(id);
+    expect(words).toContain('PKR 330,000');
+    for (const price of ['8,000', '96,000', '336,000', '6,000', '9,500', '40,000', 'Subtotal']) {
+      expect(words).not.toContain(price);
+    }
+  });
+
+  it('M9-10 AC-11 fifteen long days: every word is there, headings keep their text', async () => {
+    const days = Array.from({ length: 15 }, (_, day) => ({
+      title: `Stage${day} of the long tour`,
+      details: Array.from(
+        { length: 4 + (day % 5) * 3 },
+        (_row, row) =>
+          `${row % 2 === 0 ? '- ' : ''}first${day}x${row} ${'walk along the river '.repeat(1 + (row % 7))}last${day}x${row}`,
+      ).join('\n'),
+      meals: ['breakfast'],
+      overnightPlace: `Night${day}`,
+    }));
+    const inclusions = Array.from({ length: 40 }, (_, line) => ({
+      kind: line % 3 === 0 ? 'excluded' : 'included',
+      text: `item${line} ${'with a long description '.repeat(line % 8)}end${line}`,
+    }));
+    const { id } = await draft({ days, inclusions, notes: 'note '.repeat(390) + 'lastnote' });
+
+    const pages = pdfPages((await download(id).expect(200)).body as Buffer);
+    expect(pages.length).toBeGreaterThan(4);
+    pages.forEach((page, index) => {
+      expect(page).toContain(`Page ${index + 1} of ${pages.length}`);
+    });
+    const words = new Set(pages.join(' ').split(' '));
+    const expected = [...days.map((day) => day.details), ...inclusions.map((line) => line.text)]
+      .join(' ')
+      .match(/(?:first|last|item|end)\d+(?:x\d+)?/g) as string[];
+    expect(expected.filter((word) => !words.has(word))).toEqual([]);
+    expect(words).toContain('lastnote');
+    days.forEach((_, day) => {
+      const page = pages.find((text) => text.includes(`Stage${day} `)) ?? '';
+      expect(page).toContain(`first${day}x0`);
+      expect(page).toContain(`last${day}x1 `);
+      expect(pages.some((text) => text.includes(`Night in Night${day} `))).toBe(true);
+    });
+  });
+
+  it('M9-10 AC-11 the longest words and names still make a PDF', async () => {
+    const wide = 'W'.repeat(120);
+    const { id } = await draft({
+      title: wide,
+      departureCity: 'W'.repeat(80),
+      adults: 1_000,
+      children: 1_000,
+      days: [
+        {
+          title: wide,
+          details: 'W'.repeat(8_000),
+          meals: ['breakfast', 'lunch', 'dinner'],
+          overnightPlace: 'W'.repeat(80),
+          travelTime: 'W'.repeat(80),
+        },
+      ],
+      inclusions: [{ kind: 'included', text: 'W'.repeat(200) }],
+    });
+    const words = (await wordsOf(id)).replace(/[^W]/g, '');
+    expect(words.length).toBeGreaterThanOrEqual(120 + 80 + 120 + 8_000 + 160 + 200);
+  });
+
+  describe('M9-10 AC-10 header photo', () => {
+    let photos: Server;
+    let base: string;
+    const asked: string[] = [];
+
+    beforeAll(async () => {
+      const webp = await sharp({
+        create: { width: 1600, height: 900, channels: 3, background: '#336699' },
+      })
+        .webp()
+        .toBuffer();
+      photos = createServer((req, res) => {
+        asked.push(req.url ?? '');
+        if (req.url?.includes('slow') === true) return; // Never answers.
+        if (req.url?.includes('moved') === true) {
+          res.writeHead(302, { location: '/photo.webp' }).end();
+        } else if (req.url?.includes('photo') === true) {
+          res.writeHead(200, { 'content-type': 'image/webp' }).end(webp);
+        } else if (req.url?.includes('broken') === true) {
+          res.writeHead(200, { 'content-type': 'image/webp' }).end('not a photo');
+        } else {
+          res.writeHead(404).end('missing');
+        }
+      });
+      await new Promise<void>((resolve) => photos.listen(0, '127.0.0.1', resolve));
+      base = `http://127.0.0.1:${(photos.address() as AddressInfo).port}`;
+      vi.spyOn(app.get(AppConfigService), 'storage', 'get').mockReturnValue({
+        endpoint: base,
+        region: 'auto',
+        bucket: 'photos',
+        accessKeyId: 'test',
+        secretAccessKey: 'test',
+        publicUrl: base,
+      });
+    });
+
+    afterAll(async () => {
+      vi.restoreAllMocks();
+      photos.closeAllConnections();
+      await new Promise((resolve) => photos.close(resolve));
+    });
+
+    const isOurs = (pdf: Buffer) => pdf.includes(defaultHeaderPhoto());
+
+    async function withTripPhoto(url: string): Promise<Buffer> {
+      const own = await createPricedContent(prisma);
+      await createTripImage(prisma, own.tripId, url);
+      const { id } = await draft({}, own);
+      return (await download(id).expect(200)).body as Buffer;
+    }
+
+    it("uses the trip's WebP photo, made small", async () => {
+      const pdf = await withTripPhoto(`${base}/trip/photo.webp`);
+      expect(asked).toContain('/trip/photo.webp');
+      expect(isOurs(pdf)).toBe(false);
+      expect(pdf.length).toBeLessThan(1_000_000);
+    });
+
+    it('uses a vehicle photo when nothing before it has one', async () => {
+      const own = await createPricedContent(prisma);
+      await createVehicleImage(prisma, own.vehicleId, `${base}/vehicle/photo.webp`);
+      const { id } = await draft({}, own);
+      expect(isOurs((await download(id).expect(200)).body as Buffer)).toBe(false);
+      expect(asked).toContain('/vehicle/photo.webp');
+    });
+
+    it('uses our own photo for a missing, broken, moved or foreign one', async () => {
+      for (const path of ['gone.webp', 'broken.webp', 'moved.webp']) {
+        expect({ path, ours: isOurs(await withTripPhoto(`${base}/trip/${path}`)) }).toEqual({
+          path,
+          ours: true,
+        });
+      }
+      const foreign = base.replace('127.0.0.1', 'localhost');
+      expect(isOurs(await withTripPhoto(`${foreign}/trip/photo-foreign.webp`))).toBe(true);
+      expect(asked).not.toContain('/trip/photo-foreign.webp');
+    });
+
+    it('gives a slow photo 3 seconds at most', async () => {
+      const started = Date.now();
+      expect(isOurs(await withTripPhoto(`${base}/trip/slow.webp`))).toBe(true);
+      expect(Date.now() - started).toBeLessThan(6_000);
+    });
   });
 
   it('AC-6 no cost, internal notes or contact data, even for super_admin', async () => {

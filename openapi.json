@@ -12457,6 +12457,132 @@
         ]
       }
     },
+    "/api/v1/admin/trips/{id}/quotation-plan": {
+      "get": {
+        "operationId": "getQuotationPlan",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripQuotationPlanDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "A trip's content as plain text, to start a quotation's plan (saves nothing)",
+        "tags": [
+          "Admin Trips"
+        ]
+      }
+    },
     "/api/v1/admin/trips/{id}/days": {
       "put": {
         "operationId": "replaceTripDays",
@@ -20683,33 +20809,122 @@
           "phoneNumber"
         ]
       },
+      "TripMeal": {
+        "type": "string",
+        "enum": [
+          "breakfast",
+          "lunch",
+          "dinner"
+        ]
+      },
+      "PublicQuoteDayDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Islamabad to Shogran"
+          },
+          "details": {
+            "type": "string",
+            "example": "Drive through Balakot.\n- Tea stop",
+            "description": "Plain text; a line starting with \"- \" is a bullet"
+          },
+          "meals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripMeal"
+            }
+          },
+          "overnightPlace": {
+            "type": "string",
+            "nullable": true,
+            "example": "Shogran"
+          },
+          "travelTime": {
+            "type": "string",
+            "nullable": true,
+            "example": "About 7 hours"
+          },
+          "dayNumber": {
+            "type": "number",
+            "example": 1,
+            "description": "0 is the night before the trip"
+          },
+          "date": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-07-05",
+            "description": "Null without a travel start date"
+          }
+        },
+        "required": [
+          "title",
+          "details",
+          "meals",
+          "overnightPlace",
+          "travelTime",
+          "dayNumber",
+          "date"
+        ]
+      },
+      "TripInclusionKind": {
+        "type": "string",
+        "enum": [
+          "included",
+          "excluded"
+        ]
+      },
+      "QuotationInclusionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "example": "included",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripInclusionKind"
+              }
+            ]
+          },
+          "text": {
+            "type": "string",
+            "example": "Private Coaster with driver",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ]
+      },
       "PublicQuoteItemDto": {
         "type": "object",
         "properties": {
           "description": {
             "type": "string",
             "example": "Hotel One: Deluxe Room"
-          },
-          "quantity": {
-            "type": "number",
-            "example": 12
-          },
-          "unitPrice": {
-            "type": "number",
-            "example": 8000,
-            "description": "Whole PKR"
-          },
-          "lineTotal": {
-            "type": "number",
-            "example": 96000,
-            "description": "Whole PKR"
           }
         },
         "required": [
-          "description",
-          "quantity",
-          "unitPrice",
-          "lineTotal"
+          "description"
+        ]
+      },
+      "PublicQuotePricePerPersonDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "example": 40000,
+            "description": "Whole PKR, rounded"
+          },
+          "isExact": {
+            "type": "boolean",
+            "description": "False when rounded: show it as \"about PKR 33,333\""
+          }
+        },
+        "required": [
+          "amount",
+          "isExact"
         ]
       },
       "PublicQuoteDto": {
@@ -20764,31 +20979,77 @@
             "type": "string",
             "example": "2026-12-09"
           },
+          "title": {
+            "type": "string",
+            "example": "5-Day Family Tour to Naran",
+            "description": "\"Quotation QT-2026-0001\" when staff wrote no title"
+          },
+          "departureCity": {
+            "type": "string",
+            "nullable": true,
+            "example": "Islamabad"
+          },
+          "adults": {
+            "type": "integer",
+            "nullable": true,
+            "example": 10
+          },
+          "children": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2
+          },
+          "startsNightBefore": {
+            "type": "boolean",
+            "description": "The first day is Day 0, the night before the trip"
+          },
+          "days": {
+            "description": "Empty on quotations without a plan",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicQuoteDayDto"
+            }
+          },
+          "inclusions": {
+            "description": "The service names stand in when staff wrote no included line",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotationInclusionDto"
+            }
+          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PublicQuoteItemDto"
             }
           },
-          "subtotal": {
-            "type": "number",
-            "example": 336000,
-            "description": "Whole PKR"
-          },
-          "discount": {
-            "type": "number",
-            "example": 6000,
-            "description": "Whole PKR"
-          },
           "total": {
             "type": "number",
             "example": 330000,
             "description": "Whole PKR"
           },
+          "pricePerPerson": {
+            "nullable": true,
+            "description": "Null with children, or when the number of adults is not known",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicQuotePricePerPersonDto"
+              }
+            ]
+          },
           "notes": {
             "type": "string",
             "nullable": true,
             "example": "Breakfast included."
+          },
+          "welcome": {
+            "type": "string",
+            "description": "The fixed words above the plan"
+          },
+          "closing": {
+            "type": "string",
+            "description": "The fixed words at the end; the last line is the name"
           },
           "terms": {
             "description": "The standard terms, printed in order",
@@ -20807,11 +21068,19 @@
           "customerName",
           "travelStartDate",
           "validUntil",
+          "title",
+          "departureCity",
+          "adults",
+          "children",
+          "startsNightBefore",
+          "days",
+          "inclusions",
           "items",
-          "subtotal",
-          "discount",
           "total",
+          "pricePerPerson",
           "notes",
+          "welcome",
+          "closing",
           "terms"
         ]
       },
@@ -22761,6 +23030,44 @@
           "meta"
         ]
       },
+      "QuotationDayInputDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Islamabad to Shogran",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "details": {
+            "type": "string",
+            "example": "Drive through Balakot.\n- Tea stop",
+            "maxLength": 8000,
+            "description": "Plain text; a line starting with \"- \" prints as a bullet"
+          },
+          "meals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripMeal"
+            }
+          },
+          "overnightPlace": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80,
+            "example": "Naran"
+          },
+          "travelTime": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80,
+            "example": "About 7 hours"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
       "QuotationItemInputDto": {
         "type": "object",
         "properties": {
@@ -22871,6 +23178,50 @@
       "CreateQuotationDto": {
         "type": "object",
         "properties": {
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120,
+            "example": "5-Day Family Tour to Shogran and Naran"
+          },
+          "departureCity": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80,
+            "example": "Islamabad"
+          },
+          "adults": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 1000,
+            "example": 10
+          },
+          "children": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1000,
+            "example": 2
+          },
+          "startsNightBefore": {
+            "type": "boolean",
+            "description": "The first day is Day 0, the night before the trip"
+          },
+          "days": {
+            "maxItems": 31,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotationDayInputDto"
+            }
+          },
+          "inclusions": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotationInclusionDto"
+            }
+          },
           "leadId": {
             "type": "string",
             "format": "uuid",
@@ -23054,6 +23405,43 @@
           "id",
           "name",
           "image"
+        ]
+      },
+      "QuotationDayDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Islamabad to Shogran"
+          },
+          "details": {
+            "type": "string",
+            "example": "Drive through Balakot.\n- Tea stop",
+            "description": "Plain text; a line starting with \"- \" is a bullet"
+          },
+          "meals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripMeal"
+            }
+          },
+          "overnightPlace": {
+            "type": "string",
+            "nullable": true,
+            "example": "Shogran"
+          },
+          "travelTime": {
+            "type": "string",
+            "nullable": true,
+            "example": "About 7 hours"
+          }
+        },
+        "required": [
+          "title",
+          "details",
+          "meals",
+          "overnightPlace",
+          "travelTime"
         ]
       },
       "QuotationLineChoicesDto": {
@@ -23269,6 +23657,44 @@
             "type": "string",
             "nullable": true
           },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "example": "5-Day Family Tour to Naran"
+          },
+          "departureCity": {
+            "type": "string",
+            "nullable": true,
+            "example": "Islamabad"
+          },
+          "adults": {
+            "type": "integer",
+            "nullable": true,
+            "example": 10
+          },
+          "children": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2
+          },
+          "startsNightBefore": {
+            "type": "boolean",
+            "description": "The first day is Day 0, the night before the trip"
+          },
+          "days": {
+            "description": "The plan (M9-10), in order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotationDayDto"
+            }
+          },
+          "inclusions": {
+            "description": "Exactly the saved lines, in order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotationInclusionDto"
+            }
+          },
           "sentAt": {
             "type": "string",
             "nullable": true,
@@ -23315,6 +23741,13 @@
           "travelStartDate",
           "validUntil",
           "notes",
+          "title",
+          "departureCity",
+          "adults",
+          "children",
+          "startsNightBefore",
+          "days",
+          "inclusions",
           "sentAt",
           "decidedAt",
           "shareUrl",
@@ -23326,6 +23759,50 @@
       "UpdateQuotationDto": {
         "type": "object",
         "properties": {
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120,
+            "example": "5-Day Family Tour to Shogran and Naran"
+          },
+          "departureCity": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80,
+            "example": "Islamabad"
+          },
+          "adults": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 1000,
+            "example": 10
+          },
+          "children": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1000,
+            "example": 2
+          },
+          "startsNightBefore": {
+            "type": "boolean",
+            "description": "The first day is Day 0, the night before the trip"
+          },
+          "days": {
+            "maxItems": 31,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotationDayInputDto"
+            }
+          },
+          "inclusions": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotationInclusionDto"
+            }
+          },
           "type": {
             "type": "string",
             "enum": [
@@ -23557,31 +24034,77 @@
             "type": "string",
             "example": "2026-12-09"
           },
+          "title": {
+            "type": "string",
+            "example": "5-Day Family Tour to Naran",
+            "description": "\"Quotation QT-2026-0001\" when staff wrote no title"
+          },
+          "departureCity": {
+            "type": "string",
+            "nullable": true,
+            "example": "Islamabad"
+          },
+          "adults": {
+            "type": "integer",
+            "nullable": true,
+            "example": 10
+          },
+          "children": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2
+          },
+          "startsNightBefore": {
+            "type": "boolean",
+            "description": "The first day is Day 0, the night before the trip"
+          },
+          "days": {
+            "description": "Empty on quotations without a plan",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicQuoteDayDto"
+            }
+          },
+          "inclusions": {
+            "description": "The service names stand in when staff wrote no included line",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotationInclusionDto"
+            }
+          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PublicQuoteItemDto"
             }
           },
-          "subtotal": {
-            "type": "number",
-            "example": 336000,
-            "description": "Whole PKR"
-          },
-          "discount": {
-            "type": "number",
-            "example": 6000,
-            "description": "Whole PKR"
-          },
           "total": {
             "type": "number",
             "example": 330000,
             "description": "Whole PKR"
           },
+          "pricePerPerson": {
+            "nullable": true,
+            "description": "Null with children, or when the number of adults is not known",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicQuotePricePerPersonDto"
+              }
+            ]
+          },
           "notes": {
             "type": "string",
             "nullable": true,
             "example": "Breakfast included."
+          },
+          "welcome": {
+            "type": "string",
+            "description": "The fixed words above the plan"
+          },
+          "closing": {
+            "type": "string",
+            "description": "The fixed words at the end; the last line is the name"
           },
           "terms": {
             "description": "The standard terms, printed in order",
@@ -23604,11 +24127,19 @@
           "customerName",
           "travelStartDate",
           "validUntil",
+          "title",
+          "departureCity",
+          "adults",
+          "children",
+          "startsNightBefore",
+          "days",
+          "inclusions",
           "items",
-          "subtotal",
-          "discount",
           "total",
+          "pricePerPerson",
           "notes",
+          "welcome",
+          "closing",
           "terms",
           "id"
         ]
@@ -27325,14 +27856,6 @@
           "sortOrder"
         ]
       },
-      "TripMeal": {
-        "type": "string",
-        "enum": [
-          "breakfast",
-          "lunch",
-          "dinner"
-        ]
-      },
       "AdminTripDayStopDto": {
         "type": "object",
         "properties": {
@@ -27416,13 +27939,6 @@
           "overnightPlace",
           "travelTime",
           "stops"
-        ]
-      },
-      "TripInclusionKind": {
-        "type": "string",
-        "enum": [
-          "included",
-          "excluded"
         ]
       },
       "AdminTripInclusionDto": {
@@ -27986,6 +28502,43 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "TripQuotationPlanDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Shogran and Naran"
+          },
+          "departureCity": {
+            "type": "string",
+            "nullable": true,
+            "example": "Islamabad"
+          },
+          "startsNightBefore": {
+            "type": "boolean",
+            "description": "The first day is Day 0, the night before the trip"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotationDayDto"
+            }
+          },
+          "inclusions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotationInclusionDto"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "departureCity",
+          "startsNightBefore",
+          "days",
+          "inclusions"
         ]
       },
       "TripDayStopInputDto": {

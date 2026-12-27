@@ -102,6 +102,7 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
       merge the code in main with CI passed.
 - [ ] M9-10: send one mountain photo the company has the right to use, for quotations with no trip, destination, hotel or vehicle
       photo. Needed before M9-10 goes live.
+- [ ] M9-10: before using it on your computer, run `npx prisma migrate dev` once (it only adds columns and tables).
 
 ## 6. M7 launch setup
 

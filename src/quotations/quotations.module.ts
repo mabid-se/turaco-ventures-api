@@ -7,6 +7,7 @@ import { MeQuotesController } from './me-quotes.controller.js';
 import { MeQuotesService } from './me-quotes.service.js';
 import { QuotationPdfController } from './quotation-pdf.controller.js';
 import { QuotationPdfService } from './quotation-pdf.service.js';
+import { QuotationPhotoService } from './quotation-photo.service.js';
 import { QuotationShareController } from './quotation-share.controller.js';
 import { QuotationShareService } from './quotation-share.service.js';
 import { QuotationStatusService } from './quotation-status.service.js';
@@ -28,6 +29,7 @@ import { QuotationsService } from './quotations.service.js';
     QuotationsService,
     QuotationStatusService,
     QuotationPdfService,
+    QuotationPhotoService,
     QuotationShareService,
     QuotationWhatsappService,
     MeQuotesService,

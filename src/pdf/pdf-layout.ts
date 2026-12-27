@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { CompanyDetails } from '../common/company/company.constants.js';
 
 /**
- * Layout pieces every branded PDF shares (quotation M4-05, receipt M6-04):
+ * Layout pieces of the receipt (M6-04); the quotation only uses `collect` since M9-10:
  * page size, colours, the logo and company header, and collecting the bytes.
  * Helvetica is built into PDF readers, so no font file ships.
  */

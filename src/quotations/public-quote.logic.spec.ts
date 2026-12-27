@@ -1,10 +1,14 @@
-import { QUOTATION_TERMS } from '../common/company/company.constants.js';
+import { quotationTerms } from '../common/company/company.constants.js';
 import {
   buildPublicQuote,
   isShareToken,
   quotationShareUrl,
   type PublicQuoteSource,
 } from './public-quote.logic.js';
+
+const WEB = 'https://turaco.example';
+const publicQuote = (input: PublicQuoteSource, today: string) =>
+  buildPublicQuote(input, today, WEB);
 
 /** A saved row as the database gives it, with internal fields a careless copy would leak. */
 function source(overrides: Partial<PublicQuoteSource> = {}): PublicQuoteSource {
@@ -18,12 +22,23 @@ function source(overrides: Partial<PublicQuoteSource> = {}): PublicQuoteSource {
     decidedAt: null,
     customerName: 'Ayesha Khan',
     notes: '  Breakfast included.  ',
-    items: [
-      { description: 'Hotel One: Deluxe', quantity: 12, unitPrice: 8_000, lineTotal: 96_000 },
+    title: 'Naran in July',
+    departureCity: 'Islamabad',
+    adults: 3,
+    children: 0,
+    days: [
+      {
+        dayNumber: 0,
+        title: 'Leave',
+        details: '- Pickup',
+        meals: ['dinner'],
+        overnightPlace: null,
+        travelTime: '8 hours',
+      },
     ],
-    subtotal: 96_000,
-    discount: 6_000,
-    total: 90_000,
+    inclusions: [{ kind: 'excluded', text: 'Lunches' }],
+    items: [{ description: 'Hotel One: Deluxe' }],
+    total: 100_000,
     ...overrides,
   };
 }
@@ -32,7 +47,7 @@ const TODAY = '2026-12-02';
 
 describe('M4-06 public quote view', () => {
   it('AC-4 public view has customer-facing fields', () => {
-    expect(buildPublicQuote(source(), TODAY)).toEqual({
+    expect(publicQuote(source(), TODAY)).toEqual({
       number: 'QT-2026-0004',
       status: 'sent',
       type: 'trip',
@@ -42,44 +57,100 @@ describe('M4-06 public quote view', () => {
       customerName: 'Ayesha Khan',
       travelStartDate: '2027-07-05',
       validUntil: '2026-12-10',
-      items: [
-        { description: 'Hotel One: Deluxe', quantity: 12, unitPrice: 8_000, lineTotal: 96_000 },
+      title: 'Naran in July',
+      departureCity: 'Islamabad',
+      adults: 3,
+      children: 0,
+      startsNightBefore: true,
+      days: [
+        {
+          dayNumber: 0,
+          date: '2027-07-05',
+          title: 'Leave',
+          details: '- Pickup',
+          meals: ['dinner'],
+          overnightPlace: null,
+          travelTime: '8 hours',
+        },
       ],
-      subtotal: 96_000,
-      discount: 6_000,
-      total: 90_000,
+      // No included line was written, so the service names stand in (M9-10 AC-8).
+      inclusions: [
+        { kind: 'included', text: 'Hotel One: Deluxe' },
+        { kind: 'excluded', text: 'Lunches' },
+      ],
+      items: [{ description: 'Hotel One: Deluxe' }],
+      total: 100_000,
+      pricePerPerson: { amount: 33_333, isExact: false },
       notes: 'Breakfast included.',
-      terms: [...QUOTATION_TERMS],
+      welcome: expect.stringContaining('Thank you for choosing Turaco Ventures.') as string,
+      closing: expect.stringMatching(/We look forward[^]*\nTeam Turaco Ventures$/) as string,
+      terms: quotationTerms(WEB),
     });
   });
 
   it('AC-4 a draft is issued today; empty notes are null', () => {
-    const view = buildPublicQuote(source({ status: 'draft', sentAt: null, notes: '  ' }), TODAY);
+    const view = publicQuote(source({ status: 'draft', sentAt: null, notes: '  ' }), TODAY);
     expect(view.issuedOn).toBe(TODAY);
     expect(view.status).toBe('draft');
     expect(view.notes).toBeNull();
-    expect(buildPublicQuote(source({ notes: null }), TODAY).notes).toBeNull();
+    expect(publicQuote(source({ notes: null }), TODAY).notes).toBeNull();
   });
 
   it('AC-8 a sent quotation past its date shows expired', () => {
-    expect(buildPublicQuote(source({ validUntil: '2026-12-01' }), TODAY).status).toBe('expired');
-    expect(buildPublicQuote(source({ validUntil: TODAY }), TODAY).status).toBe('sent');
+    expect(publicQuote(source({ validUntil: '2026-12-01' }), TODAY).status).toBe('expired');
+    expect(publicQuote(source({ validUntil: TODAY }), TODAY).status).toBe('sent');
   });
 
   it('AC-6 no cost, margin, vendor or contact data', () => {
     const leaky = {
       ...source(),
+      subtotal: 106_000,
+      discount: 6_000,
       costTotal: 77_777,
       margin: 18_000,
       leadId: 'lead-1',
       phone: '+923001234567',
-      items: [{ ...source().items[0], unitCost: 5_555, vendor: 'Vendor One' }],
+      items: [
+        { ...source().items[0], quantity: 7, unitPrice: 4_321, unitCost: 5_555, vendor: 'V One' },
+      ],
     } as unknown as PublicQuoteSource;
 
-    const text = JSON.stringify(buildPublicQuote(leaky, TODAY));
-    for (const hidden of ['cost', 'Cost', 'margin', 'lead', 'phone', 'vendor', '5555', '77777']) {
+    const text = JSON.stringify(publicQuote(leaky, TODAY));
+    for (const hidden of [
+      'costTotal',
+      'unitCost',
+      'margin',
+      'lead',
+      'phone',
+      'vendor',
+      '5555',
+      '77777',
+      'subtotal',
+      'discount',
+      'quantity',
+      'unitPrice',
+      '4321',
+    ]) {
       expect(text).not.toContain(hidden);
     }
+  });
+});
+
+describe('M9-10 customer content', () => {
+  it('AC-6 no price a person with children or without adults', () => {
+    expect(publicQuote(source({ children: 1 }), TODAY).pricePerPerson).toBeNull();
+    expect(publicQuote(source({ adults: null }), TODAY).pricePerPerson).toBeNull();
+    expect(publicQuote(source({ adults: 4 }), TODAY).pricePerPerson).toEqual({
+      amount: 25_000,
+      isExact: true,
+    });
+  });
+
+  it('AC-8 an older quotation gets a title and no days', () => {
+    const quote = publicQuote(source({ title: null, days: [] }), TODAY);
+    expect(quote.title).toBe('Quotation QT-2026-0004');
+    expect(quote.days).toEqual([]);
+    expect(quote.startsNightBefore).toBe(false);
   });
 });
 
@@ -89,15 +160,15 @@ describe('M4-14 decided day on the public quote', () => {
 
   it('AC-1 decidedOn for accepted and rejected', () => {
     for (const status of ['accepted', 'rejected'] as const) {
-      expect(buildPublicQuote(source({ status, decidedAt }), TODAY).decidedOn).toBe('2026-11-17');
+      expect(publicQuote(source({ status, decidedAt }), TODAY).decidedOn).toBe('2026-11-17');
     }
   });
 
   it('AC-2 null for draft, sent and expired, and when no decided time was kept', () => {
     for (const status of ['draft', 'sent', 'expired'] as const) {
-      expect(buildPublicQuote(source({ status, decidedAt }), TODAY).decidedOn).toBeNull();
+      expect(publicQuote(source({ status, decidedAt }), TODAY).decidedOn).toBeNull();
     }
-    expect(buildPublicQuote(source({ status: 'accepted' }), TODAY).decidedOn).toBeNull();
+    expect(publicQuote(source({ status: 'accepted' }), TODAY).decidedOn).toBeNull();
   });
 });
 

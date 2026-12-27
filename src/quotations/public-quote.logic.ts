@@ -1,11 +1,27 @@
-import { QUOTATION_TERMS } from '../common/company/company.constants.js';
+import {
+  QUOTATION_CLOSING,
+  QUOTATION_SIGN_OFF,
+  QUOTATION_WELCOME,
+  quotationTerms,
+} from '../common/company/company.constants.js';
 import { toPakistanDateOnly } from '../common/listing/public-listing.logic.js';
+import {
+  datedDays,
+  pricePerPerson,
+  shownInclusions,
+  shownTitle,
+  type DatedDay,
+  type PricePerPerson,
+  type QuotationContentSource,
+} from './quotation-content.logic.js';
+import { startsNightBefore, type PlanInclusion } from './quotation-plan.logic.js';
 import { shownStatus, type QuotationStatusValue } from './quotations.logic.js';
 
 /**
  * M4-06: what the public share link shows. Pure, so the content rules are unit
- * tested. Only the fields listed here are copied, so cost, margin, ids and
- * contact data can never reach the public page (AC-6), the same rule as the PDF.
+ * tested. Only the fields listed here are copied, so service prices (M9-10
+ * AC-9), cost, margin, ids and contact data can never reach the public page
+ * (AC-6), the same rule as the PDF.
  */
 
 export const QUOTE_NOT_FOUND_MESSAGE = 'Quote not found';
@@ -15,29 +31,19 @@ const SHARE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
 type QuotationTypeValue = 'trip' | 'hotel' | 'transport' | 'custom';
 
-export type PublicQuoteItem = {
-  description: string;
-  quantity: number;
-  unitPrice: number;
-  lineTotal: number;
-};
+export type PublicQuoteItem = { description: string };
 
-export type PublicQuoteSource = {
-  number: string;
+export type PublicQuoteSource = QuotationContentSource & {
   /** The saved status; the shown one is worked out here (AC-8). */
   status: QuotationStatusValue;
   type: QuotationTypeValue;
   validUntil: string;
-  travelStartDate: string | null;
   sentAt: Date | null;
   /** When it was marked accepted or rejected (M4-04); older rows may have none. */
   decidedAt: Date | null;
   customerName: string;
+  departureCity: string | null;
   notes: string | null;
-  items: readonly PublicQuoteItem[];
-  subtotal: number;
-  discount: number;
-  total: number;
 };
 
 export type PublicQuote = {
@@ -50,11 +56,19 @@ export type PublicQuote = {
   customerName: string;
   travelStartDate: string | null;
   validUntil: string;
+  title: string;
+  departureCity: string | null;
+  adults: number | null;
+  children: number | null;
+  startsNightBefore: boolean;
+  days: DatedDay[];
+  inclusions: PlanInclusion[];
   items: PublicQuoteItem[];
-  subtotal: number;
-  discount: number;
   total: number;
+  pricePerPerson: PricePerPerson | null;
   notes: string | null;
+  welcome: string;
+  closing: string;
   terms: string[];
 };
 
@@ -78,7 +92,11 @@ function decidedOn(source: PublicQuoteSource): string | null {
  * The public view of a saved quotation; `today` is the Pakistan date. The issue
  * date is the Pakistan day it was sent, else today, as on the PDF.
  */
-export function buildPublicQuote(source: PublicQuoteSource, today: string): PublicQuote {
+export function buildPublicQuote(
+  source: PublicQuoteSource,
+  today: string,
+  webUrl: string,
+): PublicQuote {
   const notes = source.notes?.trim() ?? '';
   return {
     number: source.number,
@@ -89,16 +107,19 @@ export function buildPublicQuote(source: PublicQuoteSource, today: string): Publ
     customerName: source.customerName,
     travelStartDate: source.travelStartDate,
     validUntil: source.validUntil,
-    items: source.items.map(({ description, quantity, unitPrice, lineTotal }) => ({
-      description,
-      quantity,
-      unitPrice,
-      lineTotal,
-    })),
-    subtotal: source.subtotal,
-    discount: source.discount,
+    title: shownTitle(source),
+    departureCity: source.departureCity,
+    adults: source.adults,
+    children: source.children,
+    startsNightBefore: startsNightBefore(source.days),
+    days: datedDays(source),
+    inclusions: shownInclusions(source),
+    items: source.items.map(({ description }) => ({ description })),
     total: source.total,
+    pricePerPerson: pricePerPerson(source),
     notes: notes.length === 0 ? null : notes,
-    terms: [...QUOTATION_TERMS],
+    welcome: QUOTATION_WELCOME,
+    closing: `${QUOTATION_CLOSING}\n${QUOTATION_SIGN_OFF}`,
+    terms: quotationTerms(webUrl),
   };
 }

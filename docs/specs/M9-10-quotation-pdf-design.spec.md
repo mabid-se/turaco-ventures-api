@@ -1,6 +1,6 @@
 # M9-10 New quotation PDF design
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: API `M4-05-quotation-pdf`, `M4-06-share-link-and-public-quote`; web M9-10 (builder form and share page, not written yet); M9-11 (receipt, same design)
 Drafted: December 28th, 2026
@@ -161,3 +161,10 @@ The other lines stay as they are. The cancellation and last lines become:
 | AC-10        | unit + HTTP | `src/quotations/quotation-photo.logic.spec.ts`, `test/quotations-pdf.e2e-spec.ts` | order of photos; WebP; missing photo uses ours       |
 | AC-11        | HTTP + hand | `test/quotations-pdf.e2e-spec.ts`                                                 | 15 days: all text there, page numbers; looked at     |
 | roles        | HTTP        | `test/quotations-plan.e2e-spec.ts`                                                | each role allowed or forbidden                       |
+
+Results (December 28th, 2026):
+
+- Red: unit 15 failed, 50 passed; HTTP 13 failed, 19 passed, and `quotations-pdf` could not load (no header photo code yet).
+- Green: full `npm test`: unit 1313 passed, HTTP 842 passed.
+- Looked at: a 5-day, a 15-day and an old quotation, next to `design-d.pdf`.
+- Known limit: the API refuses any request over 100 KB, so 31 days of 8,000 characters each cannot be saved at once.
