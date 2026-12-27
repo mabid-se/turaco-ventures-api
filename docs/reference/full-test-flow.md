@@ -125,7 +125,8 @@ Do not sign in. No waiting is needed: the website shows a saved change the next 
       **Pass:** total is **PKR 55,000** (40,000 + 19,000 - 4,000).
 - [ ] **7.2** Press **Create quotation**. **Pass:** it gets a number like QT-2026-0001. Write it down.
 - [ ] **7.3** Customer: open **My quotes**. **Pass:** the quotation is not there (still a draft).
-- [ ] **7.4** **Share** → **Download PDF**. **Pass:** logo, number, both services, total, valid until date and terms show.
+- [ ] **7.4** **Share** → **Download PDF**. **Pass:** the photo header, number, guest, valid until date, both
+      services under Included without prices, the total and the terms show.
 - [ ] **7.5** **Share** → **Share link** → **Create link** → **Copy**. Open it in a private window. **Pass:** the quote opens
       without signing in.
 - [ ] **7.6** **Share** → **Share link** → **Make a new link**. Open the old link again. **Pass:** the old link no longer opens.

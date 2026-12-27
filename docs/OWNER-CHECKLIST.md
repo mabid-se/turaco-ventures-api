@@ -94,14 +94,16 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
 - [ ] Keep a private backup of `docs/signatures/`: it is not in git.
 - [ ] When M9-03 is about to be built, not earlier: `docs/reference/google-contacts-setup.md`.
 
-- [ ] Web `M9-05-fresh-lists-after-save` (branch `M9-05-ListsInvalidating`): review and commit. Quick check in the browser, without
+- [ ] Web `M9-05-fresh-lists-after-save` (branch `M9-05-ListsInvalidating`, committed): review. Quick check in the browser, without
       reloading: rename a destination, then open Add trip (the picker shows the new name); add a payment, then open
       Reports; publish a change to a trip, then open its public page. Then merge the code in main with CI passed.
-- [ ] Web `M9-06-dialog-margin` (branch `M9-06-DialogMargins`): review and commit. Quick check on your phone and a tablet: open
+- [ ] Web `M9-06-dialog-margin` (branch `M9-06-DialogMargins`, committed): review. Quick check on your phone and a tablet: open
       Request a quote, Invite staff, More filters and an "Archive this?" question; each has empty space on every side. Then
       merge the code in main with CI passed.
 - [ ] M9-10: send one mountain photo the company has the right to use, for quotations with no trip, destination, hotel or vehicle
       photo. Needed before M9-10 goes live.
+- [ ] M9-12: answer Q1 and Q2 in `docs/specs/M9-12-quotation-production-readiness.spec.md` and approve it.
+- [ ] M9-10 and M9-12: merge the code in main with CI passed, only after the website has stopped showing service prices.
 - [ ] M9-10: before using it on your computer, run `npx prisma migrate dev` once (it only adds columns and tables).
 
 ## 6. M7 launch setup

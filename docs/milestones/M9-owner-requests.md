@@ -1,6 +1,8 @@
 # M9 - Owner requests (December 2026)
 
-Status: recorded December 27th, 2026; owner answers and samples added the same day. **Nothing here is built or approved yet.** Each item needs its own approved spec first.
+Status: recorded December 27th, 2026; owner answers and samples added the same day. Each item needs its own approved spec first.
+
+**Built so far (December 28th, 2026), none merged yet:** web M9-05, web M9-06 and the API part of M9-10. Next: API M9-12 (spec in draft) and the first web slice of M9-10 (stop showing service prices).
 
 This file is the same in both repos (`docs/milestones/M9-owner-requests.md`). Change both together. An item has the same
 number in both repos; the API part is built first.
@@ -18,6 +20,7 @@ number in both repos; the API part is built first.
 | M9-09 | Hide files and API calls from tools  | Yes | Yes | Not possible to hide fully; can be reduced           |
 | M9-10 | New quotation PDF design             | Yes | Yes | PDF exists, but has less than the owner's own quotes |
 | M9-11 | New booking receipt PDF              | Yes | Yes | Exists with less detail; the samples are receipts    |
+| M9-12 | Quotation photos, backup, long plans | Yes | -   | Found while building M9-10; must go live with it     |
 
 ## M9-01 Trip cost calculator
 
@@ -203,6 +206,15 @@ How the sheet works out a trip:
   - The PDF's cancellation line must change to match the page. The page keeps 50% for "less than 3 days, more than 24 hours"; the
     PDF says "48 hours or less", so cancelling between 48 hours and 3 days before is not covered.
 - **Decided (owner, December 27th, 2026):** `/terms` is right as it is for now, so no deposit rule is added.
+- **Decided (owner, December 28th, 2026):** design D, with a photo that follows the trip, destination or service. Customers see
+  only the total, never service prices, on the PDF, the share link and My quotes. (The tables above show how it was before.)
+- **API part: built** December 28th, 2026 (`api: docs/specs/M9-10-quotation-pdf-design.spec.md`).
+- **Web part: not started,** no spec yet. Proposed as two slices:
+  1. Stop showing service prices on the share page and My quotes. Small.
+  2. The plan in the quotation form (title, departure city, adults, children, days, included and not included, start from a
+     trip), and the same content on the share page and My quotes. After the API is live.
+- **Release order:** web slice 1, then the API's M9-10 and M9-12 together, then web slice 2. The website prints each service's
+  price today and the new API no longer sends it, so the API must not go first.
 
 ## M9-11 New booking receipt PDF
 
@@ -234,9 +246,17 @@ How the sheet works out a trip:
     decided in the spec.
   - The sales tax line is left out, as it is 0 on both samples.
 
+## M9-12 Quotation photos, backup and long plans in production (API)
+
+- **Found while building M9-10** (December 28th, 2026). Spec, in draft: `api: docs/specs/M9-12-quotation-production-readiness.spec.md`.
+- **Photos:** the production install leaves out a part of the photo package `sharp`, so every PDF there would show the default photo.
+- **Backup:** the nightly check must know the two new tables, or it may report a false failure.
+- **Long plans:** the API refuses requests over 100 KB, so the longest allowed plan cannot be saved.
+- Docker and Render stay as they are: nothing new to set up or pay for.
+
 ## Suggested order
 
-M9-05 and M9-06 first (small, and they get in the way of testing), then M9-10 with M9-11 (one design for both), M9-01, M9-02, M9-04,
+M9-05 and M9-06 first (small, and they get in the way of testing), then M9-10 with M9-12, M9-11 (same design as M9-10), M9-01, M9-02, M9-04,
 M9-03, M9-07, and M9-08 with M9-09.
 
 ## Sample files
