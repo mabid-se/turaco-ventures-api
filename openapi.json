@@ -6014,7 +6014,10 @@
               "type": "array",
               "items": {
                 "$ref": "#/components/schemas/BookingRequestStatus"
-              }
+              },
+              "example": [
+                "pending"
+              ]
             }
           },
           {
@@ -6040,7 +6043,10 @@
               "type": "array",
               "items": {
                 "$ref": "#/components/schemas/BookingItemKind"
-              }
+              },
+              "example": [
+                "trip"
+              ]
             }
           },
           {
@@ -7008,7 +7014,10 @@
               "type": "array",
               "items": {
                 "$ref": "#/components/schemas/ReviewStatus"
-              }
+              },
+              "example": [
+                "pending"
+              ]
             }
           },
           {
@@ -7509,14 +7518,14 @@
             "in": "query",
             "description": "One or more cities, each matching any part of the city name, any case",
             "schema": {
-              "maxLength": 100,
               "example": [
                 "skardu",
                 "hunza"
               ],
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 100
               }
             }
           },
@@ -11444,7 +11453,11 @@
               "type": "array",
               "items": {
                 "$ref": "#/components/schemas/TripCategory"
-              }
+              },
+              "example": [
+                "students",
+                "families"
+              ]
             }
           },
           {
@@ -11470,7 +11483,10 @@
               "type": "array",
               "items": {
                 "$ref": "#/components/schemas/TripType"
-              }
+              },
+              "example": [
+                "scheduled"
+              ]
             }
           },
           {
@@ -13036,7 +13052,11 @@
               "type": "array",
               "items": {
                 "$ref": "#/components/schemas/VehicleType"
-              }
+              },
+              "example": [
+                "car",
+                "van"
+              ]
             }
           },
           {
@@ -14566,7 +14586,10 @@
               "type": "array",
               "items": {
                 "$ref": "#/components/schemas/TripRunStatus"
-              }
+              },
+              "example": [
+                "planned"
+              ]
             }
           },
           {

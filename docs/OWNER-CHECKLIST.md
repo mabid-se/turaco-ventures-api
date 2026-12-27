@@ -85,6 +85,15 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
       or their own once published.
 - [ ] M6: recording a payment gives a receipt number and a PDF; an operations user cannot see payments.
 
+## 5b. Full test and new requests (December 27th, 2026)
+
+- [ ] Run the full test of every role: `docs/reference/full-test-flow.md`. It also covers the section 5 checks.
+- [x] Answer the open questions in `docs/milestones/M9-owner-requests.md` (done December 27th, 2026).
+- [x] Choose the stamp and signature for the receipt (M9-11): stamp B and signature 3, December 27th, 2026.
+- [ ] Have the physical stamp made from `docs/design/stamp/stamp-b-signature-black.svg`, 45 or 50 mm wide. Ask for a paper proof first.
+- [ ] Keep a private backup of `docs/signatures/`: it is not in git.
+- [ ] When M9-03 is about to be built, not earlier: `docs/reference/google-contacts-setup.md`.
+
 ## 6. M7 launch setup
 
 - [ ] Sentry for the API: create project `turaco-api`, set `SENTRY_DSN` on Render (runbook section 5). For the

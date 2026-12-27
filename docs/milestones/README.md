@@ -2,16 +2,17 @@
 
 One file per milestone. Attach only the milestone you are working on (plus the reference files it lists). Every task inside a milestone starts with a spec in `docs/specs/` (see `docs/specs/README.md`).
 
-| Milestone | Name                        | Outcome                                                                |
-| --------- | --------------------------- | ---------------------------------------------------------------------- |
-| M0        | Foundations                 | Project, database, docs page, deployment                               |
-| M1        | Public API and lead capture | **Go-live #1.** Public content endpoints and quote form                |
-| M2        | Auth, roles and staff       | Login, roles, staff management, leads inbox                            |
-| M3        | Content management          | Staff CRUD for destinations, trips, hotels, vehicles, vendors, uploads |
-| M4        | Leads and quotations        | Lead tracker, price calculation, quote PDF, share link, WhatsApp text  |
-| M5        | Customer area               | Customer endpoints, booking requests                                   |
-| M6        | Trip operations and finance | Trip runs, expenses, payments, receipts, reports                       |
-| M7        | Hardening                   | Audit log, backups, tests, monitoring, docs                            |
+| Milestone | Name                           | Outcome                                                                                |
+| --------- | ------------------------------ | -------------------------------------------------------------------------------------- |
+| M0        | Foundations                    | Project, database, docs page, deployment                                               |
+| M1        | Public API and lead capture    | **Go-live #1.** Public content endpoints and quote form                                |
+| M2        | Auth, roles and staff          | Login, roles, staff management, leads inbox                                            |
+| M3        | Content management             | Staff CRUD for destinations, trips, hotels, vehicles, vendors, uploads                 |
+| M4        | Leads and quotations           | Lead tracker, price calculation, quote PDF, share link, WhatsApp text                  |
+| M5        | Customer area                  | Customer endpoints, booking requests                                                   |
+| M6        | Trip operations and finance    | Trip runs, expenses, payments, receipts, reports                                       |
+| M7        | Hardening                      | Audit log, backups, tests, monitoring, docs                                            |
+| M9        | Owner requests (December 2026) | Trip costing, readable ids, Google Contacts, gallery, web fixes; recorded, not started |
 
 The web has one more milestone, M8 interactive experience (scroll motion and parallax after launch; owner, November 28th, 2026). It needs no API work.
 
@@ -25,6 +26,7 @@ The web has one more milestone, M8 interactive experience (scroll motion and par
 | M5        | `M5-customer-area.md`               |
 | M6        | `M6-trip-operations-and-finance.md` |
 | M7        | `M7-hardening.md`                   |
+| M9        | `M9-owner-requests.md`              |
 
 **Section numbers in the milestone files** (for example "section 10" or "section 13.8") refer to `docs/requirements-full.md`. The same content lives in:
 
