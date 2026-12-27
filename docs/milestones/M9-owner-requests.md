@@ -12,7 +12,7 @@ number in both repos; the API part is built first.
 | M9-03 | Add a lead to Google Contacts        | Yes | Yes | Possible                                             |
 | M9-04 | Gallery of Cloudflare photos, videos | Yes | Yes | New module; videos are new too                       |
 | M9-05 | Lists show old data after a change   | -   | Yes | Bug; some causes found                               |
-| M9-06 | Dialog padding on phones and tablets | -   | Yes | One cause found                                      |
+| M9-06 | Dialog margin on phones and tablets  | -   | Yes | One cause found                                      |
 | M9-07 | Block selecting text, images, videos | -   | Yes | Possible as a deterrent, not a lock                  |
 | M9-08 | Block console scripts                | -   | Yes | Not possible to block; safer alternatives below      |
 | M9-09 | Hide files and API calls from tools  | Yes | Yes | Not possible to hide fully; can be reduced           |
@@ -135,12 +135,13 @@ How the sheet works out a trip:
 - **Not a save problem:** a change made by another person shows only when you come back to the page or reload it.
 - **Wanted:** after any save, every screen that shows that data is up to date without a reload. One test for each row above.
 
-## M9-06 Dialog padding on phones and tablets (web)
+## M9-06 Dialog margin on phones and tablets (web)
 
-- **Request:** add some padding to dialogs on phones and tablets.
+- **Request:** add some margin around dialogs on phones and tablets, because the dialog takes the entire width.
+- **Corrected (owner, December 28th, 2026):** this was first recorded as "padding". It is margin: the space outside the dialog.
 - **Found by reading the code:** the confirm dialog ("Archive this?") is full width with no side gap on screens up to 384 px. The
   other centred dialogs keep a 16 px gap; bottom sheets touch the edges on purpose.
-- **Wanted:** every dialog has a clear gap from the screen edges and comfortable space inside, checked on phone and tablet.
+- **Wanted:** every dialog has a clear gap from the screen edges, checked on phone and tablet.
 
 ## M9-07 Block selecting text, images and videos (web)
 

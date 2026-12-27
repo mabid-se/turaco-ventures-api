@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Design D: photo header, one total</title>
+    <style>
+      @font-face {
+        font-family: Barlow;
+        font-weight: 400;
+        src: url(assets/barlow-latin-400-normal.woff2);
+      }
+      @font-face {
+        font-family: Barlow;
+        font-weight: 500;
+        src: url(assets/barlow-latin-500-normal.woff2);
+      }
+      @font-face {
+        font-family: Barlow;
+        font-weight: 600;
+        src: url(assets/barlow-latin-600-normal.woff2);
+      }
+      @font-face {
+        font-family: Barlow;
+        font-weight: 700;
+        src: url(assets/barlow-latin-700-normal.woff2);
+      }
+      @font-face {
+        font-family: Fraunces;
+        font-weight: 100 900;
+        src: url(assets/fraunces-latin-full-normal.woff2);
+      }
+      @page {
+        size: A4;
+        margin: 0;
+      }
+      @page r {
+        size: A5 landscape;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --ink: #032331;
+        --navy: #053c50;
+        --amber: #f9a93a;
+        --ocean: #1277a3;
+        --muted: #4b616c;
+        --line: #dcd5c6;
+        --sand: #faf6ee;
+      }
+      html {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body {
+        font:
+          11pt/1.42 Barlow,
+          Arial,
+          sans-serif;
+        color: var(--ink);
+        background: #c9ced0;
+      }
+      .page {
+        position: relative;
+        width: 210mm;
+        height: 297mm;
+        background: #fff;
+        overflow: hidden;
+        break-after: page;
+        margin: 0 auto;
+      }
+      .receipt {
+        page: r;
+        width: 210mm;
+        height: 148mm;
+        break-after: auto;
+      }
+      @media screen {
+        .page {
+          margin: 8mm auto;
+          box-shadow: 0 2mm 8mm #0003;
+        }
+      }
+      main {
+        padding: 0 16mm;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Fraunces, Georgia, serif;
+        font-weight: 650;
+        line-height: 1.12;
+      }
+      h1 {
+        font-size: 27pt;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 14pt;
+        margin-bottom: 1.5mm;
+      }
+      h3 {
+        font-size: 13pt;
+      }
+      ul,
+      ol {
+        padding-left: 4.5mm;
+      }
+      li {
+        margin: 0.4mm 0;
+      }
+      section {
+        margin-top: 5mm;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 1.55mm 0;
+        vertical-align: top;
+        font-variant-numeric: tabular-nums;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      td:nth-child(n + 2),
+      th:nth-child(n + 2) {
+        padding-left: 5mm;
+        white-space: nowrap;
+      }
+      .sums p {
+        display: flex;
+        justify-content: space-between;
+        gap: 8mm;
+        padding: 1.2mm 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .facts span {
+        margin-right: 5mm;
+        color: var(--muted);
+      }
+      .facts b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      time {
+        color: var(--ocean);
+        font-weight: 600;
+      }
+      dt {
+        color: var(--muted);
+        font-size: 10pt;
+      }
+      dd {
+        font-weight: 600;
+      }
+      .lists {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 8mm;
+      }
+      .terms {
+        font-size: 9.6pt;
+        line-height: 1.35;
+        color: var(--muted);
+      }
+      .terms h2 {
+        color: var(--ink);
+      }
+      em {
+        font-style: normal;
+      }
+      .total > *,
+      .paid > * {
+        display: block;
+      }
+      footer {
+        position: absolute;
+        left: 16mm;
+        right: 16mm;
+        bottom: 8mm;
+        display: flex;
+        justify-content: space-between;
+        font-size: 9.5pt;
+        color: var(--muted);
+      }
+      figure {
+        text-align: center;
+      }
+      .stamp {
+        width: 33mm;
+        height: 33mm;
+        display: block;
+      }
+      .rrow {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14mm;
+        margin-top: 4mm;
+      }
+      .rrow .sums {
+        flex: 1;
+      }
+      .bal {
+        font-weight: 700;
+        font-size: 13pt;
+        border-top: 0.4mm solid var(--navy);
+      }
+      .receipt dl {
+        display: grid;
+        grid-template-columns: 1.1fr 0.7fr 1.9fr 1fr;
+        gap: 5mm;
+      }
+
+      .top {
+        background: var(--navy);
+        color: #fff;
+        padding: 11mm 16mm 10mm;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        row-gap: 6mm;
+        border-bottom: 2mm solid var(--amber);
+      }
+      .top img {
+        height: 29mm;
+      }
+      .ref {
+        text-align: right;
+      }
+      .ref > * {
+        display: block;
+      }
+      .ref b {
+        font-size: 14pt;
+        color: var(--amber);
+      }
+      .top h1 {
+        grid-column: 1/-1;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: repeat(4, auto);
+        justify-content: space-between;
+        padding: 5mm 0;
+        border-bottom: 0.3mm solid var(--line);
+      }
+      .welcome {
+        margin: 5mm 0 6mm;
+      }
+      .small {
+        background: var(--navy);
+        color: #fff;
+        padding: 5mm 16mm;
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1.2mm solid var(--amber);
+      }
+      .day {
+        display: grid;
+        grid-template-columns: 14mm 1fr;
+        position: relative;
+        padding-bottom: 5mm;
+      }
+      .day:not(:last-child)::before {
+        content: '';
+        position: absolute;
+        left: 4.7mm;
+        top: 5mm;
+        bottom: -2mm;
+        width: 0.6mm;
+        background: var(--amber);
+      }
+      .n {
+        position: relative;
+        width: 10mm;
+        height: 10mm;
+        border-radius: 50%;
+        background: var(--amber);
+        text-align: center;
+        line-height: 10mm;
+        font-weight: 700;
+        font-size: 13pt;
+      }
+      .n i {
+        display: none;
+      }
+      .d h3 {
+        display: inline-block;
+        margin-right: 3mm;
+      }
+      .facts {
+        margin-top: 1mm;
+      }
+      thead {
+        background: var(--navy);
+        color: #fff;
+      }
+      th {
+        padding: 2mm 0;
+      }
+      th:first-child,
+      td:first-child {
+        padding-left: 3mm;
+      }
+      th:last-child,
+      td:last-child {
+        padding-right: 3mm;
+      }
+      tbody tr {
+        border-bottom: 0.3mm solid var(--line);
+      }
+      .lists > div {
+        background: var(--sand);
+        padding: 5mm;
+        border-radius: 3mm;
+      }
+      .totals {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 8mm;
+        align-items: center;
+        margin-top: 4mm;
+      }
+      .total,
+      .paid {
+        background: var(--amber);
+        border-radius: 3mm;
+        padding: 4mm 6mm;
+      }
+      .total strong,
+      .paid strong {
+        font:
+          650 24pt/1.15 Fraunces,
+          serif;
+      }
+      .receipt .top {
+        padding: 6mm 16mm 5mm;
+        row-gap: 0;
+        align-items: center;
+        grid-template-columns: auto 1fr auto;
+        column-gap: 8mm;
+      }
+      .receipt .top img {
+        height: 23mm;
+      }
+      .receipt h1 {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      .receipt dl {
+        padding: 4mm 0;
+        border: 0;
+      }
+
+      :root {
+        --muted: #3f545f;
+        --ocean: #0c5d82;
+        --line: #cfc4ae;
+        --card: #f8f3e7;
+      }
+      .page {
+        background: #ece4d3;
+      }
+      .top {
+        height: 92mm;
+        background:
+          linear-gradient(90deg, #021c28d9 0%, #021c288c 38%, #021c2800 72%),
+          linear-gradient(#021c28b3 0%, #021c2826 45%, #021c28d9 100%),
+          linear-gradient(215deg, #021c28b3 0%, #021c2800 38%),
+          var(--photo) center 18% / cover;
+        border-bottom: 2mm solid var(--amber);
+        padding: 11mm 16mm 21mm;
+        grid-template-rows: auto 1fr;
+        row-gap: 0;
+      }
+      .top img {
+        height: 27mm;
+      }
+      .top h1 {
+        align-self: end;
+        font-size: 30pt;
+        max-width: 165mm;
+      }
+      .page > main > dl:first-child {
+        background: var(--card);
+        border-radius: 3mm;
+        box-shadow:
+          0 0.6mm 1.2mm #021c2826,
+          0 3mm 9mm #021c2847;
+        padding: 4.5mm 6mm;
+        grid-template-columns: repeat(5, auto);
+        margin-top: -14mm;
+        position: relative;
+      }
+      .welcome {
+        margin: 5mm 0;
+      }
+      .price {
+        background: var(--amber);
+        border-radius: 3mm;
+        padding: 6mm 7mm;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 7mm;
+      }
+      .price span {
+        font-weight: 600;
+        font-size: 12pt;
+        display: block;
+      }
+      .price strong {
+        font:
+          650 30pt/1.1 Fraunces,
+          serif;
+      }
+      .price em {
+        text-align: right;
+        font-weight: 600;
+        font-size: 13pt;
+        line-height: 1.3;
+      }
+      .lists > div {
+        background: var(--card);
+      }
+      .band {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: block;
+        color: #fff;
+        font-size: 10pt;
+      }
+      .ridge {
+        display: block;
+        width: 100%;
+        height: 9mm;
+        margin-bottom: -0.2mm;
+      }
+      .band div {
+        background: var(--navy);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 3mm 16mm 5mm;
+      }
+      .band p {
+        display: flex;
+        gap: 7mm;
+        align-items: center;
+      }
+      .band span {
+        display: flex;
+        align-items: center;
+        gap: 2mm;
+      }
+      .band svg:not(.ridge) {
+        width: 4.2mm;
+        height: 4.2mm;
+        color: var(--amber);
+      }
+      .band b {
+        color: var(--amber);
+        font-weight: 600;
+      }
+      .band p:last-child {
+        gap: 4mm;
+      }
+      .p2 section {
+        margin-top: 7mm;
+      }
+      .p2 .terms {
+        font-size: 10pt;
+      }
+      .p2 li {
+        margin: 0.8mm 0;
+      }
+      .receipt .top {
+        height: 44mm;
+        padding: 5mm 16mm 13mm;
+        grid-template-rows: auto;
+        align-items: center;
+      }
+      .receipt .top h1 {
+        align-self: center;
+        font-size: 25pt;
+      }
+      .receipt .top img {
+        height: 22mm;
+      }
+      .receipt .page > main > dl,
+      .receipt main > dl:first-child {
+        margin-top: -10mm;
+        padding: 3mm 6mm;
+        gap: 3mm;
+        grid-template-columns: auto auto auto auto;
+        margin-bottom: 4.5mm;
+      }
+      .page dt {
+        white-space: nowrap;
+      }
+      .receipt .paid {
+        padding: 3mm 6mm;
+      }
+      .receipt .rrow {
+        margin-top: 1.5mm;
+      }
+      .receipt .band div {
+        padding: 2mm 16mm 3mm;
+      }
+      .receipt .ridge {
+        height: 6mm;
+      }
+      .receipt .stamp {
+        width: 30mm;
+        height: 30mm;
+      }
+      .ex {
+        height: auto;
+        padding-bottom: 8mm;
+      }
+      .ex .top {
+        margin-bottom: 0;
+        height: 86mm;
+      }
+      .ex h2 {
+        padding: 7mm 16mm 0;
+      }
+      .ex .cap {
+        padding: 2.5mm 16mm 5mm;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Design sample for M9-10: the customer, prices and receipt are made up. -->
+    <div class="page">
+      <header class="top" style="--photo: url(assets/photo-trip.jpg)">
+        <img src="assets/logo-on-dark.png" alt="Turaco Ventures" />
+        <div class="ref">
+          <b>Quotation</b><span>QT-2026-0014</span><span>Issued December 28th, 2026</span>
+        </div>
+        <h1>5-Day Family Tour to Shogran and Naran</h1>
+      </header>
+      <main>
+        <dl>
+          <div>
+            <dt>Guest</dt>
+            <dd>Hamza Iqbal</dd>
+          </div>
+          <div>
+            <dt>Expected departure</dt>
+            <dd>July 5th, 2027</dd>
+          </div>
+          <div>
+            <dt>Departing from</dt>
+            <dd>Islamabad</dd>
+          </div>
+          <div>
+            <dt>Persons</dt>
+            <dd>10 adults + 2 children</dd>
+          </div>
+          <div>
+            <dt>Valid until</dt>
+            <dd>January 4th, 2027</dd>
+          </div>
+        </dl>
+        <p class="welcome">
+          Thank you for choosing Turaco Ventures. Here is the plan we have prepared for you, with
+          everything it includes and what it costs. Tell us if you would like to change anything.
+        </p>
+        <div class="days">
+          <article class="day">
+            <div class="n"><i>Day</i><strong>1</strong></div>
+            <div class="d">
+              <h3>Islamabad to Shogran</h3>
+              <time>July 5th, 2027</time>
+              <p>Drive through Balakot along the Kunhar River.</p>
+              <ul>
+                <li>7:00 AM: pickup in Islamabad</li>
+                <li>Tea stop in Balakot</li>
+                <li>Evening walk in Shogran</li>
+              </ul>
+              <div class="facts">
+                <span><b>Meals</b> Dinner</span><span><b>Night in</b> Shogran</span
+                ><span><b>Travel</b> About 7 hours</span>
+              </div>
+            </div>
+          </article>
+          <article class="day">
+            <div class="n"><i>Day</i><strong>2</strong></div>
+            <div class="d">
+              <h3>Siri Paye, then Naran</h3>
+              <time>July 6th, 2027</time>
+              <p>Morning on the meadows, afternoon drive to Naran.</p>
+              <ul>
+                <li>Jeep ride to Siri Paye and Makra Peak view</li>
+                <li>Stop at Kiwai waterfall</li>
+              </ul>
+              <div class="facts">
+                <span><b>Meals</b> Breakfast, dinner</span><span><b>Night in</b> Naran</span
+                ><span><b>Travel</b> About 4 hours</span>
+              </div>
+            </div>
+          </article>
+          <article class="day">
+            <div class="n"><i>Day</i><strong>3</strong></div>
+            <div class="d">
+              <h3>Lake Saif-ul-Malook</h3>
+              <time>July 7th, 2027</time>
+              <p>A full day at the lake and in Naran bazaar.</p>
+              <ul>
+                <li>Jeep ride to the lake</li>
+                <li>BBQ dinner with bonfire</li>
+              </ul>
+              <div class="facts">
+                <span><b>Meals</b> Breakfast, dinner</span><span><b>Night in</b> Naran</span>
+              </div>
+            </div>
+          </article>
+          <article class="day">
+            <div class="n"><i>Day</i><strong>4</strong></div>
+            <div class="d">
+              <h3>Babusar Top</h3>
+              <time>July 8th, 2027</time>
+              <p>The high road, if the weather allows.</p>
+              <ul>
+                <li>Lulusar Lake and Babusar Top</li>
+                <li>Return to Naran before dark</li>
+              </ul>
+              <div class="facts">
+                <span><b>Meals</b> Breakfast, dinner</span><span><b>Night in</b> Naran</span
+                ><span><b>Travel</b> About 5 hours</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </main>
+      <footer class="band">
+        <svg class="ridge" viewBox="0 0 210 9" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            fill="#053c50"
+            opacity=".28"
+            d="M0 9V6L14 3l9 2.500L40 1l13 4 12-2 17 3.500L101 2l15 4 14-3.500L149 6l16-4.500L180 5l13-3 17 4v3z"
+          />
+          <path
+            fill="#053c50"
+            d="M0 9V7.500l18-2 14 2L52 4l15 3 19-1.500 16 2L121 5l17 2.500 18-3L172 7l19-2 19 2.500V9z"
+          />
+        </svg>
+        <div>
+          <p>
+            <span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"
+                /></svg
+              >+92 330 5978097</span
+            ><span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
+                /></svg
+              >+92 305 3554532</span
+            ><span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  x="2"
+                  y="4"
+                  width="20"
+                  height="16"
+                  rx="2"
+                />
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="m22 7-10 6L2 7"
+                /></svg
+              >turacoventures@gmail.com</span
+            >
+          </p>
+          <p>QT-2026-0014<b>Page 1 of 2</b></p>
+        </div>
+      </footer>
+    </div>
+    <div class="page p2">
+      <header class="small">
+        <b>Turaco Ventures</b><span>5-Day Family Tour to Shogran and Naran</span>
+      </header>
+      <main>
+        <div style="height: 7mm"></div>
+        <div class="days">
+          <article class="day">
+            <div class="n"><i>Day</i><strong>5</strong></div>
+            <div class="d">
+              <h3>Naran to Islamabad</h3>
+              <time>July 9th, 2027</time>
+              <p>Drive home with a lunch stop on the way.</p>
+              <ul>
+                <li>Drop-off in Islamabad in the evening</li>
+              </ul>
+              <div class="facts">
+                <span><b>Meals</b> Breakfast</span><span><b>Travel</b> About 8 hours</span>
+              </div>
+            </div>
+          </article>
+        </div>
+        <section class="lists">
+          <div class="inc">
+            <h2>Included</h2>
+            <ul>
+              <li>Private Toyota Coaster with driver, fuel and tolls</li>
+              <li>4 hotel nights: 1 in Shogran, 3 in Naran</li>
+              <li>4 breakfasts and 4 dinners</li>
+              <li>Jeeps to Siri Paye and Lake Saif-ul-Malook</li>
+            </ul>
+          </div>
+          <div class="exc">
+            <h2>Not included</h2>
+            <ul>
+              <li>Lunches, snacks and drinks</li>
+              <li>Boat rides and entry tickets</li>
+              <li>Personal expenses</li>
+            </ul>
+          </div>
+        </section>
+        <section class="price">
+          <div><span>Total price</span><strong>PKR 480,000</strong></div>
+          <em>for 10 adults<br />+ 2 children</em>
+        </section>
+        <section>
+          <h2>Notes</h2>
+          <p>Rooms are held until the date this quotation is valid.</p>
+        </section>
+        <section class="terms">
+          <h2>Terms</h2>
+          <ol>
+            <li>Prices are valid until the date shown; after it they may change.</li>
+            <li>
+              The host may cancel the trip for any reason; registered members then get a full
+              refund.
+            </li>
+            <li>Bad weather, road closures or traffic jams may change the schedule.</li>
+            <li>
+              Turaco Ventures is not responsible for theft, loss or damage of personal belongings,
+              or for accidents.
+            </li>
+            <li>
+              If you cancel, we keep a share of the registration fee: 10% at 7 days or more before
+              the trip; 30% at 3 to 6 days; 50% at less than 3 days but more than 24 hours; 100% at
+              24 hours or less, or if you do not show up.
+            </li>
+            <li>
+              Full terms: turacoventures.vercel.app/terms. They are signed at the start of the trip.
+            </li>
+          </ol>
+        </section>
+        <section class="close">
+          <p>
+            We look forward to travelling with you. For any question or change, message or call us.
+          </p>
+          <p><b>Team Turaco Ventures</b></p>
+        </section>
+      </main>
+      <footer class="band">
+        <svg class="ridge" viewBox="0 0 210 9" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            fill="#053c50"
+            opacity=".28"
+            d="M0 9V6L14 3l9 2.500L40 1l13 4 12-2 17 3.500L101 2l15 4 14-3.500L149 6l16-4.500L180 5l13-3 17 4v3z"
+          />
+          <path
+            fill="#053c50"
+            d="M0 9V7.500l18-2 14 2L52 4l15 3 19-1.500 16 2L121 5l17 2.500 18-3L172 7l19-2 19 2.500V9z"
+          />
+        </svg>
+        <div>
+          <p>
+            <span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"
+                /></svg
+              >+92 330 5978097</span
+            ><span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
+                /></svg
+              >+92 305 3554532</span
+            ><span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  x="2"
+                  y="4"
+                  width="20"
+                  height="16"
+                  rx="2"
+                />
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="m22 7-10 6L2 7"
+                /></svg
+              >turacoventures@gmail.com</span
+            >
+          </p>
+          <p>QT-2026-0014<b>Page 2 of 2</b></p>
+        </div>
+      </footer>
+    </div>
+    <div class="page receipt">
+      <header class="top" style="--photo: url(assets/photo-trip.jpg)">
+        <img src="assets/logo-on-dark.png" alt="Turaco Ventures" />
+        <div class="ref">
+          <b>Booking receipt</b><span>RC-2026-0021</span><span>January 3rd, 2027</span>
+        </div>
+        <h1>Payment received</h1>
+      </header>
+      <main>
+        <dl>
+          <div>
+            <dt>Paid by</dt>
+            <dd>Hamza Iqbal</dd>
+          </div>
+          <div>
+            <dt>City</dt>
+            <dd>Lahore</dd>
+          </div>
+          <div>
+            <dt>Trip</dt>
+            <dd>5-Day Family Tour, Shogran and Naran</dd>
+          </div>
+          <div>
+            <dt>Expected departure</dt>
+            <dd>July 5th, 2027</dd>
+          </div>
+        </dl>
+        <div class="paid">
+          <span>Amount received</span><strong>PKR 200,000</strong
+          ><em>Bank transfer, reference TRX-000123</em>
+        </div>
+        <div class="rrow">
+          <div class="sums">
+            <p><span>Trip total</span><span>PKR 480,000</span></p>
+            <p><span>Paid so far</span><span>PKR 200,000</span></p>
+            <p class="bal"><span>Balance to pay</span><span>PKR 280,000</span></p>
+          </div>
+          <figure>
+            <img class="stamp" src="../stamp/stamp-b-signature.svg" alt="Company stamp" />
+          </figure>
+        </div>
+      </main>
+      <footer class="band">
+        <svg class="ridge" viewBox="0 0 210 9" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            fill="#053c50"
+            opacity=".28"
+            d="M0 9V6L14 3l9 2.500L40 1l13 4 12-2 17 3.500L101 2l15 4 14-3.500L149 6l16-4.500L180 5l13-3 17 4v3z"
+          />
+          <path
+            fill="#053c50"
+            d="M0 9V7.500l18-2 14 2L52 4l15 3 19-1.500 16 2L121 5l17 2.500 18-3L172 7l19-2 19 2.500V9z"
+          />
+        </svg>
+        <div>
+          <p>
+            <span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"
+                /></svg
+              >+92 330 5978097</span
+            ><span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
+                /></svg
+              >+92 305 3554532</span
+            ><span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  x="2"
+                  y="4"
+                  width="20"
+                  height="16"
+                  rx="2"
+                />
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="m22 7-10 6L2 7"
+                /></svg
+              >turacoventures@gmail.com</span
+            >
+          </p>
+          <p>RC-2026-0021</p>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
