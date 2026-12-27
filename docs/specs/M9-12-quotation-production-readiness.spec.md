@@ -1,9 +1,10 @@
 # M9-12 Quotation photos, backup and large plans in production
 
-Status: draft
+Status: approved
 Repo: api
 Related spec: API `M9-10-quotation-pdf-design` (built; must go live together with this slice), `M0-10` (why optional packages are left out)
 Drafted: December 28th, 2026
+Approved: December 28th, 2026 (owner, in chat: "approved")
 
 ## Goal
 
@@ -68,10 +69,10 @@ If a photo still cannot be prepared, the PDF uses our default photo, as in M9-10
 
 As in M9-10: a photo that cannot be used is logged as a warning, without names or prices.
 
-## Open questions
+## Decisions (owner, December 28th, 2026)
 
-- Q1 How to let the image program in? **A (recommended):** keep leaving optional packages out, and add only `sharp`'s image program for the server. B: install all optional packages, which brings the test tools back.
-- Q2 Size limit for quotations? **A (recommended):** 1 MB, for quotations only. B: 1 MB for every route.
+- Q1 A: optional packages stay out; only `sharp`'s image program for the server is added.
+- Q2 A: the 1 MB limit is for quotations only; other routes keep 100 KB.
 
 ## Test evidence
 

@@ -110,7 +110,7 @@
 
 **M9, owner requests (recorded December 27th, 2026):** M9-01 to M9-12 in `docs/milestones/M9-owner-requests.md`; the owner answered the questions, and each item needs its approved spec. The hand test of every role is `docs/reference/full-test-flow.md`. Both files are the same in both repos.
 
-- [ ] `M9-12-quotation-production-readiness`: spec in draft, waiting for the owner's answers (Q1, Q2). Quotation photos in the production install, the backup check and plans over 100 KB. Build it on a new branch from `M9-10-QuotationPDF`; both go live together, after the web stops showing service prices.
+- [ ] `M9-12-quotation-production-readiness`: spec approved December 28th, 2026 (Q1 A, Q2 A), ready to build. Quotation photos in the production install, the backup check and plans over 100 KB. Build it on a new branch from `M9-10-QuotationPDF`; both go live together, after the web stops showing service prices.
 
 The owner's own steps to close the milestones (both repos) are in one list: `docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
 

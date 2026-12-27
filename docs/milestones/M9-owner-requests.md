@@ -2,7 +2,7 @@
 
 Status: recorded December 27th, 2026; owner answers and samples added the same day. Each item needs its own approved spec first.
 
-**Built so far (December 28th, 2026), none merged yet:** web M9-05, web M9-06 and the API part of M9-10. Next: API M9-12 (spec in draft) and the first web slice of M9-10 (stop showing service prices).
+**Built so far (December 28th, 2026), none merged yet:** web M9-05, web M9-06 and the API part of M9-10. Next: API M9-12 (spec approved) and the first web slice of M9-10 (stop showing service prices).
 
 This file is the same in both repos (`docs/milestones/M9-owner-requests.md`). Change both together. An item has the same
 number in both repos; the API part is built first.
@@ -248,7 +248,7 @@ How the sheet works out a trip:
 
 ## M9-12 Quotation photos, backup and long plans in production (API)
 
-- **Found while building M9-10** (December 28th, 2026). Spec, in draft: `api: docs/specs/M9-12-quotation-production-readiness.spec.md`.
+- **Found while building M9-10** (December 28th, 2026). Spec, approved: `api: docs/specs/M9-12-quotation-production-readiness.spec.md`.
 - **Photos:** the production install leaves out a part of the photo package `sharp`, so every PDF there would show the default photo.
 - **Backup:** the nightly check must know the two new tables, or it may report a false failure.
 - **Long plans:** the API refuses requests over 100 KB, so the longest allowed plan cannot be saved.
