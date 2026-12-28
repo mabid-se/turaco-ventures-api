@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { AppConfigService } from '../../config/app-config.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { isShareToken, QUOTE_NOT_FOUND_MESSAGE } from '../../quotations/public-quote.logic.js';
 import { PUBLIC_QUOTE_SELECT, toPublicQuote } from '../../quotations/public-quote.select.js';
@@ -10,7 +11,10 @@ import type { PublicQuoteDto } from './dto/public-quote-response.dto.js';
  */
 @Injectable()
 export class PublicQuotesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: AppConfigService,
+  ) {}
 
   async findByToken(token: string): Promise<PublicQuoteDto> {
     const row = isShareToken(token)
@@ -22,6 +26,6 @@ export class PublicQuotesService {
     if (row === null) {
       throw new NotFoundException(QUOTE_NOT_FOUND_MESSAGE);
     }
-    return toPublicQuote(row);
+    return toPublicQuote(row, this.config.webUrl);
   }
 }

@@ -30,6 +30,7 @@ const DEFAULT_MESSAGES: Record<number, string> = {
   403: 'Forbidden',
   404: 'Not found',
   409: 'Conflict',
+  413: 'Request is too large',
   429: 'Too many requests',
   500: 'Internal server error',
   503: 'Service unavailable',
@@ -57,6 +58,11 @@ export function buildErrorBody(input: ErrorBodyInput): ApiErrorBody {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
+}
+
+/** Express's body parser throws this plain error, not a Nest exception, for a body over the limit. */
+export function isRequestTooLarge(exception: unknown): boolean {
+  return isRecord(exception) && exception.type === 'entity.too.large';
 }
 
 function isFieldError(value: unknown): value is FieldError {

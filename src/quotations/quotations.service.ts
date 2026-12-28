@@ -21,6 +21,13 @@ import type {
   QuotationPreviewDto,
 } from './dto/quotation-response.dto.js';
 import { priceQuotation, type QuotationPrice } from './pricing.js';
+import {
+  copiedPlanData,
+  newPlanData,
+  PLAN_SELECT,
+  planColumns,
+  replacePlanLists,
+} from './quotation-plan.js';
 import { resolveLines, type LineChoice } from './quotation-lines.js';
 import {
   buildQuotationListWhere,
@@ -32,7 +39,8 @@ import {
   fromDateOnly,
   ITEM_SELECT,
   LIST_SELECT,
-  rowToChoice,
+  copyRow,
+  savedChoices,
   toItemRows,
   toQuotationDetail,
   toQuotationListItem,
@@ -47,6 +55,7 @@ import {
   QUOTATION_NOT_FOUND_MESSAGE,
   quotationCreatedNote,
   totalsForLines,
+  type QuotationTotals,
 } from './quotations.logic.js';
 
 type Client = Prisma.TransactionClient;
@@ -88,6 +97,7 @@ export class QuotationsService {
           validUntil: fromDateOnly(dto.validUntil ?? defaultValidUntil(today)),
           ...this.totalColumns(price),
           notes: dto.notes ?? null,
+          ...newPlanData(dto),
           createdAt: at,
           items: { createMany: { data: toItemRows(asChoices(dto.items), price.lines) } },
         },
@@ -138,40 +148,29 @@ export class QuotationsService {
     }
     this.assertValidUntil(dto.validUntil, toPakistanDateOnly(new Date()));
 
-    const discount = dto.discount ?? current.discount;
-    const travelStartDate =
-      dto.travelStartDate === undefined ? current.travelStartDate : dto.travelStartDate;
-    const changes: Prisma.QuotationUpdateInput = {
-      type: dto.type,
-      validUntil: dto.validUntil === undefined ? undefined : fromDateOnly(dto.validUntil),
-      notes: dto.notes,
-      travelStartDate: travelStartDate === null ? null : fromDateOnly(travelStartDate),
-    };
-
-    if (dto.items !== undefined || dto.travelStartDate !== undefined) {
-      // New lines or a new travel day: every line is priced again (AC-5).
-      const choices = dto.items === undefined ? savedChoices(current.items) : asChoices(dto.items);
-      const price = await this.price(choices, discount, travelStartDate);
-      await this.prisma.$transaction(async (tx) => {
+    const { rows, totals } = await this.changedLines(current, dto);
+    const { travelStartDate, validUntil } = dto;
+    // The quotation row first: it locks the quotation, so two saves at once queue.
+    await this.prisma.$transaction(async (tx) => {
+      await tx.quotation.update({
+        where: { id },
+        data: {
+          type: dto.type,
+          validUntil: validUntil === undefined ? undefined : fromDateOnly(validUntil),
+          notes: dto.notes,
+          travelStartDate: travelStartDate ? fromDateOnly(travelStartDate) : travelStartDate,
+          ...planColumns(dto),
+          ...totals,
+        },
+      });
+      if (rows !== null) {
         await tx.quotationItem.deleteMany({ where: { quotationId: id } });
         await tx.quotationItem.createMany({
-          data: toItemRows(choices, price.lines).map((row) => ({ ...row, quotationId: id })),
+          data: rows.map((row) => ({ ...row, quotationId: id })),
         });
-        await tx.quotation.update({
-          where: { id },
-          data: { ...changes, ...this.totalColumns(price) },
-        });
-      });
-    } else {
-      // Lines keep their saved prices (Q2 A); only the totals follow the discount.
-      const result = totalsForLines(current.items, discount);
-      if (!result.ok) throw validationFailed([result.issue]);
-      const { subtotal, total, costTotal } = result.totals;
-      await this.prisma.quotation.update({
-        where: { id },
-        data: { ...changes, subtotal, discount, total, costTotal },
-      });
-    }
+      }
+      await replacePlanLists(tx, id, current.days, dto);
+    });
     return this.readAndLog('changed', id, actor);
   }
 
@@ -200,6 +199,7 @@ export class QuotationsService {
           total: original.total,
           costTotal: original.costTotal,
           notes: original.notes,
+          ...copiedPlanData(original),
           createdAt: at,
           items: { createMany: { data: original.items.map(copyRow) } },
         },
@@ -208,6 +208,26 @@ export class QuotationsService {
       return copy.id;
     });
     return this.readAndLog('duplicated', copyId, actor);
+  }
+
+  /** The totals after a change, and the lines to save when they are priced again. */
+  private async changedLines(
+    current: { items: ItemRow[]; discount: number; travelStartDate: string | null },
+    dto: UpdateQuotationDto,
+  ) {
+    const discount = dto.discount ?? current.discount;
+    if (dto.items === undefined && dto.travelStartDate === undefined) {
+      // Lines keep their saved prices (Q2 A); only the totals follow the discount.
+      const result = totalsForLines(current.items, discount);
+      if (!result.ok) throw validationFailed([result.issue]);
+      return { rows: null, totals: this.totalColumns(result.totals) };
+    }
+    // New lines or a new travel day: every line is priced again (AC-5).
+    const choices = dto.items === undefined ? savedChoices(current.items) : asChoices(dto.items);
+    const travelStartDate =
+      dto.travelStartDate === undefined ? current.travelStartDate : dto.travelStartDate;
+    const price = await this.price(choices, discount, travelStartDate);
+    return { rows: toItemRows(choices, price.lines), totals: this.totalColumns(price) };
   }
 
   private canSeeCost(actor: Actor): boolean {
@@ -235,7 +255,11 @@ export class QuotationsService {
   private async findOwn(id: string, actor: Actor) {
     const row = await this.prisma.quotation.findFirst({
       where: { id, deletedAt: null, ...quotationScopeWhere(actor) },
-      include: { items: { orderBy: { position: 'asc' }, select: ITEM_SELECT } },
+      include: {
+        items: { orderBy: { position: 'asc' }, select: ITEM_SELECT },
+        days: PLAN_SELECT.days,
+        inclusions: PLAN_SELECT.inclusions,
+      },
     });
     if (row === null) {
       throw new NotFoundException(QUOTATION_NOT_FOUND_MESSAGE);
@@ -266,7 +290,7 @@ export class QuotationsService {
     return result.price;
   }
 
-  private totalColumns(price: QuotationPrice) {
+  private totalColumns(price: QuotationTotals) {
     const { subtotal, discount, total, costTotal } = price;
     return { subtotal, discount, total, costTotal };
   }
@@ -310,14 +334,4 @@ export class QuotationsService {
  */
 function asChoices(items: readonly QuotationItemInputDto[]): LineChoice[] {
   return items as LineChoice[];
-}
-
-/** Saved lines as the choices they came from (rows without choices are skipped). */
-function savedChoices(rows: readonly ItemRow[]): LineChoice[] {
-  return rows.map(rowToChoice).filter((choice): choice is LineChoice => choice !== null);
-}
-
-function copyRow(row: ItemRow): Prisma.QuotationItemCreateManyQuotationInput {
-  const { id: _id, ...columns } = row;
-  return columns;
 }

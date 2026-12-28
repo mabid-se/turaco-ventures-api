@@ -22,6 +22,7 @@ import {
   OmitOrValidate,
   trimToNull,
 } from '../../hotels/dto/hotel-input.helpers.js';
+import { QuotationPlanInputDto } from './quotation-plan.dto.js';
 import { MAX_QUOTATION_PRICE, QuotationItemInputDto } from './quotation-item-input.dto.js';
 
 const DATE_MESSAGE = 'must be a date like 2026-05-12';
@@ -34,7 +35,7 @@ const ITEMS_DESCRIPTION = 'The lines, 1 to 50, in the order they are shown';
  * The fields create, preview and change share. Create and preview need all the
  * required ones; a change may send any of them (and never `leadId`).
  */
-export class CreateQuotationDto {
+export class CreateQuotationDto extends QuotationPlanInputDto {
   @ApiProperty({ format: 'uuid', description: 'The lead this quotation is for' })
   @IsUUID()
   leadId!: string;
@@ -86,7 +87,7 @@ export class CreateQuotationDto {
 }
 
 /** A change to a draft: any field but `leadId`; sent items replace every line. */
-export class UpdateQuotationDto {
+export class UpdateQuotationDto extends QuotationPlanInputDto {
   @ApiPropertyOptional({ enum: QuotationType })
   @OmitOrValidate()
   @IsEnum(QuotationType)

@@ -162,20 +162,28 @@ describe('M5-01 customer quotes (e2e)', () => {
     expect(Object.keys(response.body as object).sort()).toEqual(
       [
         'id',
-        'number',
-        'status',
-        'type',
-        'issuedOn',
-        'decidedOn',
+        'adults',
+        'children',
+        'closing',
         'customerName',
-        'travelStartDate',
-        'validUntil',
+        'days',
+        'decidedOn',
+        'departureCity',
+        'inclusions',
+        'issuedOn',
         'items',
-        'subtotal',
-        'discount',
-        'total',
         'notes',
+        'number',
+        'pricePerPerson',
+        'startsNightBefore',
+        'status',
         'terms',
+        'title',
+        'total',
+        'travelStartDate',
+        'type',
+        'validUntil',
+        'welcome',
       ].sort(),
     );
     expect(response.body).toMatchObject({
@@ -183,7 +191,7 @@ describe('M5-01 customer quotes (e2e)', () => {
       status: 'sent',
       customerName: 'Ayesha Khan',
       total: 330_000,
-      discount: 6_000,
+      title: expect.stringMatching(/^Quotation QT-/) as string,
     });
   });
 
@@ -193,7 +201,18 @@ describe('M5-01 customer quotes (e2e)', () => {
     const detail = await agent('ayesha').get(`/api/v1/me/quotes/${id}`).expect(200);
     const list = await agent('ayesha').get('/api/v1/me/quotes').expect(200);
     const text = JSON.stringify([detail.body, list.body]);
-    for (const banned of ['costTotal', 'unitCost', 'margin', 'shareUrl', 'shareToken', 'leadId']) {
+    for (const banned of [
+      'costTotal',
+      'unitCost',
+      'margin',
+      'shareUrl',
+      'shareToken',
+      'leadId',
+      'subtotal',
+      'discount',
+      'unitPrice',
+      'lineTotal',
+    ]) {
       expect(text).not.toContain(banned);
     }
     expect(text).not.toContain('sales test user');

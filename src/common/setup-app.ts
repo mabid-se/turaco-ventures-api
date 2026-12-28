@@ -1,5 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { Request } from 'express';
 import helmet from 'helmet';
 import { mountAuthRoutes } from '../auth/auth.routes.js';
 import { AuthService } from '../auth/auth.service.js';
@@ -8,6 +10,7 @@ import { createIpBlockMiddleware } from '../ip-blocks/ip-block.middleware.js';
 import { IpBlocksService } from '../ip-blocks/ip-blocks.service.js';
 import { RefusalsService } from '../ip-blocks/refusals.service.js';
 import { HttpExceptionFilter } from './errors/http-exception.filter.js';
+import { isLargeJsonRequest, QUOTATION_BODY_LIMIT } from './http/body-limit.logic.js';
 import { createClientIpMiddleware } from './http/client-ip.middleware.js';
 import { REQUEST_ID_HEADER } from './http/request-id.logic.js';
 import { requestIdMiddleware } from './http/request-id.middleware.js';
@@ -49,6 +52,7 @@ export function configureApp(app: INestApplication): void {
     exposedHeaders: [REQUEST_ID_HEADER],
   });
   mountAuthRoutes(app, app.get(AuthService).auth);
+  configureBodyLimits(app as NestExpressApplication);
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -64,4 +68,17 @@ export function configureApp(app: INestApplication): void {
   // Helmet's default CSP works for Swagger UI: it loads its scripts as files
   // from the same origin, so no relaxation is needed.
   configureSwagger(app);
+}
+
+/**
+ * Quotations may be up to 1 MB; every other request keeps Express's 100 KB
+ * (M9-12). The second line is needed because Nest adds its own JSON parser
+ * only when none is set. Runs after the auth routes, which read the raw body.
+ */
+function configureBodyLimits(app: NestExpressApplication): void {
+  app.useBodyParser('json', {
+    limit: QUOTATION_BODY_LIMIT,
+    type: (req) => isLargeJsonRequest((req as Request).originalUrl, req.headers['content-type']),
+  });
+  app.useBodyParser('json');
 }

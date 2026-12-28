@@ -25,6 +25,9 @@
     "openapi:check": "npm run openapi:export && git diff --exit-code -- openapi.json",
     "backup": "node dist/tools/backup/backup.js",
     "geoip:download": "node dist/tools/geoip/fetch-geoip.js",
+    "image-program": "node dist/tools/production-install/add-image-program.js",
+    "prune:production": "npm prune --omit=dev --omit=optional && npm run image-program",
+    "check:production": "node dist/tools/production-install/check-production-install.js",
     "db:migrate:test": "prisma migrate deploy --config prisma.test.config.ts",
     "db:seed": "nest build && node dist/prisma/seed.js",
     "db:seed:e2e": "nest build && node dist/prisma/e2e-seed.js",
@@ -62,6 +65,7 @@
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "sanitize-html": "^2.18.2",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

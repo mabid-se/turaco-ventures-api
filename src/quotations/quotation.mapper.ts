@@ -9,6 +9,7 @@ import type {
 import type { PricedLine, QuotationPrice } from './pricing.js';
 import { quotationShareUrl } from './public-quote.logic.js';
 import type { LineChoice } from './quotation-lines.js';
+import { PLAN_SELECT, toPlanFields } from './quotation-plan.js';
 import { pricedLineCount, shownStatus, type QuotationTotals } from './quotations.logic.js';
 
 /**
@@ -53,6 +54,7 @@ export const LIST_SELECT = {
 
 export const DETAIL_SELECT = {
   ...LIST_SELECT,
+  ...PLAN_SELECT,
   travelStartDate: true,
   subtotal: true,
   discount: true,
@@ -175,6 +177,17 @@ export function rowToChoice(row: ItemRow): LineChoice | null {
   }
 }
 
+/** Saved lines as the choices they came from (rows without choices are skipped). */
+export function savedChoices(rows: readonly ItemRow[]): LineChoice[] {
+  return rows.map(rowToChoice).filter((choice): choice is LineChoice => choice !== null);
+}
+
+/** AC-7: a saved line for a duplicate, with a new id. */
+export function copyRow(row: ItemRow): Prisma.QuotationItemCreateManyQuotationInput {
+  const { id: _id, ...columns } = row;
+  return columns;
+}
+
 function withCost<T extends object>(target: T, cost: object, canSeeCost: boolean): T {
   return canSeeCost ? { ...target, ...cost } : target;
 }
@@ -228,6 +241,7 @@ export function toQuotationDetail(
     subtotal: row.subtotal,
     discount: row.discount,
     notes: row.notes,
+    ...toPlanFields(row),
     sentAt: row.sentAt?.toISOString() ?? null,
     decidedAt: row.decidedAt?.toISOString() ?? null,
     shareUrl: row.shareToken === null ? null : quotationShareUrl(webUrl, row.shareToken),

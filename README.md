@@ -33,31 +33,34 @@ visitor log saves a city and country. Without it visits save without a location.
 
 ## Scripts
 
-| Script                 | What it does                                                                                            |
-| ---------------------- | ------------------------------------------------------------------------------------------------------- |
-| `build`                | Compiles `src/` into `dist/`                                                                            |
-| `start`                | Starts the API once, without watching files                                                             |
-| `start:dev`            | Starts the API and restarts it on every save (use this while developing)                                |
-| `start:prod`           | Starts the compiled API from `dist/` (run `build` first; Render starts the same file)                   |
-| `lint`                 | oxlint over `src/` and `test/`; warnings fail                                                           |
-| `format`               | Prettier formats every TypeScript file in `src/` and `test/`                                            |
-| `format:check`         | Prettier checks the formatting without changing files                                                   |
-| `typecheck`            | TypeScript check with no output files                                                                   |
-| `test`                 | Unit tests, then the HTTP tests                                                                         |
-| `test:unit`            | Unit tests only (`*.spec.ts`); no database needed                                                       |
-| `test:e2e`             | HTTP tests only (`test/*.e2e-spec.ts`) against the `_test` database; add file names to run just those   |
-| `test:coverage`        | Unit and HTTP tests with coverage, merged into one report, then `coverage:check`                        |
-| `coverage:check`       | Fails when a `*.logic.ts` file is under 90% or the whole app under 80% (used by `test:coverage`)        |
-| `ci:local`             | The full gate before pushing: lint, format check, typecheck, all tests, OpenAPI drift check             |
-| `openapi:export`       | Writes `openapi.json` from the controllers' Swagger decorators                                          |
-| `openapi:check`        | Exports again and fails if `openapi.json` changed (you forgot to export and commit it)                  |
-| `backup`               | The nightly database backup, run by `.github/workflows/backup.yml` (needs `build` first)                |
-| `geoip:download`       | Downloads this month's DB-IP City Lite file into `data/geoip/` (needs `build` first)                    |
-| `db:migrate:test`      | Applies every migration to the `_test` database in `TEST_DATABASE_URL`                                  |
-| `db:seed`              | Settings, demo content and the first super admin; safe to run twice                                     |
-| `db:seed:e2e`          | Six test accounts for the website's end-to-end tests; refuses any database not ending in `_test`        |
-| `db:convert-rich-text` | Once per database (spec M7-11): turns old Markdown descriptions into HTML; a second run changes nothing |
-| `prepare`              | Runs by itself after `npm install` and installs the git hooks (Husky)                                   |
+| Script                 | What it does                                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------------------------------- |
+| `build`                | Compiles `src/` into `dist/`                                                                             |
+| `start`                | Starts the API once, without watching files                                                              |
+| `start:dev`            | Starts the API and restarts it on every save (use this while developing)                                 |
+| `start:prod`           | Starts the compiled API from `dist/` (run `build` first; Render starts the same file)                    |
+| `lint`                 | oxlint over `src/` and `test/`; warnings fail                                                            |
+| `format`               | Prettier formats every TypeScript file in `src/` and `test/`                                             |
+| `format:check`         | Prettier checks the formatting without changing files                                                    |
+| `typecheck`            | TypeScript check with no output files                                                                    |
+| `test`                 | Unit tests, then the HTTP tests                                                                          |
+| `test:unit`            | Unit tests only (`*.spec.ts`); no database needed                                                        |
+| `test:e2e`             | HTTP tests only (`test/*.e2e-spec.ts`) against the `_test` database; add file names to run just those    |
+| `test:coverage`        | Unit and HTTP tests with coverage, merged into one report, then `coverage:check`                         |
+| `coverage:check`       | Fails when a `*.logic.ts` file is under 90% or the whole app under 80% (used by `test:coverage`)         |
+| `ci:local`             | The full gate before pushing: lint, format check, typecheck, all tests, OpenAPI drift check              |
+| `openapi:export`       | Writes `openapi.json` from the controllers' Swagger decorators                                           |
+| `openapi:check`        | Exports again and fails if `openapi.json` changed (you forgot to export and commit it)                   |
+| `backup`               | The nightly database backup, run by `.github/workflows/backup.yml` (needs `build` first)                 |
+| `geoip:download`       | Downloads this month's DB-IP City Lite file into `data/geoip/` (needs `build` first)                     |
+| `image-program`        | Adds the photo program for this computer to a production install (needs `build` first)                   |
+| `prune:production`     | End of Render's build: removes dev and optional packages, keeps the photo program. Not for your computer |
+| `check:production`     | CI: a production install can prepare photos and has no test tools                                        |
+| `db:migrate:test`      | Applies every migration to the `_test` database in `TEST_DATABASE_URL`                                   |
+| `db:seed`              | Settings, demo content and the first super admin; safe to run twice                                      |
+| `db:seed:e2e`          | Six test accounts for the website's end-to-end tests; refuses any database not ending in `_test`         |
+| `db:convert-rich-text` | Once per database (spec M7-11): turns old Markdown descriptions into HTML; a second run changes nothing  |
+| `prepare`              | Runs by itself after `npm install` and installs the git hooks (Husky)                                    |
 
 Database commands go through `npx prisma`: `npx prisma migrate dev --name <short_name>` makes a migration,
 `npx prisma studio` opens a data browser.

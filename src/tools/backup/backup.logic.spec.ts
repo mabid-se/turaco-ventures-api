@@ -100,6 +100,17 @@ describe('row check (M7-02 AC-4)', () => {
       'Table quotation_item is missing from the restored copy',
     );
   });
+
+  it('M9-12 AC-4: a shorter quotation plan passes, a missing quotation is reported', () => {
+    const before = { quotation: 8, quotation_day: 31, quotation_inclusion: 40 };
+
+    expect(
+      compareRowCounts(before, { quotation: 8, quotation_day: 2, quotation_inclusion: 0 }),
+    ).toEqual([]);
+    expect(
+      compareRowCounts(before, { quotation: 7, quotation_day: 2, quotation_inclusion: 0 }),
+    ).toEqual(['Table quotation has 7 rows; production had 8']);
+  });
 });
 
 describe('settings (M7-02 AC-7)', () => {

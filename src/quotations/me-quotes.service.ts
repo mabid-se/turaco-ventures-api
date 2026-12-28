@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { resolvePage, type PageQueryDto } from '../common/http/page-query.dto.js';
+import { AppConfigService } from '../config/app-config.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { MyQuoteDto, MyQuoteListDto } from './dto/my-quote.dto.js';
 import { QUOTE_NOT_FOUND_MESSAGE } from './public-quote.logic.js';
@@ -12,7 +13,10 @@ import { myQuotesWhere } from './quotation-queries.js';
  */
 @Injectable()
 export class MeQuotesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: AppConfigService,
+  ) {}
 
   async list(customerId: string, query: PageQueryDto): Promise<MyQuoteListDto> {
     const { page, pageSize, skip, take } = resolvePage(query);
@@ -29,7 +33,7 @@ export class MeQuotesService {
     ]);
     const now = new Date();
     const data = rows.map((row) => {
-      const quote = toPublicQuote(row, now);
+      const quote = toPublicQuote(row, this.config.webUrl, now);
       return {
         id: row.id,
         number: quote.number,
@@ -52,6 +56,6 @@ export class MeQuotesService {
     if (row === null) {
       throw new NotFoundException(QUOTE_NOT_FOUND_MESSAGE);
     }
-    return { id: row.id, ...toPublicQuote(row) };
+    return { id: row.id, ...toPublicQuote(row, this.config.webUrl) };
   }
 }

@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { QuotationStatus, QuotationType } from '../../generated/prisma/client.js';
 import { PaginationMetaDto } from '../../public/destinations/dto/public-destination-response.dto.js';
+import { QuotationDayDto, QuotationInclusionDto } from './quotation-plan.dto.js';
 import { QUOTATION_ITEM_KINDS, type QuotationItemKindValue } from './quotation-item-input.dto.js';
 
 const OWNER_ONLY = 'Only for super_admin (decision 30); the key is absent for everyone else';
@@ -174,6 +175,27 @@ export class QuotationDetailDto extends QuotationTotalsDto {
 
   @ApiProperty({ type: String, nullable: true })
   notes!: string | null;
+
+  @ApiProperty({ type: String, nullable: true, example: '5-Day Family Tour to Naran' })
+  title!: string | null;
+
+  @ApiProperty({ type: String, nullable: true, example: 'Islamabad' })
+  departureCity!: string | null;
+
+  @ApiProperty({ type: 'integer', nullable: true, example: 10 })
+  adults!: number | null;
+
+  @ApiProperty({ type: 'integer', nullable: true, example: 2 })
+  children!: number | null;
+
+  @ApiProperty({ description: 'The first day is Day 0, the night before the trip' })
+  startsNightBefore!: boolean;
+
+  @ApiProperty({ type: [QuotationDayDto], description: 'The plan (M9-10), in order' })
+  days!: QuotationDayDto[];
+
+  @ApiProperty({ type: [QuotationInclusionDto], description: 'Exactly the saved lines, in order' })
+  inclusions!: QuotationInclusionDto[];
 
   @ApiProperty({
     type: String,

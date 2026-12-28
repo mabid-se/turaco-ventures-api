@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Design C: Photo cover</title>
+    <style>
+      @font-face {
+        font-family: Barlow;
+        font-weight: 400;
+        src: url(assets/barlow-latin-400-normal.woff2);
+      }
+      @font-face {
+        font-family: Barlow;
+        font-weight: 500;
+        src: url(assets/barlow-latin-500-normal.woff2);
+      }
+      @font-face {
+        font-family: Barlow;
+        font-weight: 600;
+        src: url(assets/barlow-latin-600-normal.woff2);
+      }
+      @font-face {
+        font-family: Barlow;
+        font-weight: 700;
+        src: url(assets/barlow-latin-700-normal.woff2);
+      }
+      @font-face {
+        font-family: Fraunces;
+        font-weight: 100 900;
+        src: url(assets/fraunces-latin-full-normal.woff2);
+      }
+      @page {
+        size: A4;
+        margin: 0;
+      }
+      @page r {
+        size: A5 landscape;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --ink: #032331;
+        --navy: #053c50;
+        --amber: #f9a93a;
+        --ocean: #1277a3;
+        --muted: #4b616c;
+        --line: #dcd5c6;
+        --sand: #faf6ee;
+      }
+      html {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body {
+        font:
+          11pt/1.42 Barlow,
+          Arial,
+          sans-serif;
+        color: var(--ink);
+        background: #c9ced0;
+      }
+      .page {
+        position: relative;
+        width: 210mm;
+        height: 297mm;
+        background: #fff;
+        overflow: hidden;
+        break-after: page;
+        margin: 0 auto;
+      }
+      .receipt {
+        page: r;
+        width: 210mm;
+        height: 148mm;
+        break-after: auto;
+      }
+      @media screen {
+        .page {
+          margin: 8mm auto;
+          box-shadow: 0 2mm 8mm #0003;
+        }
+      }
+      main {
+        padding: 0 16mm;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Fraunces, Georgia, serif;
+        font-weight: 650;
+        line-height: 1.12;
+      }
+      h1 {
+        font-size: 27pt;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 14pt;
+        margin-bottom: 1.5mm;
+      }
+      h3 {
+        font-size: 13pt;
+      }
+      ul,
+      ol {
+        padding-left: 4.5mm;
+      }
+      li {
+        margin: 0.4mm 0;
+      }
+      section {
+        margin-top: 5mm;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 1.55mm 0;
+        vertical-align: top;
+        font-variant-numeric: tabular-nums;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      td:nth-child(n + 2),
+      th:nth-child(n + 2) {
+        padding-left: 5mm;
+        white-space: nowrap;
+      }
+      .sums p {
+        display: flex;
+        justify-content: space-between;
+        gap: 8mm;
+        padding: 1.2mm 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .facts span {
+        margin-right: 5mm;
+        color: var(--muted);
+      }
+      .facts b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      time {
+        color: var(--ocean);
+        font-weight: 600;
+      }
+      dt {
+        color: var(--muted);
+        font-size: 10pt;
+      }
+      dd {
+        font-weight: 600;
+      }
+      .lists {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 8mm;
+      }
+      .terms {
+        font-size: 9.6pt;
+        line-height: 1.35;
+        color: var(--muted);
+      }
+      .terms h2 {
+        color: var(--ink);
+      }
+      em {
+        font-style: normal;
+      }
+      .total > *,
+      .paid > * {
+        display: block;
+      }
+      footer {
+        position: absolute;
+        left: 16mm;
+        right: 16mm;
+        bottom: 8mm;
+        display: flex;
+        justify-content: space-between;
+        font-size: 9.5pt;
+        color: var(--muted);
+      }
+      figure {
+        text-align: center;
+      }
+      .stamp {
+        width: 33mm;
+        height: 33mm;
+        display: block;
+      }
+      .rrow {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14mm;
+        margin-top: 4mm;
+      }
+      .rrow .sums {
+        flex: 1;
+      }
+      .bal {
+        font-weight: 700;
+        font-size: 13pt;
+        border-top: 0.4mm solid var(--navy);
+      }
+      .receipt dl {
+        display: grid;
+        grid-template-columns: 1.1fr 0.7fr 1.9fr 1fr;
+        gap: 5mm;
+      }
+
+      .page {
+        background: var(--sand);
+      }
+      .top {
+        height: 98mm;
+        color: #fff;
+        background:
+          linear-gradient(#021c28cc 0%, #021c2866 45%, #021c28e6 100%),
+          url(assets/cover.jpg) center 30% / cover;
+        padding: 11mm 16mm 22mm;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto 1fr;
+      }
+      .top img {
+        height: 27mm;
+      }
+      .ref {
+        text-align: right;
+      }
+      .ref > * {
+        display: block;
+      }
+      .ref b {
+        font-size: 14pt;
+      }
+      .top h1 {
+        grid-column: 1/-1;
+        align-self: end;
+        font-size: 31pt;
+        max-width: 165mm;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: repeat(4, auto);
+        justify-content: space-between;
+        background: #fff;
+        border-radius: 3mm;
+        padding: 4.5mm 6mm;
+        margin-top: -13mm;
+        position: relative;
+        box-shadow: 0 0.3mm 0 0.1mm var(--line);
+      }
+      .welcome {
+        margin: 5mm 0;
+      }
+      .small {
+        background: var(--navy);
+        color: #fff;
+        padding: 5mm 16mm;
+        display: flex;
+        justify-content: space-between;
+      }
+      .days {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4mm;
+      }
+      .day {
+        background: #fff;
+        border-radius: 3mm;
+        padding: 4.5mm 5mm;
+      }
+      .day:only-child {
+        grid-column: 1/-1;
+        padding: 3mm 5mm;
+      }
+      .day:only-child .facts span {
+        display: inline;
+      }
+      .n {
+        color: var(--ocean);
+        font-weight: 700;
+      }
+      .n i {
+        font-style: normal;
+      }
+      .n strong {
+        margin-left: 1mm;
+      }
+      .d time {
+        display: block;
+        font-weight: 500;
+        color: var(--muted);
+      }
+      .d p {
+        margin-top: 1mm;
+      }
+      .facts {
+        margin-top: 2mm;
+      }
+      .facts span {
+        display: block;
+      }
+      .price {
+        background: #fff;
+        border-radius: 3mm;
+        padding: 3.5mm 6mm;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      tbody tr {
+        border-top: 0.3mm solid var(--line);
+      }
+      .totals {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 8mm;
+        align-items: center;
+        border-top: 0.3mm solid var(--line);
+        padding-top: 4mm;
+      }
+      .total,
+      .paid {
+        background: var(--navy);
+        color: #fff;
+        border-radius: 3mm;
+        padding: 4mm 6mm;
+      }
+      .total strong,
+      .paid strong {
+        font:
+          650 24pt/1.15 Fraunces,
+          serif;
+        color: var(--amber);
+      }
+      .receipt .top {
+        height: 44mm;
+        padding: 6mm 16mm 12mm;
+        grid-template-columns: auto 1fr auto;
+        grid-template-rows: auto;
+        column-gap: 8mm;
+        align-items: start;
+      }
+      .receipt .top img {
+        height: 22mm;
+      }
+      .receipt h1 {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: center;
+        font-size: 25pt;
+      }
+      .receipt dl {
+        margin-top: -9mm;
+        margin-bottom: 4mm;
+        padding: 3.5mm 6mm;
+        gap: 3mm;
+        grid-template-columns: 0.8fr 0.5fr 2.1fr 0.8fr;
+      }
+      .receipt .top {
+        background:
+          linear-gradient(#021c28d9, #021c28d9),
+          url(assets/cover.jpg) center 45% / cover;
+      }
+      .receipt .paid {
+        padding: 3mm 6mm;
+      }
+      .receipt .rrow {
+        margin-top: 2mm;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Design sample for M9-10: the customer, prices and receipt are made up. -->
+    <div class="page">
+      <header class="top">
+        <img src="assets/logo-on-dark.png" alt="Turaco Ventures" />
+        <div class="ref">
+          <b>Quotation</b><span>QT-2026-0014</span><span>Issued December 28th, 2026</span>
+        </div>
+        <h1>5-Day Family Tour to Shogran and Naran</h1>
+      </header>
+      <main>
+        <dl>
+          <div>
+            <dt>Prepared for</dt>
+            <dd>Hamza Iqbal</dd>
+          </div>
+          <div>
+            <dt>Travel starts</dt>
+            <dd>July 5th, 2027</dd>
+          </div>
+          <div>
+            <dt>People</dt>
+            <dd>12</dd>
+          </div>
+          <div>
+            <dt>Valid until</dt>
+            <dd>January 4th, 2027</dd>
+          </div>
+        </dl>
+        <p class="welcome">
+          Thank you for choosing Turaco Ventures. Here is the plan we have prepared for you, with
+          everything it includes and what it costs. Tell us if you would like to change anything.
+        </p>
+        <div class="days">
+          <article class="day">
+            <div class="n"><i>Day</i><strong>1</strong></div>
+            <div class="d">
+              <h3>Islamabad to Shogran</h3>
+              <time>July 5th, 2027</time>
+              <p>Drive through Balakot along the Kunhar River.</p>
+              <ul>
+                <li>7:00 AM: pickup in Islamabad</li>
+                <li>Tea stop in Balakot</li>
+                <li>Evening walk in Shogran</li>
+              </ul>
+              <div class="facts">
+                <span><b>Meals</b> Dinner</span><span><b>Night in</b> Shogran</span
+                ><span><b>Travel</b> About 7 hours</span>
+              </div>
+            </div>
+          </article>
+          <article class="day">
+            <div class="n"><i>Day</i><strong>2</strong></div>
+            <div class="d">
+              <h3>Siri Paye, then Naran</h3>
+              <time>July 6th, 2027</time>
+              <p>Morning on the meadows, afternoon drive to Naran.</p>
+              <ul>
+                <li>Jeep ride to Siri Paye and Makra Peak view</li>
+                <li>Stop at Kiwai waterfall</li>
+              </ul>
+              <div class="facts">
+                <span><b>Meals</b> Breakfast, dinner</span><span><b>Night in</b> Naran</span
+                ><span><b>Travel</b> About 4 hours</span>
+              </div>
+            </div>
+          </article>
+          <article class="day">
+            <div class="n"><i>Day</i><strong>3</strong></div>
+            <div class="d">
+              <h3>Lake Saif-ul-Malook</h3>
+              <time>July 7th, 2027</time>
+              <p>A full day at the lake and in Naran bazaar.</p>
+              <ul>
+                <li>Jeep ride to the lake</li>
+                <li>BBQ dinner with bonfire</li>
+              </ul>
+              <div class="facts">
+                <span><b>Meals</b> Breakfast, dinner</span><span><b>Night in</b> Naran</span>
+              </div>
+            </div>
+          </article>
+          <article class="day">
+            <div class="n"><i>Day</i><strong>4</strong></div>
+            <div class="d">
+              <h3>Babusar Top</h3>
+              <time>July 8th, 2027</time>
+              <p>The high road, if the weather allows.</p>
+              <ul>
+                <li>Lulusar Lake and Babusar Top</li>
+                <li>Return to Naran before dark</li>
+              </ul>
+              <div class="facts">
+                <span><b>Meals</b> Breakfast, dinner</span><span><b>Night in</b> Naran</span
+                ><span><b>Travel</b> About 5 hours</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </main>
+      <footer>
+        <span
+          >Phone +92 330 5978097 &nbsp; WhatsApp +92 305 3554532 &nbsp;
+          turacoventures@gmail.com</span
+        ><span>QT-2026-0014, Page 1 of 2</span>
+      </footer>
+    </div>
+    <div class="page">
+      <header class="small">
+        <b>Turaco Ventures</b><span>5-Day Family Tour to Shogran and Naran</span>
+      </header>
+      <main>
+        <div style="height: 4mm"></div>
+        <div class="days">
+          <article class="day">
+            <div class="n"><i>Day</i><strong>5</strong></div>
+            <div class="d">
+              <h3>Naran to Islamabad</h3>
+              <time>July 9th, 2027</time>
+              <p>Drive home with a lunch stop on the way.</p>
+              <ul>
+                <li>Drop-off in Islamabad in the evening</li>
+              </ul>
+              <div class="facts">
+                <span><b>Meals</b> Breakfast</span><span><b>Travel</b> About 8 hours</span>
+              </div>
+            </div>
+          </article>
+        </div>
+        <section class="lists">
+          <div class="inc">
+            <h2>Included</h2>
+            <ul>
+              <li>Private Toyota Coaster with driver, fuel and tolls</li>
+              <li>4 hotel nights: 1 in Shogran, 3 in Naran</li>
+              <li>4 breakfasts and 4 dinners</li>
+              <li>Jeeps to Siri Paye and Lake Saif-ul-Malook</li>
+            </ul>
+          </div>
+          <div class="exc">
+            <h2>Not included</h2>
+            <ul>
+              <li>Lunches, snacks and drinks</li>
+              <li>Boat rides and entry tickets</li>
+              <li>Personal expenses</li>
+            </ul>
+          </div>
+        </section>
+        <section class="price">
+          <h2>Price</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Toyota Coaster, private, 5 days</td>
+                <td>5</td>
+                <td>PKR 38,000</td>
+                <td>PKR 190,000</td>
+              </tr>
+              <tr>
+                <td>Naran hotel: Deluxe Room, 4 rooms for 3 nights</td>
+                <td>12</td>
+                <td>PKR 14,000</td>
+                <td>PKR 168,000</td>
+              </tr>
+              <tr>
+                <td>Shogran hotel: Deluxe Room, 4 rooms for 1 night</td>
+                <td>4</td>
+                <td>PKR 12,000</td>
+                <td>PKR 48,000</td>
+              </tr>
+              <tr>
+                <td>Jeeps to Siri Paye and Lake Saif-ul-Malook</td>
+                <td>6</td>
+                <td>PKR 9,000</td>
+                <td>PKR 54,000</td>
+              </tr>
+              <tr>
+                <td>BBQ dinner with bonfire</td>
+                <td>1</td>
+                <td>PKR 32,000</td>
+                <td>PKR 32,000</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="totals">
+            <div class="sums">
+              <p><span>Subtotal</span><span>PKR 492,000</span></p>
+              <p><span>Discount</span><span>- PKR 12,000</span></p>
+            </div>
+            <div class="total">
+              <span>Total</span><strong>PKR 480,000</strong
+              ><em>PKR 40,000 a person for 12 people</em>
+            </div>
+          </div>
+        </section>
+        <section>
+          <h2>Notes</h2>
+          <p>Rooms are held until the date this quotation is valid.</p>
+        </section>
+        <section class="terms">
+          <h2>Terms</h2>
+          <ol>
+            <li>Prices are valid until the date shown; after it they may change.</li>
+            <li>
+              The host may cancel the trip for any reason; registered members then get a full
+              refund.
+            </li>
+            <li>Bad weather, road closures or traffic jams may change the schedule.</li>
+            <li>
+              Turaco Ventures is not responsible for theft, loss or damage of personal belongings,
+              or for accidents.
+            </li>
+            <li>
+              If you cancel, we keep a share of the registration fee: 10% at 7 days or more before
+              the trip; 30% at 3 to 6 days; 50% at less than 3 days but more than 24 hours; 100% at
+              24 hours or less, or if you do not show up.
+            </li>
+            <li>
+              Full terms: turacoventures.vercel.app/terms. They are signed at the start of the trip.
+            </li>
+          </ol>
+        </section>
+        <section class="close">
+          <p>
+            We look forward to travelling with you. For any question or change, message or call us.
+          </p>
+          <p><b>Team Turaco Ventures</b></p>
+        </section>
+      </main>
+      <footer>
+        <span
+          >Phone +92 330 5978097 &nbsp; WhatsApp +92 305 3554532 &nbsp;
+          turacoventures@gmail.com</span
+        ><span>QT-2026-0014, Page 2 of 2</span>
+      </footer>
+    </div>
+    <div class="page receipt">
+      <header class="top">
+        <img src="assets/logo-on-dark.png" alt="Turaco Ventures" />
+        <div class="ref">
+          <b>Booking receipt</b><span>RC-2026-0021</span><span>January 3rd, 2027</span>
+        </div>
+        <h1>Payment received</h1>
+      </header>
+      <main>
+        <dl>
+          <div>
+            <dt>Received from</dt>
+            <dd>Hamza Iqbal</dd>
+          </div>
+          <div>
+            <dt>City</dt>
+            <dd>Lahore</dd>
+          </div>
+          <div>
+            <dt>Trip</dt>
+            <dd>5-Day Family Tour, Shogran and Naran</dd>
+          </div>
+          <div>
+            <dt>Travel starts</dt>
+            <dd>July 5th, 2027</dd>
+          </div>
+        </dl>
+        <div class="paid">
+          <span>Amount received</span><strong>PKR 200,000</strong
+          ><em>Bank transfer, reference TRX-000123</em>
+        </div>
+        <div class="rrow">
+          <div class="sums">
+            <p><span>Trip total</span><span>PKR 480,000</span></p>
+            <p><span>Paid so far</span><span>PKR 200,000</span></p>
+            <p class="bal"><span>Balance to pay</span><span>PKR 280,000</span></p>
+          </div>
+          <figure>
+            <img class="stamp" src="../stamp/stamp-b-signature.svg" alt="Company stamp" />
+          </figure>
+        </div>
+      </main>
+      <footer>
+        <span
+          >Phone +92 330 5978097 &nbsp; WhatsApp +92 305 3554532 &nbsp;
+          turacoventures@gmail.com</span
+        ><span>RC-2026-0021</span>
+      </footer>
+    </div>
+  </body>
+</html>

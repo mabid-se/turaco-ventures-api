@@ -687,6 +687,7 @@ Extra endpoints:
 | GET    | `/public/quotes/:token`                                     | Read-only public quote data (no staff-only fields)                                                                                                       |
 | GET    | `/admin/staff/options`                                      | Active staff for assigning leads (id, name, role); super_admin and admin (the people who assign, decision 32). `GET /admin/staff` stays super_admin only |
 | POST   | `/admin/quotations/:id/duplicate`                           | Copy a quotation into a new `draft` with its own number (a detailed quote from a quick one, or a change after `sent`)                                    |
+| GET    | `/admin/trips/:id/quotation-plan`                           | A trip as an editable plan for a quotation: title, departure city, days, included and not included; saves nothing (M9-10)                                |
 
 **Business rules**
 
@@ -696,7 +697,7 @@ Extra endpoints:
 - Only `draft` quotations can have their items edited. After `sent`, create a new version (`POST /admin/quotations/:id/duplicate`) instead of silently changing prices.
 - Expired quotations (past `valid_until`) show as `expired` automatically.
 - Share token: long random string, not guessable; staff can rotate it to revoke the old link.
-- The public quote response contains no vendor names, internal notes or cost data.
+- The public quote response contains no vendor names, internal notes or cost data. Customers see only the total, never the price of a service (M9-10).
 - When a lead gets a quotation, move it to `quoted` (if it was `new` or `in_discussion`).
 - Quote types are `trip`, `hotel`, `transport` and `custom`; levels are `quick` and `detailed`, both created by staff from leads. A lead can have several quotations; a detailed quote can start as a copy of the quick one.
 - Team members can see customer quote prices, but never vendor cost prices; cost data is owner-only and not returned in public or normal staff responses.
@@ -709,7 +710,7 @@ A template filled with quote data: customer name, destination, dates or days, pe
 
 - The same inputs always give the same total
 - Changing a hotel rate afterwards does not change an existing quotation
-- PDF opens correctly and contains logo, quote number, items, total, validity and terms
+- PDF opens correctly and contains logo, quote number, day-by-day plan, what is included, total, validity and terms (M9-10)
 - A revoked share link returns 404
 
 ---

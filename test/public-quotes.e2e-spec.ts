@@ -3,8 +3,9 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import type { Role } from '../src/auth/permissions.js';
-import { QUOTATION_TERMS } from '../src/common/company/company.constants.js';
+import { quotationTerms } from '../src/common/company/company.constants.js';
 import { configureApp } from '../src/common/setup-app.js';
+import { AppConfigService } from '../src/config/app-config.service.js';
 import { createLead } from './factories/public-content.factory.js';
 import {
   createPricedContent,
@@ -20,20 +21,28 @@ vi.setConfig({ testTimeout: 180_000, hookTimeout: 300_000 });
 type Prisma = ReturnType<typeof createTestPrismaClient>;
 
 const PUBLIC_KEYS = [
+  'adults',
+  'children',
+  'closing',
   'customerName',
+  'days',
   'decidedOn',
-  'discount',
+  'departureCity',
+  'inclusions',
   'issuedOn',
   'items',
   'notes',
   'number',
+  'pricePerPerson',
+  'startsNightBefore',
   'status',
-  'subtotal',
   'terms',
+  'title',
   'total',
   'travelStartDate',
   'type',
   'validUntil',
+  'welcome',
 ];
 
 describe('M4-06 public quote by share link (e2e)', () => {
@@ -110,27 +119,57 @@ describe('M4-06 public quote by share link (e2e)', () => {
       customerName: leadName,
       travelStartDate: detail.body.travelStartDate,
       validUntil: detail.body.validUntil,
-      subtotal: 336_000,
-      discount: 6_000,
       total: 330_000,
       notes: 'Breakfast included.',
-      terms: [...QUOTATION_TERMS],
+      terms: quotationTerms(app.get(AppConfigService).webUrl),
     });
     expect(body.issuedOn).toBe(pakistanDayPlus(0));
     const items = body.items as Array<Record<string, unknown>>;
     expect(items).toHaveLength((detail.body.items as unknown[]).length);
     for (const item of items) {
-      expect(Object.keys(item).sort()).toEqual([
-        'description',
-        'lineTotal',
-        'quantity',
-        'unitPrice',
-      ]);
+      expect(Object.keys(item).sort()).toEqual(['description']);
     }
     // AC-6: no contact data, no ids, no cost.
     const text = JSON.stringify(body);
     for (const hidden of [phone, id, 'unitCost', 'costTotal', 'margin', 'createdBy']) {
       expect(text).not.toContain(hidden);
+    }
+  });
+
+  it('M9-10 AC-9 shows the plan with one total and no service price', async () => {
+    const plan = {
+      title: 'Naran in July',
+      departureCity: 'Lahore',
+      adults: 4,
+      startsNightBefore: true,
+      days: [{ title: 'Leave', details: '- Pickup', meals: ['dinner'] }, { title: 'Naran' }],
+      inclusions: [{ kind: 'included', text: 'Transport' }],
+    };
+    const { token } = await shared(plan);
+    const { body } = await read(token).expect(200);
+    expect(body).toMatchObject({
+      title: plan.title,
+      departureCity: 'Lahore',
+      adults: 4,
+      children: null,
+      startsNightBefore: true,
+      days: [
+        {
+          dayNumber: 0,
+          date: '2027-07-05',
+          title: 'Leave',
+          details: '- Pickup',
+          meals: ['dinner'],
+        },
+        { dayNumber: 1, date: '2027-07-06', title: 'Naran', details: '', meals: [] },
+      ],
+      inclusions: plan.inclusions,
+      total: 330_000,
+      pricePerPerson: { amount: 82_500, isExact: true },
+    });
+    const text = JSON.stringify(body);
+    for (const price of ['subtotal', 'discount', 'lineTotal', '8000', '96000', '336000', '40000']) {
+      expect(text).not.toContain(price);
     }
   });
 

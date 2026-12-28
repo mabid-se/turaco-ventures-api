@@ -21,6 +21,8 @@ export const REPLACEABLE_TABLES: ReadonlySet<string> = new Set([
   'verification',
   'account',
   'quotation_item',
+  'quotation_day',
+  'quotation_inclusion',
   'trip_day',
   'trip_day_stop',
   'trip_inclusion',

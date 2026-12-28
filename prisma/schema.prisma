@@ -896,40 +896,48 @@ model QuotationNumberCounter {
 /// always worked out on the server. `costTotal` is owner-only (decision 30);
 /// the margin is `total - costTotal` and is never stored.
 model Quotation {
-  id              String           @id @default(uuid()) @db.Uuid
+  id              String               @id @default(uuid()) @db.Uuid
   /// `QT-YYYY-####`, given out when the quotation is created; never reused.
-  number          String           @unique
-  leadId          String           @map("lead_id") @db.Uuid
+  number          String               @unique
+  leadId          String               @map("lead_id") @db.Uuid
   /// The customer account of the lead, if it has one.
-  userId          String?          @map("user_id") @db.Uuid
-  createdById     String           @map("created_by_id") @db.Uuid
+  userId          String?              @map("user_id") @db.Uuid
+  createdById     String               @map("created_by_id") @db.Uuid
   type            QuotationType
   /// History only since M4-10: old rows keep `quick` or `detailed`; the API
   /// never reads or writes it again, and new rows leave it empty (owner Q2 B,
   /// never delete data for good).
   level           QuotationLevel?
-  status          QuotationStatus  @default(draft)
-  travelStartDate DateTime?        @map("travel_start_date") @db.Date
-  validUntil      DateTime         @map("valid_until") @db.Date
+  status          QuotationStatus      @default(draft)
+  travelStartDate DateTime?            @map("travel_start_date") @db.Date
+  validUntil      DateTime             @map("valid_until") @db.Date
   subtotal        Int
-  discount        Int              @default(0)
+  discount        Int                  @default(0)
   total           Int
-  costTotal       Int?             @map("cost_total")
+  costTotal       Int?                 @map("cost_total")
   notes           String?
   /// When it was marked `sent` (M4-04).
-  sentAt          DateTime?        @map("sent_at") @db.Timestamptz(3)
+  sentAt          DateTime?            @map("sent_at") @db.Timestamptz(3)
   /// When it was marked `accepted` or `rejected` (M4-04).
-  decidedAt       DateTime?        @map("decided_at") @db.Timestamptz(3)
+  decidedAt       DateTime?            @map("decided_at") @db.Timestamptz(3)
   /// The secret in the public link `/q/<token>` (M4-06); a new one replaces
   /// the old link. Stored as is, so staff can copy the link again (Q1 A).
-  shareToken      String?          @unique @map("share_token")
-  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt       DateTime?        @map("deleted_at") @db.Timestamptz(3)
-  lead            Lead             @relation(fields: [leadId], references: [id], onDelete: Restrict)
-  user            User?            @relation("QuotationUser", fields: [userId], references: [id])
-  createdBy       User             @relation("QuotationCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  shareToken      String?              @unique @map("share_token")
+  /// M9-10: the plan printed on the PDF, a copy that never follows the trip.
+  /// All four are empty on quotations saved before it.
+  title           String?
+  departureCity   String?              @map("departure_city")
+  adults          Int?
+  children        Int?
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt       DateTime?            @map("deleted_at") @db.Timestamptz(3)
+  lead            Lead                 @relation(fields: [leadId], references: [id], onDelete: Restrict)
+  user            User?                @relation("QuotationUser", fields: [userId], references: [id])
+  createdBy       User                 @relation("QuotationCreator", fields: [createdById], references: [id], onDelete: Restrict)
   items           QuotationItem[]
+  days            QuotationDay[]
+  inclusions      QuotationInclusion[]
   bookingRequests BookingRequest[]
   tripRuns        TripRun[]
 
@@ -984,6 +992,40 @@ model QuotationItem {
   @@index([tripId])
   @@index([departureId])
   @@map("quotation_item")
+}
+
+/// One day of a quotation's plan (M9-10). `details` is plain text; a line
+/// starting with "- " prints as a bullet. Day 0 is the night before, as on trips.
+model QuotationDay {
+  id             String     @id @default(uuid()) @db.Uuid
+  quotationId    String     @map("quotation_id") @db.Uuid
+  dayNumber      Int        @map("day_number")
+  title          String
+  details        String     @default("")
+  meals          TripMeal[] @default([])
+  overnightPlace String?    @map("overnight_place")
+  travelTime     String?    @map("travel_time")
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  quotation      Quotation  @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  @@unique([quotationId, dayNumber])
+  @@map("quotation_day")
+}
+
+/// One included or not included line of a quotation (M9-10), in `sortOrder`.
+model QuotationInclusion {
+  id          String            @id @default(uuid()) @db.Uuid
+  quotationId String            @map("quotation_id") @db.Uuid
+  kind        TripInclusionKind
+  text        String
+  sortOrder   Int               @map("sort_order")
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  quotation   Quotation         @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  @@index([quotationId])
+  @@map("quotation_inclusion")
 }
 
 /// M5-04: a customer's request to book. The database refuses a row that does

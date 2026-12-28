@@ -84,7 +84,7 @@ This file is the same in both repos (`docs/reference/full-test-flow.md`). Change
 
 ## Part 4. Visitor: look around and ask for a quote
 
-Wait 5 minutes after Part 2 (the website updates its pages every 1 to 5 minutes). Do not sign in.
+Do not sign in. No waiting is needed: the website shows a saved change the next time a page is opened.
 
 - [ ] **4.1** Open Home, Destinations, Trips, Hotels, Transport, About, Contact, Privacy and Terms.
       **Pass:** each page opens with no error.
@@ -125,7 +125,8 @@ Wait 5 minutes after Part 2 (the website updates its pages every 1 to 5 minutes)
       **Pass:** total is **PKR 55,000** (40,000 + 19,000 - 4,000).
 - [ ] **7.2** Press **Create quotation**. **Pass:** it gets a number like QT-2026-0001. Write it down.
 - [ ] **7.3** Customer: open **My quotes**. **Pass:** the quotation is not there (still a draft).
-- [ ] **7.4** **Share** → **Download PDF**. **Pass:** logo, number, both services, total, valid until date and terms show.
+- [ ] **7.4** **Share** → **Download PDF**. **Pass:** the photo header, number, guest, valid until date, both
+      services under Included without prices, the total and the terms show.
 - [ ] **7.5** **Share** → **Share link** → **Create link** → **Copy**. Open it in a private window. **Pass:** the quote opens
       without signing in.
 - [ ] **7.6** **Share** → **Share link** → **Make a new link**. Open the old link again. **Pass:** the old link no longer opens.
@@ -183,8 +184,8 @@ Wait 5 minutes after Part 2 (the website updates its pages every 1 to 5 minutes)
 - [ ] **11.1** Customer: **My reviews** → **Write a review** for `TEST Trip`, 5 stars. **Pass:** it is Pending and does not show on
       the trip page.
 - [ ] **11.2** Operations: open Reviews. **Pass:** it can be read, with no Publish button.
-- [ ] **11.3** Admin: open the review → **Publish** → **Feature on the home page**. **Pass:** it shows on the trip page, and on the
-      home page after a few minutes.
+- [ ] **11.3** Admin: open the review → **Publish** → **Feature on the home page**. **Pass:** it shows on the trip page and on the
+      home page as soon as they are opened again.
 - [ ] **11.4** Customer: try to edit it. **Pass:** published reviews cannot be changed.
 - [ ] **11.5** Customer: write a review with no trip. Sales: **Reject** it with a reason. **Pass:** the customer sees the reason.
 
@@ -211,7 +212,7 @@ There is no Audit log page yet, so it is not in this test.
 ## Part 14. Clean up
 
 - [ ] **14.1** Archive both trip runs, then `TEST Trip`, `TEST Hotel`, `TEST Hiace`, `TEST Valley`, `TEST Vendor` and the three
-      TEST leads. **Pass:** they leave the Active lists; after 5 minutes the website no longer shows them.
+      TEST leads. **Pass:** they leave the Active lists; the website no longer shows them when its pages are opened again.
 - [ ] **14.2** Owner: reject the published TEST review, if the button is offered; otherwise tell the developer. Deactivate the test staff.
 - [ ] **14.3** Quotations have no Archive button, so the TEST quotations stay in the list.
 
@@ -220,7 +221,6 @@ There is no Audit log page yet, so it is not in this test.
 Already recorded; no need to report them again. Details: `docs/milestones/M9-owner-requests.md`.
 
 - A list or dropdown can show old data for a short time after a change. Reload the page before marking a step as failed (M9-05).
-- Some dialogs sit too close to the screen edge on phones and tablets (M9-06).
 
 ## Results
 
