@@ -49,9 +49,13 @@ describe('M9-10 header photo (AC-10)', () => {
       const start = (y * info.width + x) * info.channels;
       return whiteContrast([...data.subarray(start, start + 3)]);
     };
-    // The small number and date at the top right (4.5), then the large title (3).
-    for (const x of [140, 165, 194]) {
-      for (const y of [12, 20, 28]) expect(at(x, y)).toBeGreaterThanOrEqual(4.5);
+    // The number and date at the top right (4.5), then the large title (3).
+    for (const x of [140, 165, 190]) {
+      for (const y of [6, 15, 25]) {
+        expect(at(x, y)).toBeGreaterThanOrEqual(4.5);
+        // The amber word "Quotation" has 0.53 of white's contrast.
+        expect(at(x, y) * 0.53).toBeGreaterThanOrEqual(3);
+      }
     }
     for (const x of [16, 60, 100, 140, 181]) {
       for (const y of [42, 55, 70]) expect(at(x, y)).toBeGreaterThanOrEqual(3);
