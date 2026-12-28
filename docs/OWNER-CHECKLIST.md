@@ -100,8 +100,8 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
 - [ ] Web `M9-06-dialog-margin` (branch `M9-06-DialogMargins`, committed): review. Quick check on your phone and a tablet: open
       Request a quote, Invite staff, More filters and an "Archive this?" question; each has empty space on every side. Then
       merge the code in main with CI passed.
-- [ ] M9-10: send one mountain photo the company has the right to use, for quotations with no trip, destination, hotel or vehicle
-      photo. Needed before M9-10 goes live.
+- [x] M9-10: mountain photo for quotations with no trip, destination, hotel or vehicle photo: the owner's own photo of
+      Murree (December 29th, 2026).
 - [x] M9-12: spec approved, Q1 A and Q2 A (December 28th, 2026).
 - [ ] M9-10 and M9-12: merge the code in main with CI passed, only after the website has stopped showing service prices.
 - [ ] M9-10: before using it on your computer, run `npx prisma migrate dev` once (it only adds columns and tables).
