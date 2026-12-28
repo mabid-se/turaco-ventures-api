@@ -15,6 +15,9 @@ import { PAGE, RIGHT, STYLES, type QuotationPage } from './quotation-page.js';
 
 const HEADER_HEIGHT = mm(92);
 const STRIP = mm(2);
+/** The logo card hangs from the top edge; the details are level with it (AC-12). */
+const LOGO_CARD = { width: mm(32), height: mm(27), padding: mm(2.5) };
+const DETAILS = { top: mm(4), line: mm(1), gap: mm(5) };
 const CARD_TOP = mm(78);
 const CARD_PADDING = { x: mm(6), y: mm(4.5) };
 const COLUMN_GAP = mm(5);
@@ -23,8 +26,8 @@ const TITLE_SIZES = [30, 26, 23, 20, 17, 14, 12];
 
 let logo: Buffer | undefined;
 
-function logoOnDark(): Buffer {
-  logo ??= readFileSync(new URL('./assets/logo-on-dark.png', import.meta.url));
+function logoImage(): Buffer {
+  logo ??= readFileSync(new URL('./assets/logo.png', import.meta.url));
   return logo;
 }
 
@@ -33,25 +36,49 @@ export function drawFirstHeader(page: QuotationPage, photo: Buffer): void {
   // Ends inside the amber strip, so no dark line shows below it.
   doc.image(photo, 0, 0, { width: PAGE.width, height: HEADER_HEIGHT - 1 });
   doc.rect(0, HEADER_HEIGHT - STRIP, PAGE.width, STRIP).fill(COLOURS.amber);
-  doc.image(logoOnDark(), PAGE.left, mm(11), { height: mm(27) });
+  drawLogo(page);
   drawReference(page);
   drawTitle(page);
   page.y = drawGuestCard(page) + mm(5);
 }
 
-/** Top right: "Quotation", its number, the day and, unless sent, its status. */
-function drawReference({ text, view }: QuotationPage): void {
-  const white: TextStyle = { ...STYLES.body, colour: COLOURS.white };
-  const amber: TextStyle = { ...STYLES.strong, colour: COLOURS.amber };
+/** The full-colour logo on a cream card, so its dark letters are readable on any photo. */
+function drawLogo({ doc }: QuotationPage): void {
+  const { width, height, padding } = LOGO_CARD;
+  const corner = mm(3);
+  // Starts above the page, so only the bottom corners are round.
+  doc
+    .roundedRect(PAGE.left, -corner, width, height + corner, corner)
+    .fill(COLOURS.card)
+    .image(logoImage(), PAGE.left + padding, padding, {
+      fit: [width - padding * 2, height - padding * 2],
+      align: 'center',
+      valign: 'center',
+    });
+}
+
+/** Top right: "Quotation", its number, the day and, unless sent, its status, beside an amber line. */
+function drawReference({ doc, text, view }: QuotationPage): void {
+  const style = (font: 'semibold' | 'bold', size: number, colour: string): TextStyle => ({
+    font,
+    size,
+    leading: size * 1.32,
+    colour,
+  });
   const parts = [
-    { text: 'Quotation', style: { ...amber, font: 'bold' as const, size: 14, leading: 19 } },
-    { text: view.number, style: white },
-    { text: `Issued ${view.issuedOn}`, style: white },
-    ...(view.statusLabel === null ? [] : [{ text: view.statusLabel, style: amber }]),
+    { text: 'Quotation', style: style('bold', 10.5, COLOURS.amber) },
+    { text: view.number, style: style('bold', 14, COLOURS.white) },
+    { text: `Issued ${view.issuedOn}`, style: style('semibold', 10, COLOURS.white) },
+    ...(view.statusLabel === null
+      ? []
+      : [{ text: view.statusLabel, style: style('bold', 10, COLOURS.amber) }]),
   ];
-  let y = mm(11.5);
-  for (const line of parts.flatMap((part) => text.wrap([part], mm(90)))) {
-    text.draw(line, RIGHT - line.width, y);
+  const lines = parts.flatMap((part) => text.wrap([part], mm(90)));
+  const height = LOGO_CARD.height - DETAILS.top;
+  doc.rect(RIGHT - DETAILS.line, DETAILS.top, DETAILS.line, height).fill(COLOURS.amber);
+  let y = DETAILS.top + (height - heightOf(lines)) / 2;
+  for (const line of lines) {
+    text.draw(line, RIGHT - DETAILS.gap - line.width, y);
     y += line.height;
   }
 }

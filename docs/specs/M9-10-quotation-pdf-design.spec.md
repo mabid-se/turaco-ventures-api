@@ -69,6 +69,9 @@ AC-11 Long plans
 Given a 15-day plan, when the PDF is made,
 then no text is cut or overlapping, a day's heading never sits alone at the page bottom, and pages show "Page 2 of 4".
 
+AC-12 Readable header (owner, December 29th, 2026: sample D2 with slightly smaller text)
+Given any header photo, when the PDF is made, then the full-colour logo sits on a cream card at the top left. "Quotation", the number, the date and the status sit at the top right, bold and level with that card, beside a thin amber line.
+
 ## Affected modules
 
 - `src/quotations/`: input, detail, duplicate, share link, customer quote and PDF content. `src/trips/`: the plan route.
@@ -160,6 +163,7 @@ The other lines stay as they are. The cancellation and last lines become:
 | AC-9         | HTTP        | `test/public-quotes.e2e-spec.ts`, `test/me-quotes.e2e-spec.ts`                    | same content, no prices, nothing internal            |
 | AC-10        | unit + HTTP | `src/quotations/quotation-photo.logic.spec.ts`, `test/quotations-pdf.e2e-spec.ts` | order of photos; WebP; missing photo uses ours       |
 | AC-11        | HTTP + hand | `test/quotations-pdf.e2e-spec.ts`                                                 | 15 days: all text there, page numbers; looked at     |
+| AC-12        | unit        | `src/pdf/quotation.template.spec.ts`, `src/pdf/header-photo.spec.ts`              | details level with the logo card; readable on white  |
 | roles        | HTTP        | `test/quotations-plan.e2e-spec.ts`                                                | each role allowed or forbidden                       |
 
 Results (December 28th, 2026):
@@ -168,3 +172,4 @@ Results (December 28th, 2026):
 - Green: full `npm test`: unit 1313 passed, HTTP 842 passed.
 - Looked at: a 5-day, a 15-day and an old quotation, next to `design-d.pdf`.
 - Known limit: the API refuses any request over 100 KB, so 31 days of 8,000 characters each cannot be saved at once.
+- AC-12 (December 29th, 2026): red 2 failed; green with sent, draft, white photo and long title. Looked at next to sample D2.
