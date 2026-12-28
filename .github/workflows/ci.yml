@@ -83,8 +83,26 @@ jobs:
       # (90% per *.logic.ts file, 80% overall; M7-03).
       - run: npm run test:coverage
       - run: npm run openapi:check
-      # Audit exactly what production installs: Render prunes and the Docker
-      # runtime installs with --omit=dev --omit=optional (M0-10). Build and test
+      # The end of Render's build (render.yaml runs the same script), then the
+      # check that photos work and no test tool is left (M9-12). Keep this after
+      # the tests: it removes their packages.
+      - run: npm run prune:production
+      - run: npm run check:production
+      # Audit exactly what production installs: everything except dev and
+      # optional packages (M0-10), plus sharp's image program. The first line
+      # lists that program in this throwaway lockfile, because the audit reads
+      # the lockfile and would skip it as optional (M9-12). Build and test
       # tooling (`@nestjs/mau` -> `undici`; vitest -> picomatch, an optional peer
       # of better-auth) never ships. Production dependencies must stay clean.
+      - run: npm run image-program -- --save --package-lock-only
       - run: npm audit --omit=dev --omit=optional --audit-level=high
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --tag turaco-api .
+      # Photos work and no test tool is installed in the image (M9-12).
+      - run: docker run --rm turaco-api npm run check:production

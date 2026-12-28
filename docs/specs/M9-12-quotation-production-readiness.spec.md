@@ -1,6 +1,6 @@
 # M9-12 Quotation photos, backup and large plans in production
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: API `M9-10-quotation-pdf-design` (built; must go live together with this slice), `M0-10` (why optional packages are left out)
 Drafted: December 28th, 2026
@@ -81,3 +81,11 @@ As in M9-10: a photo that cannot be used is logged as a warning, without names o
 | AC-1 to AC-3 | CI    | `.github/workflows/ci.yml`              | production install prepares a photo; no test tools |
 | AC-4         | unit  | `src/tools/backup/backup.logic.spec.ts` | shorter plan passes; missing quotation reported    |
 | AC-5, AC-6   | HTTP  | `test/quotations-plan.e2e-spec.ts`      | largest plan saved; too large answers 413          |
+
+Also: `production-install.logic.spec.ts`, `body-limit.logic.spec.ts` and `error-response.spec.ts` (unit).
+
+- **Red:** both HTTP tests got `500`; the backup test reported the two tables.
+- **Green (December 29th, 2026):** unit 1322, HTTP 844; lint, format, types and `openapi.json` clean.
+- **Production install, tried on Windows:** the old one fails the check ("Could not load the sharp module"), one with test
+  tools fails it too, and the new one passes. The audit includes the image program.
+- **Still to see:** Linux and Docker installs, in CI on the pull request.

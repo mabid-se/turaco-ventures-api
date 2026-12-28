@@ -19,7 +19,9 @@ services:
     # and removes build and test tooling, so the server never runs with it
     # installed. --omit=optional is needed too: better-auth lists vitest as an
     # optional peer, so --omit=dev alone keeps vitest, vite and picomatch
-    # (M0-10). geoip:download fetches the DB-IP location file for the visitor
+    # (M0-10). prune:production does both, then adds back the one optional
+    # package the server needs: sharp's image program, for the photo on
+    # quotation PDFs (M9-12). geoip:download fetches the DB-IP location file for the visitor
     # log (M7-08); it always exits 0, so a failed download never fails a deploy.
     buildCommand: >-
       npm ci --include=dev &&
@@ -27,7 +29,7 @@ services:
       npm run build &&
       npm run geoip:download &&
       npx prisma migrate deploy &&
-      npm prune --omit=dev --omit=optional
+      npm run prune:production
     startCommand: node dist/main.js
     # Liveness only (no database query), so health checks never keep Neon awake.
     healthCheckPath: /api/v1/health/live

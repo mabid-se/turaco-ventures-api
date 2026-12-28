@@ -32,6 +32,9 @@ COPY package.json package-lock.json ./
 # peer, so --omit=dev alone would still install vitest, vite and picomatch (M0-10).
 RUN npm ci --omit=dev --omit=optional --ignore-scripts && npm cache clean --force
 COPY --from=build /app/dist ./dist
+# Adds back the one optional package the server needs: sharp's image program for
+# Alpine, for the photo on quotation PDFs (M9-12).
+RUN npm run image-program && npm cache clean --force
 USER node
 EXPOSE 4000
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD wget -q -O - "http://127.0.0.1:${PORT}/api/v1/health" || exit 1

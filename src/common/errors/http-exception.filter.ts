@@ -4,7 +4,14 @@ import { reportRequestError } from '../../monitoring/error-reporting.js';
 import { routePatternOf } from '../../monitoring/monitoring.logic.js';
 import { REQUEST_ID_HEADER } from '../http/request-id.logic.js';
 import { REFUSAL_REASON_LOCAL, refusalMarkOf } from '../turnstile/turnstile-failed.exception.js';
-import { normalizeHttpError } from './error-response.js';
+import { isRequestTooLarge, normalizeHttpError } from './error-response.js';
+
+function statusOf(exception: unknown): number {
+  if (exception instanceof HttpException) {
+    return exception.getStatus();
+  }
+  return isRequestTooLarge(exception) ? 413 : 500;
+}
 
 /**
  * The single place where an exception becomes an HTTP response, so every
@@ -18,7 +25,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const http = host.switchToHttp();
     const response = http.getResponse<Response>();
-    const statusCode = exception instanceof HttpException ? exception.getStatus() : 500;
+    const statusCode = statusOf(exception);
     const payload = exception instanceof HttpException ? exception.getResponse() : undefined;
 
     if (statusCode >= 500) {

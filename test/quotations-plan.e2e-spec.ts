@@ -209,13 +209,35 @@ describe('M9-10 quotation plan (e2e)', () => {
     }
     expect(await planOf(id)).toEqual(PLAN);
     expect((await post({ adults: 0 })).status).toBe(400);
+  });
 
-    // Not all at once: the API refuses any request body over 100 KB.
-    await patch(id, { days: [{ ...day, details: 'x'.repeat(8_000) }] }).expect(200);
-    await patch(id, {
-      days: Array.from({ length: 31 }, () => ({ ...day, details: 'x'.repeat(2_000) })),
-      inclusions: Array.from({ length: 40 }, () => ({ ...line, text: 'x'.repeat(200) })),
-    }).expect(200);
+  it('M9-12 AC-5 saves the largest plan, when changing and when creating', async () => {
+    // Urdu letters take two bytes each, so this is about 500 KB.
+    const largest = {
+      days: Array.from({ length: 31 }, () => ({ ...PLAN.days[1], details: 'ک'.repeat(8_000) })),
+      inclusions: Array.from({ length: 40 }, () => ({ kind: 'included', text: 'x'.repeat(200) })),
+    };
+    const id = await draft();
+    await patch(id, largest).expect(200);
+    expect(await planOf(id)).toMatchObject(largest);
+    expect(await planOf(await draft(largest))).toMatchObject(largest);
+  });
+
+  it('M9-12 AC-6 a request that is too large answers 413 and saves nothing', async () => {
+    const tooLarge = { statusCode: 413, message: 'Request is too large', errors: [] };
+    const id = await draft();
+    const overQuotationLimit = { notes: 'x'.repeat(1024 * 1024) };
+    expect((await patch(id, overQuotationLimit).expect(413)).body).toEqual(tooLarge);
+    expect((await post(overQuotationLimit)).body).toEqual(tooLarge);
+    expect(await planOf(id)).toEqual(PLAN);
+
+    // Every other route keeps 100 KB, also one whose address starts the same.
+    const over100Kb = { message: 'x'.repeat(100 * 1024) };
+    const server = app.getHttpServer();
+    for (const path of ['public/contact', 'admin/leads', 'admin/quotations-other']) {
+      const refused = await request(server).post(`/api/v1/${path}`).send(over100Kb);
+      expect({ path, body: refused.body }).toEqual({ path, body: tooLarge });
+    }
   });
 
   it('AC-1 a sent quotation refuses a new plan', async () => {
