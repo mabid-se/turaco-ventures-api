@@ -209,12 +209,13 @@ How the sheet works out a trip:
 - **Decided (owner, December 28th, 2026):** design D, with a photo that follows the trip, destination or service. Customers see
   only the total, never service prices, on the PDF, the share link and My quotes. (The tables above show how it was before.)
 - **API part: built** December 28th, 2026 (`api: docs/specs/M9-10-quotation-pdf-design.spec.md`).
-- **Web part: not started,** no spec yet. Proposed as two slices:
-  1. Stop showing service prices on the share page and My quotes. Small.
+- **Web part:** two slices, the second has no spec yet:
+  1. Stop showing service prices on the share page and My quotes. **Built** December 29th, 2026, not live yet
+     (`web: docs/specs/M9-10-hide-service-prices.spec.md`).
   2. The plan in the quotation form (title, departure city, adults, children, days, included and not included, start from a
      trip), and the same content on the share page and My quotes. After the API is live.
-- **Release order:** web slice 1, then the API's M9-10 and M9-12 together, then web slice 2. The website prints each service's
-  price today and the new API no longer sends it, so the API must not go first.
+- **Release order:** web slice 1, then the API's M9-10 and M9-12 together, then web slice 2. The live website
+  prints each service's price until slice 1 is live, and the new API no longer sends it, so the API must not go first.
 
 ## M9-11 New booking receipt PDF
 

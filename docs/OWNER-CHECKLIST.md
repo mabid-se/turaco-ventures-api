@@ -1,7 +1,7 @@
 # Owner checklist (both repos)
 
 Only the steps the owner does by hand. Everything else (code, docs, test runs, visual checks) the agent does when
-asked. Tick a box when it is done, or tell the agent and it ticks it. Updated December 20th, 2026.
+asked. Tick a box when it is done, or tell the agent and it ticks it. Updated December 30th, 2026.
 
 Paths starting `web:` are in the `turaco-ventures` repo; the others are in this repo.
 
@@ -94,16 +94,19 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
 - [ ] Keep a private backup of `docs/signatures/`: it is not in git.
 - [ ] When M9-03 is about to be built, not earlier: `docs/reference/google-contacts-setup.md`.
 
-- [ ] Web `M9-05-fresh-lists-after-save` (branch `M9-05-ListsInvalidating`, committed): review. Quick check in the browser, without
+- [ ] Web `M9-05-fresh-lists-after-save` (merged December 29th, 2026, pull request #100). Quick check on the live site, without
       reloading: rename a destination, then open Add trip (the picker shows the new name); add a payment, then open
-      Reports; publish a change to a trip, then open its public page. Then merge the code in main with CI passed.
-- [ ] Web `M9-06-dialog-margin` (branch `M9-06-DialogMargins`, committed): review. Quick check on your phone and a tablet: open
-      Request a quote, Invite staff, More filters and an "Archive this?" question; each has empty space on every side. Then
-      merge the code in main with CI passed.
+      Reports; publish a change to a trip, then open its public page.
+- [ ] Web `M9-06-dialog-margin` (merged December 29th, 2026, pull request #100). Quick check on your phone and a tablet: open
+      Request a quote, Invite staff, More filters and an "Archive this?" question; each has empty space on every side.
 - [x] M9-10: mountain photo for quotations with no trip, destination, hotel or vehicle photo: the owner's own photo of
       Murree (December 29th, 2026).
 - [x] M9-12: spec approved, Q1 A and Q2 A (December 28th, 2026).
-- [ ] M9-10 and M9-12: merge the code in main with CI passed, only after the website has stopped showing service prices.
+- [x] Web `M9-10-hide-service-prices`: merged December 29th, 2026 (pull request #100). Live check of a share link passed the same
+      day: service names and one total. My quotes is checked in the full test (7.8).
+- [x] API M9-10 and M9-12: merged December 29th, 2026 (pull request #103). Live check passed: the PDF shows the trip's or
+      destination's photo.
+- [x] API M9-10 readable PDF header: merged December 29th, 2026 (pull request #104). The owner saw it live.
 - [ ] M9-10: before using it on your computer, run `npx prisma migrate dev` once (it only adds columns and tables).
 
 ## 6. M7 launch setup
