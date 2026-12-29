@@ -128,7 +128,7 @@ Do not sign in. No waiting is needed: the website shows a saved change the next 
 - [ ] **7.4** **Share** → **Download PDF**. **Pass:** the photo header, number, guest, valid until date, both
       services under Included without prices, the total and the terms show.
 - [ ] **7.5** **Share** → **Share link** → **Create link** → **Copy**. Open it in a private window. **Pass:** the quote opens
-      without signing in.
+      without signing in. It lists both services by name and one total, PKR 55,000: no service price, quantity, subtotal or discount.
 - [ ] **7.6** **Share** → **Share link** → **Make a new link**. Open the old link again. **Pass:** the old link no longer opens.
 - [ ] **7.7** **Share** → **WhatsApp text**. **Pass:** English and Urdu text show and can be copied.
 - [ ] **7.8** **Mark as sent**. **Pass:** it is marked as sent; Customer now sees it in **My quotes**.
