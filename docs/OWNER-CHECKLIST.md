@@ -108,6 +108,9 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
       destination's photo.
 - [x] API M9-10 readable PDF header: merged December 29th, 2026 (pull request #104). The owner saw it live.
 - [ ] M9-10: before using it on your computer, run `npx prisma migrate dev` once (it only adds columns and tables).
+- [x] M9-11: spec approved, Q1 C, all others A (December 30th, 2026).
+- [ ] M9-11, after it is built: put the signed stamp in a private Cloudflare bucket and enter three settings on Render. Steps:
+      `docs/specs/m9-11-booking-receipt-pdf.notes.md`, "Owner's steps after the build".
 
 ## 6. M7 launch setup
 
