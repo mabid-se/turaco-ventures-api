@@ -34,5 +34,7 @@ import { QuotationsService } from './quotations.service.js';
     QuotationWhatsappService,
     MeQuotesService,
   ],
+  // The receipt PDF has the same header photo (M9-11).
+  exports: [QuotationPhotoService],
 })
 export class QuotationsModule {}

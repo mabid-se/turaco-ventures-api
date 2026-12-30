@@ -76,6 +76,28 @@ describe('M4-01 manual leads: edit details and archive (e2e)', () => {
     return body.notes.map((note) => [note.kind, note.text]);
   }
 
+  it('M9-11 AC-6 staff save and clear the profession; other roles cannot', async () => {
+    const lead = await createLead(prisma, { assignedToId: ids.get('sales') });
+    const saved = await patch(lead.id, { profession: 'Entrepreneur' }, 'sales').expect(200);
+    expect(saved.body.profession).toBe('Entrepreneur');
+    expect(noteTexts(saved.body).at(-1)?.[1]).toContain('profession');
+    // The history says that it changed, never the profession itself.
+    expect(JSON.stringify(saved.body.notes)).not.toContain('Entrepreneur');
+
+    // Changing something else keeps it.
+    const other = await patch(lead.id, { city: 'Lahore' }).expect(200);
+    expect(other.body.profession).toBe('Entrepreneur');
+    const cleared = await patch(lead.id, { profession: null }).expect(200);
+    expect(cleared.body.profession).toBeNull();
+
+    await patch(lead.id, { profession: 'x'.repeat(81) }).expect(400);
+    const unassigned = await createLead(prisma);
+    await patch(unassigned.id, { profession: 'Doctor' }, 'sales').expect(404);
+    for (const role of ['operations', 'accounts', 'customer'] as Role[]) {
+      await patch(lead.id, { profession: 'Doctor' }, role).expect(403);
+    }
+  });
+
   it('AC-10 sent fields change, null clears, lists replaced', async () => {
     const destination = await createDestination(prisma);
     const oldHotel = await createHotel(prisma, destination.id);

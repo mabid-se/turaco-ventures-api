@@ -74,6 +74,7 @@ const DETAIL_KEYS = [
   'notes',
   'phone',
   'preferredContact',
+  'profession',
   'requestType',
   'source',
   'startCity',

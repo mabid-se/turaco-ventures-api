@@ -15,7 +15,7 @@ const IMAGES = {
 } as const satisfies Prisma.TripImageFindManyArgs;
 
 /** The trip's photos, then its destinations' in the website's order. */
-const TRIP_PHOTOS = {
+export const TRIP_PHOTOS = {
   images: IMAGES,
   destinations: {
     orderBy: [{ destination: { sortOrder: 'asc' } }, { destination: { name: 'asc' } }],
@@ -35,11 +35,16 @@ export const PHOTO_ITEM_SELECT = {
   vehicle: { select: { images: IMAGES } },
 } satisfies Prisma.QuotationItemSelect;
 
-type PhotoRow = {
+export type PhotoRow = {
   lead: Prisma.LeadGetPayload<{ select: typeof PHOTO_LEAD_SELECT }>;
   items: Array<Prisma.QuotationItemGetPayload<{ select: typeof PHOTO_ITEM_SELECT }>>;
 };
 type TripRow = PhotoRow['lead']['trip'];
+
+/** M9-11: a trip run without a quotation has only its trip's photos. */
+export function tripPhotoRow(trip: TripRow): PhotoRow {
+  return { lead: { trip, destination: null }, items: [] };
+}
 
 function urls(images: ReadonlyArray<{ url: string }> | undefined): string[] {
   return (images ?? []).map((image) => image.url);
@@ -78,7 +83,7 @@ export class QuotationPhotoService {
       return await prepareHeaderPhoto(await this.download(url));
     } catch (error) {
       const reason = error instanceof Error ? error.message.split('\n')[0] : 'unknown error';
-      this.logger.warn(`Quotation header photo skipped: ${reason}`);
+      this.logger.warn(`PDF header photo skipped: ${reason}`);
       return defaultHeaderPhoto();
     }
   }

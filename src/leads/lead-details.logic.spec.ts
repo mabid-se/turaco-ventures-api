@@ -31,6 +31,7 @@ describe('toDetailsPatch (M4-01 AC-5, AC-10)', () => {
         name: '  Sara  ',
         email: null,
         city: '  ',
+        profession: ' Entrepreneur ',
         destinationText: '  Hunza   Valley ',
         hotels: [{ hotelId: 'hotel-1' }],
       }),
@@ -38,6 +39,7 @@ describe('toDetailsPatch (M4-01 AC-5, AC-10)', () => {
       name: 'Sara',
       email: null,
       city: null,
+      profession: 'Entrepreneur',
       destinationText: 'Hunza Valley',
       hotels: [{ hotelId: 'hotel-1', roomTypeId: null, rooms: null }],
     });

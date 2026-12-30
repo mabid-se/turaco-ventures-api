@@ -142,6 +142,8 @@ export const PERMISSIONS = {
   'payments:update': FINANCE_WRITE,
   'payments:delete': FINANCE_WRITE,
   'payments:read:own': CUSTOMER,
+  // M9-11: opening the owner's signed stamp; the receipts themselves need no key for it
+  'receipt-stamp:read': ADMIN_AND_SA,
 
   // Reports
   'reports:read': FINANCE_READ,

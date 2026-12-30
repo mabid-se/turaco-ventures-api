@@ -123,6 +123,9 @@ export class LeadDetailResponseDto {
   @ApiProperty({ type: String, nullable: true, example: 'Lahore' })
   city!: string | null;
 
+  @ApiProperty({ type: String, nullable: true, example: 'Entrepreneur' })
+  profession!: string | null;
+
   @ApiProperty({ enum: LeadRequestType, example: LeadRequestType.trip })
   requestType!: LeadRequestType;
 

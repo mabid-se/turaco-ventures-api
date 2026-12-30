@@ -2,13 +2,20 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { NodeEnv } from './config.types.js';
 
-/** Where uploaded images are stored (spec M3-07). */
-export type StorageSettings = {
+/** One storage bucket and the key that opens it. */
+export type BucketSettings = {
   endpoint: string;
   region: string;
   bucket: string;
   accessKeyId: string;
   secretAccessKey: string;
+};
+
+/** The private bucket (M9-11); it has no public address. */
+export type PrivateStorageSettings = BucketSettings;
+
+/** Where uploaded images are stored (spec M3-07). */
+export type StorageSettings = BucketSettings & {
   /** The bucket's public address, without a trailing slash. */
   publicUrl: string;
 };
@@ -125,6 +132,17 @@ export class AppConfigService {
       return undefined;
     }
     return settings as StorageSettings;
+  }
+
+  /** M9-11: the private bucket, or `undefined` when it is not set up. */
+  get privateStorage(): PrivateStorageSettings | undefined {
+    const bucket = this.config.get<string>('PRIVATE_STORAGE_BUCKET');
+    const accessKeyId = this.config.get<string>('PRIVATE_STORAGE_ACCESS_KEY_ID');
+    const secretAccessKey = this.config.get<string>('PRIVATE_STORAGE_SECRET_ACCESS_KEY');
+    const { endpoint, region } = this.storage ?? {};
+    // An empty value reaches here from `process.env` and also means "not set".
+    if (!bucket || !accessKeyId || !secretAccessKey || !endpoint || !region) return undefined;
+    return { endpoint, region, bucket, accessKeyId, secretAccessKey };
   }
 
   get isProduction(): boolean {

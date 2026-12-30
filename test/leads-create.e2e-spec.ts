@@ -278,6 +278,18 @@ describe('M4-01 manual leads: create (e2e)', () => {
     ]);
   });
 
+  it('M9-11 AC-6 saves an optional profession of up to 80 characters', async () => {
+    const saved = await create({ ...MINIMAL, profession: ' Entrepreneur ' }, 'sales').expect(201);
+    expect(saved.body.profession).toBe('Entrepreneur');
+    const detail = await agent('sales').get(`/api/v1/admin/leads/${saved.body.id}`).expect(200);
+    expect(detail.body.profession).toBe('Entrepreneur');
+
+    expect((await create(MINIMAL).expect(201)).body.profession).toBeNull();
+    await create({ ...MINIMAL, profession: 'x'.repeat(80) }).expect(201);
+    const long = await create({ ...MINIMAL, profession: 'x'.repeat(81) }).expect(400);
+    expect(long.body.errors[0].field).toBe('profession');
+  });
+
   it('each role allowed or forbidden on create', async () => {
     for (const role of ['super_admin', 'admin', 'sales'] as Role[]) {
       await create(MINIMAL, role).expect(201);

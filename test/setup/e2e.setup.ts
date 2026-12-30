@@ -25,3 +25,9 @@ process.env.FACEBOOK_CLIENT_SECRET = 'test-facebook-client-secret';
 // The shared secret the website's proxy sends with the visitor's IP (M2-12).
 export const TEST_WEB_PROXY_SECRET = 'test-web-proxy-secret-at-least-32-characters';
 process.env.WEB_PROXY_SECRET = TEST_WEB_PROXY_SECRET;
+
+// No test ever asks the real private bucket for the owner's signature (M9-11).
+// An empty value counts as not set, and wins over the local `.env`.
+process.env.PRIVATE_STORAGE_BUCKET = '';
+process.env.PRIVATE_STORAGE_ACCESS_KEY_ID = '';
+process.env.PRIVATE_STORAGE_SECRET_ACCESS_KEY = '';

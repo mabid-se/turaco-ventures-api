@@ -686,6 +686,8 @@ model Lead {
   preferredContact PreferredContact @default(whatsapp) @map("preferred_contact")
   email            String?
   city             String?
+  /// Printed on receipts (M9-11); staff fill it in only if the customer agrees.
+  profession       String?
   requestType      LeadRequestType  @default(trip) @map("request_type")
   tripId           String?          @map("trip_id") @db.Uuid
   departureId      String?          @map("departure_id") @db.Uuid

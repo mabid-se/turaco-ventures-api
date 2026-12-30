@@ -2,7 +2,8 @@
 
 Status: recorded December 27th, 2026; owner answers and samples added the same day. Each item needs its own approved spec first.
 
-**Built so far (December 28th, 2026), none merged yet:** web M9-05, web M9-06 and the API part of M9-10. Next: API M9-12 (spec approved) and the first web slice of M9-10 (stop showing service prices).
+**Live since December 29th, 2026:** the first web slice of M9-10 (service prices hidden) and the API's M9-10 and M9-12. Web M9-05 and
+M9-06 were merged the same day, with that web slice. Next: the second web slice of M9-10 (the plan), spec and mockups approved.
 
 This file is the same in both repos (`docs/milestones/M9-owner-requests.md`). Change both together. An item has the same
 number in both repos; the API part is built first.
@@ -20,7 +21,7 @@ number in both repos; the API part is built first.
 | M9-09 | Hide files and API calls from tools  | Yes | Yes | Not possible to hide fully; can be reduced           |
 | M9-10 | New quotation PDF design             | Yes | Yes | PDF exists, but has less than the owner's own quotes |
 | M9-11 | New booking receipt PDF              | Yes | Yes | Exists with less detail; the samples are receipts    |
-| M9-12 | Quotation photos, backup, long plans | Yes | -   | Found while building M9-10; must go live with it     |
+| M9-12 | Quotation photos, backup, long plans | Yes | -   | Found while building M9-10; live with it             |
 
 ## M9-01 Trip cost calculator
 
@@ -208,14 +209,14 @@ How the sheet works out a trip:
 - **Decided (owner, December 27th, 2026):** `/terms` is right as it is for now, so no deposit rule is added.
 - **Decided (owner, December 28th, 2026):** design D, with a photo that follows the trip, destination or service. Customers see
   only the total, never service prices, on the PDF, the share link and My quotes. (The tables above show how it was before.)
-- **API part: built** December 28th, 2026 (`api: docs/specs/M9-10-quotation-pdf-design.spec.md`).
-- **Web part:** two slices, the second has no spec yet:
-  1. Stop showing service prices on the share page and My quotes. **Built** December 29th, 2026, not live yet
+- **API part: live** since December 29th, 2026 (`api: docs/specs/M9-10-quotation-pdf-design.spec.md`).
+- **Web part:** two slices:
+  1. Stop showing service prices on the share page and My quotes. **Live** since December 29th, 2026
      (`web: docs/specs/M9-10-hide-service-prices.spec.md`).
   2. The plan in the quotation form (title, departure city, adults, children, days, included and not included, start from a
-     trip), and the same content on the share page and My quotes. After the API is live.
-- **Release order:** web slice 1, then the API's M9-10 and M9-12 together, then web slice 2. The live website
-  prints each service's price until slice 1 is live, and the new API no longer sends it, so the API must not go first.
+     trip), and the same content on the share page and My quotes. Spec approved December 30th, 2026
+     (`web: docs/specs/M9-10-quotation-plan.spec.md`); mockups approved the same day, not built yet.
+- **Release order:** web slice 1, then the API's M9-10 and M9-12 together (all live), then web slice 2, which is the only part left.
 
 ## M9-11 New booking receipt PDF
 
@@ -249,7 +250,8 @@ How the sheet works out a trip:
 
 ## M9-12 Quotation photos, backup and long plans in production (API)
 
-- **Found while building M9-10** (December 28th, 2026). Spec, approved: `api: docs/specs/M9-12-quotation-production-readiness.spec.md`.
+- **Live** since December 29th, 2026, together with the API's M9-10. The points below show how it was before.
+- **Found while building M9-10** (December 28th, 2026). Spec: `api: docs/specs/M9-12-quotation-production-readiness.spec.md`.
 - **Photos:** the production install leaves out a part of the photo package `sharp`, so every PDF there would show the default photo.
 - **Backup:** the nightly check must know the two new tables, or it may report a false failure.
 - **Long plans:** the API refuses requests over 100 KB, so the longest allowed plan cannot be saved.

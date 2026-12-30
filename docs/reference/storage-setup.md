@@ -210,3 +210,32 @@ the missing ones. With none it starts, and the upload route answers `503`.
   then delete the old token under Manage API tokens.
 - **A key leaked:** delete that token at once (uploads stop working), then
   create a new one as above.
+
+---
+
+## 9. The private bucket for the signed stamp (M9-11)
+
+Receipts carry the company stamp with the owner's signature. That file must
+never be in a public bucket, so it has its own bucket and its own key. Until
+this is done, receipts are made with the unsigned stamp.
+
+1. R2 Object Storage → **Create bucket** → name `turaco-private`, location
+   **Automatic**. Leave **Public Development URL** and **Custom Domains** off.
+2. Open the bucket → **Upload** → `docs/signatures/stamp-b-signed.svg` from your
+   computer. Keep the name `stamp-b-signed.svg`.
+3. **Manage API tokens** → **Create API token**: name `turaco-api private`,
+   permission **Object Read only**, only the bucket `turaco-private`, TTL
+   **Forever**. Copy both keys.
+4. Render → `turaco-api` → **Environment**: set `PRIVATE_STORAGE_BUCKET`
+   (`turaco-private`), `PRIVATE_STORAGE_ACCESS_KEY_ID` and
+   `PRIVATE_STORAGE_SECRET_ACCESS_KEY`, then **Save, rebuild and deploy**.
+5. Check: sign in as super admin or admin and download any receipt. It shows the
+   signature, and no longer says "needs no signature".
+
+- **All three or none:** with only some of them the API refuses to start. It also
+  refuses the photo bucket's name here.
+- **Look at the file in use:** `GET /admin/receipt-stamp` gives a link that works
+  for 5 minutes (super admin and admin only). Do not share the link.
+- **New signature:** upload a new file with the same name, then restart the
+  service. The app keeps the old one in memory until then.
+- **Still unsigned?** Render's log says why: look for `Signed stamp not used`.

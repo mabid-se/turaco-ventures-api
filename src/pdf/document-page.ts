@@ -1,9 +1,10 @@
-import type { QuotationPdfView, TextLine } from '../quotations/quotation-pdf.logic.js';
-import type { Doc } from './pdf-layout.js';
+import type { CompanyDetails } from '../common/company/company.constants.js';
+import type { TextLine } from '../quotations/quotation-pdf.logic.js';
 import {
   COLOURS,
   heightOf,
   mm,
+  type Doc,
   type Line,
   type PdfText,
   type Run,
@@ -11,9 +12,12 @@ import {
 } from './pdf-text.js';
 
 /**
- * M9-10: the page the quotation flows down. It knows how much room is left,
- * starts a new page with its small header, and draws rows of text.
+ * M9-10, M9-11: the page a quotation or receipt flows down. It knows how much
+ * room is left, starts a new page with its small header, and draws rows of text.
  */
+
+/** What every page prints: the company, the document's number and its title. */
+export type DocumentView = { company: Readonly<CompanyDetails>; number: string; title: string };
 
 export const PAGE = { width: mm(210), height: mm(297), left: mm(16), content: mm(178) } as const;
 export const RIGHT = PAGE.left + PAGE.content;
@@ -43,13 +47,13 @@ export type Row = { line: Line; indent: number; marker?: 'dot' | Line; after: nu
 
 const BULLET_INDENT = mm(4.5);
 
-export class QuotationPage {
+export class DocumentPage<View extends DocumentView = DocumentView> {
   y = 0;
 
   constructor(
     readonly doc: Doc,
     readonly text: PdfText,
-    readonly view: QuotationPdfView,
+    readonly view: View,
   ) {}
 
   /** The sand background; the footer is drawn at the end, when the page count is known. */

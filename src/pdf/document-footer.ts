@@ -1,10 +1,9 @@
-import type { Doc } from './pdf-layout.js';
-import { COLOURS, mm, type PdfText, type TextStyle } from './pdf-text.js';
-import { PAGE, RIGHT, STYLES, type QuotationPage } from './quotation-page.js';
+import { COLOURS, mm, type Doc, type PdfText, type TextStyle } from './pdf-text.js';
+import { PAGE, RIGHT, STYLES, type DocumentPage } from './document-page.js';
 
 /**
  * M9-10, design D: mountains, then a navy band with the company's contacts, the
- * quotation number and "Page 1 of 2". The shapes are the design's own drawings.
+ * document's number and "Page 1 of 2". The shapes are the design's own drawings.
  */
 
 const BAND_TOP = mm(282.7);
@@ -43,7 +42,7 @@ const WHATSAPP =
 const ENVELOPE_FLAP = 'm22 7-10 6L2 7';
 
 /** Draws the footer of every page; call it when all pages exist. */
-export function drawFooters(page: QuotationPage): void {
+export function drawFooters(page: DocumentPage): void {
   const { start, count } = page.doc.bufferedPageRange();
   for (let index = 0; index < count; index += 1) {
     page.doc.switchToPage(start + index);
@@ -75,7 +74,7 @@ function drawIn(text: PdfText, value: string, x: number, style = WHITE): number 
   return x + line.width;
 }
 
-function drawContacts({ doc, text, view }: QuotationPage): void {
+function drawContacts({ doc, text, view }: DocumentPage): void {
   const contacts = [
     { icon: drawPhone, value: view.company.phone },
     { icon: drawWhatsapp, value: view.company.whatsapp },
@@ -93,7 +92,7 @@ function drawContacts({ doc, text, view }: QuotationPage): void {
   }
 }
 
-function drawPageNumber({ text, view }: QuotationPage, pageNumber: string): void {
+function drawPageNumber({ text, view }: DocumentPage, pageNumber: string): void {
   const amber: TextStyle = { ...WHITE, font: 'semibold', colour: COLOURS.amber };
   const numberX = RIGHT - text.widthOf(pageNumber, amber);
   drawIn(text, view.number, numberX - mm(4) - text.widthOf(view.number, WHITE));
