@@ -23,6 +23,8 @@ Legend: C = create, R = read, U = update, D = archive/delete, - = no access.
 
 Owner decision of December 27th, 2026 (M9-01): the trip cost calculator (`trip-costs:*`) is for `super_admin` only. No other route, PDF or public page returns a cost.
 
+Owner decision of December 31st, 2026 (M9-03): `super_admin`, `admin` and `sales` (their own leads) can see a lead's Google contact, add it and update it (`google-contacts:read`, `:update`). Only `super_admin` gets the link into Google (`google-contacts:link`).
+
 Owner decision of December 30th, 2026 (M9-11): only `super_admin` and `admin` can open the signed stamp (`receipt-stamp:read`, a 5-minute link). Everyone who may download a receipt gets it with the stamp printed.
 
 Owner decisions of November 9th, 2026: operations has no access to payments (decision 29), and the vendor `cost_price` on rates is `super_admin` only, although sales and accounts read rates and operations edits them (decision 30).

@@ -14,6 +14,13 @@ export type BucketSettings = {
 /** The private bucket (M9-11); it has no public address. */
 export type PrivateStorageSettings = BucketSettings;
 
+/** The keys of the company's Google Contacts (M9-03). */
+export type GoogleContactsSettings = {
+  clientId: string;
+  clientSecret: string;
+  refreshToken: string;
+};
+
 /** Where uploaded images are stored (spec M3-07). */
 export type StorageSettings = BucketSettings & {
   /** The bucket's public address, without a trailing slash. */
@@ -143,6 +150,16 @@ export class AppConfigService {
     // An empty value reaches here from `process.env` and also means "not set".
     if (!bucket || !accessKeyId || !secretAccessKey || !endpoint || !region) return undefined;
     return { endpoint, region, bucket, accessKeyId, secretAccessKey };
+  }
+
+  /** M9-03: the Google Contacts keys, or `undefined` when it is not set up. */
+  get googleContacts(): GoogleContactsSettings | undefined {
+    const clientId = this.config.get<string>('GOOGLE_CONTACTS_CLIENT_ID');
+    const clientSecret = this.config.get<string>('GOOGLE_CONTACTS_CLIENT_SECRET');
+    const refreshToken = this.config.get<string>('GOOGLE_CONTACTS_REFRESH_TOKEN');
+    // An empty value reaches here from `process.env` and also means "not set".
+    if (!clientId || !clientSecret || !refreshToken) return undefined;
+    return { clientId, clientSecret, refreshToken };
   }
 
   get isProduction(): boolean {

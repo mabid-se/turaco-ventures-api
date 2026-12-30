@@ -31,3 +31,8 @@ process.env.WEB_PROXY_SECRET = TEST_WEB_PROXY_SECRET;
 process.env.PRIVATE_STORAGE_BUCKET = '';
 process.env.PRIVATE_STORAGE_ACCESS_KEY_ID = '';
 process.env.PRIVATE_STORAGE_SECRET_ACCESS_KEY = '';
+
+// No test ever reaches the company's real Google Contacts (M9-03).
+process.env.GOOGLE_CONTACTS_CLIENT_ID = '';
+process.env.GOOGLE_CONTACTS_CLIENT_SECRET = '';
+process.env.GOOGLE_CONTACTS_REFRESH_TOKEN = '';

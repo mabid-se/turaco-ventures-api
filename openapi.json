@@ -3155,6 +3155,383 @@
         ]
       }
     },
+    "/api/v1/admin/leads/{id}/google-contact": {
+      "get": {
+        "operationId": "getLeadGoogleContact",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleContactCardDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lead not found"
+          },
+          "503": {
+            "description": "Google Contacts is not answering. The lead is saved; try again later"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "The lead's contact card, read from Google now",
+        "tags": [
+          "Admin Leads"
+        ]
+      },
+      "post": {
+        "operationId": "addLeadToGoogleContacts",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddedGoogleContactCardDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lead not found"
+          },
+          "503": {
+            "description": "Google Contacts is not answering. The lead is saved; try again later, or Google Contacts is not set up"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Add the lead to Google Contacts, or show the contact that has its phone",
+        "tags": [
+          "Admin Leads"
+        ]
+      },
+      "patch": {
+        "operationId": "updateLeadGoogleContact",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleContactCardDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lead not found"
+          },
+          "409": {
+            "description": "This contact is no longer in Google. Add it again"
+          },
+          "503": {
+            "description": "Google Contacts is not answering. The lead is saved; try again later, or Google Contacts is not set up"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Give the contact the lead's name, and add its new phone or email",
+        "tags": [
+          "Admin Leads"
+        ]
+      }
+    },
     "/api/v1/admin/quotations": {
       "get": {
         "operationId": "listQuotations",
@@ -24157,6 +24534,175 @@
         },
         "required": [
           "userId"
+        ]
+      },
+      "GoogleContactStatus": {
+        "type": "string",
+        "enum": [
+          "off",
+          "not_added",
+          "saved"
+        ],
+        "description": "`off`: Google Contacts is not set up, so hide the button"
+      },
+      "GoogleContactDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "Ayesha Khan"
+          },
+          "phones": {
+            "example": [
+              "0300 1234567"
+            ],
+            "description": "As typed in Google",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "emails": {
+            "example": [
+              "ayesha@example.com"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "phones",
+          "emails"
+        ]
+      },
+      "GoogleContactField": {
+        "type": "string",
+        "enum": [
+          "name",
+          "phone",
+          "email"
+        ]
+      },
+      "GoogleContactDifferenceDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "example": "email",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoogleContactField"
+              }
+            ]
+          },
+          "leadValue": {
+            "type": "string",
+            "example": "ayesha@new.com"
+          },
+          "googleValue": {
+            "type": "string",
+            "nullable": true,
+            "example": "ayesha@old.com",
+            "description": "Several phones or emails are separated by a comma; null when Google has none"
+          }
+        },
+        "required": [
+          "field",
+          "leadValue",
+          "googleValue"
+        ]
+      },
+      "GoogleContactCardDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "example": "saved",
+            "description": "`off`: Google Contacts is not set up, so hide the button",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoogleContactStatus"
+              }
+            ]
+          },
+          "contact": {
+            "nullable": true,
+            "description": "Only when `saved`",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoogleContactDto"
+              }
+            ]
+          },
+          "differences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoogleContactDifferenceDto"
+            }
+          },
+          "openUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://contacts.google.com/person/c123",
+            "description": "Super admin only; null for everyone else"
+          }
+        },
+        "required": [
+          "status",
+          "contact",
+          "differences",
+          "openUrl"
+        ]
+      },
+      "AddedGoogleContactCardDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "example": "saved",
+            "description": "`off`: Google Contacts is not set up, so hide the button",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoogleContactStatus"
+              }
+            ]
+          },
+          "contact": {
+            "nullable": true,
+            "description": "Only when `saved`",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoogleContactDto"
+              }
+            ]
+          },
+          "differences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoogleContactDifferenceDto"
+            }
+          },
+          "openUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://contacts.google.com/person/c123",
+            "description": "Super admin only; null for everyone else"
+          },
+          "added": {
+            "type": "boolean",
+            "example": true,
+            "description": "false when the contact was already in Google"
+          }
+        },
+        "required": [
+          "status",
+          "contact",
+          "differences",
+          "openUrl",
+          "added"
         ]
       },
       "QuotationLeadRefDto": {

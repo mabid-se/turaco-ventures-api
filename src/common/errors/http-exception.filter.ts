@@ -4,7 +4,8 @@ import { reportRequestError } from '../../monitoring/error-reporting.js';
 import { routePatternOf } from '../../monitoring/monitoring.logic.js';
 import { REQUEST_ID_HEADER } from '../http/request-id.logic.js';
 import { REFUSAL_REASON_LOCAL, refusalMarkOf } from '../turnstile/turnstile-failed.exception.js';
-import { isRequestTooLarge, normalizeHttpError } from './error-response.js';
+import { buildErrorBody, isRequestTooLarge, normalizeHttpError } from './error-response.js';
+import { ShownUnavailableException } from './shown-unavailable.exception.js';
 
 function statusOf(exception: unknown): number {
   if (exception instanceof HttpException) {
@@ -41,7 +42,11 @@ export class HttpExceptionFilter implements ExceptionFilter {
       response.locals[REFUSAL_REASON_LOCAL] = refusalReason;
     }
 
-    response.status(statusCode).json(normalizeHttpError(statusCode, payload));
+    const body =
+      exception instanceof ShownUnavailableException
+        ? buildErrorBody({ statusCode, message: exception.message })
+        : normalizeHttpError(statusCode, payload);
+    response.status(statusCode).json(body);
   }
 
   private report(exception: unknown, status: number, request: Request, response: Response): void {

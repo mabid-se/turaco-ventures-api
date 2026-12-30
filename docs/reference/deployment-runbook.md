@@ -53,23 +53,24 @@ deploy. To refresh by hand: **Manual Deploy → Deploy latest commit**.
 2. **New → Blueprint**, choose the repo and branch `main`. Render reads
    `render.yaml` and asks for the secret values:
 
-   | Variable                                                        | Value                                                                                                                                        |
-   | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-   | `DATABASE_URL`                                                  | Neon pooled connection string; as `turaco_app` once section 6 is done                                                                        |
-   | `DIRECT_URL`                                                    | Neon direct connection string                                                                                                                |
-   | `CORS_ORIGINS`                                                  | the web app's origin(s), comma-separated, for example `https://turacoventures.vercel.app`; `https://` only, never `http://localhost` (M7-05) |
-   | `TURNSTILE_SECRET_KEY`                                          | Cloudflare Turnstile secret key for the public forms                                                                                         |
-   | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | Auth email sender, from `docs/reference/gmail-api-email-setup.md`                                                                            |
-   | `EMAIL_FROM`                                                    | The sending Gmail address, for example `Turaco Ventures <turacoventures@gmail.com>` (no surrounding quotes)                                  |
-   | `WEB_PROXY_SECRET`                                              | 32+ random characters (`openssl rand -base64 32`); the same value as `WEB_PROXY_SECRET` in Vercel (M2-12)                                    |
-   | `BETTER_AUTH_SECRET`                                            | 32 random bytes, base64 (`openssl rand -base64 32`); never reused locally                                                                    |
-   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                      | From `docs/reference/oauth-setup.md`                                                                                                         |
-   | `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`                  | From `docs/reference/oauth-setup.md`                                                                                                         |
-   | `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY_ID`   | From `docs/reference/storage-setup.md`                                                                                                       |
-   | `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_PUBLIC_URL`               | From `docs/reference/storage-setup.md`                                                                                                       |
-   | `PRIVATE_STORAGE_BUCKET`, `PRIVATE_STORAGE_ACCESS_KEY_ID`       | From `docs/reference/storage-setup.md`, section 9; may stay empty (then receipts are unsigned)                                               |
-   | `PRIVATE_STORAGE_SECRET_ACCESS_KEY`                             | The same                                                                                                                                     |
-   | `SENTRY_DSN`                                                    | From section 5; may stay empty (then nothing is sent)                                                                                        |
+   | Variable                                                                                      | Value                                                                                                                                        |
+   | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `DATABASE_URL`                                                                                | Neon pooled connection string; as `turaco_app` once section 6 is done                                                                        |
+   | `DIRECT_URL`                                                                                  | Neon direct connection string                                                                                                                |
+   | `CORS_ORIGINS`                                                                                | the web app's origin(s), comma-separated, for example `https://turacoventures.vercel.app`; `https://` only, never `http://localhost` (M7-05) |
+   | `TURNSTILE_SECRET_KEY`                                                                        | Cloudflare Turnstile secret key for the public forms                                                                                         |
+   | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`                               | Auth email sender, from `docs/reference/gmail-api-email-setup.md`                                                                            |
+   | `EMAIL_FROM`                                                                                  | The sending Gmail address, for example `Turaco Ventures <turacoventures@gmail.com>` (no surrounding quotes)                                  |
+   | `WEB_PROXY_SECRET`                                                                            | 32+ random characters (`openssl rand -base64 32`); the same value as `WEB_PROXY_SECRET` in Vercel (M2-12)                                    |
+   | `BETTER_AUTH_SECRET`                                                                          | 32 random bytes, base64 (`openssl rand -base64 32`); never reused locally                                                                    |
+   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                                                    | From `docs/reference/oauth-setup.md`                                                                                                         |
+   | `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`                                                | From `docs/reference/oauth-setup.md`                                                                                                         |
+   | `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY_ID`                                 | From `docs/reference/storage-setup.md`                                                                                                       |
+   | `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_PUBLIC_URL`                                             | From `docs/reference/storage-setup.md`                                                                                                       |
+   | `PRIVATE_STORAGE_BUCKET`, `PRIVATE_STORAGE_ACCESS_KEY_ID`                                     | From `docs/reference/storage-setup.md`, section 9; may stay empty (then receipts are unsigned)                                               |
+   | `PRIVATE_STORAGE_SECRET_ACCESS_KEY`                                                           | The same                                                                                                                                     |
+   | `GOOGLE_CONTACTS_CLIENT_ID`, `GOOGLE_CONTACTS_CLIENT_SECRET`, `GOOGLE_CONTACTS_REFRESH_TOKEN` | From `docs/reference/google-contacts-setup.md`; may stay empty (then the button on a lead is hidden)                                         |
+   | `SENTRY_DSN`                                                                                  | From section 5; may stay empty (then nothing is sent)                                                                                        |
 
    Production refuses to start without the sign-in values.
    `NODE_ENV`, `HUSKY`, `NODE_VERSION` and `STORAGE_REGION` are already set by
@@ -181,38 +182,41 @@ asks for the value. What each one means, and which are needed locally:
 `.env.example`. A test in `test/docs-consistency.spec.ts` fails when this list,
 `.env.example` and the config disagree.
 
-| Variable                            | Production (Render)                                      |
-| ----------------------------------- | -------------------------------------------------------- |
-| `NODE_ENV`                          | `render.yaml` value (`production`)                       |
-| `PORT`                              | set by Render                                            |
-| `DATABASE_URL`                      | secret, section 2; as `turaco_app` after section 6       |
-| `DIRECT_URL`                        | secret, section 2 (the owner; migrations use it)         |
-| `TEST_DATABASE_URL`                 | never; local tests and CI only                           |
-| `CORS_ORIGINS`                      | secret, section 2                                        |
-| `WEB_URL`                           | `render.yaml` value                                      |
-| `TURNSTILE_SECRET_KEY`              | secret, section 2                                        |
-| `WEB_PROXY_SECRET`                  | secret, section 2 (the same value as in Vercel)          |
-| `BETTER_AUTH_SECRET`                | secret, section 2                                        |
-| `BETTER_AUTH_URL`                   | `render.yaml` value                                      |
-| `GMAIL_CLIENT_ID`                   | secret, section 2                                        |
-| `GMAIL_CLIENT_SECRET`               | secret, section 2                                        |
-| `GMAIL_REFRESH_TOKEN`               | secret, section 2                                        |
-| `EMAIL_FROM`                        | secret, section 2                                        |
-| `GOOGLE_CLIENT_ID`                  | secret, `docs/reference/oauth-setup.md`                  |
-| `GOOGLE_CLIENT_SECRET`              | secret, `docs/reference/oauth-setup.md`                  |
-| `FACEBOOK_CLIENT_ID`                | secret, `docs/reference/oauth-setup.md`                  |
-| `FACEBOOK_CLIENT_SECRET`            | secret, `docs/reference/oauth-setup.md`                  |
-| `STORAGE_ENDPOINT`                  | secret, `docs/reference/storage-setup.md`                |
-| `STORAGE_REGION`                    | `render.yaml` value (`auto`)                             |
-| `STORAGE_BUCKET`                    | secret, `docs/reference/storage-setup.md`                |
-| `STORAGE_ACCESS_KEY_ID`             | secret, `docs/reference/storage-setup.md`                |
-| `STORAGE_SECRET_ACCESS_KEY`         | secret, `docs/reference/storage-setup.md`                |
-| `STORAGE_PUBLIC_URL`                | secret, `docs/reference/storage-setup.md`                |
-| `PRIVATE_STORAGE_BUCKET`            | secret, storage guide section 9 (optional, M9-11)        |
-| `PRIVATE_STORAGE_ACCESS_KEY_ID`     | secret, storage guide section 9 (optional)               |
-| `PRIVATE_STORAGE_SECRET_ACCESS_KEY` | secret, storage guide section 9 (optional)               |
-| `SENTRY_DSN`                        | secret, section 5 (optional: without it nothing is sent) |
-| `RENDER_GIT_COMMIT`                 | set by Render on every deploy; never set it by hand      |
+| Variable                            | Production (Render)                                                 |
+| ----------------------------------- | ------------------------------------------------------------------- |
+| `NODE_ENV`                          | `render.yaml` value (`production`)                                  |
+| `PORT`                              | set by Render                                                       |
+| `DATABASE_URL`                      | secret, section 2; as `turaco_app` after section 6                  |
+| `DIRECT_URL`                        | secret, section 2 (the owner; migrations use it)                    |
+| `TEST_DATABASE_URL`                 | never; local tests and CI only                                      |
+| `CORS_ORIGINS`                      | secret, section 2                                                   |
+| `WEB_URL`                           | `render.yaml` value                                                 |
+| `TURNSTILE_SECRET_KEY`              | secret, section 2                                                   |
+| `WEB_PROXY_SECRET`                  | secret, section 2 (the same value as in Vercel)                     |
+| `BETTER_AUTH_SECRET`                | secret, section 2                                                   |
+| `BETTER_AUTH_URL`                   | `render.yaml` value                                                 |
+| `GMAIL_CLIENT_ID`                   | secret, section 2                                                   |
+| `GMAIL_CLIENT_SECRET`               | secret, section 2                                                   |
+| `GMAIL_REFRESH_TOKEN`               | secret, section 2                                                   |
+| `EMAIL_FROM`                        | secret, section 2                                                   |
+| `GOOGLE_CLIENT_ID`                  | secret, `docs/reference/oauth-setup.md`                             |
+| `GOOGLE_CLIENT_SECRET`              | secret, `docs/reference/oauth-setup.md`                             |
+| `FACEBOOK_CLIENT_ID`                | secret, `docs/reference/oauth-setup.md`                             |
+| `FACEBOOK_CLIENT_SECRET`            | secret, `docs/reference/oauth-setup.md`                             |
+| `STORAGE_ENDPOINT`                  | secret, `docs/reference/storage-setup.md`                           |
+| `STORAGE_REGION`                    | `render.yaml` value (`auto`)                                        |
+| `STORAGE_BUCKET`                    | secret, `docs/reference/storage-setup.md`                           |
+| `STORAGE_ACCESS_KEY_ID`             | secret, `docs/reference/storage-setup.md`                           |
+| `STORAGE_SECRET_ACCESS_KEY`         | secret, `docs/reference/storage-setup.md`                           |
+| `STORAGE_PUBLIC_URL`                | secret, `docs/reference/storage-setup.md`                           |
+| `PRIVATE_STORAGE_BUCKET`            | secret, storage guide section 9 (optional, M9-11)                   |
+| `PRIVATE_STORAGE_ACCESS_KEY_ID`     | secret, storage guide section 9 (optional)                          |
+| `PRIVATE_STORAGE_SECRET_ACCESS_KEY` | secret, storage guide section 9 (optional)                          |
+| `GOOGLE_CONTACTS_CLIENT_ID`         | secret, `docs/reference/google-contacts-setup.md` (optional, M9-03) |
+| `GOOGLE_CONTACTS_CLIENT_SECRET`     | secret, the same guide (optional)                                   |
+| `GOOGLE_CONTACTS_REFRESH_TOKEN`     | secret, the same guide (optional)                                   |
+| `SENTRY_DSN`                        | secret, section 5 (optional: without it nothing is sent)            |
+| `RENDER_GIT_COMMIT`                 | set by Render on every deploy; never set it by hand                 |
 
 The seed, e2e seed and backup variables are not the app's: they are listed at the
 end of `.env.example` and never go into Render.

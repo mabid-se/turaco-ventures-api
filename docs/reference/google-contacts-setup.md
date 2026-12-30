@@ -1,7 +1,7 @@
 # Google Contacts setup (M9-03)
 
-Status: for later. **Do this only when M9-03 is about to be built**, because Google cancels access that is not used for 6 months.
-Takes about 20 minutes, once. The variable names below are planned; the app does not read them yet.
+Status: the API is ready for it (December 31st, 2026). **Do this when the web part of M9-03 is live**, because Google cancels access that is
+not used for 6 months. Takes about 20 minutes, once. Until then the button stays hidden and everything else works.
 
 You will end up with three values:
 

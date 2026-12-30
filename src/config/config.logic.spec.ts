@@ -509,3 +509,31 @@ describe('resolveConfigMode (explicit OpenAPI export flag)', () => {
     expect(resolveConfigMode({ npm_lifecycle_event: 'openapi:export' })).toBe('runtime');
   });
 });
+
+describe('parseEnv Google Contacts settings (M9-03 AC-10)', () => {
+  const CONTACTS = {
+    GOOGLE_CONTACTS_CLIENT_ID: 'contacts-id',
+    GOOGLE_CONTACTS_CLIENT_SECRET: 'contacts-secret-value',
+    GOOGLE_CONTACTS_REFRESH_TOKEN: 'contacts-refresh-value',
+  };
+
+  it('are optional, also in production', () => {
+    const message = messageOf(
+      capture(() => parseEnv({ ...validDevelopmentEnv(), NODE_ENV: 'production' })),
+    );
+    expect(message).not.toContain('GOOGLE_CONTACTS');
+    expect(parseOrFail(validDevelopmentEnv()).GOOGLE_CONTACTS_CLIENT_ID).toBeUndefined();
+  });
+
+  it('are read as a set of three, and a missing one is named', () => {
+    const env = { ...validDevelopmentEnv(), ...CONTACTS };
+    expect(parseOrFail(env)).toMatchObject(CONTACTS);
+    for (const name of Object.keys(CONTACTS)) {
+      const message = messageOf(capture(() => parseEnv({ ...env, [name]: '' })));
+      expect(message).toContain(
+        `- ${name}: required (set all three Google Contacts settings or none)`,
+      );
+      expect(message).not.toMatch(/secret-value|refresh-value/);
+    }
+  });
+});

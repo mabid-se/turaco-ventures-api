@@ -42,6 +42,10 @@ const EXPECTED: Record<string, Role[]> = {
   'leads:delete': ['super_admin', 'admin', 'sales'],
   'leads:read:all': ['super_admin', 'admin'],
   'leads:assign': ['super_admin', 'admin'],
+  // Google Contacts (M9-03 Q4 A); the link into Google is the owner's (AC-7)
+  'google-contacts:read': ['super_admin', 'admin', 'sales'],
+  'google-contacts:update': ['super_admin', 'admin', 'sales'],
+  'google-contacts:link': ['super_admin'],
 
   // Quotations
   'quotations:read': ['super_admin', 'admin', 'sales', 'operations', 'accounts'],

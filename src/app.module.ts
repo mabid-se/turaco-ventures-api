@@ -8,6 +8,7 @@ import { AppConfigModule } from './config/config.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { DestinationsModule } from './destinations/destinations.module.js';
 import { ExpensesModule } from './expenses/expenses.module.js';
+import { GoogleContactsModule } from './google-contacts/google-contacts.module.js';
 import { HealthModule } from './health/health.module.js';
 import { HotelsModule } from './hotels/hotels.module.js';
 import { IpBlocksModule } from './ip-blocks/ip-blocks.module.js';
@@ -56,6 +57,7 @@ export const DEFAULT_THROTTLE = { name: 'default', ttl: 60_000, limit: 60 } as c
     PublicReviewsModule,
     StaffModule,
     LeadsModule,
+    GoogleContactsModule,
     QuotationsModule,
     ProfileModule,
     DashboardModule,

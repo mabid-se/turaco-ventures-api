@@ -1,6 +1,6 @@
 # M9-03 Add a lead to Google Contacts
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: API `M2-11-gmail-api-auth-email` (same way of signing in to Google), `M9-02-readable-ids`; web M9-03 (not written yet)
 Drafted: December 31st, 2026
@@ -124,12 +124,20 @@ None. The answers are below.
 
 ## Test evidence
 
-| AC         | Level       | File                                                                     | Test                                        |
-| ---------- | ----------- | ------------------------------------------------------------------------ | ------------------------------------------- |
-| AC-1, AC-3 | HTTP        | `test/google-contacts.e2e-spec.ts`                                       | added once, history note, second lead       |
-| AC-2, AC-5 | unit + HTTP | `src/google-contacts/google-contacts.logic.spec.ts`, same HTTP file      | number formats, differences                 |
-| AC-4, AC-6 | HTTP        | `test/google-contacts.e2e-spec.ts`                                       | changed or deleted in Google, update, `409` |
-| AC-7       | HTTP        | `test/google-contacts-roles.e2e-spec.ts`, `test/role-matrix.e2e-spec.ts` | link by role, own leads, guest              |
-| AC-8       | HTTP        | `test/google-contacts.e2e-spec.ts`                                       | two presses at once                         |
-| AC-9       | unit + HTTP | Google client spec, same HTTP file                                       | slow, refused, reservation released         |
-| AC-10      | unit + HTTP | `src/config/config.logic.spec.ts`, same HTTP file                        | none, some, all values                      |
+Built December 31st, 2026 on branch `M9-03-GoogleContacts`, tests first. Red: the module, routes, permissions and settings did not exist. Green: see the summary in `docs/PROGRESS.md`.
+
+| AC         | Level       | File                                                                     | Test                                           |
+| ---------- | ----------- | ------------------------------------------------------------------------ | ---------------------------------------------- |
+| AC-1, AC-3 | HTTP        | `test/google-contacts.e2e-spec.ts`                                       | added once, history note, second lead          |
+| AC-2, AC-5 | unit + HTTP | `src/google-contacts/google-contacts.logic.spec.ts`, same HTTP file      | number formats, later page, differences        |
+| AC-4, AC-6 | HTTP        | `test/google-contacts.e2e-spec.ts`                                       | changed or deleted in Google, update, `409`    |
+| AC-7       | HTTP        | `test/google-contacts-roles.e2e-spec.ts`, `test/role-matrix.e2e-spec.ts` | link by role, own leads, guest                 |
+| AC-8       | HTTP        | `test/google-contacts.e2e-spec.ts`                                       | three presses at once, reservation runs out    |
+| AC-9       | unit + HTTP | `src/google-contacts/people-client.spec.ts`, same HTTP file              | slow, refused, reservation released, safe logs |
+| AC-10      | unit + HTTP | `src/config/config.logic.spec.ts`, same HTTP file                        | none, some, all values                         |
+
+## Build notes
+
+- The shared error filter hides the message of every `5xx`. `ShownUnavailableException` (`src/common/errors/`) is the one exception, for messages written for the user.
+- Google's documents do not say what a deleted contact answers. The app treats `404` as deleted; the owner's live check covers it.
+- 10 seconds is the limit for each call to Google. A second press waits up to 10 seconds for the first one, then gets the `503`.
