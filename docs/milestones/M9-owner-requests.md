@@ -3,7 +3,7 @@
 Status: recorded December 27th, 2026; owner answers and samples added the same day. Each item needs its own approved spec first.
 
 **Live since December 29th, 2026:** the first web slice of M9-10 (service prices hidden) and the API's M9-10 and M9-12. Web M9-05 and
-M9-06 were merged the same day, with that web slice. The second web slice of M9-10 (the plan) was built December 30th, 2026 and waits for its merge.
+M9-06 were merged the same day, with that web slice. The second web slice of M9-10 (the plan) was merged December 31st, 2026.
 
 This file is the same in both repos (`docs/milestones/M9-owner-requests.md`). Change both together. An item has the same
 number in both repos; the API part is built first.
@@ -57,6 +57,8 @@ How the sheet works out a trip:
 - **Decided (owner, December 27th, 2026):** the calculator shows the exact cost a person. The owner types the selling price beside it, and the app shows the
   profit a person. The trip's price changes only when the owner presses a button such as "Use this price".
 - **Decided (owner, December 27th, 2026):** only the super admin sees and edits costs.
+- **API part:** merged December 31st, 2026 (`api: docs/specs/M9-01-trip-cost-calculator.spec.md`, pull request #109).
+- **Web part:** spec approved December 31st, 2026 (`web: docs/specs/M9-01-trip-cost-calculator.spec.md`). A mockup comes before the code.
 
 ## M9-02 Readable ids in addresses
 
@@ -215,8 +217,9 @@ How the sheet works out a trip:
      (`web: docs/specs/M9-10-hide-service-prices.spec.md`).
   2. The plan in the quotation form (title, departure city, adults, children, days, included and not included, start from a
      trip), and the same content on the share page and My quotes. Spec approved December 30th, 2026
-     (`web: docs/specs/M9-10-quotation-plan.spec.md`); mockups approved and built the same day, not merged yet.
-- **Release order:** web slice 1, then the API's M9-10 and M9-12 together (all live), then web slice 2 (built, waits for its merge).
+     (`web: docs/specs/M9-10-quotation-plan.spec.md`); mockups approved and built the same day, merged December 31st, 2026
+     (web pull request #101).
+- **Release order:** web slice 1, then the API's M9-10 and M9-12 together (all live), then web slice 2 (merged).
 
 ## M9-11 New booking receipt PDF
 
@@ -249,7 +252,7 @@ How the sheet works out a trip:
   - The sales tax line is left out, as it is 0 on both samples.
 - **API part: live** since December 30th, 2026 (`api: docs/specs/M9-11-booking-receipt-pdf.spec.md`), with the signed stamp. The table
   above shows how it was before. The receipt download in the web app needs no change.
-- **Web part:** one slice, `M9-11-lead-profession`. Its spec is not written yet.
+- **Web part:** one slice, `M9-11-lead-profession`. Spec approved December 31st, 2026 (`web: docs/specs/M9-11-lead-profession.spec.md`).
   - Sync `openapi.json` and generate the client.
   - Staff lead form (add and edit): an optional "Profession" field, up to 80 characters; emptying it removes the saved value.
   - Lead page: show the profession with the customer's other details when there is one.
