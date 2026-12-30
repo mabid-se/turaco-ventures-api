@@ -1,7 +1,8 @@
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { PutObjectCommand, type S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Injectable } from '@nestjs/common';
 import { AppConfigService, type StorageSettings } from '../config/app-config.service.js';
+import { createS3Client } from './s3-client.js';
 
 export type { StorageSettings } from '../config/app-config.service.js';
 
@@ -56,19 +57,7 @@ export class StorageService {
   }
 
   private clientFor(settings: StorageSettings): S3Client {
-    this.client ??= new S3Client({
-      endpoint: settings.endpoint,
-      region: settings.region,
-      credentials: {
-        accessKeyId: settings.accessKeyId,
-        secretAccessKey: settings.secretAccessKey,
-      },
-      // `<endpoint>/<bucket>/<key>`, the address form R2 documents.
-      forcePathStyle: true,
-      // Without this the SDK adds a checksum the browser cannot send.
-      requestChecksumCalculation: 'WHEN_REQUIRED',
-      responseChecksumValidation: 'WHEN_REQUIRED',
-    });
+    this.client ??= createS3Client(settings);
     return this.client;
   }
 }

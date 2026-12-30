@@ -93,6 +93,8 @@ const EXPECTED: Record<string, Role[]> = {
   'payments:update': ['super_admin', 'accounts'],
   'payments:delete': ['super_admin', 'accounts'],
   'payments:read:own': ['customer'],
+  // M9-11 AC-12: opening the owner's signed stamp
+  'receipt-stamp:read': ['super_admin', 'admin'],
 
   // Reports
   'reports:read': ['super_admin', 'admin', 'accounts'],

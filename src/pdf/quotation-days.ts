@@ -1,11 +1,13 @@
-import type { QuotationPdfDay } from '../quotations/quotation-pdf.logic.js';
+import type { QuotationPdfDay, QuotationPdfView } from '../quotations/quotation-pdf.logic.js';
 import { COLOURS, heightOf, mm, type Line, type Run } from './pdf-text.js';
-import { PAGE, rowsHeight, STYLES, type QuotationPage, type Row } from './quotation-page.js';
+import { PAGE, rowsHeight, STYLES, type DocumentPage, type Row } from './document-page.js';
 
 /**
  * M9-10, design D: the day-by-day plan as an amber timeline. A long day runs
  * over the page end; its title always keeps the start of its text (AC-11).
  */
+
+type QuotationPage = DocumentPage<QuotationPdfView>;
 
 const CIRCLE = mm(10);
 const RAIL = { x: PAGE.left + mm(5), width: mm(0.8) };

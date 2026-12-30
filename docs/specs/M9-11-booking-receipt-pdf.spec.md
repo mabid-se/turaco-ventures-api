@@ -141,14 +141,23 @@ None. The answers are below.
 
 ## Test evidence
 
-Plan; red and green results come after the build.
+Built December 30th, 2026 on branch `M9-11-BookingReceipt`, tests first. Red: the new tests failed because the content, layout, settings, stamp and
+route did not exist yet; the git check (AC-9) failed when a signature file was put in git's index for a moment. Green: see the summary in
+`docs/PROGRESS.md`.
 
-| AC                  | Level       | File                                                                            | Test                                             |
-| ------------------- | ----------- | ------------------------------------------------------------------------------- | ------------------------------------------------ |
-| AC-1 to AC-5, AC-10 | unit + HTTP | `src/payments/receipt.logic.spec.ts`, `test/payments-receipt.e2e-spec.ts`       | header, details, list so far, included, no quote |
-| AC-6                | HTTP        | `test/leads-create.e2e-spec.ts`, `test/leads-edit.e2e-spec.ts`                  | saves, clears, over 80 refused, printed          |
-| AC-7, AC-8          | unit + HTTP | `src/pdf/receipt-stamp.spec.ts`, `test/payments-receipt.e2e-spec.ts`            | made-up signed file; missing; damaged            |
-| AC-9                | unit        | `test/private-files.spec.ts`                                                    | no signature file in git                         |
-| AC-11               | HTTP + hand | `test/payments-receipt.e2e-spec.ts`                                             | all text there, page numbers; looked at          |
-| roles               | HTTP        | `test/payments-receipt.e2e-spec.ts`, `test/me-payments.e2e-spec.ts`, lead tests | each role allowed or forbidden                   |
-| AC-12               | HTTP        | `test/receipt-stamp.e2e-spec.ts`                                                | link for two roles, others refused, no file      |
+| AC                  | Level       | File                                                                             | Test                                                            |
+| ------------------- | ----------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| AC-1 to AC-5, AC-10 | unit + HTTP | `src/payments/receipt.logic.spec.ts`, `test/payments-receipt.e2e-spec.ts`        | header, details, list so far, included, no quotation            |
+| AC-6                | unit + HTTP | `src/leads/lead-details.logic.spec.ts`, `test/leads-create`, `test/leads-edit`   | saves, clears, over 80 refused, roles; printed (receipt test)   |
+| AC-7, AC-8          | unit + HTTP | `src/pdf/receipt-stamp.spec.ts`, `test/payments-receipt.e2e-spec.ts`             | made-up signed file; missing, refused, damaged, never answering |
+| AC-7, AC-8          | unit        | `src/uploads/private-storage.service.spec.ts`, `src/config/config.logic.spec.ts` | time and size limits; three settings or none                    |
+| AC-9                | unit        | `test/private-files.spec.ts`                                                     | no signature file in git                                        |
+| AC-11               | unit + HTTP | `src/pdf/receipt.template.spec.ts`, `test/payments-receipt.e2e-spec.ts`          | all text there, page numbers, one stamp; looked at              |
+| AC-12, roles        | HTTP        | `test/receipt-stamp.e2e-spec.ts`, `test/role-matrix.e2e-spec.ts`                 | link for two roles, others refused, no file                     |
+
+## Build notes
+
+- `GET /admin/receipt-stamp` also answers `503` when Cloudflare does not answer or refuses the key, so a wrong setting is not reported as "no file".
+- The app refuses to start if `PRIVATE_STORAGE_BUCKET` is the public photo bucket.
+- A typical receipt is one page: the stamp stands beside "Included". When they do not fit, both move to the next page together.
+- The quotation PDF now shares its header, page and footer with the receipt; before and after were compared and are the same picture.

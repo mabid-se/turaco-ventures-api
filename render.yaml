@@ -107,6 +107,15 @@ services:
         sync: false
       - key: STORAGE_PUBLIC_URL
         sync: false
+      # The private R2 bucket with the owner's signed stamp for receipts (M9-11).
+      # Optional: all three or none; without them receipts are unsigned.
+      # Setup: docs/reference/storage-setup.md, section 9.
+      - key: PRIVATE_STORAGE_BUCKET
+        sync: false
+      - key: PRIVATE_STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: PRIVATE_STORAGE_SECRET_ACCESS_KEY
+        sync: false
       # Sentry error reports (M7-04). Optional: without it nothing is sent.
       # Setup: docs/reference/deployment-runbook.md, section 5.
       - key: SENTRY_DSN

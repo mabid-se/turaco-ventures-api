@@ -11,6 +11,7 @@ import {
   readWebUrl,
   type ConfigRequirements,
 } from './config.readers.js';
+import { readPrivateStorageEnv } from './config.private-storage.js';
 import { readStorageEnv } from './config.storage.js';
 import type {
   AppConfig,
@@ -117,6 +118,7 @@ export function parseEnv(env: EnvSource, options: ParseEnvOptions = {}): AppConf
   const turnstileSecretKey = readString(env, 'TURNSTILE_SECRET_KEY');
   const webProxySecret = readWebProxySecret(env, issues, requirements.integrationsRequired);
   const storage = readStorageEnv(env, issues, requirements.integrationsRequired);
+  const privateStorage = readPrivateStorageEnv(env, issues);
   const monitoring = readMonitoringEnv(env, issues);
 
   if (nodeEnv === undefined || port === undefined || issues.length > 0) {
@@ -135,6 +137,7 @@ export function parseEnv(env: EnvSource, options: ParseEnvOptions = {}): AppConf
     WEB_PROXY_SECRET: webProxySecret,
     ...auth,
     ...storage,
+    ...privateStorage,
     ...monitoring,
   };
 }

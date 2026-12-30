@@ -33,6 +33,18 @@ export class LeadDetailsFieldsDto {
   @MaxLength(120)
   city?: string | null;
 
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    maxLength: 80,
+    example: 'Entrepreneur',
+    description: 'Printed on receipts; fill it in only if the customer agrees',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  profession?: string | null;
+
   @ApiPropertyOptional({ type: String, format: 'uuid', nullable: true })
   @IsOptional()
   @IsUUID()

@@ -461,6 +461,43 @@ describe('parseEnv storage settings (M3-07 AC-8)', () => {
   });
 });
 
+describe('parseEnv private storage settings (M9-11)', () => {
+  const PRIVATE = {
+    PRIVATE_STORAGE_BUCKET: 'turaco-private',
+    PRIVATE_STORAGE_ACCESS_KEY_ID: 'private-key-id',
+    PRIVATE_STORAGE_SECRET_ACCESS_KEY: 'private-secret-key-value',
+  };
+
+  it('are optional, also in production', () => {
+    const message = messageOf(
+      capture(() => parseEnv({ ...validDevelopmentEnv(), NODE_ENV: 'production' })),
+    );
+    expect(message).not.toContain('PRIVATE_STORAGE');
+    expect(parseOrFail(validDevelopmentEnv()).PRIVATE_STORAGE_BUCKET).toBeUndefined();
+  });
+
+  it('are read as a set of three', () => {
+    const env = { ...validDevelopmentEnv(), ...validStorageEnv(), ...PRIVATE };
+    expect(parseOrFail(env)).toMatchObject(PRIVATE);
+
+    const message = messageOf(
+      capture(() => parseEnv({ ...env, PRIVATE_STORAGE_ACCESS_KEY_ID: '' })),
+    );
+    expect(message).toContain(
+      '- PRIVATE_STORAGE_ACCESS_KEY_ID: required (set all three private storage settings or none)',
+    );
+    expect(message).not.toContain('private-secret-key-value');
+  });
+
+  it('refuse the public photo bucket', () => {
+    const env = { ...validDevelopmentEnv(), ...validStorageEnv(), ...PRIVATE };
+    const message = messageOf(
+      capture(() => parseEnv({ ...env, PRIVATE_STORAGE_BUCKET: 'turaco-images' })),
+    );
+    expect(message).toContain('- PRIVATE_STORAGE_BUCKET: must not be the public photo bucket');
+  });
+});
+
 describe('resolveConfigMode (explicit OpenAPI export flag)', () => {
   it('selects openapi-export only when the explicit flag is true', () => {
     expect(resolveConfigMode({ OPENAPI_EXPORT: 'true' })).toBe('openapi-export');

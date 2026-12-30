@@ -51,6 +51,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 | GET       | `/admin/trip-runs/:id/payments`          | accounts, super_admin, admin; sales (runs from their leads)   | List payments                                    |
 | POST      | `/admin/trip-runs/:id/payments`          | accounts, super_admin                                         | Record a payment                                 |
 | GET       | `/admin/payments/:id/receipt`            | accounts, super_admin                                         | Receipt PDF                                      |
+| GET       | `/admin/receipt-stamp`                   | admin, super_admin                                            | 5-minute link to the signed stamp (M9-11)        |
 | GET       | `/admin/trip-runs/:id/summary`           | operations (assigned runs), accounts, super_admin, admin      | Totals: received, spent by category, profit/loss |
 | GET       | `/admin/reports/trip-runs?from=&to=`     | accounts, super_admin, admin                                  | Range report                                     |
 | GET       | `/admin/reports/trip-runs.csv?from=&to=` | accounts, super_admin, admin                                  | CSV export                                       |

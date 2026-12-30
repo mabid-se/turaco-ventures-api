@@ -11,6 +11,7 @@ import { formatDate } from '../common/format/format-date.logic.js';
 import { formatPkr } from '../common/format/format-pkr.logic.js';
 import {
   datedDays,
+  personCounts,
   pricePerPerson,
   shownInclusions,
   shownTitle,
@@ -97,7 +98,9 @@ function toTextLines(text: string): TextLine[] {
 }
 
 /** Drops the details that are not known, so no empty label is printed (AC-6). */
-function known(details: ReadonlyArray<{ label: string; value: string | null }>): LabelledText[] {
+export function known(
+  details: ReadonlyArray<{ label: string; value: string | null }>,
+): LabelledText[] {
   return details.filter((detail): detail is LabelledText => (detail.value ?? '').length > 0);
 }
 
@@ -117,14 +120,6 @@ function toDay(day: DatedDay): QuotationPdfDay {
       { label: 'Travel', value: day.travelTime },
     ]),
   };
-}
-
-/** `10 adults` and `2 children`; an unknown or zero count is left out. */
-function personCounts({ adults, children }: QuotationPdfSource): string[] {
-  const counts: string[] = [];
-  if (adults !== null) counts.push(adults === 1 ? '1 adult' : `${adults} adults`);
-  if ((children ?? 0) > 0) counts.push(children === 1 ? '1 child' : `${children} children`);
-  return counts;
 }
 
 /** AC-6: who the total is for, and the price a person when everyone is an adult. */

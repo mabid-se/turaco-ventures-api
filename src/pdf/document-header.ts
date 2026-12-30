@@ -9,9 +9,21 @@ import {
   type PdfText,
   type TextStyle,
 } from './pdf-text.js';
-import { PAGE, RIGHT, STYLES, type QuotationPage } from './quotation-page.js';
+import { PAGE, RIGHT, STYLES, type DocumentPage } from './document-page.js';
 
-/** M9-10, design D: the photo header of page 1 and the guest card over its edge. */
+/** M9-10, design D: the photo header of page 1 and the details card over its edge. */
+
+export type HeaderContent = {
+  photo: Buffer;
+  /** Top right beside the amber line, for example "Quotation". */
+  kind: string;
+  date: string;
+  /** Printed under the date, or `null` for nothing. */
+  status: string | null;
+  details: readonly LabelledText[];
+  /** How many details stand next to each other in the card. */
+  detailsPerRow: number;
+};
 
 const HEADER_HEIGHT = mm(92);
 const STRIP = mm(2);
@@ -21,6 +33,7 @@ const DETAILS = { top: mm(4), line: mm(1), gap: mm(5) };
 const CARD_TOP = mm(78);
 const CARD_PADDING = { x: mm(6), y: mm(4.5) };
 const COLUMN_GAP = mm(5);
+const ROW_GAP = mm(2.5);
 const TITLE = { width: mm(165), top: mm(40), bottom: mm(69) };
 const TITLE_SIZES = [30, 26, 23, 20, 17, 14, 12];
 
@@ -31,19 +44,19 @@ function logoImage(): Buffer {
   return logo;
 }
 
-export function drawFirstHeader(page: QuotationPage, photo: Buffer): void {
+export function drawFirstHeader(page: DocumentPage, content: HeaderContent): void {
   const { doc } = page;
   // Ends inside the amber strip, so no dark line shows below it.
-  doc.image(photo, 0, 0, { width: PAGE.width, height: HEADER_HEIGHT - 1 });
+  doc.image(content.photo, 0, 0, { width: PAGE.width, height: HEADER_HEIGHT - 1 });
   doc.rect(0, HEADER_HEIGHT - STRIP, PAGE.width, STRIP).fill(COLOURS.amber);
   drawLogo(page);
-  drawReference(page);
+  drawReference(page, content);
   drawTitle(page);
-  page.y = drawGuestCard(page) + mm(5);
+  page.y = drawDetailsCard(page, content) + mm(5);
 }
 
 /** The full-colour logo on a cream card, so its dark letters are readable on any photo. */
-function drawLogo({ doc }: QuotationPage): void {
+function drawLogo({ doc }: DocumentPage): void {
   const { width, height, padding } = LOGO_CARD;
   const corner = mm(3);
   // Starts above the page, so only the bottom corners are round.
@@ -57,8 +70,11 @@ function drawLogo({ doc }: QuotationPage): void {
     });
 }
 
-/** Top right: "Quotation", its number, the day and, unless sent, its status, beside an amber line. */
-function drawReference({ doc, text, view }: QuotationPage): void {
+/** Top right: what it is, its number, the day and its status, beside an amber line. */
+function drawReference(
+  { doc, text, view }: DocumentPage,
+  { kind, date, status }: HeaderContent,
+): void {
   const style = (font: 'semibold' | 'bold', size: number, colour: string): TextStyle => ({
     font,
     size,
@@ -66,12 +82,10 @@ function drawReference({ doc, text, view }: QuotationPage): void {
     colour,
   });
   const parts = [
-    { text: 'Quotation', style: style('bold', 10.5, COLOURS.amber) },
+    { text: kind, style: style('bold', 10.5, COLOURS.amber) },
     { text: view.number, style: style('bold', 14, COLOURS.white) },
-    { text: `Issued ${view.issuedOn}`, style: style('semibold', 10, COLOURS.white) },
-    ...(view.statusLabel === null
-      ? []
-      : [{ text: view.statusLabel, style: style('bold', 10, COLOURS.amber) }]),
+    { text: date, style: style('semibold', 10, COLOURS.white) },
+    ...(status === null ? [] : [{ text: status, style: style('bold', 10, COLOURS.amber) }]),
   ];
   const lines = parts.flatMap((part) => text.wrap([part], mm(90)));
   const height = LOGO_CARD.height - DETAILS.top;
@@ -84,7 +98,7 @@ function drawReference({ doc, text, view }: QuotationPage): void {
 }
 
 /** Bottom left of the photo; a long title gets smaller letters, never cut. */
-function drawTitle({ text, view }: QuotationPage): void {
+function drawTitle({ text, view }: DocumentPage): void {
   const styles = TITLE_SIZES.map((size) => ({
     font: 'serif' as const,
     size,
@@ -108,53 +122,71 @@ function balance(text: PdfText, lines: Line[]): Line[] {
   return best;
 }
 
-type Column = { label: Line[]; value: Line[]; width: number };
+type Cell = { label: Line[]; value: Line[] };
+type Grid = { rows: Cell[][]; widths: number[] };
+
+const cellHeight = (cell: Cell): number => heightOf(cell.label) + heightOf(cell.value);
 
 /** Returns the bottom of the card. */
-function drawGuestCard(page: QuotationPage): number {
-  const { text, view } = page;
+function drawDetailsCard(page: DocumentPage, content: HeaderContent): number {
+  const { text } = page;
   const inner = PAGE.content - CARD_PADDING.x * 2;
-  const columns = guestColumns(text, view.guestDetails, inner);
-  const rowHeight = Math.max(
-    ...columns.map((column) => heightOf(column.label) + heightOf(column.value)),
-  );
-  const height = rowHeight + CARD_PADDING.y * 2;
+  const { rows, widths } = detailsGrid(text, content, inner);
+  const heights = rows.map((row) => Math.max(...row.map(cellHeight)));
+  const height = sum(heights) + ROW_GAP * (rows.length - 1) + CARD_PADDING.y * 2;
   drawShadow(page, height);
   page.doc.roundedRect(PAGE.left, CARD_TOP, PAGE.content, height, mm(3)).fill(COLOURS.card);
 
-  const used = columns.reduce((sum, column) => sum + column.width, 0);
-  const gap = columns.length > 1 ? (inner - used) / (columns.length - 1) : 0;
-  let x = PAGE.left + CARD_PADDING.x;
-  for (const { label, value, width } of columns) {
-    const below = text.drawAll(label, x, CARD_TOP + CARD_PADDING.y);
-    text.drawAll(value, x, below);
-    x += width + gap;
-  }
+  const gap = widths.length > 1 ? (inner - sum(widths)) / (widths.length - 1) : 0;
+  let y = CARD_TOP + CARD_PADDING.y;
+  rows.forEach((row, rowIndex) => {
+    let x = PAGE.left + CARD_PADDING.x;
+    row.forEach(({ label, value }, column) => {
+      text.drawAll(value, x, text.drawAll(label, x, y));
+      x += widths[column] + gap;
+    });
+    y += heights[rowIndex] + ROW_GAP;
+  });
   return CARD_TOP + height;
 }
 
 /** Columns as wide as their text; when they do not fit, the widest ones wrap. */
-function guestColumns(text: PdfText, details: readonly LabelledText[], inner: number): Column[] {
+function detailsGrid(
+  text: PdfText,
+  { details, detailsPerRow }: HeaderContent,
+  inner: number,
+): Grid {
   const label = { ...STYLES.muted, size: 10, leading: 14.5 };
-  const wrapTo = (detail: LabelledText, width: number): Column => {
-    const lines = {
+  const wrapTo = (width: number): Grid => {
+    const cells = details.map((detail) => ({
       label: text.wrap([{ text: detail.label, style: label }], width),
       value: text.wrap([{ text: detail.value, style: STYLES.strong }], width),
-    };
-    return { ...lines, width: Math.max(widestOf(lines.label), widestOf(lines.value)) };
+    }));
+    const rows: Cell[][] = [];
+    for (let at = 0; at < cells.length; at += detailsPerRow) {
+      rows.push(cells.slice(at, at + detailsPerRow));
+    }
+    const widths = rows[0].map((_, column) =>
+      Math.max(
+        ...rows
+          .flatMap((row) => row.slice(column, column + 1))
+          .map((cell) => Math.max(widestOf(cell.label), widestOf(cell.value))),
+      ),
+    );
+    return { rows, widths };
   };
-  const room = inner - COLUMN_GAP * (details.length - 1);
-  let widest = inner;
-  let columns = details.map((detail) => wrapTo(detail, widest));
-  while (columns.reduce((sum, column) => sum + column.width, 0) > room) {
-    widest = Math.max(...columns.map((column) => column.width)) - 2;
-    columns = details.map((detail) => wrapTo(detail, widest));
-  }
-  return columns;
+  let grid = wrapTo(inner);
+  const room = inner - COLUMN_GAP * (grid.widths.length - 1);
+  while (sum(grid.widths) > room) grid = wrapTo(Math.max(...grid.widths) - 2);
+  return grid;
+}
+
+function sum(values: readonly number[]): number {
+  return values.reduce((total, value) => total + value, 0);
 }
 
 /** PDF has no blur, so the soft shadow is a stack of faint, growing shapes. */
-function drawShadow({ doc }: QuotationPage, height: number): void {
+function drawShadow({ doc }: DocumentPage, height: number): void {
   doc.save();
   for (let spread = mm(4.5); spread >= 0; spread -= mm(0.5)) {
     doc

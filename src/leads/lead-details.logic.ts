@@ -33,6 +33,7 @@ export type LeadDetails = {
   preferredContact: PreferredContactValue;
   email: string | null;
   city: string | null;
+  profession: string | null;
   requestType: LeadRequestTypeValue;
   source: LeadSourceValue;
   tripId: string | null;
@@ -63,6 +64,7 @@ export type LeadDetailsBody = {
   preferredContact?: PreferredContactValue | null;
   email?: string | null;
   city?: string | null;
+  profession?: string | null;
   requestType?: LeadRequestTypeValue | null;
   source?: LeadSourceValue | null;
   tripId?: string | null;
@@ -82,7 +84,7 @@ export type LeadDetailsBody = {
   vehicles?: Array<{ vehicleId: string; vehicles?: number | null }> | null;
 };
 
-const TEXT_FIELDS = ['email', 'city', 'startCity', 'notes'] as const;
+const TEXT_FIELDS = ['email', 'city', 'profession', 'startCity', 'notes'] as const;
 const AS_IS_FIELDS = [
   'preferredContact',
   'requestType',
@@ -107,6 +109,7 @@ export function emptyLeadDetails(name: string, phone: string): LeadDetails {
     preferredContact: 'whatsapp',
     email: null,
     city: null,
+    profession: null,
     requestType: 'trip',
     source: 'call',
     tripId: null,
@@ -191,6 +194,7 @@ const LABELS: Array<[string, Array<keyof LeadDetails>]> = [
   ['preferred contact', ['preferredContact']],
   ['email', ['email']],
   ['city', ['city']],
+  ['profession', ['profession']],
   ['request type', ['requestType']],
   ['source', ['source']],
   ['trip', ['tripId']],

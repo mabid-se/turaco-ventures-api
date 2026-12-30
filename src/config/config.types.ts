@@ -50,6 +50,9 @@ export type AppConfig = {
   STORAGE_ACCESS_KEY_ID?: string;
   STORAGE_SECRET_ACCESS_KEY?: string;
   STORAGE_PUBLIC_URL?: string;
+  PRIVATE_STORAGE_BUCKET?: string;
+  PRIVATE_STORAGE_ACCESS_KEY_ID?: string;
+  PRIVATE_STORAGE_SECRET_ACCESS_KEY?: string;
   SENTRY_DSN?: string;
   RENDER_GIT_COMMIT?: string;
 };

@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs';
-import type { Doc } from './pdf-layout.js';
 import { toPrintable } from './printable.logic.js';
 
 /**
@@ -7,6 +6,8 @@ import { toPrintable } from './printable.logic.js';
  * first, and draws them later, so a page break never cuts a line. All sizes are
  * PDF points; `mm()` converts the design's millimetres.
  */
+
+export type Doc = PDFKit.PDFDocument;
 
 export const mm = (value: number): number => (value * 72) / 25.4;
 
@@ -41,6 +42,8 @@ export type Run = { text: string; style: TextStyle; gap?: number; whole?: boolea
 
 type Piece = { run: Run; text: string; x: number; width: number };
 export type Line = { pieces: Piece[]; width: number; height: number };
+/** A text in a table line; give one of the two places. */
+export type Cell = { text: string; style: TextStyle; from?: number; to?: number };
 /** `before` is the space in front of the word; `null` joins it to the last word. */
 type Word = { run: Run; text: string; before: number | null };
 
@@ -101,6 +104,20 @@ export class PdfText {
       if (heightOf(lines) <= maxHeight) break;
     }
     return lines;
+  }
+
+  /** One line of a table: each text starts at `from`, or ends at `to`. Nothing wraps. */
+  tableLine(cells: readonly Cell[]): Line {
+    const result: Line = { pieces: [], width: 0, height: 0 };
+    for (const { text, style, from, to } of cells) {
+      const printable = toPrintable(text);
+      const width = this.widthOf(printable, style);
+      const x = from ?? (to ?? width) - width;
+      result.pieces.push({ run: { text, style }, text: printable, x, width });
+      result.width = Math.max(result.width, x + width);
+      result.height = Math.max(result.height, style.leading);
+    }
+    return result;
   }
 
   draw(line: Line, x: number, top: number): void {

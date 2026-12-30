@@ -109,8 +109,10 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
 - [x] API M9-10 readable PDF header: merged December 29th, 2026 (pull request #104). The owner saw it live.
 - [ ] M9-10: before using it on your computer, run `npx prisma migrate dev` once (it only adds columns and tables).
 - [x] M9-11: spec approved, Q1 C, all others A (December 30th, 2026).
-- [ ] M9-11, after it is built: put the signed stamp in a private Cloudflare bucket and enter three settings on Render. Steps:
-      `docs/specs/m9-11-booking-receipt-pdf.notes.md`, "Owner's steps after the build".
+- [ ] M9-11: review branch `M9-11-BookingReceipt`, then merge the code in main with CI passed.
+- [ ] M9-11, signed stamp: make the private Cloudflare bucket, upload the stamp and enter three settings on Render. Steps:
+      `docs/reference/storage-setup.md`, section 9. Until then receipts are made with the unsigned stamp.
+- [ ] M9-11: before using it on your computer, run `npx prisma migrate dev` once (it adds one empty column).
 
 ## 6. M7 launch setup
 

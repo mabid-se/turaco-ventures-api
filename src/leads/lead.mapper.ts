@@ -51,6 +51,7 @@ export const LIST_SELECT = {
 export const DETAIL_SELECT = {
   ...LIST_SELECT,
   email: true,
+  profession: true,
   category: true,
   startCity: true,
   days: true,
@@ -185,6 +186,7 @@ function toLeadItem(row: LeadItemRow): LeadItemDto {
 
 export type LeadDetailRow = LeadListRow & {
   email: string | null;
+  profession: string | null;
   category: TripCategory | null;
   startCity: string | null;
   days: number | null;
@@ -206,6 +208,7 @@ export function toLeadDetail(row: LeadDetailRow): LeadDetailResponseDto {
     preferredContact: row.preferredContact,
     email: row.email,
     city: row.city,
+    profession: row.profession,
     requestType: row.requestType,
     source: row.source,
     status: row.status,

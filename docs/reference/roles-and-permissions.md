@@ -20,6 +20,8 @@ Legend: C = create, R = read, U = update, D = archive/delete, - = no access.
 | Reports                               | R               | R                             | -                                             | R (trip summary of runs assigned to them)                   | R        | -                                   |
 | Audit log                             | R               | R                             | -                                             | -                                                           | -        | -                                   |
 
+Owner decision of December 30th, 2026 (M9-11): only `super_admin` and `admin` can open the signed stamp (`receipt-stamp:read`, a 5-minute link). Everyone who may download a receipt gets it with the stamp printed.
+
 Owner decisions of November 9th, 2026: operations has no access to payments (decision 29), and the vendor `cost_price` on rates is `super_admin` only, although sales and accounts read rates and operations edits them (decision 30).
 
 Owner decision of November 15th, 2026 (decision 33, M3-01b): vendor bank accounts have their own permission pair. `vendor-bank-accounts:read` is for `super_admin`, `operations` and `accounts`, and `vendor-bank-accounts:update` only for `super_admin` and `accounts`, because changing where money is sent is a fraud risk. Sales never sees a vendor's bank accounts.

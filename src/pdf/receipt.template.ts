@@ -1,86 +1,118 @@
-import PDFDocument from 'pdfkit';
-import type { ReceiptPdfView, ReceiptRow } from '../payments/receipt.logic.js';
+import type { ReceiptPdfPayment, ReceiptPdfView } from '../payments/receipt.logic.js';
+import { drawFirstHeader } from './document-header.js';
+import { PAGE, RIGHT, STYLES, type DocumentPage, type Row } from './document-page.js';
 import {
-  BRAND,
-  CONTENT_WIDTH,
-  MARGIN,
-  MUTED,
-  collect,
-  drawCompanyHeader,
-  type Doc,
-} from './pdf-layout.js';
+  bullets,
+  cardHeight,
+  drawAmount,
+  drawCard,
+  drawCards,
+  toCard,
+} from './document-sections.js';
+import { renderDocument } from './document.template.js';
+import { heightOf, mm, type TextStyle } from './pdf-text.js';
 
 /**
- * M6-04 layout only: the printable words in, PDF bytes out. Every word and
- * amount comes ready from the view (payments/receipt.logic.ts); nothing is
- * calculated here. A receipt always fits on one A4 page.
+ * M9-11: the booking receipt in the quotation's design. Layout only: every word
+ * and amount comes ready from the view (payments/receipt.logic.ts); nothing is
+ * calculated here.
  */
 
-const LABEL_WIDTH = 150;
-const VALUE_X = MARGIN + LABEL_WIDTH + 10;
-const VALUE_WIDTH = CONTENT_WIDTH - LABEL_WIDTH - 10;
+type ReceiptPage = DocumentPage<ReceiptPdfView>;
+export type ReceiptPictures = { photo: Buffer; stamp: Buffer };
 
-export function renderReceiptPdf(view: ReceiptPdfView): Promise<Buffer> {
-  const doc = new PDFDocument({
-    size: 'A4',
-    margin: MARGIN,
-    info: { Title: `Receipt ${view.receiptNumber}`, Author: view.company.name },
+const GAP = mm(4);
+const STAMP = mm(38);
+/** The room beside the stamp. */
+const BESIDE_STAMP = PAGE.content - STAMP - mm(6);
+
+export function renderReceiptPdf(
+  view: ReceiptPdfView,
+  { photo, stamp }: ReceiptPictures,
+): Promise<Buffer> {
+  return renderDocument(view, (page) => {
+    drawFirstHeader(page, {
+      photo,
+      kind: 'Booking receipt',
+      date: `Paid ${view.paidOn}`,
+      status: null,
+      details: view.details,
+      detailsPerRow: 4,
+    });
+    // The header already leaves a gap under its card.
+    const received = { label: 'Amount received', amount: view.amount, side: view.paidWith };
+    drawAmount(page, received, { above: 0, inside: mm(4) });
+    drawCards(page, [{ heading: 'Payments so far', rows: (width) => moneyRows(page, width) }], GAP);
+    drawEnd(page, stamp);
   });
-  const done = collect(doc);
-
-  drawCompanyHeader(doc, view.company);
-  drawTitle(doc, view);
-  drawSection(doc, 'Received from', [
-    { label: 'Customer', value: view.customerName },
-    { label: 'Trip', value: view.tripTitle },
-    { label: 'Trip dates', value: view.tripDates },
-  ]);
-  drawSection(doc, 'Payment', view.payment);
-  drawSection(doc, 'Trip account', view.totals);
-  drawThanks(doc, view);
-
-  doc.end();
-  return done;
 }
 
-function drawTitle(doc: Doc, view: ReceiptPdfView): void {
-  doc.x = MARGIN;
-  doc.font('Helvetica-Bold').fontSize(18).fillColor('black').text(view.title);
-  doc.font('Helvetica-Bold').fontSize(12).fillColor(BRAND).text(view.receiptNumber);
-  doc.font('Helvetica').fontSize(10).fillColor('black').text(`Paid on ${view.paidOn}`);
-  doc.moveDown(1);
+/** The payments, then the totals under their amounts; the last total stands out. */
+function moneyRows(page: ReceiptPage, width: number): Row[] {
+  const { payments, totals } = page.view;
+  const row = (line: Row['line'], after = mm(0.5)): Row => ({ line, indent: 0, after });
+  const paymentRow = (payment: ReceiptPdfPayment, index: number): Row =>
+    row(
+      page.text.tableLine([
+        { text: payment.date, style: STYLES.body, from: 0 },
+        { text: payment.receiptNumber, style: STYLES.body, from: width * 0.28 },
+        { text: payment.method, style: STYLES.body, from: width * 0.52 },
+        { text: payment.amount, style: STYLES.body, to: width },
+      ]),
+      index === payments.length - 1 ? mm(3) : mm(0.5),
+    );
+  const bold: TextStyle = { ...STYLES.strong, font: 'bold' };
+  const totalRows = totals.map(({ label, value }, index) => {
+    const style = index === totals.length - 1 ? bold : STYLES.strong;
+    return row(
+      page.text.tableLine([
+        { text: label, style, from: width * 0.52 },
+        { text: value, style, to: width },
+      ]),
+    );
+  });
+  return [...payments.map(paymentRow), ...totalRows];
 }
 
-function rule(doc: Doc, y: number, colour: string): void {
-  doc
-    .moveTo(MARGIN, y)
-    .lineTo(MARGIN + CONTENT_WIDTH, y)
-    .strokeColor(colour)
-    .stroke();
-}
-
-/** A heading, then one `label  value` row per line. */
-function drawSection(doc: Doc, heading: string, rows: readonly ReceiptRow[]): void {
-  doc.x = MARGIN;
-  doc.font('Helvetica-Bold').fontSize(11).fillColor(BRAND).text(heading);
-  rule(doc, doc.y + 2, BRAND);
-  let y = doc.y + 8;
-  doc.fontSize(10).fillColor('black');
-  for (const row of rows) {
-    doc.font('Helvetica').fillColor(MUTED).text(row.label, MARGIN, y, { width: LABEL_WIDTH });
-    doc.font('Helvetica-Bold').fillColor('black');
-    doc.text(row.value, VALUE_X, y, { width: VALUE_WIDTH });
-    y += doc.heightOfString(row.value, { width: VALUE_WIDTH }) + 6;
+/**
+ * What is included with the stamp beside it, moved to the next page as a whole
+ * when needed. Only a list longer than a page flows on, with the stamp after it.
+ */
+function drawEnd(page: ReceiptPage, stamp: Buffer): void {
+  const { included, closing } = page.view;
+  if (included.length > 0) {
+    const content = { heading: 'Included', rows: bullets(page, included) };
+    const card = toCard(content, PAGE.left, BESIDE_STAMP);
+    const height = Math.max(cardHeight(card.rows), STAMP);
+    const thanks = closingLines(page, closing, PAGE.content);
+    const block = height + GAP + heightOf(thanks);
+    if (block <= page.fullRoom) {
+      page.y += GAP;
+      page.ensure(block);
+      drawCard(page, card, card.rows, height);
+      drawStamp(page, stamp, height);
+      page.y = page.text.drawAll(thanks, PAGE.left, page.y + height + GAP);
+      return;
+    }
+    drawCards(page, [content], GAP);
   }
-  doc.x = MARGIN;
-  doc.y = y + 12;
+  const thanks = closingLines(page, closing, BESIDE_STAMP);
+  const height = Math.max(heightOf(thanks), STAMP);
+  page.y += GAP;
+  page.ensure(height);
+  drawStamp(page, stamp, height);
+  page.text.drawAll(thanks, PAGE.left, page.y + (height - heightOf(thanks)) / 2);
+  page.y += height;
 }
 
-function drawThanks(doc: Doc, view: ReceiptPdfView): void {
-  doc.x = MARGIN;
-  doc.font('Helvetica').fontSize(10).fillColor(MUTED);
-  doc.text(`Thank you for travelling with ${view.company.name}.`, { width: CONTENT_WIDTH });
-  doc.text('This receipt is generated by computer and needs no signature.', {
-    width: CONTENT_WIDTH,
-  });
+/** The first line thanks the customer; the others are small print. */
+function closingLines(page: ReceiptPage, closing: readonly string[], width: number) {
+  return closing.flatMap((text, index) =>
+    page.text.wrap([{ text, style: index === 0 ? STYLES.strong : STYLES.terms }], width),
+  );
+}
+
+/** On the right, in the middle of the block that starts at `page.y`. */
+function drawStamp(page: ReceiptPage, stamp: Buffer, height: number): void {
+  page.doc.image(stamp, RIGHT - STAMP, page.y + (height - STAMP) / 2, { width: STAMP });
 }
