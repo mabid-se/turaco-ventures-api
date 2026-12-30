@@ -247,6 +247,14 @@ How the sheet works out a trip:
   - The signed files are private and only on the owner's computer (`docs/signatures/`, not in git). Where the app keeps them is
     decided in the spec.
   - The sales tax line is left out, as it is 0 on both samples.
+- **API part: live** since December 30th, 2026 (`api: docs/specs/M9-11-booking-receipt-pdf.spec.md`), with the signed stamp. The table
+  above shows how it was before. The receipt download in the web app needs no change.
+- **Web part:** one slice, `M9-11-lead-profession`. Its spec is not written yet.
+  - Sync `openapi.json` and generate the client.
+  - Staff lead form (add and edit): an optional "Profession" field, up to 80 characters; emptying it removes the saved value.
+  - Lead page: show the profession with the customer's other details when there is one.
+  - The website's public forms never ask for it.
+  - Until it is built, staff cannot enter a profession, so receipts leave that line out.
 
 ## M9-12 Quotation photos, backup and long plans in production (API)
 

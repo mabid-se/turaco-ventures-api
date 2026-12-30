@@ -1,6 +1,6 @@
 # M9-11 Booking receipt PDF
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: API `M6-04-receipt-pdf-and-whatsapp-text`, `M9-10-quotation-pdf-design` (same design); web M9-11 (profession field on the lead form, not written yet)
 Drafted: December 30th, 2026
