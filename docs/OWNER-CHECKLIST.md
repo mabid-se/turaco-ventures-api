@@ -119,6 +119,9 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
 - [x] M9-01 (API): merged December 31st, 2026 (pull request #109).
 - [x] Web M9-11 and M9-01: both specs approved December 31st, 2026, Q1 A to Q4 A (`web: docs/specs/M9-11-lead-profession.spec.md`,
       `web: docs/specs/M9-01-trip-cost-calculator.spec.md`).
+- [ ] Web `M9-11-lead-profession` (web branch `M9-11-LeadProfession`): look at the Profession field on Add lead and on a lead's
+      page (there was no mockup), then merge the code in main with CI passed.
+- [ ] M9-11 profession, when that merge is live: do step 6.9 of `docs/reference/full-test-flow.md`.
 - [ ] M9-01: before using it on your computer, run `npx prisma migrate dev` once (it adds four empty tables).
 
 ## 6. M7 launch setup

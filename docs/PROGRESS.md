@@ -118,7 +118,7 @@
 - [ ] **Next for M9-01: the web slice** (web repo; spec `web: docs/specs/M9-01-trip-cost-calculator.spec.md` approved December 31st, 2026; then the mockup, then the code; built after M9-11). The API part is merged (pull request #109), so nothing blocks it.
   - Later, each with its own spec: a trip price for each departure city (Q1 B), and costs for quotations without a trip (Q5 B).
   - Owner, after the web part is live: type in the cost versions still in use (Q7 A), and check the Skardu May 2025 hotel nights (see the notes file).
-- [ ] **Next for M9-11: the web slice `M9-11-lead-profession`** (web repo; built first; spec `web: docs/specs/M9-11-lead-profession.spec.md` approved December 31st, 2026): sync `openapi.json`, then an optional "Profession" field on the staff lead form and on the lead page. What it holds: `docs/milestones/M9-owner-requests.md`, M9-11. The API part is live, so nothing blocks it.
+- [x] M9-11, web slice `M9-11-lead-profession` (web repo; built December 31st, 2026, web branch `M9-11-LeadProfession`; spec `web: docs/specs/M9-11-lead-profession.spec.md`): staff can enter a customer's profession on the lead form, and the lead page shows it. No API change. Step 6.9 of `docs/reference/full-test-flow.md` tests it; the owner's steps are in `docs/OWNER-CHECKLIST.md`.
 
 The owner's own steps to close the milestones (both repos) are in one list: `docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
 
