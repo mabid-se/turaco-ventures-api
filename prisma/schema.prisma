@@ -256,6 +256,8 @@ model Attraction {
 /// A hotel we can offer. `vendorId` links it to the address-book entry (M3-01).
 model Hotel {
   id              String           @id @default(uuid()) @db.Uuid
+  /// M9-02: made from the name when it is saved; never changes.
+  slug            String           @unique
   destinationId   String           @map("destination_id") @db.Uuid
   vendorId        String?          @map("vendor_id") @db.Uuid
   name            String
@@ -641,6 +643,8 @@ enum VehicleType {
 /// A vehicle type we can book. `vendorId` links it to the address-book entry (M3-01).
 model Vehicle {
   id              String           @id @default(uuid()) @db.Uuid
+  /// M9-02: made from the name when it is saved; never changes.
+  slug            String           @unique
   vendorId        String?          @map("vendor_id") @db.Uuid
   name            String
   type            VehicleType
@@ -1139,6 +1143,8 @@ enum BookingRequestStatus {
 /// staff confirm or cancel it and may link a quotation (M5-05).
 model BookingRequest {
   id              String               @id @default(uuid()) @db.Uuid
+  /// `BR-YYYY-####` (M9-02), given out when it is saved; never reused.
+  number          String               @unique
   userId          String               @map("user_id") @db.Uuid
   tripId          String?              @map("trip_id") @db.Uuid
   hotelId         String?              @map("hotel_id") @db.Uuid
@@ -1173,6 +1179,15 @@ model BookingRequest {
   @@index([vehicleId])
   @@index([quotationId])
   @@map("booking_request")
+}
+
+/// M9-02: the last serial given out each Pakistan year.
+model BookingRequestNumberCounter {
+  year       String   @id
+  lastSerial Int      @map("last_serial")
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("booking_request_number_counter")
 }
 
 /// M5-07: a review waits for staff, then is published or rejected (M5-08).
@@ -1230,6 +1245,8 @@ enum TripRunStatus {
 /// in the migration, which Prisma does not model).
 model TripRun {
   id           String         @id @default(uuid()) @db.Uuid
+  /// `TR-YYYY-####` (M9-02), given out when it is saved; never reused.
+  number       String         @unique
   title        String
   /// `YYYY-MM-DD` Pakistan calendar days.
   startDate    DateTime       @map("start_date") @db.Date
@@ -1265,6 +1282,15 @@ model TripRun {
   @@index([startDate])
   @@index([deletedAt])
   @@map("trip_run")
+}
+
+/// M9-02: the last serial given out each Pakistan year.
+model TripRunNumberCounter {
+  year       String   @id
+  lastSerial Int      @map("last_serial")
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("trip_run_number_counter")
 }
 
 /// M6-01b: the operations people on a trip run. Operations see and add the
@@ -1312,6 +1338,8 @@ model ExpenseCategory {
 /// M6-02: one spending on a trip run, in whole PKR. Archived, never deleted.
 model Expense {
   id            String               @id @default(uuid()) @db.Uuid
+  /// `EX-YYYY-####` (M9-02), given out when it is saved; never reused.
+  number        String               @unique
   tripRunId     String               @map("trip_run_id") @db.Uuid
   categoryId    String               @map("category_id") @db.Uuid
   amount        Int
@@ -1332,6 +1360,15 @@ model Expense {
   @@index([addedById])
   @@index([deletedAt])
   @@map("expense")
+}
+
+/// M9-02: the last serial given out each Pakistan year.
+model ExpenseNumberCounter {
+  year       String   @id
+  lastSerial Int      @map("last_serial")
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("expense_number_counter")
 }
 
 /// How a customer paid (M6-03, database reference 6.5).

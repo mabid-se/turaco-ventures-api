@@ -1,3 +1,4 @@
+import { pickFreeSlug, slugOrWord } from '../../common/slug/slug.logic.js';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
 import { seedId } from './seed-id.js';
 import type { RateWindow } from './starter-content.logic.js';
@@ -60,10 +61,15 @@ export async function seedVehicles(
   client: PrismaClient,
   window: RateWindow,
 ): Promise<VehicleSeedResult> {
+  // Rows from an earlier run are skipped by id and keep their slug (M9-02).
+  const saved = await client.vehicle.findMany({ select: { slug: true } });
+  const takenSlugs = saved.map((row) => row.slug);
   const vehicleRows: Prisma.VehicleCreateManyInput[] = [];
 
   for (const seed of VEHICLE_SEEDS) {
-    vehicleRows.push({ id: seedId('vehicle', seed.key), ...vehicleData(seed) });
+    const slug = pickFreeSlug(slugOrWord(seed.name, 'vehicle'), takenSlugs);
+    takenSlugs.push(slug);
+    vehicleRows.push({ id: seedId('vehicle', seed.key), slug, ...vehicleData(seed) });
   }
 
   await client.vehicle.createMany({ data: vehicleRows, skipDuplicates: true });

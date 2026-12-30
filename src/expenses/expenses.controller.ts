@@ -1,15 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Patch, Post, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
@@ -23,6 +12,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { PresignUploadResponseDto } from '../uploads/dto/presign-upload-response.dto.js';
 import {
   CreateExpenseDto,
@@ -50,10 +40,10 @@ export class ExpensesController {
     summary: `A trip run's expenses, latest first. ${NOT_ALLOWED}`,
   })
   @ApiOkResponse({ type: ExpenseListDto })
-  @ApiBadRequestResponse({ description: 'Invalid query parameter or a non-UUID id' })
+  @ApiBadRequestResponse({ description: 'Invalid query parameter' })
   @ApiNotFoundResponse({ description: TRIP_RUN_NOT_FOUND_MESSAGE })
   list(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('tripRun') id: string,
     @Query() query: ListExpensesQueryDto,
     @CurrentUser() user: SessionUser,
   ): Promise<ExpenseListDto> {
@@ -69,7 +59,7 @@ export class ExpensesController {
   })
   @ApiNotFoundResponse({ description: TRIP_RUN_NOT_FOUND_MESSAGE })
   create(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('tripRun') id: string,
     @Body() dto: CreateExpenseDto,
     @CurrentUser() user: SessionUser,
   ): Promise<ExpenseDto> {
@@ -96,12 +86,8 @@ export class ExpensesController {
   @RequirePermission('expenses:read')
   @ApiOperation({ operationId: 'getExpense', summary: `One expense. ${NOT_ALLOWED}` })
   @ApiOkResponse({ type: ExpenseDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: EXPENSE_NOT_FOUND_MESSAGE })
-  getOne(
-    @Param('id', new ParseUUIDPipe()) id: string,
-    @CurrentUser() user: SessionUser,
-  ): Promise<ExpenseDto> {
+  getOne(@ItemId('expense') id: string, @CurrentUser() user: SessionUser): Promise<ExpenseDto> {
     return this.expenses.findOne(id, user);
   }
 
@@ -112,7 +98,7 @@ export class ExpensesController {
   @ApiBadRequestResponse({ description: 'Empty body, a bad field or an inactive category' })
   @ApiNotFoundResponse({ description: EXPENSE_NOT_FOUND_MESSAGE })
   update(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('expense') id: string,
     @Body() dto: UpdateExpenseDto,
     @CurrentUser() user: SessionUser,
   ): Promise<ExpenseDto> {
@@ -124,12 +110,8 @@ export class ExpensesController {
   @RequirePermission('expenses:delete')
   @ApiOperation({ operationId: 'archiveExpense', summary: 'Archive an expense' })
   @ApiNoContentResponse({ description: 'Archived' })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: EXPENSE_NOT_FOUND_MESSAGE })
-  archive(
-    @Param('id', new ParseUUIDPipe()) id: string,
-    @CurrentUser() user: SessionUser,
-  ): Promise<void> {
+  archive(@ItemId('expense') id: string, @CurrentUser() user: SessionUser): Promise<void> {
     return this.expenses.archive(id, user);
   }
 }

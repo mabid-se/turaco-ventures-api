@@ -1,3 +1,4 @@
+import { isReservedSlug, RESERVED_SLUG_MESSAGE } from '../common/slug/slug.logic.js';
 import type {
   DestinationFieldIssue,
   DestinationRegionValue,
@@ -64,6 +65,9 @@ export function readSlug(
 ): FieldResult<string> {
   if (value === null || value === undefined || !valid(value)) {
     return { ok: false, issue: { field: 'slug', message: DESTINATION_SLUG_MESSAGE } };
+  }
+  if (isReservedSlug(value)) {
+    return { ok: false, issue: { field: 'slug', message: RESERVED_SLUG_MESSAGE } };
   }
   return { ok: true, value };
 }

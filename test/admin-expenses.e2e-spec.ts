@@ -6,6 +6,7 @@ import type { Role } from '../src/auth/permissions.js';
 import { configureApp } from '../src/common/setup-app.js';
 import type { AppConfigService } from '../src/config/app-config.service.js';
 import { StorageService, type StorageSettings } from '../src/uploads/storage.service.js';
+import { testNumber } from './factories/public-content.factory.js';
 import { signInAs, type SignedInAgent } from './helpers/auth-session.js';
 import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 
@@ -97,6 +98,7 @@ describe('M6-02 expenses (e2e)', () => {
     const onStaff = creator === 'operations' || creator === 'omar';
     const row = await prisma.tripRun.create({
       data: {
+        number: testNumber('TR'),
         title: 'Hunza Valley',
         startDate: new Date('2026-10-28T00:00:00.000Z'),
         endDate: new Date(`${options.endDate ?? FUTURE_END}T00:00:00.000Z`),
@@ -125,6 +127,7 @@ describe('M6-02 expenses (e2e)', () => {
   ): Promise<string> {
     const row = await prisma.expense.create({
       data: {
+        number: testNumber('EX'),
         tripRunId: runId,
         categoryId: category(data.categoryName ?? 'Fuel'),
         amount: data.amount ?? 1000,
@@ -335,7 +338,7 @@ describe('M6-02 expenses (e2e)', () => {
     const row = await prisma.expense.findUniqueOrThrow({ where: { id: expenseId } });
     expect(row.deletedAt).not.toBeNull();
     await agent('accounts').delete(`${ADMIN}/expenses/${expenseId}`).expect(404);
-    await agent('accounts').get(`${ADMIN}/expenses/not-a-uuid`).expect(400);
+    await agent('accounts').get(`${ADMIN}/expenses/not-a-uuid`).expect(404);
   });
 
   it('AC-9 receipt from our storage only', async () => {

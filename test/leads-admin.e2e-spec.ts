@@ -459,7 +459,7 @@ describe('Admin leads inbox (e2e)', () => {
     expect(hotelItemBody).toEqual({
       id: hotelItem.id,
       kind: 'hotel',
-      hotel: { id: hotel.id, name: `Pine Park ${marker}` },
+      hotel: { id: hotel.id, name: `Pine Park ${marker}`, slug: hotel.slug },
       roomType: { id: roomType.id, name: 'Deluxe Double' },
       rooms: 2,
       vehicle: null,
@@ -471,7 +471,7 @@ describe('Admin leads inbox (e2e)', () => {
       hotel: null,
       roomType: null,
       rooms: null,
-      vehicle: { id: vehicle.id, name: `Hiace ${marker}` },
+      vehicle: { id: vehicle.id, name: `Hiace ${marker}`, slug: vehicle.slug },
       vehicles: 1,
     });
 
@@ -489,7 +489,7 @@ describe('Admin leads inbox (e2e)', () => {
     });
   });
 
-  it('AC-5 404 for unknown and soft-deleted leads on all three id routes; 400 for a non-UUID id', async () => {
+  it('AC-5 404 for unknown and soft-deleted leads on all three id routes; a mistyped id too', async () => {
     const deleted = await createLead(prisma, { deletedAt: new Date('2026-11-12T10:00:00.000Z') });
     const salesAgent = agent('sales');
     const unknown = randomUUID();
@@ -511,12 +511,12 @@ describe('Admin leads inbox (e2e)', () => {
       expect(note.body.message).toBe(LEAD_NOT_FOUND_MESSAGE);
     }
 
-    await detail('not-a-uuid').expect(400);
-    await salesAgent.patch('/api/v1/admin/leads/not-a-uuid').send({ status: 'new' }).expect(400);
+    await detail('not-a-uuid').expect(404);
+    await salesAgent.patch('/api/v1/admin/leads/not-a-uuid').send({ status: 'new' }).expect(404);
     await salesAgent
       .post('/api/v1/admin/leads/not-a-uuid/notes')
       .send({ text: 'Hello' })
-      .expect(400);
+      .expect(404);
   });
 
   it('AC-6 status changes in any direction, adds a history note and returns the detail', async () => {

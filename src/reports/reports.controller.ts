@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query, StreamableFile } from '@nestjs/common';
+import { Controller, Get, Query, StreamableFile } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiNotFoundResponse,
@@ -9,6 +9,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { TRIP_RUN_NOT_FOUND_MESSAGE } from '../expenses/expenses.logic.js';
 import { TripRunSummaryDto } from './dto/trip-run-summary.dto.js';
 import { TripRunsReportDto, TripRunsReportQueryDto } from './dto/trip-runs-report.dto.js';
@@ -38,10 +39,9 @@ export class ReportsController {
       'Operations sees only runs assigned to them, and no payment figures (they are null).',
   })
   @ApiOkResponse({ type: TripRunSummaryDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: TRIP_RUN_NOT_FOUND_MESSAGE })
   tripRunSummary(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('tripRun') id: string,
     @CurrentUser() user: SessionUser,
   ): Promise<TripRunSummaryDto> {
     return this.reports.tripRunSummary(id, user);

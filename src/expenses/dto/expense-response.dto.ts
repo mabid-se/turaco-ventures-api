@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { PaginationMetaDto } from '../../public/destinations/dto/public-destination-response.dto.js';
-import { TripRunStaffDto, TripRunTripDto } from '../../trip-runs/dto/trip-run-response.dto.js';
+import { TripRunRefDto, TripRunStaffDto } from '../../trip-runs/dto/trip-run-response.dto.js';
 import { EXPENSE_PAYMENT_METHODS, type ExpensePaymentMethodValue } from '../expenses.logic.js';
 import { ExpenseCategoryDto } from './expense-category.dto.js';
 
@@ -9,8 +9,14 @@ export class ExpenseDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
-  @ApiProperty({ type: TripRunTripDto, description: 'The trip run (id and title)' })
-  tripRun!: TripRunTripDto;
+  @ApiProperty({
+    example: 'EX-2026-0001',
+    description: 'Its readable id in addresses; never reused',
+  })
+  number!: string;
+
+  @ApiProperty({ type: TripRunRefDto, description: 'The trip run (id, number and title)' })
+  tripRun!: TripRunRefDto;
 
   @ApiProperty({ example: 4500, description: 'Whole PKR' })
   amount!: number;

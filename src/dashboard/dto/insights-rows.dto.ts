@@ -63,6 +63,14 @@ export class TripInsightsDto extends LeadCountsDto {
   })
   tripId!: string | null;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'hunza-valley-escape',
+    description: 'null whenever tripId is null',
+  })
+  tripSlug!: string | null;
+
   @ApiProperty({ type: String, nullable: true, example: 'Hunza Valley Escape' })
   title!: string | null;
 

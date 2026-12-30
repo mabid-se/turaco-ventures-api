@@ -52,15 +52,14 @@ function searchWhere(q: string | undefined): Where {
   }
   const digits = phoneSearchDigits(text);
   const contains = { contains: text, mode: 'insensitive' as const };
-  return {
-    user: {
-      OR: [
-        { name: contains },
-        { email: contains },
-        ...(digits === null ? [] : [{ phone: { contains: digits } }]),
-      ],
-    },
+  const user: Prisma.UserWhereInput = {
+    OR: [
+      { name: contains },
+      { email: contains },
+      ...(digits === null ? [] : [{ phone: { contains: digits } }]),
+    ],
   };
+  return { OR: [{ user }, { number: contains }] };
 }
 
 /** M5-05: staff read every booking request; four roles confirm, cancel or link a quotation. */

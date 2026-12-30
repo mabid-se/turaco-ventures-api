@@ -2400,9 +2400,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -2535,7 +2532,7 @@
             }
           },
           "400": {
-            "description": "Empty body, a wrong field, an ineligible assignee or a non-UUID id"
+            "description": "Empty body, a wrong field or an ineligible assignee"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -2657,9 +2654,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -2795,7 +2789,7 @@
             }
           },
           "400": {
-            "description": "Empty or too long text, or a non-UUID id"
+            "description": "Empty or too long text"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -2919,9 +2913,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -3057,7 +3048,7 @@
             }
           },
           "400": {
-            "description": "A non-UUID id or userId"
+            "description": "A non-UUID userId"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -3672,9 +3663,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -4074,9 +4062,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -4201,9 +4186,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -4326,9 +4308,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -4467,7 +4446,7 @@
             }
           },
           "400": {
-            "description": "A non-UUID id, or lang not en or ur"
+            "description": "lang not en or ur"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -4730,9 +4709,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -4856,9 +4832,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -5747,9 +5720,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -5872,9 +5842,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -6067,7 +6034,7 @@
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Customer's name, email or phone",
+            "description": "Customer's name, email or phone, or the request's number",
             "schema": {
               "example": "ayesha",
               "type": "string"
@@ -6208,9 +6175,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -6343,7 +6307,7 @@
             }
           },
           "400": {
-            "description": "Empty body, no cancel reason, or a non-UUID id"
+            "description": "Empty body or no cancel reason"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -7822,9 +7786,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -7957,7 +7918,7 @@
             }
           },
           "400": {
-            "description": "Empty body, a value that cannot be cleared, or a non-UUID id"
+            "description": "Empty body or a value that cannot be cleared"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -8079,9 +8040,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -8205,9 +8163,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -8958,9 +8913,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -9218,9 +9170,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -10108,9 +10057,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -10365,9 +10311,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -11958,9 +11901,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -12218,9 +12158,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -12480,9 +12417,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -13156,9 +13090,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -14820,9 +14751,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -15077,9 +15005,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -15905,7 +15830,7 @@
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Title or customer name",
+            "description": "Title, customer name or number",
             "schema": {
               "example": "hunza",
               "type": "string"
@@ -16334,9 +16259,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -16469,7 +16391,7 @@
             }
           },
           "400": {
-            "description": "Empty body, a reversed date range or a non-UUID id"
+            "description": "Empty body or a reversed date range"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -16587,9 +16509,6 @@
         "responses": {
           "204": {
             "description": "Archived"
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -17299,7 +17218,7 @@
             }
           },
           "400": {
-            "description": "Invalid query parameter or a non-UUID id"
+            "description": "Invalid query parameter"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -17685,9 +17604,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -17936,9 +17852,6 @@
           "204": {
             "description": "Archived"
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -18086,7 +17999,7 @@
             }
           },
           "400": {
-            "description": "Invalid query parameter or a non-UUID id"
+            "description": "Invalid query parameter"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -19369,9 +19282,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -23331,11 +23241,16 @@
           "name": {
             "type": "string",
             "example": "Pine Park Shogran"
+          },
+          "slug": {
+            "type": "string",
+            "example": "pine-park-shogran"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "slug"
         ]
       },
       "LeadRoomTypeRefDto": {
@@ -23365,11 +23280,16 @@
           "name": {
             "type": "string",
             "example": "Toyota Hiace"
+          },
+          "slug": {
+            "type": "string",
+            "example": "toyota-hiace"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "slug"
         ]
       },
       "LeadItemDto": {
@@ -25931,6 +25851,12 @@
             "nullable": true,
             "description": "null for leads with no trip and for the other row"
           },
+          "tripSlug": {
+            "type": "string",
+            "nullable": true,
+            "example": "hunza-valley-escape",
+            "description": "null whenever tripId is null"
+          },
           "title": {
             "type": "string",
             "nullable": true,
@@ -25946,6 +25872,7 @@
           "confirmed",
           "successRate",
           "tripId",
+          "tripSlug",
           "title",
           "isOther"
         ]
@@ -26016,6 +25943,10 @@
             "type": "string",
             "format": "uuid"
           },
+          "tripSlug": {
+            "type": "string",
+            "example": "hunza-valley-escape"
+          },
           "title": {
             "type": "string",
             "example": "Hunza Valley Escape"
@@ -26027,6 +25958,7 @@
         },
         "required": [
           "tripId",
+          "tripSlug",
           "title",
           "confirmed"
         ]
@@ -26246,8 +26178,6 @@
           },
           "slug": {
             "type": "string",
-            "nullable": true,
-            "description": "Trips only",
             "example": "hunza-explorer"
           },
           "name": {
@@ -26289,6 +26219,11 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "example": "BR-2026-0001",
+            "description": "Its readable id in addresses; never reused"
           },
           "status": {
             "type": "string",
@@ -26354,6 +26289,7 @@
         },
         "required": [
           "id",
+          "number",
           "status",
           "kind",
           "item",
@@ -26464,6 +26400,11 @@
             "type": "string",
             "format": "uuid"
           },
+          "number": {
+            "type": "string",
+            "example": "BR-2026-0001",
+            "description": "Its readable id in addresses; never reused"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -26545,6 +26486,7 @@
         },
         "required": [
           "id",
+          "number",
           "status",
           "kind",
           "item",
@@ -27227,11 +27169,16 @@
           "name": {
             "type": "string",
             "example": "Karim Inn Skardu"
+          },
+          "slug": {
+            "type": "string",
+            "example": "karim-inn-skardu"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "slug"
         ]
       },
       "VendorDetailResponseDto": {
@@ -27308,7 +27255,8 @@
             "example": [
               {
                 "id": "uuid",
-                "name": "Karim Inn Skardu"
+                "name": "Karim Inn Skardu",
+                "slug": "karim-inn-skardu"
               }
             ],
             "type": "array",
@@ -28298,11 +28246,16 @@
           "name": {
             "type": "string",
             "example": "Gilgit"
+          },
+          "slug": {
+            "type": "string",
+            "example": "gilgit"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "slug"
         ]
       },
       "HotelVendorRefDto": {
@@ -28315,11 +28268,16 @@
           "name": {
             "type": "string",
             "example": "Serena Hotels"
+          },
+          "code": {
+            "type": "string",
+            "example": "TVN-007"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "code"
         ]
       },
       "AdminHotelListItemDto": {
@@ -28328,6 +28286,11 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "example": "pine-park-shogran",
+            "description": "Its readable id in addresses; made from the first name, never changes"
           },
           "name": {
             "type": "string",
@@ -28394,6 +28357,7 @@
         },
         "required": [
           "id",
+          "slug",
           "name",
           "address",
           "starRating",
@@ -28424,28 +28388,6 @@
         "required": [
           "data",
           "meta"
-        ]
-      },
-      "HotelVendorDetailDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string",
-            "example": "Serena Hotels"
-          },
-          "code": {
-            "type": "string",
-            "example": "TVN-007"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "code"
         ]
       },
       "AdminHotelImageDto": {
@@ -28580,6 +28522,11 @@
             "type": "string",
             "format": "uuid"
           },
+          "slug": {
+            "type": "string",
+            "example": "pine-park-shogran",
+            "description": "Its readable id in addresses; made from the first name, never changes"
+          },
           "name": {
             "type": "string",
             "example": "Serena Gilgit"
@@ -28638,7 +28585,7 @@
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/HotelVendorDetailDto"
+                "$ref": "#/components/schemas/HotelVendorRefDto"
               }
             ]
           },
@@ -28663,6 +28610,7 @@
         },
         "required": [
           "id",
+          "slug",
           "name",
           "address",
           "starRating",
@@ -28970,11 +28918,16 @@
           "name": {
             "type": "string",
             "example": "Naran & Kaghan"
+          },
+          "slug": {
+            "type": "string",
+            "example": "naran-kaghan"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "slug"
         ]
       },
       "AdminTripListItemDto": {
@@ -29297,6 +29250,10 @@
             "type": "string",
             "format": "uuid"
           },
+          "tripSlug": {
+            "type": "string",
+            "example": "naran-kaghan-explorer"
+          },
           "startDate": {
             "type": "string",
             "format": "date",
@@ -29333,6 +29290,7 @@
         "required": [
           "id",
           "tripId",
+          "tripSlug",
           "startDate",
           "seatsTotal",
           "seatsTaken",
@@ -30251,6 +30209,10 @@
             "type": "string",
             "format": "uuid"
           },
+          "tripSlug": {
+            "type": "string",
+            "example": "neelum-valley"
+          },
           "name": {
             "type": "string",
             "example": "Summer 2025, coaster"
@@ -30314,6 +30276,7 @@
           "lines",
           "id",
           "tripId",
+          "tripSlug",
           "name",
           "days",
           "payingGuests",
@@ -30385,6 +30348,10 @@
             "type": "string",
             "format": "uuid"
           },
+          "tripSlug": {
+            "type": "string",
+            "example": "neelum-valley"
+          },
           "tripTitle": {
             "type": "string",
             "example": "Neelum Valley"
@@ -30411,6 +30378,7 @@
         },
         "required": [
           "tripId",
+          "tripSlug",
           "tripTitle",
           "tripDays",
           "tripPrice",
@@ -30931,11 +30899,16 @@
           "name": {
             "type": "string",
             "example": "Northern Wheels"
+          },
+          "code": {
+            "type": "string",
+            "example": "TVN-007"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "code"
         ]
       },
       "AdminVehicleListItemDto": {
@@ -30944,6 +30917,11 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "example": "toyota-prado",
+            "description": "Its readable id in addresses; made from the first name, never changes"
           },
           "name": {
             "type": "string",
@@ -31011,6 +30989,7 @@
         },
         "required": [
           "id",
+          "slug",
           "name",
           "type",
           "capacity",
@@ -31040,28 +31019,6 @@
         "required": [
           "data",
           "meta"
-        ]
-      },
-      "VehicleVendorDetailDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string",
-            "example": "Northern Wheels"
-          },
-          "code": {
-            "type": "string",
-            "example": "TVN-007"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "code"
         ]
       },
       "AdminVehicleImageDto": {
@@ -31154,6 +31111,11 @@
             "type": "string",
             "format": "uuid"
           },
+          "slug": {
+            "type": "string",
+            "example": "toyota-prado",
+            "description": "Its readable id in addresses; made from the first name, never changes"
+          },
           "name": {
             "type": "string",
             "example": "Toyota Prado"
@@ -31217,7 +31179,7 @@
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/VehicleVendorDetailDto"
+                "$ref": "#/components/schemas/VehicleVendorRefDto"
               }
             ]
           },
@@ -31242,6 +31204,7 @@
         },
         "required": [
           "id",
+          "slug",
           "name",
           "type",
           "capacity",
@@ -31571,11 +31534,16 @@
           "title": {
             "type": "string",
             "example": "Hunza Valley"
+          },
+          "slug": {
+            "type": "string",
+            "example": "hunza-valley"
           }
         },
         "required": [
           "id",
-          "title"
+          "title",
+          "slug"
         ]
       },
       "TripRunDepartureDto": {
@@ -31685,6 +31653,11 @@
             "type": "string",
             "format": "uuid"
           },
+          "number": {
+            "type": "string",
+            "example": "TR-2026-0001",
+            "description": "Its readable id in addresses; never reused"
+          },
           "title": {
             "type": "string",
             "example": "Hunza Valley"
@@ -31774,6 +31747,7 @@
         },
         "required": [
           "id",
+          "number",
           "title",
           "startDate",
           "endDate",
@@ -32006,6 +31980,28 @@
           "transaction"
         ]
       },
+      "TripRunRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "example": "TR-2026-0001"
+          },
+          "title": {
+            "type": "string",
+            "example": "Hunza Valley"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title"
+        ]
+      },
       "ExpenseDto": {
         "type": "object",
         "properties": {
@@ -32013,11 +32009,16 @@
             "type": "string",
             "format": "uuid"
           },
+          "number": {
+            "type": "string",
+            "example": "EX-2026-0001",
+            "description": "Its readable id in addresses; never reused"
+          },
           "tripRun": {
-            "description": "The trip run (id and title)",
+            "description": "The trip run (id, number and title)",
             "allOf": [
               {
-                "$ref": "#/components/schemas/TripRunTripDto"
+                "$ref": "#/components/schemas/TripRunRefDto"
               }
             ]
           },
@@ -32067,6 +32068,7 @@
         },
         "required": [
           "id",
+          "number",
           "tripRun",
           "amount",
           "category",
@@ -32278,10 +32280,10 @@
             "description": "Never changes and is never reused"
           },
           "tripRun": {
-            "description": "The trip run (id and title)",
+            "description": "The trip run (id, number and title)",
             "allOf": [
               {
-                "$ref": "#/components/schemas/TripRunTripDto"
+                "$ref": "#/components/schemas/TripRunRefDto"
               }
             ]
           },
@@ -32591,6 +32593,10 @@
             "type": "string",
             "format": "uuid"
           },
+          "number": {
+            "type": "string",
+            "example": "TR-2026-0001"
+          },
           "title": {
             "type": "string",
             "example": "Hunza Valley"
@@ -32621,6 +32627,7 @@
         },
         "required": [
           "id",
+          "number",
           "title",
           "status",
           "startDate",
@@ -32731,6 +32738,10 @@
             "type": "string",
             "format": "uuid"
           },
+          "number": {
+            "type": "string",
+            "example": "TR-2026-0001"
+          },
           "title": {
             "type": "string",
             "example": "Hunza Valley"
@@ -32790,6 +32801,7 @@
         },
         "required": [
           "id",
+          "number",
           "title",
           "status",
           "startDate",

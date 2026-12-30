@@ -26,6 +26,7 @@ export type RangeResult = { ok: true; range: ReportRange } | { ok: false; issues
 /** One run with its live sums, as the database gives them. */
 export type ReportRunInput = {
   id: string;
+  number: string;
   title: string;
   status: TripRunStatusValue;
   startDate: string;

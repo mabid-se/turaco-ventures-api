@@ -123,6 +123,9 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
       page (there was no mockup), then merge the code in main with CI passed.
 - [ ] M9-11 profession, when that merge is live: do step 6.9 of `docs/reference/full-test-flow.md`.
 - [ ] M9-01: before using it on your computer, run `npx prisma migrate dev` once (it adds four empty tables).
+- [ ] M9-02 (API): merge at a quiet hour, with M9-03, when that slice is built too. While Render switches versions (a few minutes),
+      nobody should save hotels, vehicles, trip runs, booking requests or expenses; a save then may show an error, so try again.
+- [ ] M9-02: before using it on your computer, run `npx prisma migrate dev` once (it gives saved items their readable ids).
 
 ## 6. M7 launch setup
 

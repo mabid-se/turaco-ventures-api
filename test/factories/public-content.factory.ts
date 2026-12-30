@@ -23,6 +23,11 @@ function nextNumber(): number {
   return counter;
 }
 
+/** A unique `TR-`, `BR-` or `EX-` number; year `0001` never clashes with a real one (M9-02). */
+export function testNumber(prefix: 'TR' | 'BR' | 'EX'): string {
+  return `${prefix}-0001-${String(nextNumber()).padStart(4, '0')}`;
+}
+
 export interface DestinationOverrides {
   name?: string;
   slug?: string;
@@ -114,6 +119,7 @@ export async function createAttraction(
 
 export interface HotelOverrides {
   name?: string;
+  slug?: string;
   address?: string;
   starRating?: number | null;
   amenities?: string[];
@@ -134,6 +140,7 @@ export async function createHotel(
   const defaults = {
     destinationId,
     name: `Hotel ${number}`,
+    slug: `hotel-${number}`,
     address: `Address ${number}`,
     starRating: null,
     amenities: [] as string[],
@@ -209,6 +216,7 @@ export async function createHotelRate(
 
 export interface VehicleOverrides {
   name?: string;
+  slug?: string;
   type?: VehicleType;
   capacity?: number;
   description?: string;
@@ -225,6 +233,7 @@ export async function createVehicle(prisma: PrismaClient, overrides: VehicleOver
 
   const defaults = {
     name: `Vehicle ${number}`,
+    slug: `vehicle-${number}`,
     type: 'car' as VehicleType,
     capacity: 4,
     description: `Vehicle description ${number}`,

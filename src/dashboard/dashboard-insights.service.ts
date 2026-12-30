@@ -65,11 +65,15 @@ export class DashboardInsightsService {
         city: true,
         tripId: true,
         assignedToId: true,
-        trip: { select: { title: true } },
+        trip: { select: { slug: true, title: true } },
         quotations: { where: { deletedAt: null }, select: { status: true, sentAt: true } },
       },
     });
-    return rows.map(({ trip, ...row }) => ({ ...row, tripTitle: trip?.title ?? null }));
+    return rows.map(({ trip, ...row }) => ({
+      ...row,
+      tripSlug: trip?.slug ?? null,
+      tripTitle: trip?.title ?? null,
+    }));
   }
 
   /**

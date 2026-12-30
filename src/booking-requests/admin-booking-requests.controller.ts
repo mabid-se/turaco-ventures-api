@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Query } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -11,6 +11,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { AdminBookingRequestsService } from './admin-booking-requests.service.js';
 import { BOOKING_REQUEST_NOT_FOUND_MESSAGE } from './booking-requests.logic.js';
 import { QUOTATION_OTHER_CUSTOMER_MESSAGE } from './booking-status.logic.js';
@@ -43,9 +44,8 @@ export class AdminBookingRequestsController {
   @RequirePermission('booking-requests:read')
   @ApiOperation({ operationId: 'getBookingRequest', summary: 'One booking request' })
   @ApiOkResponse({ type: AdminBookingRequestDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: BOOKING_REQUEST_NOT_FOUND_MESSAGE })
-  getOne(@Param('id', new ParseUUIDPipe()) id: string): Promise<AdminBookingRequestDto> {
+  getOne(@ItemId('bookingRequest') id: string): Promise<AdminBookingRequestDto> {
     return this.requests.findOne(id);
   }
 
@@ -56,14 +56,14 @@ export class AdminBookingRequestsController {
     summary: 'Confirm or cancel (with a reason), and link or unlink a quotation',
   })
   @ApiOkResponse({ type: AdminBookingRequestDto })
-  @ApiBadRequestResponse({ description: 'Empty body, no cancel reason, or a non-UUID id' })
+  @ApiBadRequestResponse({ description: 'Empty body or no cancel reason' })
   @ApiNotFoundResponse({
     description: `${BOOKING_REQUEST_NOT_FOUND_MESSAGE} or Quotation not found`,
   })
   @ApiConflictResponse({ description: 'This request is already confirmed or cancelled' })
   @ApiUnprocessableEntityResponse({ description: QUOTATION_OTHER_CUSTOMER_MESSAGE })
   update(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('bookingRequest') id: string,
     @Body() dto: UpdateBookingRequestDto,
     @CurrentUser() user: SessionUser,
   ): Promise<AdminBookingRequestDto> {

@@ -6,7 +6,7 @@ import { AppModule } from '../src/app.module.js';
 import { AuditService } from '../src/audit/audit.service.js';
 import type { Role } from '../src/auth/permissions.js';
 import { configureApp } from '../src/common/setup-app.js';
-import { createLead } from './factories/public-content.factory.js';
+import { createLead, testNumber } from './factories/public-content.factory.js';
 import { signInAs, type SignedInAgent } from './helpers/auth-session.js';
 import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 
@@ -83,6 +83,7 @@ describe('M7-01 audit log (e2e)', () => {
   async function createRun(): Promise<string> {
     const row = await prisma.tripRun.create({
       data: {
+        number: testNumber('TR'),
         title: 'Hunza Valley',
         startDate: new Date('2026-10-28T00:00:00.000Z'),
         endDate: new Date('2026-11-01T00:00:00.000Z'),

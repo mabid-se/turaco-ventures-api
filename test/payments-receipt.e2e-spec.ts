@@ -8,7 +8,7 @@ import type { AppConfigService } from '../src/config/app-config.service.js';
 import type { Prisma } from '../src/generated/prisma/client.js';
 import { prepareStamp, unsignedStamp } from '../src/pdf/receipt-stamp.js';
 import { PrivateStorageService } from '../src/uploads/private-storage.service.js';
-import { createLead } from './factories/public-content.factory.js';
+import { createLead, testNumber } from './factories/public-content.factory.js';
 import { signInAs, type SignedInAgent } from './helpers/auth-session.js';
 import { FakeBucket, MADE_UP_STAMP } from './helpers/fake-bucket.js';
 import { binaryParser, pdfPages } from './helpers/pdf-text.js';
@@ -107,6 +107,7 @@ describe('M6-04, M9-11 receipt PDF and WhatsApp text (e2e)', () => {
   ) {
     const row = await prisma.tripRun.create({
       data: {
+        number: testNumber('TR'),
         title: options.title ?? 'Hunza Valley',
         startDate: new Date('2026-05-12T00:00:00.000Z'),
         endDate: new Date('2026-05-16T00:00:00.000Z'),

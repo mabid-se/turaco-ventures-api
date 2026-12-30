@@ -5,6 +5,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import type { Role } from '../src/auth/permissions.js';
 import { configureApp } from '../src/common/setup-app.js';
+import { testNumber } from './factories/public-content.factory.js';
 import { signInAs, type SignedInAgent } from './helpers/auth-session.js';
 import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 
@@ -78,6 +79,7 @@ describe('M6-01b trip run staff (e2e)', () => {
   async function createRun(staff: Person[] = ['operations'], archived = false): Promise<string> {
     const row = await prisma.tripRun.create({
       data: {
+        number: testNumber('TR'),
         title: 'Hunza Valley',
         startDate: new Date('2027-02-01T00:00:00.000Z'),
         endDate: new Date('2027-02-05T00:00:00.000Z'),
@@ -207,7 +209,7 @@ describe('M6-01b trip run staff (e2e)', () => {
     expect(missing.body.message).toBe('Trip run not found');
     const archived = await createRun(['operations'], true);
     await put('super_admin', archived, []).expect(404);
-    await agent('operations').get(`${PATH}/not-a-uuid`).expect(400);
+    await agent('operations').get(`${PATH}/not-a-uuid`).expect(404);
   });
 
   it('two saves at once both succeed', async () => {

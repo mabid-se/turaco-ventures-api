@@ -52,7 +52,7 @@ export const TRIP_LIST_SELECT = {
   destinations: {
     where: LINK_WHERE,
     orderBy: [...LINK_ORDER],
-    select: { destination: { select: { id: true, name: true } } },
+    select: { destination: { select: { id: true, name: true, slug: true } } },
   },
   /** M3-10: the next departure is picked from these in `nextDepartureDate`. */
   departures: {

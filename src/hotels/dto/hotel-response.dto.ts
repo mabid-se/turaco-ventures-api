@@ -8,6 +8,9 @@ export class HotelDestinationRefDto {
 
   @ApiProperty({ example: 'Gilgit' })
   name!: string;
+
+  @ApiProperty({ example: 'gilgit' })
+  slug!: string;
 }
 
 export class HotelVendorRefDto {
@@ -16,9 +19,7 @@ export class HotelVendorRefDto {
 
   @ApiProperty({ example: 'Serena Hotels' })
   name!: string;
-}
 
-export class HotelVendorDetailDto extends HotelVendorRefDto {
   @ApiProperty({ example: 'TVN-007' })
   code!: string;
 }
@@ -100,6 +101,12 @@ class AdminHotelBaseDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
+  @ApiProperty({
+    example: 'pine-park-shogran',
+    description: 'Its readable id in addresses; made from the first name, never changes',
+  })
+  slug!: string;
+
   @ApiProperty({ example: 'Serena Gilgit' })
   name!: string;
 
@@ -155,8 +162,8 @@ export class AdminHotelDetailDto extends AdminHotelBaseDto {
   @ApiProperty({ type: [String], example: ['Wi-Fi', 'Parking'] })
   amenities!: string[];
 
-  @ApiProperty({ type: HotelVendorDetailDto, nullable: true })
-  vendor!: HotelVendorDetailDto | null;
+  @ApiProperty({ type: HotelVendorRefDto, nullable: true })
+  vendor!: HotelVendorRefDto | null;
 
   @ApiProperty({ type: [AdminHotelImageDto], description: 'Active images; the first is the cover' })
   images!: AdminHotelImageDto[];

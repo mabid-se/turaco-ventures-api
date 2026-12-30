@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
+import { Body, Controller, Get, Post, Put } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
@@ -10,6 +10,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { TRIP_NOT_FOUND_MESSAGE } from '../trips/trips.logic.js';
 import { CompanyPricesService } from './company-prices.service.js';
 import { CreateTripCostDto, ReplaceCompanyPricesDto } from './dto/trip-cost-input.dto.js';
@@ -32,9 +33,8 @@ export class TripCostsByTripController {
     summary: "A trip's price, its cost versions with results, and other companies' prices",
   })
   @ApiOkResponse({ type: TripCostListDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: TRIP_NOT_FOUND_MESSAGE })
-  list(@Param('id', new ParseUUIDPipe()) id: string): Promise<TripCostListDto> {
+  list(@ItemId('trip') id: string): Promise<TripCostListDto> {
     return this.costs.listForTrip(id);
   }
 
@@ -45,7 +45,7 @@ export class TripCostsByTripController {
   @ApiBadRequestResponse({ description: 'A wrong field or a repeated city' })
   @ApiNotFoundResponse({ description: TRIP_NOT_FOUND_MESSAGE })
   create(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('trip') id: string,
     @Body() dto: CreateTripCostDto,
     @CurrentUser() user: SessionUser,
   ): Promise<TripCostDto> {
@@ -62,7 +62,7 @@ export class TripCostsByTripController {
   @ApiBadRequestResponse({ description: 'A wrong field or more than 30 companies' })
   @ApiNotFoundResponse({ description: TRIP_NOT_FOUND_MESSAGE })
   replaceCompanyPrices(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('trip') id: string,
     @Body() dto: ReplaceCompanyPricesDto,
     @CurrentUser() user: SessionUser,
   ): Promise<CompanyPriceListDto> {

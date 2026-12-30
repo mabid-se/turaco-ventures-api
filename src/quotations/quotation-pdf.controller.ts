@@ -1,14 +1,9 @@
-import { Controller, Get, Param, ParseUUIDPipe, StreamableFile } from '@nestjs/common';
-import {
-  ApiBadRequestResponse,
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-} from '@nestjs/swagger';
+import { Controller, Get, StreamableFile } from '@nestjs/common';
+import { ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { QuotationPdfService } from './quotation-pdf.service.js';
 import { QUOTATION_NOT_FOUND_MESSAGE } from './quotations.logic.js';
 
@@ -31,10 +26,9 @@ export class QuotationPdfController {
     description: 'The PDF file, named like QT-2026-0001.pdf',
     content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } },
   })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: QUOTATION_NOT_FOUND_MESSAGE })
   async download(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('quotation') id: string,
     @CurrentUser() user: SessionUser,
   ): Promise<StreamableFile> {
     const file = await this.pdfs.download(id, user);

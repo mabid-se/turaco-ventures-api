@@ -9,9 +9,7 @@ export class VehicleVendorRefDto {
 
   @ApiProperty({ example: 'Northern Wheels' })
   name!: string;
-}
 
-export class VehicleVendorDetailDto extends VehicleVendorRefDto {
   @ApiProperty({ example: 'TVN-007' })
   code!: string;
 }
@@ -70,6 +68,12 @@ class AdminVehicleBaseDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
+  @ApiProperty({
+    example: 'toyota-prado',
+    description: 'Its readable id in addresses; made from the first name, never changes',
+  })
+  slug!: string;
+
   @ApiProperty({ example: 'Toyota Prado' })
   name!: string;
 
@@ -125,8 +129,8 @@ export class AdminVehicleDetailDto extends AdminVehicleBaseDto {
   @ApiProperty({ type: [String], example: ['AC', 'Roof rack'] })
   features!: string[];
 
-  @ApiProperty({ type: VehicleVendorDetailDto, nullable: true })
-  vendor!: VehicleVendorDetailDto | null;
+  @ApiProperty({ type: VehicleVendorRefDto, nullable: true })
+  vendor!: VehicleVendorRefDto | null;
 
   @ApiProperty({
     type: [AdminVehicleImageDto],

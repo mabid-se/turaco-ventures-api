@@ -27,6 +27,7 @@ type LiveRows = { deletedAt: null; tripRun: Prisma.TripRunWhereInput };
 
 const RUN_SELECT = {
   id: true,
+  number: true,
   title: true,
   status: true,
   startDate: true,
@@ -112,6 +113,7 @@ export class TripRunsReportService {
     return {
       runs: runs.map((run) => ({
         id: run.id,
+        number: run.number,
         title: run.title,
         status: run.status,
         startDate: toDateOnly(run.startDate),

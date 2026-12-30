@@ -1,15 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, Post, Put, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
@@ -21,6 +10,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { ContentCreatorListResponseDto } from '../common/listing/content-creator.dto.js';
 import { CreateVehicleDto } from './dto/create-vehicle.dto.js';
 import { ListAdminVehiclesQueryDto } from './dto/list-admin-vehicles-query.dto.js';
@@ -71,10 +61,9 @@ export class AdminVehiclesController {
     summary: 'Read one vehicle with images and rates',
   })
   @ApiOkResponse({ description: 'Vehicle detail', type: AdminVehicleDetailDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: VEHICLE_NOT_FOUND_MESSAGE })
   getOne(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('vehicle') id: string,
     @CurrentUser() actor: SessionUser,
   ): Promise<AdminVehicleDetailDto> {
     return this.vehicles.findOne(id, actor);
@@ -99,7 +88,7 @@ export class AdminVehiclesController {
   @ApiBadRequestResponse({ description: 'Invalid fields or vendor, or an empty body' })
   @ApiNotFoundResponse({ description: VEHICLE_NOT_FOUND_MESSAGE })
   update(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('vehicle') id: string,
     @Body() dto: UpdateVehicleDto,
     @CurrentUser() actor: SessionUser,
   ): Promise<AdminVehicleDetailDto> {
@@ -110,10 +99,9 @@ export class AdminVehiclesController {
   @RequirePermission('content:delete')
   @ApiOperation({ operationId: 'archiveVehicle', summary: 'Archive a vehicle' })
   @ApiOkResponse({ description: 'Archived vehicle detail', type: AdminVehicleDetailDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: VEHICLE_NOT_FOUND_MESSAGE })
   archive(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('vehicle') id: string,
     @CurrentUser() actor: SessionUser,
   ): Promise<AdminVehicleDetailDto> {
     return this.vehicles.archive(id, actor);
@@ -129,7 +117,7 @@ export class AdminVehiclesController {
   @ApiBadRequestResponse({ description: 'Invalid image list or row' })
   @ApiNotFoundResponse({ description: VEHICLE_NOT_FOUND_MESSAGE })
   replaceImages(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('vehicle') id: string,
     @Body() dto: ReplaceVehicleImagesDto,
     @CurrentUser() actor: SessionUser,
   ): Promise<VehicleImageListResponseDto> {

@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiNotFoundResponse,
@@ -9,6 +9,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import {
   QuotationWhatsappTextDto,
   QuotationWhatsappTextQueryDto,
@@ -32,10 +33,10 @@ export class QuotationWhatsappController {
     summary: 'A ready-to-paste WhatsApp message for a saved quotation, in English or Urdu',
   })
   @ApiOkResponse({ type: QuotationWhatsappTextDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id, or lang not en or ur' })
+  @ApiBadRequestResponse({ description: 'lang not en or ur' })
   @ApiNotFoundResponse({ description: QUOTATION_NOT_FOUND_MESSAGE })
   getText(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('quotation') id: string,
     @Query() query: QuotationWhatsappTextQueryDto,
     @CurrentUser() user: SessionUser,
   ): Promise<QuotationWhatsappTextDto> {

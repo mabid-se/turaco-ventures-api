@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, Post, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -21,6 +11,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { ContentCreatorListResponseDto } from '../common/listing/content-creator.dto.js';
 import { DESTINATION_NOT_FOUND_MESSAGE } from './destinations.logic.js';
 import { DestinationsService } from './destinations.service.js';
@@ -65,9 +56,8 @@ export class AdminDestinationsController {
     summary: 'Read one destination and its content',
   })
   @ApiOkResponse({ description: 'Destination detail', type: AdminDestinationDetailDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: DESTINATION_NOT_FOUND_MESSAGE })
-  getOne(@Param('id', new ParseUUIDPipe()) id: string): Promise<AdminDestinationDetailDto> {
+  getOne(@ItemId('destination') id: string): Promise<AdminDestinationDetailDto> {
     return this.destinations.findOne(id);
   }
 
@@ -95,7 +85,7 @@ export class AdminDestinationsController {
   @ApiConflictResponse({ description: 'The slug is already used' })
   @ApiNotFoundResponse({ description: DESTINATION_NOT_FOUND_MESSAGE })
   update(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('destination') id: string,
     @Body() dto: UpdateDestinationDto,
     @CurrentUser() actor: SessionUser,
   ): Promise<AdminDestinationDetailDto> {
@@ -106,10 +96,9 @@ export class AdminDestinationsController {
   @RequirePermission('content:delete')
   @ApiOperation({ operationId: 'archiveDestination', summary: 'Archive a destination' })
   @ApiOkResponse({ description: 'Archived destination detail', type: AdminDestinationDetailDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: DESTINATION_NOT_FOUND_MESSAGE })
   archive(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('destination') id: string,
     @CurrentUser() actor: SessionUser,
   ): Promise<AdminDestinationDetailDto> {
     return this.destinations.archive(id, actor);

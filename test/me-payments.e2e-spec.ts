@@ -4,7 +4,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import type { Role } from '../src/auth/permissions.js';
 import { configureApp } from '../src/common/setup-app.js';
-import { createLead } from './factories/public-content.factory.js';
+import { createLead, testNumber } from './factories/public-content.factory.js';
 import { signInAs, type SignedInAgent } from './helpers/auth-session.js';
 import { binaryParser, pdfText } from './helpers/pdf-text.js';
 import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
@@ -111,6 +111,7 @@ describe('M5-03 customer payments and receipts (e2e)', () => {
     const owner = options.owner === undefined ? 'ayesha' : options.owner;
     const row = await prisma.tripRun.create({
       data: {
+        number: testNumber('TR'),
         title: 'Skardu & Shangrila',
         startDate: new Date('2026-09-25T00:00:00.000Z'),
         endDate: new Date('2026-09-30T00:00:00.000Z'),

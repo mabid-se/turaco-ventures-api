@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { PaginationMetaDto } from '../../public/destinations/dto/public-destination-response.dto.js';
-import { TripRunTripDto } from '../../trip-runs/dto/trip-run-response.dto.js';
+import { TripRunRefDto } from '../../trip-runs/dto/trip-run-response.dto.js';
 import { PAYMENT_METHODS, type PaymentMethodValue } from '../payments.logic.js';
 
 export class PaymentReceiverDto {
@@ -19,8 +19,8 @@ export class PaymentDto {
   @ApiProperty({ example: 'RC-2026-0001', description: 'Never changes and is never reused' })
   receiptNumber!: string;
 
-  @ApiProperty({ type: TripRunTripDto, description: 'The trip run (id and title)' })
-  tripRun!: TripRunTripDto;
+  @ApiProperty({ type: TripRunRefDto, description: 'The trip run (id, number and title)' })
+  tripRun!: TripRunRefDto;
 
   @ApiProperty({ example: 50_000, description: 'Whole PKR' })
   amount!: number;

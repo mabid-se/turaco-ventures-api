@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { isValidSlug, pickFreeSlug, slugify } from './slug.logic.js';
+import {
+  isReservedSlug,
+  isValidSlug,
+  pickFreeSlug,
+  slugify,
+  slugOrWord,
+  slugSearchPrefix,
+} from './slug.logic.js';
 
 describe('destination slug rules', () => {
   it('slugify lowercases, removes accents and joins words with single hyphens', () => {
@@ -29,5 +36,26 @@ describe('destination slug rules', () => {
     for (const slug of ['Hunza', '-hunza', 'hunza-', 'two--words', 'space here', 'a'.repeat(81)]) {
       expect(isValidSlug(slug)).toBe(false);
     }
+  });
+
+  it('M9-02 AC-9 a reserved word always gets a number', () => {
+    expect(isReservedSlug('new')).toBe(true);
+    expect(isReservedSlug('creators')).toBe(true);
+    expect(isReservedSlug('new-valley')).toBe(false);
+    expect(pickFreeSlug('new', [])).toBe('new-2');
+    expect(pickFreeSlug('creators', ['creators-2'])).toBe('creators-3');
+  });
+
+  it('M9-02 a name without English letters or numbers falls back to a word', () => {
+    expect(slugOrWord('Pine Park Shogran', 'hotel')).toBe('pine-park-shogran');
+    expect(slugOrWord('ہوٹل', 'hotel')).toBe('hotel');
+  });
+
+  it('M9-02 the search prefix also finds numbered slugs of a full-length name', () => {
+    const base = 'a'.repeat(80);
+    const second = pickFreeSlug(base, [base]);
+    expect(second).toBe(`${'a'.repeat(78)}-2`);
+    expect(second.startsWith(slugSearchPrefix(base))).toBe(true);
+    expect(slugSearchPrefix('hunza')).toBe('hunza');
   });
 });

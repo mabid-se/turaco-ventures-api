@@ -19,12 +19,12 @@ export class TripDestinationRefDto {
 
   @ApiProperty({ example: 'Naran & Kaghan' })
   name!: string;
+
+  @ApiProperty({ example: 'naran-kaghan' })
+  slug!: string;
 }
 
 export class TripDestinationDetailDto extends TripDestinationRefDto {
-  @ApiProperty({ example: 'naran-kaghan' })
-  slug!: string;
-
   @ApiProperty({ example: true })
   isPublished!: boolean;
 }

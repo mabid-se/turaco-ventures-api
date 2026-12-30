@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, Post, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
@@ -20,6 +10,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { ContentCreatorListResponseDto } from '../common/listing/content-creator.dto.js';
 import { CreateHotelDto } from './dto/create-hotel.dto.js';
 import { AdminHotelDetailDto, AdminHotelListResponseDto } from './dto/hotel-response.dto.js';
@@ -61,10 +52,9 @@ export class AdminHotelsController {
     summary: 'Read one hotel with its images, room types and rates',
   })
   @ApiOkResponse({ description: 'Hotel detail', type: AdminHotelDetailDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: HOTEL_NOT_FOUND_MESSAGE })
   getOne(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('hotel') id: string,
     @CurrentUser() actor: SessionUser,
   ): Promise<AdminHotelDetailDto> {
     return this.hotels.findOne(id, actor);
@@ -89,7 +79,7 @@ export class AdminHotelsController {
   @ApiBadRequestResponse({ description: 'Invalid fields or an empty body' })
   @ApiNotFoundResponse({ description: HOTEL_NOT_FOUND_MESSAGE })
   update(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('hotel') id: string,
     @Body() dto: UpdateHotelDto,
     @CurrentUser() actor: SessionUser,
   ): Promise<AdminHotelDetailDto> {
@@ -100,10 +90,9 @@ export class AdminHotelsController {
   @RequirePermission('content:delete')
   @ApiOperation({ operationId: 'archiveHotel', summary: 'Archive a hotel' })
   @ApiOkResponse({ description: 'Archived hotel detail', type: AdminHotelDetailDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: HOTEL_NOT_FOUND_MESSAGE })
   archive(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('hotel') id: string,
     @CurrentUser() actor: SessionUser,
   ): Promise<AdminHotelDetailDto> {
     return this.hotels.archive(id, actor);

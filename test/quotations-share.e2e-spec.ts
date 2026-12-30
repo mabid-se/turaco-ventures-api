@@ -149,12 +149,12 @@ describe('M4-06 quotations: share link (e2e)', () => {
     expect(hidden.body.message).toBe('Quotation not found');
   });
 
-  it('archived quotation is 404; a non-UUID id is 400', async () => {
+  it('archived quotation is 404; a mistyped id too', async () => {
     const id = await draft();
     await prisma.quotation.update({ where: { id }, data: { deletedAt: new Date() } });
 
     const archived = await share(id, 'admin').expect(404);
     expect(archived.body.message).toBe('Quotation not found');
-    await share('not-a-uuid', 'admin').expect(400);
+    await share('not-a-uuid', 'admin').expect(404);
   });
 });

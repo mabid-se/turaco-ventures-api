@@ -37,7 +37,10 @@ export class ListBookingRequestsQueryDto extends PageQueryDto {
   @ModeParam()
   kindMode?: FilterMode;
 
-  @ApiPropertyOptional({ description: "Customer's name, email or phone", example: 'ayesha' })
+  @ApiPropertyOptional({
+    description: "Customer's name, email or phone, or the request's number",
+    example: 'ayesha',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(100)

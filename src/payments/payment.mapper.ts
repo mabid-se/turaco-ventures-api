@@ -12,7 +12,7 @@ export const PAYMENT_SELECT = {
   note: true,
   createdAt: true,
   updatedAt: true,
-  tripRun: { select: { id: true, title: true } },
+  tripRun: { select: { id: true, number: true, title: true } },
   receivedBy: { select: { id: true, name: true } },
 } as const satisfies Prisma.PaymentSelect;
 

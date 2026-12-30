@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, Post, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
@@ -20,6 +10,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { CreateVendorDto } from './dto/create-vendor.dto.js';
 import { ListVendorsQueryDto } from './dto/list-vendors-query.dto.js';
 import { UpdateVendorDto } from './dto/update-vendor.dto.js';
@@ -51,9 +42,8 @@ export class AdminVendorsController {
     summary: 'One vendor with its linked hotels and vehicles',
   })
   @ApiOkResponse({ description: 'The vendor', type: VendorDetailResponseDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: VENDOR_NOT_FOUND_MESSAGE })
-  getOne(@Param('id', new ParseUUIDPipe()) id: string): Promise<VendorDetailResponseDto> {
+  getOne(@ItemId('vendor') id: string): Promise<VendorDetailResponseDto> {
     return this.vendorsService.findOne(id);
   }
 
@@ -77,11 +67,11 @@ export class AdminVendorsController {
   @ApiOperation({ operationId: 'updateVendor', summary: 'Change one or more vendor fields' })
   @ApiOkResponse({ description: 'The updated vendor', type: VendorDetailResponseDto })
   @ApiBadRequestResponse({
-    description: 'Empty body, a value that cannot be cleared, or a non-UUID id',
+    description: 'Empty body or a value that cannot be cleared',
   })
   @ApiNotFoundResponse({ description: VENDOR_NOT_FOUND_MESSAGE })
   update(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('vendor') id: string,
     @Body() dto: UpdateVendorDto,
     @CurrentUser() user: SessionUser,
   ): Promise<VendorDetailResponseDto> {
@@ -95,10 +85,9 @@ export class AdminVendorsController {
     description: 'The archived vendor, with archivedAt set',
     type: VendorDetailResponseDto,
   })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: VENDOR_NOT_FOUND_MESSAGE })
   archive(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('vendor') id: string,
     @CurrentUser() user: SessionUser,
   ): Promise<VendorDetailResponseDto> {
     return this.vendorsService.archive(id, user);

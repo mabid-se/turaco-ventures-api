@@ -1,3 +1,4 @@
+import { pickFreeSlug, slugOrWord } from '../../common/slug/slug.logic.js';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
 import { HOTEL_SEEDS } from './hotels.data.js';
 import { seedId } from './seed-id.js';
@@ -80,6 +81,9 @@ export async function seedHotels(
   destinationIds: Map<string, string>,
   window: RateWindow,
 ): Promise<HotelSeedResult> {
+  // Rows from an earlier run are skipped by id and keep their slug (M9-02).
+  const saved = await client.hotel.findMany({ select: { slug: true } });
+  const takenSlugs = saved.map((row) => row.slug);
   const hotelRows: Prisma.HotelCreateManyInput[] = [];
 
   for (const seed of HOTEL_SEEDS) {
@@ -87,7 +91,9 @@ export async function seedHotels(
     if (destinationId === undefined) {
       throw new Error(`Hotel ${seed.key} references unknown destination ${seed.destinationKey}`);
     }
-    hotelRows.push({ id: seedId('hotel', seed.key), destinationId, ...hotelData(seed) });
+    const slug = pickFreeSlug(slugOrWord(seed.name, 'hotel'), takenSlugs);
+    takenSlugs.push(slug);
+    hotelRows.push({ id: seedId('hotel', seed.key), slug, destinationId, ...hotelData(seed) });
   }
 
   await client.hotel.createMany({ data: hotelRows, skipDuplicates: true });

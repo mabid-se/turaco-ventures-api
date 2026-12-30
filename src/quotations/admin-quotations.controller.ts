@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  HttpCode,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -21,6 +11,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { LEAD_NOT_FOUND_MESSAGE } from '../leads/leads.logic.js';
 import { ChangeQuotationStatusDto } from './dto/change-quotation-status.dto.js';
 import { ListQuotationsQueryDto } from './dto/list-quotations-query.dto.js';
@@ -94,10 +85,9 @@ export class AdminQuotationsController {
   @RequirePermission('quotations:read')
   @ApiOperation({ operationId: 'getQuotation', summary: 'One quotation with its lines' })
   @ApiOkResponse({ type: QuotationDetailDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: QUOTATION_NOT_FOUND_MESSAGE })
   getOne(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('quotation') id: string,
     @CurrentUser() user: SessionUser,
   ): Promise<QuotationDetailDto> {
     return this.quotations.findOne(id, user);
@@ -114,7 +104,7 @@ export class AdminQuotationsController {
   @ApiNotFoundResponse({ description: QUOTATION_NOT_FOUND_MESSAGE })
   @ApiConflictResponse({ description: NOT_DRAFT_MESSAGE })
   update(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('quotation') id: string,
     @Body() dto: UpdateQuotationDto,
     @CurrentUser() user: SessionUser,
   ): Promise<QuotationDetailDto> {
@@ -132,7 +122,7 @@ export class AdminQuotationsController {
   @ApiNotFoundResponse({ description: QUOTATION_NOT_FOUND_MESSAGE })
   @ApiConflictResponse({ description: 'A change the current status does not allow' })
   changeStatus(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('quotation') id: string,
     @Body() dto: ChangeQuotationStatusDto,
     @CurrentUser() user: SessionUser,
   ): Promise<QuotationDetailDto> {
@@ -146,12 +136,11 @@ export class AdminQuotationsController {
     summary: 'Copy a quotation into a new draft with its own number and the same prices',
   })
   @ApiCreatedResponse({ type: QuotationDetailDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({
     description: `${QUOTATION_NOT_FOUND_MESSAGE} / ${LEAD_NOT_FOUND_MESSAGE}`,
   })
   duplicate(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('quotation') id: string,
     @CurrentUser() user: SessionUser,
   ): Promise<QuotationDetailDto> {
     return this.quotations.duplicate(id, user);

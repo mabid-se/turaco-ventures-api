@@ -10,6 +10,7 @@ import {
   createLead,
   createTrip,
   createTripDay,
+  testNumber,
 } from './factories/public-content.factory.js';
 import { signInAs, type SignedInAgent } from './helpers/auth-session.js';
 import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
@@ -390,6 +391,7 @@ describe('M6-01 trip runs (e2e)', () => {
     const run = async (title: string, staff: string[]): Promise<string> => {
       const row = await prisma.tripRun.create({
         data: {
+          number: testNumber('TR'),
           title,
           startDate: new Date('2027-03-01T00:00:00.000Z'),
           endDate: new Date('2027-03-03T00:00:00.000Z'),
@@ -455,6 +457,6 @@ describe('M6-01 trip runs (e2e)', () => {
     await guest.get(`${PATH}/${id}`).expect(401);
     await guest.patch(`${PATH}/${id}`).send({ notes: 'x' }).expect(401);
     await guest.delete(`${PATH}/${id}`).expect(401);
-    await agent('operations').get(`${PATH}/not-a-uuid`).expect(400);
+    await agent('operations').get(`${PATH}/not-a-uuid`).expect(404);
   });
 });

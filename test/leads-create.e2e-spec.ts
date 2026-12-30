@@ -204,11 +204,14 @@ describe('M4-01 manual leads: create (e2e)', () => {
     expect(full.body.items).toEqual([
       expect.objectContaining({
         kind: 'hotel',
-        hotel: { id: hotel.id, name: hotel.name },
+        hotel: { id: hotel.id, name: hotel.name, slug: hotel.slug },
         rooms: 2,
       }),
       expect.objectContaining({ kind: 'hotel', roomType: null, rooms: null }),
-      expect.objectContaining({ kind: 'vehicle', vehicle: { id: vehicle.id, name: vehicle.name } }),
+      expect.objectContaining({
+        kind: 'vehicle',
+        vehicle: { id: vehicle.id, name: vehicle.name, slug: vehicle.slug },
+      }),
     ]);
   });
 

@@ -1,4 +1,4 @@
-import { Body, Controller, Param, ParseUUIDPipe, Put } from '@nestjs/common';
+import { Body, Controller, Put } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiNotFoundResponse,
@@ -9,6 +9,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { DestinationContentService } from './destination-content.service.js';
 import { DESTINATION_NOT_FOUND_MESSAGE } from './destinations.logic.js';
 import {
@@ -36,7 +37,7 @@ export class AdminDestinationContentController {
   @ApiBadRequestResponse({ description: 'Invalid attraction list or row' })
   @ApiNotFoundResponse({ description: DESTINATION_NOT_FOUND_MESSAGE })
   replaceAttractions(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('destination') id: string,
     @Body() dto: ReplaceDestinationAttractionsDto,
     @CurrentUser() actor: SessionUser,
   ): Promise<AttractionListResponseDto> {
@@ -56,7 +57,7 @@ export class AdminDestinationContentController {
   @ApiBadRequestResponse({ description: 'Invalid image list or row' })
   @ApiNotFoundResponse({ description: DESTINATION_NOT_FOUND_MESSAGE })
   replaceImages(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('destination') id: string,
     @Body() dto: ReplaceDestinationImagesDto,
     @CurrentUser() actor: SessionUser,
   ): Promise<DestinationImageListResponseDto> {

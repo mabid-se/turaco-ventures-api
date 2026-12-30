@@ -13,6 +13,7 @@ import type {
   AdminHotelImageDto,
   AdminHotelListItemDto,
   AdminHotelRoomTypeDto,
+  HotelVendorRefDto,
 } from './dto/hotel-response.dto.js';
 import { presentRate } from './hotels.logic.js';
 
@@ -45,6 +46,7 @@ export const ROOM_TYPE_SELECT = {
 
 export const HOTEL_LIST_SELECT = {
   id: true,
+  slug: true,
   name: true,
   address: true,
   starRating: true,
@@ -53,14 +55,15 @@ export const HOTEL_LIST_SELECT = {
   deletedAt: true,
   updatedAt: true,
   createdBy: CREATOR_SELECT,
-  destination: { select: { id: true, name: true } },
-  vendor: { select: { id: true, name: true } },
+  destination: { select: { id: true, name: true, slug: true } },
+  vendor: { select: { id: true, name: true, codeNumber: true } },
   images: { where: ACTIVE, select: { url: true, sortOrder: true }, orderBy: [...IMAGE_ORDER] },
   _count: { select: { roomTypes: { where: ACTIVE } } },
 } satisfies Prisma.HotelSelect;
 
 export const HOTEL_DETAIL_SELECT = {
   id: true,
+  slug: true,
   name: true,
   address: true,
   starRating: true,
@@ -71,7 +74,7 @@ export const HOTEL_DETAIL_SELECT = {
   deletedAt: true,
   updatedAt: true,
   createdBy: CREATOR_SELECT,
-  destination: { select: { id: true, name: true } },
+  destination: { select: { id: true, name: true, slug: true } },
   vendor: { select: { id: true, name: true, codeNumber: true } },
   images: {
     where: ACTIVE,
@@ -84,6 +87,13 @@ export const HOTEL_DETAIL_SELECT = {
 export type RoomTypeRow = Prisma.HotelRoomTypeGetPayload<{ select: typeof ROOM_TYPE_SELECT }>;
 type HotelListRow = Prisma.HotelGetPayload<{ select: typeof HOTEL_LIST_SELECT }>;
 type HotelDetailRow = Prisma.HotelGetPayload<{ select: typeof HOTEL_DETAIL_SELECT }>;
+
+function toVendorRef(
+  vendor: { id: string; name: string; codeNumber: number } | null,
+): HotelVendorRefDto | null {
+  if (vendor === null) return null;
+  return { id: vendor.id, name: vendor.name, code: formatVendorCode(vendor.codeNumber) };
+}
 
 function iso(value: Date | null): string | null {
   return value === null ? null : value.toISOString();
@@ -107,11 +117,12 @@ export function toHotelImage(row: AdminHotelImageDto): AdminHotelImageDto {
 export function toHotelListItem(row: HotelListRow): AdminHotelListItemDto {
   return {
     id: row.id,
+    slug: row.slug,
     name: row.name,
     address: row.address,
     starRating: row.starRating,
     destination: row.destination,
-    vendor: row.vendor,
+    vendor: toVendorRef(row.vendor),
     isPublished: row.isPublished,
     isPricePublic: row.isPricePublic,
     coverImageUrl: pickCoverImageUrl(row.images),
@@ -123,18 +134,15 @@ export function toHotelListItem(row: HotelListRow): AdminHotelListItemDto {
 }
 
 export function toHotelDetail(row: HotelDetailRow, showCostPrice: boolean): AdminHotelDetailDto {
-  const vendor =
-    row.vendor === null
-      ? null
-      : { id: row.vendor.id, name: row.vendor.name, code: formatVendorCode(row.vendor.codeNumber) };
   return {
     id: row.id,
+    slug: row.slug,
     name: row.name,
     address: row.address,
     starRating: row.starRating,
     amenities: row.amenities,
     destination: row.destination,
-    vendor,
+    vendor: toVendorRef(row.vendor),
     isPublished: row.isPublished,
     isPricePublic: row.isPricePublic,
     images: row.images.map(toHotelImage),

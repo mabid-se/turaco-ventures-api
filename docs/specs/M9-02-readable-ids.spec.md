@@ -1,6 +1,6 @@
 # M9-02 Readable ids in addresses
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: API `M2-13` (lead numbers), `M3-09` (vendor codes), `M4-03` (quotation numbers); web M9-02 (not written yet)
 Drafted: December 31st, 2026
@@ -124,13 +124,20 @@ None. The answers are below.
 
 ## Test evidence
 
-| AC         | Level       | File                                                       | Test                                               |
-| ---------- | ----------- | ---------------------------------------------------------- | -------------------------------------------------- |
-| AC-1       | unit + HTTP | `src/common/` reader spec, `test/readable-ids.e2e-spec.ts` | each item by both ids, any letter case             |
-| AC-2, AC-3 | HTTP        | `test/readable-ids.e2e-spec.ts`                            | one read, change and sub-route for each item       |
-| AC-4, AC-9 | unit + HTTP | slug spec, hotels, vehicles, trips, destinations tests     | second name, rename, archived, reserved            |
-| AC-5       | HTTP        | trip run, booking request and expense tests                | next number, two at once, new year                 |
-| AC-6       | HTTP        | `test/readable-ids-migration.e2e-spec.ts`                  | old rows filled in, counters carry on              |
-| AC-7       | HTTP        | the existing tests of each item                            | linked items carry their readable id               |
-| AC-8       | HTTP        | `test/readable-ids.e2e-spec.ts`                            | other customer, other sales user, guest, each role |
-| AC-10      | HTTP        | trip run and booking request tests                         | found by number                                    |
+Built December 31st, 2026 on branch `M9-02-ReadableIds`, tests first. Red: a readable id was answered `400` "uuid is expected", and the new fields, numbers and migration did not exist. Green: see the summary in `docs/PROGRESS.md`.
+
+| AC         | Level       | File                                                                              | Test                                                 |
+| ---------- | ----------- | --------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| AC-1, AC-3 | unit + HTTP | `src/common/readable-id/readable-id.logic.spec.ts`, `test/readable-ids`           | all ten items by both ids, any letter case           |
+| AC-2       | HTTP        | `test/readable-ids.e2e-spec.ts`                                                   | change, routes below and archive for each item       |
+| AC-4, AC-9 | unit + HTTP | `src/common/slug/slug.logic.spec.ts`, `test/readable-ids-new-items`               | second name, rename, archived, reserved              |
+| AC-5       | unit + HTTP | `src/common/numbering/yearly-number.logic.spec.ts`, `test/readable-ids-new-items` | next number, two at once, new year                   |
+| AC-6       | HTTP        | `test/readable-ids-migration.e2e-spec.ts`                                         | old rows filled in, counters carry on                |
+| AC-7       | unit + HTTP | `src/dashboard/insights.logic.spec.ts`, `test/readable-ids-new-items`             | linked items carry their readable id                 |
+| AC-8       | HTTP        | `test/readable-ids.e2e-spec.ts`                                                   | other customer, other sales user, guest, wrong roles |
+| AC-10      | HTTP        | `test/readable-ids-new-items.e2e-spec.ts`                                         | found by number                                      |
+
+## Build notes
+
+- The existing tests that expected `400` for a wrongly typed id of these items now expect `404` (see Error behavior).
+- Unchanged: ids inside a quotation item's saved choices, the public hotel and vehicle answers, and the CSV report.

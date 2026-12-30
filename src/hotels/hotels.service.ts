@@ -10,6 +10,8 @@ import {
   statusWhere,
 } from '../common/listing/list-filter.logic.js';
 import { canSeeCostPrice } from '../common/rates/cost-price.logic.js';
+import { saveWithFreeSlug } from '../common/slug/save-with-free-slug.js';
+import { slugOrWord } from '../common/slug/slug.logic.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateHotelDto } from './dto/create-hotel.dto.js';
@@ -109,9 +111,18 @@ export class HotelsService {
   async create(dto: CreateHotelDto, actor: SessionUser): Promise<AdminHotelDetailDto> {
     const data = buildCreateHotelData(dto);
     await this.checkLinks(data);
-    const row = await this.prisma.hotel.create({
-      data: { ...data, createdById: actor.id },
-      select: HOTEL_DETAIL_SELECT,
+    // Archived hotels keep their slug, so they count as taken too.
+    const row = await saveWithFreeSlug(slugOrWord(data.name, 'hotel'), {
+      taken: (prefix) =>
+        this.prisma.hotel.findMany({
+          where: { slug: { startsWith: prefix } },
+          select: { slug: true },
+        }),
+      save: (slug) =>
+        this.prisma.hotel.create({
+          data: { ...data, slug, createdById: actor.id },
+          select: HOTEL_DETAIL_SELECT,
+        }),
     });
     this.logger.log(
       `Hotel created hotelId=${row.id} destinationId=${data.destinationId} vendor=${data.vendorId === null ? 'none' : 'set'} published=${String(data.isPublished)} by=${actor.id}`,

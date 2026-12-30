@@ -408,12 +408,12 @@ describe('M4-05 quotations: PDF download (e2e)', () => {
     expect(hidden.body.message).toBe('Quotation not found');
   });
 
-  it('archived quotation is 404; a non-UUID id is 400', async () => {
+  it('archived quotation is 404; a mistyped id too', async () => {
     const { id } = await draft();
     await prisma.quotation.update({ where: { id }, data: { deletedAt: new Date() } });
 
     const archived = await agent('admin').get(`/api/v1/admin/quotations/${id}/pdf`).expect(404);
     expect(archived.body.message).toBe('Quotation not found');
-    await agent('admin').get('/api/v1/admin/quotations/not-a-uuid/pdf').expect(400);
+    await agent('admin').get('/api/v1/admin/quotations/not-a-uuid/pdf').expect(404);
   });
 });

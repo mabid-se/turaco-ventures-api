@@ -21,7 +21,7 @@ export const VENDOR_LIST_SELECT = {
   updatedAt: true,
 } satisfies Prisma.VendorSelect;
 
-const LINK_SELECT = { select: { id: true, name: true } } as const;
+const LINK_SELECT = { select: { id: true, name: true, slug: true } } as const;
 
 /** Linked hotels and vehicles, active rows only, A to Z. */
 export const VENDOR_DETAIL_SELECT = {

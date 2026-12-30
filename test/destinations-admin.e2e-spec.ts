@@ -555,7 +555,7 @@ describe('Admin destinations (e2e)', () => {
       ).body.message,
     ).toBe(NOT_FOUND);
     await detail(randomUUID()).expect(404);
-    await detail('not-a-uuid').expect(400);
+    await detail('not-a-uuid').expect(404);
   });
 
   it('AC-12 applies the exact read/write role matrix and requires a session on all seven routes', async () => {

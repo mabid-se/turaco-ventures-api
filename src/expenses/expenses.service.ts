@@ -9,6 +9,7 @@ import { AuditService } from '../audit/audit.service.js';
 import type { SessionUser } from '../auth/auth.types.js';
 import { hasPermission } from '../auth/permissions.js';
 import { resolvePage } from '../common/http/page-query.dto.js';
+import { nextExpenseNumber } from '../common/numbering/next-yearly-number.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { LIVE_STAFF_USER_IDS, toDateOnly } from '../trip-runs/trip-run.mapper.js';
@@ -123,6 +124,7 @@ export class ExpensesService {
       await this.checkActiveCategory(tx, dto.categoryId);
       const created = await tx.expense.create({
         data: {
+          number: await nextExpenseNumber(tx),
           tripRunId: runId,
           categoryId: dto.categoryId,
           amount: dto.amount,

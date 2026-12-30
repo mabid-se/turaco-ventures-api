@@ -23,6 +23,7 @@ type Who = 'ayesha' | 'bilal' | 'busy' | 'sales';
 const BASE = '/api/v1/me/booking-requests';
 const SHAPE_KEYS = [
   'id',
+  'number',
   'status',
   'kind',
   'item',
@@ -131,10 +132,16 @@ describe('M5-04 customer booking requests (e2e)', () => {
     const vehicle = await createVehicle(prisma);
     const forHotel = await create('ayesha', body({ tripId: undefined, hotelId: hotel.id }));
     expect(forHotel.status).toBe(201);
-    expect(forHotel.body).toMatchObject({ kind: 'hotel', item: { id: hotel.id, slug: null } });
+    expect(forHotel.body).toMatchObject({
+      kind: 'hotel',
+      item: { id: hotel.id, slug: hotel.slug },
+    });
     const forVehicle = await create('ayesha', body({ tripId: undefined, vehicleId: vehicle.id }));
     expect(forVehicle.status).toBe(201);
-    expect(forVehicle.body.kind).toBe('vehicle');
+    expect(forVehicle.body).toMatchObject({
+      kind: 'vehicle',
+      item: { id: vehicle.id, slug: vehicle.slug },
+    });
   });
 
   it('AC-2 exactly one item', async () => {
@@ -230,6 +237,6 @@ describe('M5-04 customer booking requests (e2e)', () => {
     await agent('sales').post(BASE).send(body()).expect(403);
     await request(app.getHttpServer()).get(BASE).expect(401);
     await request(app.getHttpServer()).post(BASE).send(body()).expect(401);
-    await agent('ayesha').get(`${BASE}/not-a-uuid`).expect(400);
+    await agent('ayesha').get(`${BASE}/not-a-uuid`).expect(404);
   });
 });

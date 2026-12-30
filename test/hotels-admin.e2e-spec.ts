@@ -34,6 +34,7 @@ const DETAIL_KEYS = [
   'isPricePublic',
   'isPublished',
   'name',
+  'slug',
   'roomTypes',
   'starRating',
   'updatedAt',
@@ -49,6 +50,7 @@ const LIST_KEYS = [
   'isPricePublic',
   'isPublished',
   'name',
+  'slug',
   'roomTypeCount',
   'starRating',
   'updatedAt',
@@ -127,7 +129,11 @@ describe('Admin hotels (e2e)', () => {
       'Bravo Lodge',
     ]);
     expect(Object.keys(all.body.data[0]).sort()).toEqual(LIST_KEYS);
-    expect(all.body.data[0].vendor).toEqual({ id: vendor.id, name: 'Serena Hotels' });
+    expect(all.body.data[0].vendor).toEqual({
+      id: vendor.id,
+      name: 'Serena Hotels',
+      code: `TVN-${String(vendor.codeNumber).padStart(3, '0')}`,
+    });
     expect(all.body.data[1].coverImageUrl).toBe('https://images.example.com/bravo.jpg');
 
     const names = async (query: Record<string, unknown>) =>
@@ -295,7 +301,11 @@ describe('Admin hotels (e2e)', () => {
 
     const body = (await detail(hotel.id).expect(200)).body;
     expect(Object.keys(body).sort()).toEqual(DETAIL_KEYS);
-    expect(body.destination).toEqual({ id: destination.id, name: 'Skardu' });
+    expect(body.destination).toEqual({
+      id: destination.id,
+      name: 'Skardu',
+      slug: destination.slug,
+    });
     expect(body.vendor).toMatchObject({ id: vendor.id, name: 'Shangrila Group' });
     expect(body.vendor.code).toMatch(/^TVN-\d{3,}$/);
     expect(body.images.map((image: { url: string }) => image.url)).toEqual([
@@ -314,7 +324,7 @@ describe('Admin hotels (e2e)', () => {
       }),
     ]);
     expect(body.roomTypes[1].rates).toEqual([]);
-    await detail('not-a-uuid').expect(400);
+    await detail('not-a-uuid').expect(404);
     expect((await detail(randomUUID()).expect(404)).body.message).toBe(NOT_FOUND);
   });
 
@@ -372,7 +382,7 @@ describe('Admin hotels (e2e)', () => {
       expect(response.status).toBe(404);
       expect(response.body.message).toBe(NOT_FOUND);
     }
-    await archive('not-a-uuid').expect(400);
+    await archive('not-a-uuid').expect(404);
   });
 
   it('AC-6 replaces images in order, keeps ids, archives the rest and the public card follows', async () => {

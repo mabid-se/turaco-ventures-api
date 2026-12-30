@@ -32,6 +32,9 @@ export class TripRunsReportRowDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
+  @ApiProperty({ example: 'TR-2026-0001' })
+  number!: string;
+
   @ApiProperty({ example: 'Hunza Valley' })
   title!: string;
 
