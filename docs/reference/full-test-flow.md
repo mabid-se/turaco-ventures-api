@@ -123,18 +123,20 @@ Do not sign in. No waiting is needed: the website shows a saved change the next 
 - [ ] **7.1** On `TEST Customer` press **Create quotation**. In Services keep one Trip (`TEST Trip`, 2 adults) and add a
       Hotel (`TEST Hotel`, Deluxe double, 1 room, 2 nights). In Discount enter `4000`.
       **Pass:** total is **PKR 55,000** (40,000 + 19,000 - 4,000).
+      Then open **Plan**, choose `TEST Trip` and press **Copy the trip**. **Pass:** the title, departure city, days and lists
+      fill in, and the total does not change. Add a day `TEST Day` with a line that starts with `- `, and one Not included line.
 - [ ] **7.2** Press **Create quotation**. **Pass:** it gets a number like QT-2026-0001. Write it down.
 - [ ] **7.3** Customer: open **My quotes**. **Pass:** the quotation is not there (still a draft).
-- [ ] **7.4** **Share** → **Download PDF**. **Pass:** the photo header, number, guest, valid until date, both
-      services under Included without prices, the total and the terms show.
+- [ ] **7.4** **Share** → **Download PDF**. **Pass:** the photo header, number, guest, valid until date, the
+      title, days, included and not included lines of the plan, the total and the terms show, with no service prices.
 - [ ] **7.5** **Share** → **Share link** → **Create link** → **Copy**. Open it in a private window. **Pass:** the quote opens
-      without signing in. It lists both services by name and one total, PKR 55,000: no service price, quantity, subtotal or discount.
+      without signing in. It shows the same plan as the PDF, with `TEST Day`, and one total, PKR 55,000: no service price, quantity, subtotal or discount.
 - [ ] **7.6** **Share** → **Share link** → **Make a new link**. Open the old link again. **Pass:** the old link no longer opens.
 - [ ] **7.7** **Share** → **WhatsApp text**. **Pass:** English and Urdu text show and can be copied.
 - [ ] **7.8** **Mark as sent**. **Pass:** it is marked as sent; Customer now sees it in **My quotes**.
 - [ ] **7.9** Operations: change the `TEST Hotel` rate from `9500` to `11000`. Sales: reopen the quotation.
       **Pass:** the total is still PKR 55,000.
-- [ ] **7.10** Sales: **Duplicate**. **Pass:** a new draft opens with a new number. Leave it as a draft.
+- [ ] **7.10** Sales: **Duplicate**. **Pass:** a new draft opens with a new number and the same plan. Leave it as a draft.
 - [ ] **7.11** On the first quotation press **Mark accepted**. **Pass:** the status is Accepted, and Customer sees the trip
       in **My trips**, day by day.
 - [ ] **7.12** Operations and Accounts: open the quotation. **Pass:** they can read it but not change it.
