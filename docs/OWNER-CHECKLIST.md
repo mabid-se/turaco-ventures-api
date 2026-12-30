@@ -1,7 +1,7 @@
 # Owner checklist (both repos)
 
 Only the steps the owner does by hand. Everything else (code, docs, test runs, visual checks) the agent does when
-asked. Tick a box when it is done, or tell the agent and it ticks it. Updated December 30th, 2026.
+asked. Tick a box when it is done, or tell the agent and it ticks it. Updated December 31st, 2026.
 
 Paths starting `web:` are in the `turaco-ventures` repo; the others are in this repo.
 
@@ -107,12 +107,17 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
 - [x] API M9-10 and M9-12: merged December 29th, 2026 (pull request #103). Live check passed: the PDF shows the trip's or
       destination's photo.
 - [x] API M9-10 readable PDF header: merged December 29th, 2026 (pull request #104). The owner saw it live.
+- [ ] Web `M9-10-quotation-plan` (branch `M9-10-QuotationPlan`): open the pull request, then merge it with CI passed.
+- [ ] M9-10 plan, when that merge is live: do part 7 of `docs/reference/full-test-flow.md`.
+- [ ] M9-10 plan, when that merge is live: on your phone, open Create quotation and go through the three short Plan steps.
 - [ ] M9-10: before using it on your computer, run `npx prisma migrate dev` once (it only adds columns and tables).
 - [x] M9-11: spec approved, Q1 C, all others A (December 30th, 2026).
 - [x] M9-11: review branch `M9-11-BookingReceipt`, then merge the code in main with CI passed.
 - [x] M9-11, signed stamp: make the private Cloudflare bucket, upload the stamp and enter three settings on Render. Steps:
       `docs/reference/storage-setup.md`, section 9. Until then receipts are made with the unsigned stamp.
 - [ ] M9-11: before using it on your computer, run `npx prisma migrate dev` once (it adds one empty column).
+- [ ] M9-01 (API): review branch `M9-01-TripCostCalculator`, then merge the code in main with CI passed.
+- [ ] M9-01: before using it on your computer, run `npx prisma migrate dev` once (it adds four empty tables).
 
 ## 6. M7 launch setup
 

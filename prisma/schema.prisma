@@ -386,30 +386,30 @@ enum DepartureStatus {
 /// A sellable package. Public pages read only published rows that are not
 /// archived, and they hide the price when `isPricePublic` is false.
 model Trip {
-  id              String            @id @default(uuid()) @db.Uuid
+  id              String             @id @default(uuid()) @db.Uuid
   title           String
-  slug            String            @unique
+  slug            String             @unique
   categories      TripCategory[]
   type            TripType
-  durationDays    Int               @map("duration_days")
+  durationDays    Int                @map("duration_days")
   /// Pickup cities in staff order; the first is the main one (M3-05).
-  departureCities String[]          @map("departure_cities")
-  scheduleLabel   String?           @map("schedule_label")
-  highlights      String[]          @default([])
+  departureCities String[]           @map("departure_cities")
+  scheduleLabel   String?            @map("schedule_label")
+  highlights      String[]           @default([])
   description     String
-  bestSeason      String?           @map("best_season")
-  cardNote        String?           @map("card_note")
-  basePrice       Int               @map("base_price")
-  isPricePublic   Boolean           @default(false) @map("is_price_public")
-  isFeatured      Boolean           @default(false) @map("is_featured")
-  isPublished     Boolean           @default(false) @map("is_published")
-  sortOrder       Int               @default(0) @map("sort_order")
-  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt       DateTime?         @map("deleted_at") @db.Timestamptz(3)
+  bestSeason      String?            @map("best_season")
+  cardNote        String?            @map("card_note")
+  basePrice       Int                @map("base_price")
+  isPricePublic   Boolean            @default(false) @map("is_price_public")
+  isFeatured      Boolean            @default(false) @map("is_featured")
+  isPublished     Boolean            @default(false) @map("is_published")
+  sortOrder       Int                @default(0) @map("sort_order")
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt       DateTime?          @map("deleted_at") @db.Timestamptz(3)
   /// M3-11: the staff member who added it; null for items added before.
-  createdById     String?           @map("created_by_id") @db.Uuid
-  createdBy       User?             @relation("TripCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdById     String?            @map("created_by_id") @db.Uuid
+  createdBy       User?              @relation("TripCreator", fields: [createdById], references: [id], onDelete: Restrict)
   destinations    TripDestination[]
   days            TripDay[]
   inclusions      TripInclusion[]
@@ -420,6 +420,8 @@ model Trip {
   bookingRequests BookingRequest[]
   reviews         Review[]
   tripRuns        TripRun[]
+  costs           TripCost[]
+  companyPrices   TripCompanyPrice[]
 
   @@index([isPublished])
   @@index([isFeatured])
@@ -533,6 +535,99 @@ model Departure {
 }
 
 /// The vehicle types from the requirements. `van` is a Hiace, `jeep` a 4x4.
+/// How a line of a trip cost is worked out (M9-01).
+enum TripCostLineType {
+  per_day
+  fuel
+  fixed
+  per_person_day
+  per_person_night
+  per_unit
+  per_person
+
+  @@map("trip_cost_line_type")
+}
+
+/// One cost version of a trip (M9-01), owner-only. Results are worked out on
+/// each read and never stored; only the price last used for the trip is kept.
+model TripCost {
+  id           String         @id @default(uuid()) @db.Uuid
+  tripId       String         @map("trip_id") @db.Uuid
+  name         String
+  days         Int
+  payingGuests Int            @map("paying_guests")
+  staff        Int
+  vehicles     Int
+  kmPerLitre   Int            @map("km_per_litre")
+  petrolPrice  Int            @map("petrol_price")
+  usedPrice    Int?           @map("used_price")
+  usedPriceAt  DateTime?      @map("used_price_at") @db.Timestamptz(3)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt    DateTime?      @map("deleted_at") @db.Timestamptz(3)
+  trip         Trip           @relation(fields: [tripId], references: [id], onDelete: Restrict)
+  lines        TripCostLine[]
+  cities       TripCostCity[]
+
+  @@index([tripId])
+  @@map("trip_cost")
+}
+
+/// One line of a cost version, in `position` order. The fields its type does
+/// not use are empty.
+model TripCostLine {
+  id               String           @id @default(uuid()) @db.Uuid
+  tripCostId       String           @map("trip_cost_id") @db.Uuid
+  position         Int
+  type             TripCostLineType
+  label            String
+  price            Int?
+  km               Int?
+  nights           Int?
+  quantity         Int?
+  payingGuestsOnly Boolean          @default(false) @map("paying_guests_only")
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  tripCost         TripCost         @relation(fields: [tripCostId], references: [id], onDelete: Cascade)
+
+  @@unique([tripCostId, position])
+  @@map("trip_cost_line")
+}
+
+/// One departure city of a cost version, with its extra cost and selling price.
+model TripCostCity {
+  id           String   @id @default(uuid()) @db.Uuid
+  tripCostId   String   @map("trip_cost_id") @db.Uuid
+  position     Int
+  city         String
+  extraKm      Int      @map("extra_km")
+  extraAmount  Int      @map("extra_amount")
+  sellingPrice Int?     @map("selling_price")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  tripCost     TripCost @relation(fields: [tripCostId], references: [id], onDelete: Cascade)
+
+  @@unique([tripCostId, position])
+  @@map("trip_cost_city")
+}
+
+/// What another company asks for the same trip (M9-01), owner-only.
+model TripCompanyPrice {
+  id        String   @id @default(uuid()) @db.Uuid
+  tripId    String   @map("trip_id") @db.Uuid
+  position  Int
+  name      String
+  price     Int
+  city      String?
+  note      String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Restrict)
+
+  @@unique([tripId, position])
+  @@map("trip_company_price")
+}
+
 enum VehicleType {
   car
   van

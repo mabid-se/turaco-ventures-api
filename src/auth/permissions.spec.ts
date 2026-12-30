@@ -29,6 +29,12 @@ const EXPECTED: Record<string, Role[]> = {
   'vendor-bank-accounts:update': ['super_admin', 'accounts'],
   'rates:cost-price': ['super_admin'],
 
+  // Trip cost calculator (M9-01 AC-9): the owner only
+  'trip-costs:read': ['super_admin'],
+  'trip-costs:create': ['super_admin'],
+  'trip-costs:update': ['super_admin'],
+  'trip-costs:delete': ['super_admin'],
+
   // Leads
   'leads:read': ['super_admin', 'admin', 'sales'],
   'leads:create': ['super_admin', 'admin', 'sales'],

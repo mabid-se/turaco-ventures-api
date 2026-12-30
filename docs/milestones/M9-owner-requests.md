@@ -3,7 +3,7 @@
 Status: recorded December 27th, 2026; owner answers and samples added the same day. Each item needs its own approved spec first.
 
 **Live since December 29th, 2026:** the first web slice of M9-10 (service prices hidden) and the API's M9-10 and M9-12. Web M9-05 and
-M9-06 were merged the same day, with that web slice. Next: the second web slice of M9-10 (the plan), spec and mockups approved.
+M9-06 were merged the same day, with that web slice. The second web slice of M9-10 (the plan) was built December 30th, 2026 and waits for its merge.
 
 This file is the same in both repos (`docs/milestones/M9-owner-requests.md`). Change both together. An item has the same
 number in both repos; the API part is built first.
@@ -215,8 +215,8 @@ How the sheet works out a trip:
      (`web: docs/specs/M9-10-hide-service-prices.spec.md`).
   2. The plan in the quotation form (title, departure city, adults, children, days, included and not included, start from a
      trip), and the same content on the share page and My quotes. Spec approved December 30th, 2026
-     (`web: docs/specs/M9-10-quotation-plan.spec.md`); mockups approved the same day, not built yet.
-- **Release order:** web slice 1, then the API's M9-10 and M9-12 together (all live), then web slice 2, which is the only part left.
+     (`web: docs/specs/M9-10-quotation-plan.spec.md`); mockups approved and built the same day, not merged yet.
+- **Release order:** web slice 1, then the API's M9-10 and M9-12 together (all live), then web slice 2 (built, waits for its merge).
 
 ## M9-11 New booking receipt PDF
 

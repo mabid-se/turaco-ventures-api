@@ -13133,6 +13133,1175 @@
         ]
       }
     },
+    "/api/v1/admin/trips/{id}/costs": {
+      "get": {
+        "operationId": "listTripCosts",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripCostListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "A trip's price, its cost versions with results, and other companies' prices",
+        "tags": [
+          "Admin Trip Costs"
+        ]
+      },
+      "post": {
+        "operationId": "createTripCost",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTripCostDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripCostDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A wrong field or a repeated city"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Save a cost version of a trip",
+        "tags": [
+          "Admin Trip Costs"
+        ]
+      }
+    },
+    "/api/v1/admin/trips/{id}/company-prices": {
+      "put": {
+        "operationId": "replaceTripCompanyPrices",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceCompanyPricesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyPriceListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A wrong field or more than 30 companies"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Replace the list of other companies' prices for a trip",
+        "tags": [
+          "Admin Trip Costs"
+        ]
+      }
+    },
+    "/api/v1/admin/trip-costs/preview": {
+      "post": {
+        "operationId": "previewTripCost",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewTripCostDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripCostPreviewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A wrong field or a repeated city"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Work out a version while it is typed; saves nothing",
+        "tags": [
+          "Admin Trip Costs"
+        ]
+      }
+    },
+    "/api/v1/admin/trip-costs/{id}": {
+      "get": {
+        "operationId": "getTripCost",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripCostDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cost version not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "One cost version with its results",
+        "tags": [
+          "Admin Trip Costs"
+        ]
+      },
+      "patch": {
+        "operationId": "updateTripCost",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTripCostDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripCostDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A wrong field or a repeated city"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cost version not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Change a version; a sent list replaces the whole list",
+        "tags": [
+          "Admin Trip Costs"
+        ]
+      },
+      "delete": {
+        "operationId": "archiveTripCost",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripCostDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cost version not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Archive a version (kept, not shown)",
+        "tags": [
+          "Admin Trip Costs"
+        ]
+      }
+    },
+    "/api/v1/admin/trip-costs/{id}/duplicate": {
+      "post": {
+        "operationId": "duplicateTripCost",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripCostDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cost version not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Copy a version in the same trip",
+        "tags": [
+          "Admin Trip Costs"
+        ]
+      }
+    },
+    "/api/v1/admin/trip-costs/{id}/use-price": {
+      "post": {
+        "operationId": "useTripCostPrice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UseTripCostPriceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsedTripCostPriceDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Type a selling price first / Choose a city of this version"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cost version not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Make a city's selling price the trip's price",
+        "tags": [
+          "Admin Trip Costs"
+        ]
+      }
+    },
     "/api/v1/admin/vehicles": {
       "get": {
         "operationId": "listAdminVehicles",
@@ -28910,6 +30079,837 @@
             ]
           }
         }
+      },
+      "TripCostLineType": {
+        "type": "string",
+        "enum": [
+          "per_day",
+          "fuel",
+          "fixed",
+          "per_person_day",
+          "per_person_night",
+          "per_unit",
+          "per_person"
+        ]
+      },
+      "TripCostLineDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "example": "per_person_day",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripCostLineType"
+              }
+            ]
+          },
+          "label": {
+            "type": "string",
+            "example": "Food"
+          },
+          "price": {
+            "type": "number",
+            "nullable": true,
+            "example": 1500,
+            "description": "Empty on `fuel` lines"
+          },
+          "km": {
+            "type": "number",
+            "nullable": true,
+            "example": null,
+            "description": "Only on `fuel` lines"
+          },
+          "nights": {
+            "type": "number",
+            "nullable": true,
+            "example": null,
+            "description": "Only on hotel nights"
+          },
+          "quantity": {
+            "type": "number",
+            "nullable": true,
+            "example": null,
+            "description": "Only on `per_unit` lines"
+          },
+          "payingGuestsOnly": {
+            "type": "boolean",
+            "example": false
+          },
+          "total": {
+            "type": "number",
+            "example": 94500,
+            "description": "Worked out by the server, whole PKR"
+          }
+        },
+        "required": [
+          "type",
+          "label",
+          "price",
+          "km",
+          "nights",
+          "quantity",
+          "payingGuestsOnly",
+          "total"
+        ]
+      },
+      "TripCostCityDto": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "example": "Lahore"
+          },
+          "extraKm": {
+            "type": "number",
+            "example": 800
+          },
+          "extraAmount": {
+            "type": "number",
+            "example": 8000
+          },
+          "sellingPrice": {
+            "type": "number",
+            "nullable": true,
+            "example": 15000
+          },
+          "extraCost": {
+            "type": "number",
+            "example": 48800,
+            "description": "Fuel for the extra km plus the extra amount"
+          },
+          "totalCost": {
+            "type": "number",
+            "example": 291810
+          },
+          "costPerPerson": {
+            "type": "number",
+            "example": 13896,
+            "description": "Total / paying guests, to the nearest rupee"
+          },
+          "profitPerPerson": {
+            "type": "number",
+            "nullable": true,
+            "example": 1104,
+            "description": "Negative below cost; empty without a selling price"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "For `use-price`; saving the cities again gives new ids"
+          }
+        },
+        "required": [
+          "city",
+          "extraKm",
+          "extraAmount",
+          "sellingPrice",
+          "extraCost",
+          "totalCost",
+          "costPerPerson",
+          "profitPerPerson",
+          "id"
+        ]
+      },
+      "TripCostDto": {
+        "type": "object",
+        "properties": {
+          "people": {
+            "type": "number",
+            "example": 24,
+            "description": "Paying guests plus staff"
+          },
+          "totalCost": {
+            "type": "number",
+            "example": 243010,
+            "description": "Without any extra for a city"
+          },
+          "costPerPerson": {
+            "type": "number",
+            "example": 11572
+          },
+          "warnings": {
+            "example": [
+              "Hotel nights add up to 9; a 7-day trip has 6"
+            ],
+            "description": "To show the owner; a version with warnings can be saved",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripCostLineDto"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tripId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Summer 2025, coaster"
+          },
+          "days": {
+            "type": "number",
+            "example": 3
+          },
+          "payingGuests": {
+            "type": "number",
+            "example": 21
+          },
+          "staff": {
+            "type": "number",
+            "example": 3
+          },
+          "vehicles": {
+            "type": "number",
+            "example": 1
+          },
+          "kmPerLitre": {
+            "type": "number",
+            "example": 5
+          },
+          "petrolPrice": {
+            "type": "number",
+            "example": 255
+          },
+          "cities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripCostCityDto"
+            }
+          },
+          "usedPrice": {
+            "type": "number",
+            "nullable": true,
+            "example": 13500,
+            "description": "The price last made the trip's price from this version"
+          },
+          "usedPriceAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "example": "2026-12-31T09:30:00.000Z"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "people",
+          "totalCost",
+          "costPerPerson",
+          "warnings",
+          "lines",
+          "id",
+          "tripId",
+          "name",
+          "days",
+          "payingGuests",
+          "staff",
+          "vehicles",
+          "kmPerLitre",
+          "petrolPrice",
+          "cities",
+          "usedPrice",
+          "usedPriceAt",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CompanyPriceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Blue Sky Tours"
+          },
+          "price": {
+            "type": "number",
+            "example": 14000
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "example": "Lahore"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": "May 2025"
+          }
+        },
+        "required": [
+          "name",
+          "price",
+          "city",
+          "note"
+        ]
+      },
+      "CompanyPriceListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyPriceDto"
+            }
+          },
+          "average": {
+            "type": "number",
+            "nullable": true,
+            "example": 14833,
+            "description": "Empty for an empty list"
+          }
+        },
+        "required": [
+          "data",
+          "average"
+        ]
+      },
+      "TripCostListDto": {
+        "type": "object",
+        "properties": {
+          "tripId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tripTitle": {
+            "type": "string",
+            "example": "Neelum Valley"
+          },
+          "tripDays": {
+            "type": "number",
+            "example": 3
+          },
+          "tripPrice": {
+            "type": "number",
+            "example": 13500,
+            "description": "The trip's price now"
+          },
+          "versions": {
+            "description": "Newest first, without archived ones",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripCostDto"
+            }
+          },
+          "companyPrices": {
+            "$ref": "#/components/schemas/CompanyPriceListDto"
+          }
+        },
+        "required": [
+          "tripId",
+          "tripTitle",
+          "tripDays",
+          "tripPrice",
+          "versions",
+          "companyPrices"
+        ]
+      },
+      "TripCostLineInputDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "example": "per_person_day",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripCostLineType"
+              }
+            ]
+          },
+          "label": {
+            "type": "string",
+            "example": "Food",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "price": {
+            "type": "number",
+            "example": 1500,
+            "minimum": 0,
+            "maximum": 10000000,
+            "description": "Whole PKR; required on every type but `fuel`"
+          },
+          "km": {
+            "type": "number",
+            "example": 560,
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "`fuel` lines"
+          },
+          "nights": {
+            "type": "number",
+            "example": 2,
+            "minimum": 0,
+            "maximum": 30,
+            "description": "`per_person_night` lines"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 5,
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "`per_unit` lines"
+          },
+          "payingGuestsOnly": {
+            "type": "boolean",
+            "example": false,
+            "default": false,
+            "description": "Per-person lines: count only the paying guests, not the staff"
+          }
+        },
+        "required": [
+          "type",
+          "label"
+        ]
+      },
+      "TripCostCityInputDto": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "example": "Lahore",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "extraKm": {
+            "type": "number",
+            "example": 800,
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "0 for the main city"
+          },
+          "extraAmount": {
+            "type": "number",
+            "example": 8000,
+            "minimum": 0,
+            "maximum": 10000000,
+            "description": "Whole PKR"
+          },
+          "sellingPrice": {
+            "type": "number",
+            "nullable": true,
+            "example": 15000,
+            "minimum": 1,
+            "maximum": 10000000,
+            "description": "A person, whole PKR; empty until the owner types one"
+          }
+        },
+        "required": [
+          "city",
+          "extraKm",
+          "extraAmount"
+        ]
+      },
+      "CreateTripCostDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Summer 2025, coaster",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "days": {
+            "type": "number",
+            "example": 3,
+            "minimum": 1,
+            "maximum": 30
+          },
+          "payingGuests": {
+            "type": "number",
+            "example": 21,
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "staff": {
+            "type": "number",
+            "example": 3,
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "vehicles": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "kmPerLitre": {
+            "type": "number",
+            "example": 5,
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "petrolPrice": {
+            "type": "number",
+            "example": 255,
+            "minimum": 0,
+            "maximum": 10000000,
+            "description": "A litre, whole PKR"
+          },
+          "lines": {
+            "maxItems": 40,
+            "description": "Every line, in order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripCostLineInputDto"
+            }
+          },
+          "cities": {
+            "maxItems": 10,
+            "description": "Every departure city, in order, each once",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripCostCityInputDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "days",
+          "payingGuests",
+          "staff",
+          "vehicles",
+          "kmPerLitre",
+          "petrolPrice",
+          "lines",
+          "cities"
+        ]
+      },
+      "CompanyPriceInputDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Blue Sky Tours",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "price": {
+            "type": "number",
+            "example": 14000,
+            "minimum": 1,
+            "maximum": 10000000,
+            "description": "Whole PKR"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 60,
+            "example": "Lahore"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200,
+            "example": "May 2025"
+          }
+        },
+        "required": [
+          "name",
+          "price"
+        ]
+      },
+      "ReplaceCompanyPricesDto": {
+        "type": "object",
+        "properties": {
+          "companies": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyPriceInputDto"
+            }
+          }
+        },
+        "required": [
+          "companies"
+        ]
+      },
+      "PreviewTripCostDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Summer 2025, coaster",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "days": {
+            "type": "number",
+            "example": 3,
+            "minimum": 1,
+            "maximum": 30
+          },
+          "payingGuests": {
+            "type": "number",
+            "example": 21,
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "staff": {
+            "type": "number",
+            "example": 3,
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "vehicles": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "kmPerLitre": {
+            "type": "number",
+            "example": 5,
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "petrolPrice": {
+            "type": "number",
+            "example": 255,
+            "minimum": 0,
+            "maximum": 10000000,
+            "description": "A litre, whole PKR"
+          },
+          "lines": {
+            "maxItems": 40,
+            "description": "Every line, in order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripCostLineInputDto"
+            }
+          },
+          "cities": {
+            "maxItems": 10,
+            "description": "Every departure city, in order, each once",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripCostCityInputDto"
+            }
+          },
+          "tripId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "name",
+          "days",
+          "payingGuests",
+          "staff",
+          "vehicles",
+          "kmPerLitre",
+          "petrolPrice",
+          "lines",
+          "cities",
+          "tripId"
+        ]
+      },
+      "TripCostCityResultDto": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "example": "Lahore"
+          },
+          "extraKm": {
+            "type": "number",
+            "example": 800
+          },
+          "extraAmount": {
+            "type": "number",
+            "example": 8000
+          },
+          "sellingPrice": {
+            "type": "number",
+            "nullable": true,
+            "example": 15000
+          },
+          "extraCost": {
+            "type": "number",
+            "example": 48800,
+            "description": "Fuel for the extra km plus the extra amount"
+          },
+          "totalCost": {
+            "type": "number",
+            "example": 291810
+          },
+          "costPerPerson": {
+            "type": "number",
+            "example": 13896,
+            "description": "Total / paying guests, to the nearest rupee"
+          },
+          "profitPerPerson": {
+            "type": "number",
+            "nullable": true,
+            "example": 1104,
+            "description": "Negative below cost; empty without a selling price"
+          }
+        },
+        "required": [
+          "city",
+          "extraKm",
+          "extraAmount",
+          "sellingPrice",
+          "extraCost",
+          "totalCost",
+          "costPerPerson",
+          "profitPerPerson"
+        ]
+      },
+      "TripCostPreviewDto": {
+        "type": "object",
+        "properties": {
+          "people": {
+            "type": "number",
+            "example": 24,
+            "description": "Paying guests plus staff"
+          },
+          "totalCost": {
+            "type": "number",
+            "example": 243010,
+            "description": "Without any extra for a city"
+          },
+          "costPerPerson": {
+            "type": "number",
+            "example": 11572
+          },
+          "warnings": {
+            "example": [
+              "Hotel nights add up to 9; a 7-day trip has 6"
+            ],
+            "description": "To show the owner; a version with warnings can be saved",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripCostLineDto"
+            }
+          },
+          "cities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripCostCityResultDto"
+            }
+          }
+        },
+        "required": [
+          "people",
+          "totalCost",
+          "costPerPerson",
+          "warnings",
+          "lines",
+          "cities"
+        ]
+      },
+      "UpdateTripCostDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Winter 2026",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "days": {
+            "type": "number",
+            "example": 3,
+            "minimum": 1,
+            "maximum": 30
+          },
+          "payingGuests": {
+            "type": "number",
+            "example": 21,
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "staff": {
+            "type": "number",
+            "example": 3,
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "vehicles": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "kmPerLitre": {
+            "type": "number",
+            "example": 5,
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "petrolPrice": {
+            "type": "number",
+            "example": 255,
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "lines": {
+            "maxItems": 40,
+            "description": "Every line, in order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripCostLineInputDto"
+            }
+          },
+          "cities": {
+            "maxItems": 10,
+            "description": "Every departure city, in order, each once",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripCostCityInputDto"
+            }
+          }
+        }
+      },
+      "UseTripCostPriceDto": {
+        "type": "object",
+        "properties": {
+          "cityId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A city of this version with a selling price"
+          }
+        },
+        "required": [
+          "cityId"
+        ]
+      },
+      "UsedTripCostPriceDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/TripCostDto"
+          },
+          "tripPrice": {
+            "type": "number",
+            "example": 13500,
+            "description": "The trip's new price"
+          }
+        },
+        "required": [
+          "version",
+          "tripPrice"
+        ]
       },
       "VehicleType": {
         "type": "string",
