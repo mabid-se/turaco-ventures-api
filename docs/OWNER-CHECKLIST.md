@@ -107,7 +107,7 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
 - [x] API M9-10 and M9-12: merged December 29th, 2026 (pull request #103). Live check passed: the PDF shows the trip's or
       destination's photo.
 - [x] API M9-10 readable PDF header: merged December 29th, 2026 (pull request #104). The owner saw it live.
-- [ ] Web `M9-10-quotation-plan` (branch `M9-10-QuotationPlan`): open the pull request, then merge it with CI passed.
+- [x] Web `M9-10-quotation-plan`: merged December 31st, 2026 (web pull request #101).
 - [ ] M9-10 plan, when that merge is live: do part 7 of `docs/reference/full-test-flow.md`.
 - [ ] M9-10 plan, when that merge is live: on your phone, open Create quotation and go through the three short Plan steps.
 - [ ] M9-10: before using it on your computer, run `npx prisma migrate dev` once (it only adds columns and tables).
@@ -117,6 +117,11 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
       `docs/reference/storage-setup.md`, section 9. Until then receipts are made with the unsigned stamp.
 - [ ] M9-11: before using it on your computer, run `npx prisma migrate dev` once (it adds one empty column).
 - [x] M9-01 (API): merged December 31st, 2026 (pull request #109).
+- [x] Web M9-11 and M9-01: both specs approved December 31st, 2026, Q1 A to Q4 A (`web: docs/specs/M9-11-lead-profession.spec.md`,
+      `web: docs/specs/M9-01-trip-cost-calculator.spec.md`).
+- [ ] Web `M9-11-lead-profession` (web branch `M9-11-LeadProfession`): look at the Profession field on Add lead and on a lead's
+      page (there was no mockup), then merge the code in main with CI passed.
+- [ ] M9-11 profession, when that merge is live: do step 6.9 of `docs/reference/full-test-flow.md`.
 - [ ] M9-01: before using it on your computer, run `npx prisma migrate dev` once (it adds four empty tables).
 
 ## 6. M7 launch setup
