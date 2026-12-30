@@ -113,6 +113,11 @@
 
 **M9, owner requests (recorded December 27th, 2026):** M9-01 to M9-12 in `docs/milestones/M9-owner-requests.md`; the owner answered the questions, and each item needs its approved spec. The hand test of every role is `docs/reference/full-test-flow.md`. Both files are the same in both repos.
 
+- [ ] **Next API slice: `M9-01-trip-cost-calculator`** (spec `docs/specs/M9-01-trip-cost-calculator.spec.md`, approved December 30th, 2026; branch `M9-01-Specs`). Build order:
+  1. API, in a new session, on branch `M9-01-TripCostCalculator` started from `M9-01-Specs`: migration `m9_01_trip_costs` (four new tables, only adds), the calculation, the routes, then `openapi.json`.
+  2. Web M9-01, after the API: spec and mockups first (not written yet).
+  - Later, each with its own spec: a trip price for each departure city (Q1 B), and costs for quotations without a trip (Q5 B).
+  - Owner, after the web part is live: type in the cost versions still in use (Q7 A), and check the Skardu May 2025 hotel nights (see the notes file).
 - [ ] **Next for M9-11: the web slice `M9-11-lead-profession`** (web repo; spec not written yet): sync `openapi.json`, then an optional "Profession" field on the staff lead form and on the lead page. What it holds: `docs/milestones/M9-owner-requests.md`, M9-11. The API part is live, so nothing blocks it.
 
 The owner's own steps to close the milestones (both repos) are in one list: `docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
