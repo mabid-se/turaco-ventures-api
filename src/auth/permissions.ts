@@ -72,6 +72,12 @@ export const PERMISSIONS = {
   'vendor-bank-accounts:update': FINANCE_WRITE,
   'rates:cost-price': SA,
 
+  // Trip cost calculator (M9-01): costs are for the owner only
+  'trip-costs:read': SA,
+  'trip-costs:create': SA,
+  'trip-costs:update': SA,
+  'trip-costs:delete': SA,
+
   // Leads. `leads:read:all` sees every lead; `leads:read` without it sees only
   // the leads assigned to the caller. `leads:assign` may send `assignedToId`.
   'leads:read': SALES_ADMIN_AND_SA,

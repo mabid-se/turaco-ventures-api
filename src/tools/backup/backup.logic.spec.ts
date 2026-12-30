@@ -111,6 +111,16 @@ describe('row check (M7-02 AC-4)', () => {
       compareRowCounts(before, { quotation: 7, quotation_day: 2, quotation_inclusion: 0 }),
     ).toEqual(['Table quotation has 7 rows; production had 8']);
   });
+
+  it('M9-01 AC-10: shorter cost lists pass, a missing cost version is reported', () => {
+    const before = { trip_cost: 4, trip_cost_line: 30, trip_cost_city: 8, trip_company_price: 5 };
+    const lists = { trip_cost_line: 9, trip_cost_city: 1, trip_company_price: 0 };
+
+    expect(compareRowCounts(before, { trip_cost: 4, ...lists })).toEqual([]);
+    expect(compareRowCounts(before, { trip_cost: 3, ...lists })).toEqual([
+      'Table trip_cost has 3 rows; production had 4',
+    ]);
+  });
 });
 
 describe('settings (M7-02 AC-7)', () => {

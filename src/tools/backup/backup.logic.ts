@@ -27,6 +27,9 @@ export const REPLACEABLE_TABLES: ReadonlySet<string> = new Set([
   'trip_day_stop',
   'trip_inclusion',
   'trip_destination',
+  'trip_cost_line',
+  'trip_cost_city',
+  'trip_company_price',
 ]);
 
 export type RowCounts = Record<string, number>;

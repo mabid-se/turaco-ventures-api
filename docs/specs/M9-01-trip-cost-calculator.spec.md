@@ -1,6 +1,6 @@
 # M9-01 Trip cost calculator
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: API `M4-03-quotation-crud-and-preview` (same preview idea), `M3-05-trips-crud`; web M9-01 (not written yet)
 Drafted: December 30th, 2026
@@ -112,6 +112,8 @@ Saves, archives and used prices log the version id, trip id and actor id, never 
 ## Assumptions
 
 - A new version starts with the sheet's lines, empty; the owner can add, rename, reorder or remove lines.
+- Km a litre is a whole number, as in the sheet. "Hotel nights" are the nights of all `per_person_night` lines added up.
+- The main city is one of the cities, with 0 extra km. Saving the cities again gives them new ids.
 - Vehicles in one version are all alike. Vehicle and food days are always the version's days, so Sharan's 3 vehicle days on a 2-day trip cannot happen.
 
 ## Open questions
@@ -131,7 +133,8 @@ None. The answers are below.
 
 ## Test evidence
 
-Plan; the results are added after the build.
+Built December 31st, 2026 on branch `M9-01-TripCostCalculator`, tests first. Red: 28 unit and 25 HTTP tests failed because the calculation,
+permissions and routes did not exist yet. Green: see the summary in `docs/PROGRESS.md`.
 
 | AC           | Level       | File                                                          | Test                                               |
 | ------------ | ----------- | ------------------------------------------------------------- | -------------------------------------------------- |

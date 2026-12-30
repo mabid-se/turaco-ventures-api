@@ -620,20 +620,27 @@ Resources: `destinations`, `trips`, `hotels`, `vehicles`, `vendors`.
 
 Extra endpoints:
 
-| Method | Path                                                 | Purpose                                                                                                            |
-| ------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| PUT    | `/admin/trips/:id/days`                              | Replace the itinerary (ordered days, each with its timed stops)                                                    |
-| PUT    | `/admin/trips/:id/inclusions`                        | Replace inclusions and exclusions                                                                                  |
-| POST   | `/admin/trips/:id/departures`                        | Add a departure                                                                                                    |
-| PATCH  | `/admin/departures/:id`                              | Update seats, price, status                                                                                        |
-| POST   | `/admin/hotels/:id/room-types`                       | Add a room type                                                                                                    |
-| POST   | `/admin/room-types/:id/rates`                        | Add a rate (dates optional)                                                                                        |
-| POST   | `/admin/vehicles/:id/rates`                          | Add a rate (dates optional)                                                                                        |
-| POST   | `/admin/uploads/presign`                             | Get a temporary upload URL for an image                                                                            |
-| PUT    | `/admin/destinations/:id/attractions`                | Replace the attractions (ordered list)                                                                             |
-| PUT    | `/admin/{resource}/:id/images`                       | Replace the image list (url, caption, order) of a destination, trip, hotel or vehicle; removed images are archived |
-| PATCH  | `/admin/room-types/:id`                              | Rename, change capacity or archive a room type                                                                     |
-| PATCH  | `/admin/hotel-rates/:id`, `/admin/vehicle-rates/:id` | Change or archive a rate (price, cost price, dates)                                                                |
+| Method             | Path                                                 | Purpose                                                                                                                |
+| ------------------ | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| PUT                | `/admin/trips/:id/days`                              | Replace the itinerary (ordered days, each with its timed stops)                                                        |
+| PUT                | `/admin/trips/:id/inclusions`                        | Replace inclusions and exclusions                                                                                      |
+| POST               | `/admin/trips/:id/departures`                        | Add a departure                                                                                                        |
+| PATCH              | `/admin/departures/:id`                              | Update seats, price, status                                                                                            |
+| POST               | `/admin/hotels/:id/room-types`                       | Add a room type                                                                                                        |
+| POST               | `/admin/room-types/:id/rates`                        | Add a rate (dates optional)                                                                                            |
+| POST               | `/admin/vehicles/:id/rates`                          | Add a rate (dates optional)                                                                                            |
+| POST               | `/admin/uploads/presign`                             | Get a temporary upload URL for an image                                                                                |
+| PUT                | `/admin/destinations/:id/attractions`                | Replace the attractions (ordered list)                                                                                 |
+| PUT                | `/admin/{resource}/:id/images`                       | Replace the image list (url, caption, order) of a destination, trip, hotel or vehicle; removed images are archived     |
+| PATCH              | `/admin/room-types/:id`                              | Rename, change capacity or archive a room type                                                                         |
+| PATCH              | `/admin/hotel-rates/:id`, `/admin/vehicle-rates/:id` | Change or archive a rate (price, cost price, dates)                                                                    |
+| GET                | `/admin/trips/:id/costs`                             | A trip's price, cost versions with results and other companies' prices; `super_admin` only, as all cost routes (M9-01) |
+| POST               | `/admin/trips/:id/costs`                             | Save a cost version (M9-01)                                                                                            |
+| PUT                | `/admin/trips/:id/company-prices`                    | Replace the list of other companies' prices (M9-01)                                                                    |
+| POST               | `/admin/trip-costs/preview`                          | Work out a version without saving (M9-01)                                                                              |
+| GET, PATCH, DELETE | `/admin/trip-costs/:id`                              | Read, change or archive a version (M9-01)                                                                              |
+| POST               | `/admin/trip-costs/:id/duplicate`                    | Copy a version (M9-01)                                                                                                 |
+| POST               | `/admin/trip-costs/:id/use-price`                    | Make a city's selling price the trip's price (M9-01)                                                                   |
 
 **Business rules**
 

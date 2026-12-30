@@ -19,6 +19,9 @@ Legend: C = create, R = read, U = update, D = archive/delete, - = no access.
 | Payments                              | CRUD            | R                             | R on runs from their own leads' quotations    | -                                                           | CRUD     | R (own only)                        |
 | Reports                               | R               | R                             | -                                             | R (trip summary of runs assigned to them)                   | R        | -                                   |
 | Audit log                             | R               | R                             | -                                             | -                                                           | -        | -                                   |
+| Trip costs (M9-01)                    | CRUD            | -                             | -                                             | -                                                           | -        | -                                   |
+
+Owner decision of December 27th, 2026 (M9-01): the trip cost calculator (`trip-costs:*`) is for `super_admin` only. No other route, PDF or public page returns a cost.
 
 Owner decision of December 30th, 2026 (M9-11): only `super_admin` and `admin` can open the signed stamp (`receipt-stamp:read`, a 5-minute link). Everyone who may download a receipt gets it with the stamp printed.
 

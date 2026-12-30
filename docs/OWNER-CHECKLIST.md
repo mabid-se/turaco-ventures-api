@@ -113,6 +113,8 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
 - [x] M9-11, signed stamp: make the private Cloudflare bucket, upload the stamp and enter three settings on Render. Steps:
       `docs/reference/storage-setup.md`, section 9. Until then receipts are made with the unsigned stamp.
 - [ ] M9-11: before using it on your computer, run `npx prisma migrate dev` once (it adds one empty column).
+- [ ] M9-01 (API): review branch `M9-01-TripCostCalculator`, then merge the code in main with CI passed.
+- [ ] M9-01: before using it on your computer, run `npx prisma migrate dev` once (it adds four empty tables).
 
 ## 6. M7 launch setup
 

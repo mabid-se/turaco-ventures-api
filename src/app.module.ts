@@ -27,6 +27,7 @@ import { QuotationsModule } from './quotations/quotations.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
 import { StaffModule } from './staff/staff.module.js';
+import { TripCostsModule } from './trip-costs/trip-costs.module.js';
 import { TripRunsModule } from './trip-runs/trip-runs.module.js';
 import { TripsModule } from './trips/trips.module.js';
 import { UploadsModule } from './uploads/uploads.module.js';
@@ -65,6 +66,7 @@ export const DEFAULT_THROTTLE = { name: 'default', ttl: 60_000, limit: 60 } as c
     DestinationsModule,
     HotelsModule,
     TripsModule,
+    TripCostsModule,
     VehiclesModule,
     UploadsModule,
     TripRunsModule,
