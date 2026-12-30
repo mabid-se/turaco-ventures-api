@@ -2,11 +2,13 @@ import {
   averagePrice,
   cleanLine,
   copyName,
+  COST_LINE_TYPES,
   repeatedCityIssues,
   workOutCost,
   type CostCity,
   type CostInput,
   type CostLine,
+  type CostLineType,
 } from './trip-costs.logic.js';
 
 function line(overrides: Partial<CostLine> & Pick<CostLine, 'type'>): CostLine {
@@ -69,6 +71,17 @@ function lineTotal(only: CostLine): number | undefined {
   };
   return workOutCost(input, 4).lineTotals[0];
 }
+
+/** A price of 100 without km, nights or quantity: 10 guests, 2 staff, 4 days, 2 vehicles. */
+const EMPTY_COUNT_TOTALS: Record<CostLineType, number> = {
+  per_day: 800,
+  fuel: 0,
+  fixed: 100,
+  per_person_day: 4_800,
+  per_person_night: 0,
+  per_unit: 0,
+  per_person: 1_200,
+};
 
 describe('workOutCost', () => {
   it('AC-1 gives the sheet result for Neelum, from Islamabad and from Lahore', () => {
@@ -145,6 +158,11 @@ describe('workOutCost', () => {
     expect(cost).toMatchObject({ totalCost: 0, costPerPerson: 0, lineTotals: [], cities: [] });
   });
 
+  it.each(COST_LINE_TYPES)('counts an empty %s line as 0', (type) => {
+    expect(lineTotal(line({ type }))).toBe(0);
+    expect(lineTotal(line({ type, price: 100 }))).toBe(EMPTY_COUNT_TOTALS[type]);
+  });
+
   it('AC-6 warns when hotel nights do not add up', () => {
     const nights = [4, 5].map((count) =>
       line({ type: 'per_person_night', price: 100, nights: count }),
@@ -187,6 +205,10 @@ describe('cleanLine', () => {
         payingGuestsOnly: true,
       }),
     );
+  });
+
+  it.each(COST_LINE_TYPES)('leaves the numbers of a %s line empty when none are sent', (type) => {
+    expect(cleanLine({ type, label: 'X' })).toEqual(line({ type, label: 'X' }));
   });
 
   it('counts everyone unless the line says otherwise', () => {
