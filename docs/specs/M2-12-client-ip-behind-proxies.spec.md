@@ -127,6 +127,8 @@ Manual: Rollout step 3.
 
 Live (November 22nd, 2026, owner): `WEB_PROXY_SECRET` in Render and Vercel, the deploy runs and sign-in works. The newest session stores `10.27.173.133` (Render's internal address, not the owner's) instead of `""`. Rollout step 3 waits for the web slice.
 
+Live (December 30th, 2026), Rollout step 3 passed: after a sign-in on the live site, the newest session holds the owner's public address. Six direct calls to Render, four of them with different fake `x-forwarded-for` and client-IP headers and no secret, all counted down one shared limit (59 to 54 left).
+
 Results (November 22nd, 2026):
 
 - Red: `client-ip.logic.spec.ts` 13 of 13 failed against an empty stub; config 4 failed (`WEB_PROXY_SECRET` not read); `client-ip.e2e-spec.ts` 6 of 6 failed (handlers saw Vercel's address, sessions stored the fallback `127.0.0.1`, visitor B got `429`).
