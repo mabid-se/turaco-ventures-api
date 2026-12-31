@@ -13,8 +13,10 @@ import { nextExpenseNumber } from '../common/numbering/next-yearly-number.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { LIVE_STAFF_USER_IDS, toDateOnly } from '../trip-runs/trip-run.mapper.js';
+import type { FileLinkDto } from '../uploads/dto/file-link.dto.js';
 import type { PresignUploadResponseDto } from '../uploads/dto/presign-upload-response.dto.js';
-import { UploadsService } from '../uploads/uploads.service.js';
+import { ReceiptFilesService } from '../uploads/receipt-files.service.js';
+import { receiptKeyOf } from '../uploads/uploads.logic.js';
 import type {
   CreateExpenseDto,
   ListExpensesQueryDto,
@@ -27,6 +29,7 @@ import {
   EXPENSE_NOT_FOUND_MESSAGE,
   FUTURE_SPENT_AT_MESSAGE,
   INACTIVE_CATEGORY_MESSAGE,
+  NO_RECEIPT_MESSAGE,
   NOTHING_TO_CHANGE_MESSAGE,
   RECEIPT_URL_MESSAGE,
   TRIP_RUN_NOT_FOUND_MESSAGE,
@@ -77,7 +80,7 @@ export class ExpensesService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly uploads: UploadsService,
+    private readonly receipts: ReceiptFilesService,
     private readonly audit: AuditService,
   ) {}
 
@@ -149,11 +152,11 @@ export class ExpensesService {
       throw validationFailed('amount', NOTHING_TO_CHANGE_MESSAGE);
     }
     const spentAt = this.readSpentAt(dto.spentAt);
-    this.checkReceipt(dto.receiptUrl);
     const row = await this.prisma.$transaction(async (tx) => {
       const current = await this.loadExpense(tx, id);
       this.checkAccess(current.tripRun, actor);
       this.checkEdit(current, actor);
+      const receiptUrl = this.changedReceipt(dto.receiptUrl, current.receiptUrl);
       if (dto.categoryId !== undefined && dto.categoryId !== current.category.id) {
         await this.checkActiveCategory(tx, dto.categoryId);
       }
@@ -165,7 +168,7 @@ export class ExpensesService {
           paymentMethod: dto.paymentMethod,
           spentAt,
           note: dto.note,
-          receiptUrl: dto.receiptUrl,
+          receiptUrl,
         },
         select: EXPENSE_SELECT,
       });
@@ -196,7 +199,17 @@ export class ExpensesService {
 
   /** Q4: a short-lived link for one receipt photo in the `expense` folder. */
   presignReceipt(dto: PresignReceiptDto, actor: SessionUser): Promise<PresignUploadResponseDto> {
-    return this.uploads.presign({ purpose: 'expense', ...dto }, actor);
+    return this.receipts.presign(dto, actor);
+  }
+
+  /** M9-09: a 5-minute link to the photo, for whoever may open the expense. */
+  async receiptLink(id: string, actor: SessionUser): Promise<FileLinkDto> {
+    const row = await this.loadExpense(this.prisma, id);
+    this.checkAccess(row.tripRun, actor);
+    if (row.receiptUrl === null) throw new NotFoundException(NO_RECEIPT_MESSAGE);
+    const link = await this.receipts.link(row.receiptUrl);
+    this.logger.log(`Receipt link given expense=${id} by=${actor.id}`);
+    return link;
   }
 
   /** The run must exist and be open to the caller (AC-6, AC-10). */
@@ -268,9 +281,20 @@ export class ExpensesService {
     return spentAt;
   }
 
+  /**
+   * M9-09: the same photo keeps its saved address, so a form opened before the
+   * photo moved to the private bucket cannot bring the old address back.
+   */
+  private changedReceipt(sent: string | null | undefined, saved: string | null) {
+    if (typeof sent !== 'string') return sent;
+    if (saved !== null && receiptKeyOf(sent) === receiptKeyOf(saved)) return undefined;
+    this.checkReceipt(sent);
+    return sent;
+  }
+
   /** Q4: only a file from our own receipt upload link; `null` clears it. */
   private checkReceipt(url: string | null | undefined): void {
-    if (typeof url === 'string' && !this.uploads.isOwnFileUrl('expense', url)) {
+    if (typeof url === 'string' && !this.receipts.isReceiptUrl(url)) {
       throw validationFailed('receiptUrl', RECEIPT_URL_MESSAGE);
     }
   }

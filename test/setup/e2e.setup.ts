@@ -32,6 +32,11 @@ process.env.PRIVATE_STORAGE_BUCKET = '';
 process.env.PRIVATE_STORAGE_ACCESS_KEY_ID = '';
 process.env.PRIVATE_STORAGE_SECRET_ACCESS_KEY = '';
 
+// Nor the real private receipts bucket (M9-09).
+process.env.RECEIPTS_STORAGE_BUCKET = '';
+process.env.RECEIPTS_STORAGE_ACCESS_KEY_ID = '';
+process.env.RECEIPTS_STORAGE_SECRET_ACCESS_KEY = '';
+
 // No test ever reaches the company's real Google Contacts (M9-03).
 process.env.GOOGLE_CONTACTS_CLIENT_ID = '';
 process.env.GOOGLE_CONTACTS_CLIENT_SECRET = '';

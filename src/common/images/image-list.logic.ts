@@ -19,10 +19,20 @@ export function isHttpsUrl(value: string): boolean {
   }
 }
 
+export const VIDEO_AS_PHOTO_MESSAGE = 'Choose a photo, not a video';
+
+/** M9-04 AC-10: the gallery holds videos too, which photo lists cannot show. */
+export function isVideoUrl(value: string): boolean {
+  return /\.mp4($|[?#])/i.test(value);
+}
+
 export function cleanImageInput(input: ImageInput): CleanImageResult {
   const url = input.url.trim();
   if (url.length > 2048 || !isHttpsUrl(url)) {
     return { ok: false, issue: { field: 'url', message: 'Use an https:// image address' } };
+  }
+  if (isVideoUrl(url)) {
+    return { ok: false, issue: { field: 'url', message: VIDEO_AS_PHOTO_MESSAGE } };
   }
   const caption = input.caption?.trim() ?? '';
   if (caption.length > 200) {

@@ -498,6 +498,48 @@ describe('parseEnv private storage settings (M9-11)', () => {
   });
 });
 
+describe('parseEnv receipts storage settings (M9-09 AC-8)', () => {
+  const RECEIPTS = {
+    RECEIPTS_STORAGE_BUCKET: 'turaco-receipts',
+    RECEIPTS_STORAGE_ACCESS_KEY_ID: 'receipts-key-id',
+    RECEIPTS_STORAGE_SECRET_ACCESS_KEY: 'receipts-secret-key-value',
+  };
+  const env = { ...validDevelopmentEnv(), ...validStorageEnv(), ...RECEIPTS };
+
+  it('are optional, also in production', () => {
+    const message = messageOf(
+      capture(() => parseEnv({ ...validDevelopmentEnv(), NODE_ENV: 'production' })),
+    );
+    expect(message).not.toContain('RECEIPTS_STORAGE');
+    expect(parseOrFail(validDevelopmentEnv()).RECEIPTS_STORAGE_BUCKET).toBeUndefined();
+  });
+
+  it('are read as a set of three, and a missing one is named', () => {
+    expect(parseOrFail(env)).toMatchObject(RECEIPTS);
+    for (const name of Object.keys(RECEIPTS)) {
+      const message = messageOf(capture(() => parseEnv({ ...env, [name]: '' })));
+      expect(message).toContain(
+        `- ${name}: required (set all three receipts storage settings or none)`,
+      );
+      expect(message).not.toContain('receipts-secret-key-value');
+    }
+  });
+
+  it('refuse a bucket that is already used for something else', () => {
+    const others = {
+      PRIVATE_STORAGE_BUCKET: 'turaco-private',
+      PRIVATE_STORAGE_ACCESS_KEY_ID: 'a',
+      PRIVATE_STORAGE_SECRET_ACCESS_KEY: 'b',
+    };
+    for (const bucket of ['turaco-images', 'turaco-private']) {
+      const message = messageOf(
+        capture(() => parseEnv({ ...env, ...others, RECEIPTS_STORAGE_BUCKET: bucket })),
+      );
+      expect(message).toContain('- RECEIPTS_STORAGE_BUCKET: must be a bucket of its own');
+    }
+  });
+});
+
 describe('resolveConfigMode (explicit OpenAPI export flag)', () => {
   it('selects openapi-export only when the explicit flag is true', () => {
     expect(resolveConfigMode({ OPENAPI_EXPORT: 'true' })).toBe('openapi-export');

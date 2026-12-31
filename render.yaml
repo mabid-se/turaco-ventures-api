@@ -116,6 +116,15 @@ services:
         sync: false
       - key: PRIVATE_STORAGE_SECRET_ACCESS_KEY
         sync: false
+      # The private R2 bucket for expense receipts (M9-09). Optional: all three or
+      # none; without them receipts go to the public photo bucket.
+      # Setup: docs/reference/storage-setup.md, section 10.
+      - key: RECEIPTS_STORAGE_BUCKET
+        sync: false
+      - key: RECEIPTS_STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: RECEIPTS_STORAGE_SECRET_ACCESS_KEY
+        sync: false
       # The company's Google Contacts (M9-03). Optional: all three or none; without
       # them the button on a lead is hidden.
       # Setup: docs/reference/google-contacts-setup.md.

@@ -1,4 +1,8 @@
-import { isHttpsUrl } from '../common/images/image-list.logic.js';
+import {
+  isHttpsUrl,
+  isVideoUrl,
+  VIDEO_AS_PHOTO_MESSAGE,
+} from '../common/images/image-list.logic.js';
 import type { DestinationFieldIssue, DestinationWriteResult } from './destination.types.js';
 
 export type AttractionWriteInput = {
@@ -13,6 +17,17 @@ export type CleanAttraction = {
   description: string;
   imageUrl: string | null;
 };
+
+function imageIssues(imageUrl: string | null | undefined, field: string) {
+  if (imageUrl === undefined || imageUrl === null) return [];
+  const issues: Array<{ field: string; message: string }> = [];
+  if (!isHttpsUrl(imageUrl)) issues.push({ field, message: 'Use an https:// image address' });
+  if (isVideoUrl(imageUrl)) issues.push({ field, message: VIDEO_AS_PHOTO_MESSAGE });
+  if (imageUrl.length > 2048) {
+    issues.push({ field, message: 'imageUrl must be at most 2048 characters' });
+  }
+  return issues;
+}
 
 function validateAttractionRow(row: AttractionWriteInput, index: number): DestinationFieldIssue[] {
   const issues: DestinationFieldIssue[] = [];
@@ -30,18 +45,7 @@ function validateAttractionRow(row: AttractionWriteInput, index: number): Destin
       message: 'description must be 1 to 1000 characters',
     });
   }
-  if (row.imageUrl != null && !isHttpsUrl(row.imageUrl)) {
-    issues.push({
-      field: `attractions.${index}.imageUrl`,
-      message: 'Use an https:// image address',
-    });
-  }
-  if (row.imageUrl !== undefined && row.imageUrl !== null && row.imageUrl.length > 2048) {
-    issues.push({
-      field: `attractions.${index}.imageUrl`,
-      message: 'imageUrl must be at most 2048 characters',
-    });
-  }
+  issues.push(...imageIssues(row.imageUrl, `attractions.${index}.imageUrl`));
   return issues;
 }
 

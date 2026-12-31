@@ -59,6 +59,7 @@ model User {
   createdAt             DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt             DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
   sessions              Session[]
+  mediaFiles            MediaFile[]
   accounts              Account[]
   leads                 Lead[]            @relation("LeadUser")
   assignedLeads         Lead[]            @relation("LeadAssignee")
@@ -1441,6 +1442,7 @@ enum AuditEntity {
   expense
   quotation
   ip_block
+  media_file
 
   @@map("audit_entity")
 }
@@ -1559,4 +1561,37 @@ model IpBlock {
   @@index([ip])
   @@index([startsAt])
   @@map("ip_block")
+}
+
+enum MediaType {
+  photo
+  video
+
+  @@map("media_type")
+}
+
+/// M9-04: one file of the public photo bucket, kept up to date with Cloudflare.
+/// Where it is used is looked up when asked, never stored.
+model MediaFile {
+  id           String    @id @default(uuid()) @db.Uuid
+  /// The file's name in the bucket, for example `trip/2026/<uuid>.jpg`.
+  key          String    @unique
+  type         MediaType
+  sizeBytes    Int       @map("size_bytes")
+  caption      String?
+  uploadedAt   DateTime  @map("uploaded_at") @db.Timestamptz(3)
+  /// Only known for files uploaded in the gallery.
+  uploadedById String?   @map("uploaded_by_id") @db.Uuid
+  hiddenAt     DateTime? @map("hidden_at") @db.Timestamptz(3)
+  /// Set while the file is not in Cloudflare any more (deleted there by hand).
+  missingAt    DateTime? @map("missing_at") @db.Timestamptz(3)
+  /// Removed for good in the gallery; the row stays for the history.
+  removedAt    DateTime? @map("removed_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  uploadedBy   User?     @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+
+  @@index([uploadedAt])
+  @@index([uploadedById])
+  @@map("media_file")
 }

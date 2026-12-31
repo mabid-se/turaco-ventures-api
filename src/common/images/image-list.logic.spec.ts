@@ -65,6 +65,15 @@ describe('image list rules', () => {
     });
   });
 
+  it('refuses a video in a photo list (M9-04 AC-10)', () => {
+    for (const url of ['https://i.example.com/a.mp4', 'https://i.example.com/A.MP4?x=1']) {
+      expect(cleanImageInput({ url })).toEqual({
+        ok: false,
+        issue: { field: 'url', message: 'Choose a photo, not a video' },
+      });
+    }
+  });
+
   it('isHttpsUrl accepts only https addresses with a host', () => {
     expect(isHttpsUrl('https://images.example.com/a.jpg')).toBe(true);
     expect(isHttpsUrl('http://images.example.com/a.jpg')).toBe(false);

@@ -3,7 +3,14 @@
  */
 import { isCalendarDay, type FieldIssue } from '../leads/leads.logic.js';
 
-export const AUDIT_ENTITIES = ['user', 'payment', 'expense', 'quotation', 'ip_block'] as const;
+export const AUDIT_ENTITIES = [
+  'user',
+  'payment',
+  'expense',
+  'quotation',
+  'ip_block',
+  'media_file',
+] as const;
 export type AuditEntityValue = (typeof AUDIT_ENTITIES)[number];
 
 export const AUDIT_ACTIONS = [
@@ -15,6 +22,9 @@ export const AUDIT_ACTIONS = [
   'deactivated',
   'reactivated',
   'ended',
+  'hidden',
+  'shown',
+  'removed',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

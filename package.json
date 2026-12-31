@@ -32,6 +32,7 @@
     "db:seed": "nest build && node dist/prisma/seed.js",
     "db:seed:e2e": "nest build && node dist/prisma/e2e-seed.js",
     "db:convert-rich-text": "nest build && node dist/prisma/rich-text-conversion.js",
+    "receipts:move": "nest build && node dist/tools/receipts/move-receipts.command.js",
     "prepare": "husky"
   },
   "engines": {

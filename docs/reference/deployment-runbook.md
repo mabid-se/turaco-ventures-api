@@ -69,6 +69,8 @@ deploy. To refresh by hand: **Manual Deploy → Deploy latest commit**.
    | `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_PUBLIC_URL`                                             | From `docs/reference/storage-setup.md`                                                                                                       |
    | `PRIVATE_STORAGE_BUCKET`, `PRIVATE_STORAGE_ACCESS_KEY_ID`                                     | From `docs/reference/storage-setup.md`, section 9; may stay empty (then receipts are unsigned)                                               |
    | `PRIVATE_STORAGE_SECRET_ACCESS_KEY`                                                           | The same                                                                                                                                     |
+   | `RECEIPTS_STORAGE_BUCKET`, `RECEIPTS_STORAGE_ACCESS_KEY_ID`                                   | From `docs/reference/storage-setup.md`, section 10; may stay empty (then receipts are in the photo bucket)                                   |
+   | `RECEIPTS_STORAGE_SECRET_ACCESS_KEY`                                                          | The same                                                                                                                                     |
    | `GOOGLE_CONTACTS_CLIENT_ID`, `GOOGLE_CONTACTS_CLIENT_SECRET`, `GOOGLE_CONTACTS_REFRESH_TOKEN` | From `docs/reference/google-contacts-setup.md`; may stay empty (then the button on a lead is hidden)                                         |
    | `SENTRY_DSN`                                                                                  | From section 5; may stay empty (then nothing is sent)                                                                                        |
 
@@ -182,41 +184,44 @@ asks for the value. What each one means, and which are needed locally:
 `.env.example`. A test in `test/docs-consistency.spec.ts` fails when this list,
 `.env.example` and the config disagree.
 
-| Variable                            | Production (Render)                                                 |
-| ----------------------------------- | ------------------------------------------------------------------- |
-| `NODE_ENV`                          | `render.yaml` value (`production`)                                  |
-| `PORT`                              | set by Render                                                       |
-| `DATABASE_URL`                      | secret, section 2; as `turaco_app` after section 6                  |
-| `DIRECT_URL`                        | secret, section 2 (the owner; migrations use it)                    |
-| `TEST_DATABASE_URL`                 | never; local tests and CI only                                      |
-| `CORS_ORIGINS`                      | secret, section 2                                                   |
-| `WEB_URL`                           | `render.yaml` value                                                 |
-| `TURNSTILE_SECRET_KEY`              | secret, section 2                                                   |
-| `WEB_PROXY_SECRET`                  | secret, section 2 (the same value as in Vercel)                     |
-| `BETTER_AUTH_SECRET`                | secret, section 2                                                   |
-| `BETTER_AUTH_URL`                   | `render.yaml` value                                                 |
-| `GMAIL_CLIENT_ID`                   | secret, section 2                                                   |
-| `GMAIL_CLIENT_SECRET`               | secret, section 2                                                   |
-| `GMAIL_REFRESH_TOKEN`               | secret, section 2                                                   |
-| `EMAIL_FROM`                        | secret, section 2                                                   |
-| `GOOGLE_CLIENT_ID`                  | secret, `docs/reference/oauth-setup.md`                             |
-| `GOOGLE_CLIENT_SECRET`              | secret, `docs/reference/oauth-setup.md`                             |
-| `FACEBOOK_CLIENT_ID`                | secret, `docs/reference/oauth-setup.md`                             |
-| `FACEBOOK_CLIENT_SECRET`            | secret, `docs/reference/oauth-setup.md`                             |
-| `STORAGE_ENDPOINT`                  | secret, `docs/reference/storage-setup.md`                           |
-| `STORAGE_REGION`                    | `render.yaml` value (`auto`)                                        |
-| `STORAGE_BUCKET`                    | secret, `docs/reference/storage-setup.md`                           |
-| `STORAGE_ACCESS_KEY_ID`             | secret, `docs/reference/storage-setup.md`                           |
-| `STORAGE_SECRET_ACCESS_KEY`         | secret, `docs/reference/storage-setup.md`                           |
-| `STORAGE_PUBLIC_URL`                | secret, `docs/reference/storage-setup.md`                           |
-| `PRIVATE_STORAGE_BUCKET`            | secret, storage guide section 9 (optional, M9-11)                   |
-| `PRIVATE_STORAGE_ACCESS_KEY_ID`     | secret, storage guide section 9 (optional)                          |
-| `PRIVATE_STORAGE_SECRET_ACCESS_KEY` | secret, storage guide section 9 (optional)                          |
-| `GOOGLE_CONTACTS_CLIENT_ID`         | secret, `docs/reference/google-contacts-setup.md` (optional, M9-03) |
-| `GOOGLE_CONTACTS_CLIENT_SECRET`     | secret, the same guide (optional)                                   |
-| `GOOGLE_CONTACTS_REFRESH_TOKEN`     | secret, the same guide (optional)                                   |
-| `SENTRY_DSN`                        | secret, section 5 (optional: without it nothing is sent)            |
-| `RENDER_GIT_COMMIT`                 | set by Render on every deploy; never set it by hand                 |
+| Variable                             | Production (Render)                                                 |
+| ------------------------------------ | ------------------------------------------------------------------- |
+| `NODE_ENV`                           | `render.yaml` value (`production`)                                  |
+| `PORT`                               | set by Render                                                       |
+| `DATABASE_URL`                       | secret, section 2; as `turaco_app` after section 6                  |
+| `DIRECT_URL`                         | secret, section 2 (the owner; migrations use it)                    |
+| `TEST_DATABASE_URL`                  | never; local tests and CI only                                      |
+| `CORS_ORIGINS`                       | secret, section 2                                                   |
+| `WEB_URL`                            | `render.yaml` value                                                 |
+| `TURNSTILE_SECRET_KEY`               | secret, section 2                                                   |
+| `WEB_PROXY_SECRET`                   | secret, section 2 (the same value as in Vercel)                     |
+| `BETTER_AUTH_SECRET`                 | secret, section 2                                                   |
+| `BETTER_AUTH_URL`                    | `render.yaml` value                                                 |
+| `GMAIL_CLIENT_ID`                    | secret, section 2                                                   |
+| `GMAIL_CLIENT_SECRET`                | secret, section 2                                                   |
+| `GMAIL_REFRESH_TOKEN`                | secret, section 2                                                   |
+| `EMAIL_FROM`                         | secret, section 2                                                   |
+| `GOOGLE_CLIENT_ID`                   | secret, `docs/reference/oauth-setup.md`                             |
+| `GOOGLE_CLIENT_SECRET`               | secret, `docs/reference/oauth-setup.md`                             |
+| `FACEBOOK_CLIENT_ID`                 | secret, `docs/reference/oauth-setup.md`                             |
+| `FACEBOOK_CLIENT_SECRET`             | secret, `docs/reference/oauth-setup.md`                             |
+| `STORAGE_ENDPOINT`                   | secret, `docs/reference/storage-setup.md`                           |
+| `STORAGE_REGION`                     | `render.yaml` value (`auto`)                                        |
+| `STORAGE_BUCKET`                     | secret, `docs/reference/storage-setup.md`                           |
+| `STORAGE_ACCESS_KEY_ID`              | secret, `docs/reference/storage-setup.md`                           |
+| `STORAGE_SECRET_ACCESS_KEY`          | secret, `docs/reference/storage-setup.md`                           |
+| `STORAGE_PUBLIC_URL`                 | secret, `docs/reference/storage-setup.md`                           |
+| `PRIVATE_STORAGE_BUCKET`             | secret, storage guide section 9 (optional, M9-11)                   |
+| `PRIVATE_STORAGE_ACCESS_KEY_ID`      | secret, storage guide section 9 (optional)                          |
+| `PRIVATE_STORAGE_SECRET_ACCESS_KEY`  | secret, storage guide section 9 (optional)                          |
+| `RECEIPTS_STORAGE_BUCKET`            | secret, storage guide section 10 (optional, M9-09)                  |
+| `RECEIPTS_STORAGE_ACCESS_KEY_ID`     | secret, storage guide section 10 (optional)                         |
+| `RECEIPTS_STORAGE_SECRET_ACCESS_KEY` | secret, storage guide section 10 (optional)                         |
+| `GOOGLE_CONTACTS_CLIENT_ID`          | secret, `docs/reference/google-contacts-setup.md` (optional, M9-03) |
+| `GOOGLE_CONTACTS_CLIENT_SECRET`      | secret, the same guide (optional)                                   |
+| `GOOGLE_CONTACTS_REFRESH_TOKEN`      | secret, the same guide (optional)                                   |
+| `SENTRY_DSN`                         | secret, section 5 (optional: without it nothing is sent)            |
+| `RENDER_GIT_COMMIT`                  | set by Render on every deploy; never set it by hand                 |
 
 The seed, e2e seed and backup variables are not the app's: they are listed at the
 end of `.env.example` and never go into Render.

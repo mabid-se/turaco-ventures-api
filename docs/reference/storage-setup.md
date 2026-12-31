@@ -239,3 +239,53 @@ this is done, receipts are made with the unsigned stamp.
 - **New signature:** upload a new file with the same name, then restart the
   service. The app keeps the old one in memory until then.
 - **Still unsigned?** Render's log says why: look for `Signed stamp not used`.
+
+---
+
+## 10. The private bucket for expense receipts (M9-09)
+
+Do this only when the website part of M9-09 is live. Before that, the website
+cannot show receipts from this bucket. Until it is done, receipts work as before.
+
+**Make the bucket**
+
+1. R2 Object Storage → **Create bucket** → name `turaco-receipts`, location
+   **Automatic**. Leave **Public Development URL** and **Custom Domains** off.
+2. Bucket → **Settings** → **CORS Policy**: paste the same rule as in section 5.
+3. **Manage API tokens** → **Create API token**: name `turaco-api receipts`,
+   permission **Object Read & Write**, only the bucket `turaco-receipts`, TTL
+   **Forever**. Copy both keys.
+4. Render → `turaco-api` → **Environment**: set `RECEIPTS_STORAGE_BUCKET`
+   (`turaco-receipts`), `RECEIPTS_STORAGE_ACCESS_KEY_ID` and
+   `RECEIPTS_STORAGE_SECRET_ACCESS_KEY`, then **Save, rebuild and deploy**.
+5. Check: add a test expense with a receipt photo and open the photo.
+
+**Move the old receipts (once)**
+
+1. Open a new PowerShell window in the API folder.
+2. Set these with the values from Render, so your computer's own settings are not
+   used (`DIRECT_URL` is the production direct URL from Neon):
+
+   ```powershell
+   $env:DIRECT_URL = "<production direct URL>"
+   $env:STORAGE_ENDPOINT = "<from Render>"
+   $env:STORAGE_REGION = "auto"
+   $env:STORAGE_BUCKET = "turaco-images"
+   $env:STORAGE_ACCESS_KEY_ID = "<from Render>"
+   $env:STORAGE_SECRET_ACCESS_KEY = "<from Render>"
+   $env:RECEIPTS_STORAGE_BUCKET = "turaco-receipts"
+   $env:RECEIPTS_STORAGE_ACCESS_KEY_ID = "<from step 3>"
+   $env:RECEIPTS_STORAGE_SECRET_ACCESS_KEY = "<from step 3>"
+   ```
+
+3. Run `npm run receipts:move`. It only counts, and names the bucket: check that
+   it says `turaco-images`.
+4. Run `npm run receipts:move -- --apply`. Each photo is copied, checked, and only
+   then removed from the public bucket.
+5. If it lists some as not moved, run step 4 again. Nothing is lost.
+6. Close the window, so the values are gone.
+7. Check: open an old expense's receipt on the website.
+
+- **All three settings or none:** with only some of them the API refuses to start.
+- **Do not empty the settings again** after receipts are in the bucket: they would
+  not open until the settings are back.

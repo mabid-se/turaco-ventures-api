@@ -114,6 +114,9 @@ How the sheet works out a trip:
   sign-in and a photo (JPG, PNG or WebP, up to 5 MB, caption optional), as on trip pages today; no Cloudflare account.
 - **Decided (owner, December 27th, 2026):** videos up to 50 MB each, MP4 only. That is about 200 full-size videos in the free plan's 10 GB,
   which photos also use.
+- **Decided (owner, December 31st, 2026):** hiding never changes a page; videos stay in the gallery for now; sales and accounts do not
+  open it; receipts are never in it.
+- **API part:** built December 31st, 2026 (`api: docs/specs/M9-04-gallery.spec.md`). The web part needs its spec.
 
 ## M9-05 Lists show old data after a change (web)
 
@@ -179,6 +182,8 @@ How the sheet works out a trip:
   address; serve photos from our own domain once there is one.
 - **To check:** receipt photos are in publicly readable storage, protected only by a long random address. Decide whether they
   should need a sign-in.
+- **Decided (owner, December 31st, 2026):** yes. Receipts move to a private bucket and open with a 5-minute link for staff who may see
+  the expense. API part built the same day (`api: docs/specs/M9-09-private-receipts.spec.md`). The web part needs its spec.
 
 ## M9-10 New quotation PDF design
 

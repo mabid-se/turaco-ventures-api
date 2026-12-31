@@ -25,6 +25,10 @@ Owner decision of December 27th, 2026 (M9-01): the trip cost calculator (`trip-c
 
 Owner decision of December 31st, 2026 (M9-03): `super_admin`, `admin` and `sales` (their own leads) can see a lead's Google contact, add it and update it (`google-contacts:read`, `:update`). Only `super_admin` gets the link into Google (`google-contacts:link`).
 
+Owner decisions of December 27th and 31st, 2026 (M9-04): `super_admin`, `admin` and `operations` open the gallery and upload (`media:read`, `:create`). Only `super_admin` and `admin` hide a file and see hidden ones (`media:hide`), and only `super_admin` removes a file for good (`media:delete`). Expense receipts are never in the gallery.
+
+Owner decision of December 31st, 2026 (M9-09): a receipt photo opens, with a 5-minute link, for whoever may open its expense (`expenses:read`; operations only on their own runs).
+
 Owner decision of December 30th, 2026 (M9-11): only `super_admin` and `admin` can open the signed stamp (`receipt-stamp:read`, a 5-minute link). Everyone who may download a receipt gets it with the stamp printed.
 
 Owner decisions of November 9th, 2026: operations has no access to payments (decision 29), and the vendor `cost_price` on rates is `super_admin` only, although sales and accounts read rates and operations edits them (decision 30).
