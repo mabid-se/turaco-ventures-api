@@ -9,6 +9,9 @@ export class VendorLinkDto {
 
   @ApiProperty({ example: 'Karim Inn Skardu' })
   name!: string;
+
+  @ApiProperty({ example: 'karim-inn-skardu' })
+  slug!: string;
 }
 
 export class VendorListItemDto {
@@ -82,7 +85,10 @@ export class VendorDetailResponseDto {
   @ApiProperty({ type: String, nullable: true, example: 'Prefers WhatsApp.' })
   notes!: string | null;
 
-  @ApiProperty({ type: [VendorLinkDto], example: [{ id: 'uuid', name: 'Karim Inn Skardu' }] })
+  @ApiProperty({
+    type: [VendorLinkDto],
+    example: [{ id: 'uuid', name: 'Karim Inn Skardu', slug: 'karim-inn-skardu' }],
+  })
   hotels!: VendorLinkDto[];
 
   @ApiProperty({ type: [VendorLinkDto], example: [] })

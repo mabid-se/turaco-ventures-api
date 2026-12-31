@@ -1,4 +1,4 @@
-import { Body, Controller, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
+import { Body, Controller, Post, Put } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -11,6 +11,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { AdminHotelRoomTypeDto, HotelImageListResponseDto } from './dto/hotel-response.dto.js';
 import { ReplaceHotelImagesDto } from './dto/replace-hotel-images.dto.js';
 import { CreateHotelRoomTypeDto } from './dto/room-type-input.dto.js';
@@ -32,7 +33,7 @@ export class AdminHotelContentController {
   @ApiBadRequestResponse({ description: 'Invalid image list or row' })
   @ApiNotFoundResponse({ description: HOTEL_NOT_FOUND_MESSAGE })
   replaceImages(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('hotel') id: string,
     @Body() dto: ReplaceHotelImagesDto,
     @CurrentUser() actor: SessionUser,
   ): Promise<HotelImageListResponseDto> {
@@ -47,7 +48,7 @@ export class AdminHotelContentController {
   @ApiNotFoundResponse({ description: HOTEL_NOT_FOUND_MESSAGE })
   @ApiConflictResponse({ description: 'The hotel already has a room type with this name' })
   createRoomType(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('hotel') id: string,
     @Body() dto: CreateHotelRoomTypeDto,
     @CurrentUser() actor: SessionUser,
   ): Promise<AdminHotelRoomTypeDto> {

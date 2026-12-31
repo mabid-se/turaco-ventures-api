@@ -6,13 +6,8 @@ export class BookingItemDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
-  @ApiProperty({
-    type: String,
-    nullable: true,
-    description: 'Trips only',
-    example: 'hunza-explorer',
-  })
-  slug!: string | null;
+  @ApiProperty({ example: 'hunza-explorer' })
+  slug!: string;
 
   @ApiProperty({ example: 'Hunza Explorer' })
   name!: string;
@@ -33,6 +28,12 @@ export class BookingQuotationRefDto {
 export class BookingRequestDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
+
+  @ApiProperty({
+    example: 'BR-2026-0001',
+    description: 'Its readable id in addresses; never reused',
+  })
+  number!: string;
 
   @ApiProperty({ enum: BookingRequestStatus, example: BookingRequestStatus.pending })
   status!: BookingRequestStatus;

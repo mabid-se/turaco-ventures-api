@@ -38,6 +38,7 @@ export type MonthRow = LeadCounts & { month: string };
 export type SourceRow = LeadCounts & { source: string };
 export type TripRow = LeadCounts & {
   tripId: string | null;
+  tripSlug: string | null;
   title: string | null;
   isOther: boolean;
 };
@@ -45,7 +46,7 @@ export type CityRow = LeadCounts & { city: string | null; isOther: boolean };
 
 export type Highlights = {
   bestMonth: { month: string; confirmed: number } | null;
-  topTrip: { tripId: string; title: string; confirmed: number } | null;
+  topTrip: { tripId: string; tripSlug: string; title: string; confirmed: number } | null;
   topSource: { source: string; confirmed: number } | null;
   topPerson: { userId: string; name: string; confirmed: number } | null;
 };
@@ -88,6 +89,7 @@ function sourceRows(leads: InsightLead[]): SourceRow[] {
   return INSIGHT_SOURCES.map((source) => ({ source, ...countLeads(groups.get(source) ?? []) }));
 }
 
+type TripKey = { tripId: string | null; tripSlug: string | null };
 type Labelled<T> = T & LeadCounts & { label: string | null };
 
 /** Most handled first, then by label A to Z (no label last). */
@@ -103,18 +105,19 @@ function otherCounts(rows: LeadCounts[]): LeadCounts {
   return { handled, confirmed, successRate: successRate(confirmed, handled) };
 }
 
-function tripGroups(leads: InsightLead[]): Array<Labelled<{ tripId: string | null }>> {
+function tripGroups(leads: InsightLead[]): Array<Labelled<TripKey>> {
   const groups = groupBy(leads, (lead) => lead.tripId ?? '');
   return byHandled(
     [...groups.values()].map((group) => ({
       tripId: group[0].tripId,
+      tripSlug: group[0].tripSlug,
       label: group[0].tripTitle,
       ...countLeads(group),
     })),
   );
 }
 
-function tripRows(groups: Array<Labelled<{ tripId: string | null }>>): TripRow[] {
+function tripRows(groups: Array<Labelled<TripKey>>): TripRow[] {
   const rows: TripRow[] = groups.slice(0, TOP_GROUPS).map(({ label, ...counts }) => ({
     ...counts,
     title: label,
@@ -122,7 +125,7 @@ function tripRows(groups: Array<Labelled<{ tripId: string | null }>>): TripRow[]
   }));
   const rest = groups.slice(TOP_GROUPS);
   if (rest.length > 0) {
-    rows.push({ tripId: null, title: null, isOther: true, ...otherCounts(rest) });
+    rows.push({ tripId: null, tripSlug: null, title: null, isOther: true, ...otherCounts(rest) });
   }
   return rows;
 }
@@ -159,7 +162,7 @@ function cityRows(leads: InsightLead[]): CityRow[] {
 
 type HighlightInput = {
   months: MonthRow[];
-  trips: Array<Labelled<{ tripId: string | null }>>;
+  trips: Array<Labelled<TripKey>>;
   sources: SourceRow[];
   people: PersonRow[] | null;
 };
@@ -176,6 +179,7 @@ function highlights(input: HighlightInput): Highlights {
     bestMonth: month && { month: month.month, confirmed: month.confirmed },
     topTrip: trip && {
       tripId: trip.tripId as string,
+      tripSlug: trip.tripSlug as string,
       title: trip.label as string,
       confirmed: trip.confirmed,
     },

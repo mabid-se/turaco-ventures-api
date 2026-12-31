@@ -7,6 +7,7 @@ describe('tripRunsReportCsv (M6-06 AC-7)', () => {
     runs: [
       {
         id: 'a',
+        number: 'TR-2027-0001',
         title: 'Hunza Valley',
         status: 'completed',
         startDate: '2027-01-05',
@@ -18,6 +19,7 @@ describe('tripRunsReportCsv (M6-06 AC-7)', () => {
       },
       {
         id: 'b',
+        number: 'TR-2027-0001',
         title: 'Skardu',
         status: 'planned',
         startDate: '2027-01-20',

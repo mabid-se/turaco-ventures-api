@@ -5,7 +5,12 @@
  * that need the whole value (no `custom` category, no repeated city, slugs).
  */
 
-import { isValidSlug, slugify } from '../common/slug/slug.logic.js';
+import {
+  isReservedSlug,
+  isValidSlug,
+  RESERVED_SLUG_MESSAGE,
+  slugify,
+} from '../common/slug/slug.logic.js';
 import { selectNextDeparture, type DepartureLike } from '../public/trips/public-trips.logic.js';
 
 export const TRIP_NOT_FOUND_MESSAGE = 'Trip not found';
@@ -120,9 +125,14 @@ export function findTripListIssues(input: {
   return issues;
 }
 
+/** What is wrong with a typed slug, or `null`. */
+function typedSlugIssue(slug: string): FieldIssue | null {
+  if (!isValidSlug(slug)) return { field: 'slug', message: SLUG_MESSAGE };
+  return isReservedSlug(slug) ? { field: 'slug', message: RESERVED_SLUG_MESSAGE } : null;
+}
+
 function readCreateSlug(title: string, slug: string | undefined): string | FieldIssue {
-  if (slug !== undefined)
-    return isValidSlug(slug) ? slug : { field: 'slug', message: SLUG_MESSAGE };
+  if (slug !== undefined) return typedSlugIssue(slug) ?? slug;
   const generated = slugify(title);
   return generated.length > 0 ? generated : { field: 'title', message: TITLE_SLUG_MESSAGE };
 }
@@ -175,8 +185,8 @@ export function buildUpdateTripData(input: TripUpdateInput): UpdateResult {
     if (input[key] !== undefined) data[key] = cleanValue(input[key]);
   }
   const issues = findTripListIssues(input);
-  if (typeof data.slug === 'string' && !isValidSlug(data.slug))
-    issues.unshift({ field: 'slug', message: SLUG_MESSAGE });
+  const slugIssue = typeof data.slug === 'string' ? typedSlugIssue(data.slug) : null;
+  if (slugIssue !== null) issues.unshift(slugIssue);
   if (issues.length > 0) return { ok: false, issues };
   const fields = Object.keys(data);
   const destinationIds = input.destinationIds ?? undefined;

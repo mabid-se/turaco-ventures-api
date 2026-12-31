@@ -34,6 +34,7 @@ export const INCLUSION_ORDER = [{ sortOrder: 'asc' }, { id: 'asc' }] as const;
 export const DEPARTURE_SELECT = {
   id: true,
   tripId: true,
+  trip: { select: { slug: true } },
   startDate: true,
   seatsTotal: true,
   seatsTaken: true,
@@ -74,6 +75,7 @@ export function toDeparture(row: DepartureRow): AdminDepartureDto {
   return {
     id: row.id,
     tripId: row.tripId,
+    tripSlug: row.trip.slug,
     startDate: toDateOnly(row.startDate),
     seatsTotal: row.seatsTotal,
     seatsTaken: row.seatsTaken,

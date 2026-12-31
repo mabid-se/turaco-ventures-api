@@ -29,6 +29,9 @@ class TopTripDto {
   @ApiProperty({ format: 'uuid' })
   tripId!: string;
 
+  @ApiProperty({ example: 'hunza-valley-escape' })
+  tripSlug!: string;
+
   @ApiProperty({ example: 'Hunza Valley Escape' })
   title!: string;
 

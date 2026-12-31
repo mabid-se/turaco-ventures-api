@@ -124,7 +124,7 @@ export class ListTripRunsQueryDto extends PageQueryDto {
   @ModeParam()
   statusMode?: FilterMode;
 
-  @ApiPropertyOptional({ description: 'Title or customer name', example: 'hunza' })
+  @ApiPropertyOptional({ description: 'Title, customer name or number', example: 'hunza' })
   @IsOptional()
   @IsString()
   @MaxLength(100)

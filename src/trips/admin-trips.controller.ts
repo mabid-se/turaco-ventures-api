@@ -1,15 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, Post, Put, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -22,6 +11,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { ContentCreatorListResponseDto } from '../common/listing/content-creator.dto.js';
 import { CreateTripDto } from './dto/create-trip.dto.js';
 import { ListAdminTripsQueryDto } from './dto/list-admin-trips-query.dto.js';
@@ -72,9 +62,8 @@ export class AdminTripsController {
     summary: 'Read one trip with destinations and images',
   })
   @ApiOkResponse({ description: 'Trip detail', type: AdminTripDetailDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: TRIP_NOT_FOUND_MESSAGE })
-  getOne(@Param('id', new ParseUUIDPipe()) id: string): Promise<AdminTripDetailDto> {
+  getOne(@ItemId('trip') id: string): Promise<AdminTripDetailDto> {
     return this.trips.findOne(id);
   }
 
@@ -99,7 +88,7 @@ export class AdminTripsController {
   @ApiNotFoundResponse({ description: TRIP_NOT_FOUND_MESSAGE })
   @ApiConflictResponse({ description: TRIP_SLUG_CONFLICT_MESSAGE })
   update(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('trip') id: string,
     @Body() dto: UpdateTripDto,
     @CurrentUser() actor: SessionUser,
   ): Promise<AdminTripDetailDto> {
@@ -110,10 +99,9 @@ export class AdminTripsController {
   @RequirePermission('content:delete')
   @ApiOperation({ operationId: 'archiveTrip', summary: 'Archive a trip' })
   @ApiOkResponse({ description: 'Archived trip detail', type: AdminTripDetailDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: TRIP_NOT_FOUND_MESSAGE })
   archive(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('trip') id: string,
     @CurrentUser() actor: SessionUser,
   ): Promise<AdminTripDetailDto> {
     return this.trips.archive(id, actor);
@@ -129,7 +117,7 @@ export class AdminTripsController {
   @ApiBadRequestResponse({ description: 'Invalid image list or row' })
   @ApiNotFoundResponse({ description: TRIP_NOT_FOUND_MESSAGE })
   replaceImages(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('trip') id: string,
     @Body() dto: ReplaceTripImagesDto,
     @CurrentUser() actor: SessionUser,
   ): Promise<TripImageListResponseDto> {

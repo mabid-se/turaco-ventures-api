@@ -10,6 +10,7 @@ export type InsightLead = {
   source: string;
   city: string | null;
   tripId: string | null;
+  tripSlug: string | null;
   tripTitle: string | null;
   assignedToId: string | null;
   quotations: InsightQuotation[];

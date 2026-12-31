@@ -85,6 +85,9 @@ export class AdminDepartureDto {
   @ApiProperty({ format: 'uuid' })
   tripId!: string;
 
+  @ApiProperty({ example: 'naran-kaghan-explorer' })
+  tripSlug!: string;
+
   @ApiProperty({ type: String, format: 'date', example: '2027-04-10' })
   startDate!: string;
 

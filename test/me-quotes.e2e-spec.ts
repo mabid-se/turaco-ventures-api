@@ -236,6 +236,6 @@ describe('M5-01 customer quotes (e2e)', () => {
     await agent('sales').get(`/api/v1/me/quotes/${id}`).expect(403);
     await request(app.getHttpServer()).get('/api/v1/me/quotes').expect(401);
     await request(app.getHttpServer()).get(`/api/v1/me/quotes/${id}/pdf`).expect(401);
-    await agent('ayesha').get('/api/v1/me/quotes/not-a-uuid').expect(400);
+    await agent('ayesha').get('/api/v1/me/quotes/not-a-uuid').expect(404);
   });
 });

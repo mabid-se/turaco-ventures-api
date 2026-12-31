@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, Post, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
@@ -21,6 +11,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { RequestId } from '../common/http/request-id.decorator.js';
 import { CreateLeadNoteDto, LeadNoteResponseDto } from './dto/create-lead-note.dto.js';
 import { CreateLeadDto } from './dto/create-lead.dto.js';
@@ -83,10 +74,9 @@ export class AdminLeadsController {
   @RequirePermission('leads:read')
   @ApiOperation({ operationId: 'getLead', summary: 'One lead with items, account and notes' })
   @ApiOkResponse({ description: 'The lead', type: LeadDetailResponseDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: LEAD_NOT_FOUND_MESSAGE })
   getOne(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('lead') id: string,
     @CurrentUser() user: SessionUser,
   ): Promise<LeadDetailResponseDto> {
     return this.leadsService.findOne(id, user);
@@ -100,14 +90,14 @@ export class AdminLeadsController {
   })
   @ApiOkResponse({ description: 'The updated lead', type: LeadDetailResponseDto })
   @ApiBadRequestResponse({
-    description: 'Empty body, a wrong field, an ineligible assignee or a non-UUID id',
+    description: 'Empty body, a wrong field or an ineligible assignee',
   })
   @ApiForbiddenResponse({
     description: `A sales user sending \`assignedToId\`: ${ASSIGN_NOT_ALLOWED_MESSAGE}`,
   })
   @ApiNotFoundResponse({ description: LEAD_NOT_FOUND_MESSAGE })
   update(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('lead') id: string,
     @Body() dto: UpdateLeadDto,
     @CurrentUser() user: SessionUser,
     @RequestId() requestId: string,
@@ -119,10 +109,9 @@ export class AdminLeadsController {
   @RequirePermission('leads:delete')
   @ApiOperation({ operationId: 'archiveLead', summary: 'Archive a lead (it keeps its number)' })
   @ApiOkResponse({ description: 'The archived lead', type: LeadDetailResponseDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: LEAD_NOT_FOUND_MESSAGE })
   archive(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('lead') id: string,
     @CurrentUser() user: SessionUser,
   ): Promise<LeadDetailResponseDto> {
     return this.leadUpdates.archive(id, user);
@@ -132,10 +121,10 @@ export class AdminLeadsController {
   @RequirePermission('leads:update')
   @ApiOperation({ operationId: 'createLeadNote', summary: 'Add a staff note to a lead' })
   @ApiCreatedResponse({ description: 'The new note', type: LeadNoteResponseDto })
-  @ApiBadRequestResponse({ description: 'Empty or too long text, or a non-UUID id' })
+  @ApiBadRequestResponse({ description: 'Empty or too long text' })
   @ApiNotFoundResponse({ description: LEAD_NOT_FOUND_MESSAGE })
   addNote(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('lead') id: string,
     @Body() dto: CreateLeadNoteDto,
     @CurrentUser() user: SessionUser,
   ): Promise<LeadNoteResponseDto> {

@@ -9,6 +9,7 @@ import type { SessionUser } from '../auth/auth.types.js';
 import { hasPermission } from '../auth/permissions.js';
 import { resolvePage } from '../common/http/page-query.dto.js';
 import { inOrNotIn, readValueFilter } from '../common/listing/list-filter.logic.js';
+import { nextTripRunNumber } from '../common/numbering/next-yearly-number.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { resolveAssigneeSelection } from '../leads/lead-list.logic.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -44,7 +45,7 @@ function searchWhere(q: string | undefined): Where {
     return {};
   }
   const contains = { contains: text, mode: 'insensitive' as const };
-  return { OR: [{ title: contains }, { customerName: contains }] };
+  return { OR: [{ title: contains }, { customerName: contains }, { number: contains }] };
 }
 
 function startDateWhere(query: ListTripRunsQueryDto): Where {
@@ -134,23 +135,26 @@ export class TripRunsService {
       throw validationFailed(resolved.issue);
     }
     const { fields } = resolved;
+    const data = {
+      ...fields,
+      startDate: fromDateOnly(fields.startDate),
+      endDate: fromDateOnly(fields.endDate),
+      notes: dto.notes ?? null,
+      ...source.links,
+      createdById: actor.id,
+      // Q3 A: an operations creator goes on the staff list; the super admin
+      // sees every run anyway, so is not added.
+      ...(hasPermission(actor.role, 'expenses:read:all')
+        ? {}
+        : { staff: { create: { userId: actor.id, addedById: actor.id } } }),
+    };
     try {
-      const row = await this.prisma.tripRun.create({
-        data: {
-          ...fields,
-          startDate: fromDateOnly(fields.startDate),
-          endDate: fromDateOnly(fields.endDate),
-          notes: dto.notes ?? null,
-          ...source.links,
-          createdById: actor.id,
-          // Q3 A: an operations creator goes on the staff list; the super admin
-          // sees every run anyway, so is not added.
-          ...(hasPermission(actor.role, 'expenses:read:all')
-            ? {}
-            : { staff: { create: { userId: actor.id, addedById: actor.id } } }),
-        },
-        select: TRIP_RUN_SELECT,
-      });
+      const row = await this.prisma.$transaction(async (tx) =>
+        tx.tripRun.create({
+          data: { ...data, number: await nextTripRunNumber(tx) },
+          select: TRIP_RUN_SELECT,
+        }),
+      );
       this.logger.log(`Trip run created id=${row.id} by=${actor.id}`);
       return toTripRun(row);
     } catch (error) {

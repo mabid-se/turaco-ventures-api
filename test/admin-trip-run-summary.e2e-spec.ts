@@ -4,7 +4,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import type { Role } from '../src/auth/permissions.js';
 import { configureApp } from '../src/common/setup-app.js';
-import { createLead } from './factories/public-content.factory.js';
+import { createLead, testNumber } from './factories/public-content.factory.js';
 import { signInAs, type SignedInAgent } from './helpers/auth-session.js';
 import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 
@@ -94,6 +94,7 @@ describe('M6-05 trip run summary (e2e)', () => {
       options.quotationTotal === undefined ? null : await createQuotation(options.quotationTotal);
     const row = await prisma.tripRun.create({
       data: {
+        number: testNumber('TR'),
         title: 'Hunza Valley',
         startDate: new Date('2026-10-28T00:00:00.000Z'),
         endDate: new Date('2026-11-01T00:00:00.000Z'),
@@ -132,6 +133,7 @@ describe('M6-05 trip run summary (e2e)', () => {
   ): Promise<void> {
     await prisma.expense.create({
       data: {
+        number: testNumber('EX'),
         tripRunId: runId,
         categoryId: categories.get(categoryName) as string,
         amount,
@@ -257,6 +259,7 @@ describe('M6-05 trip run summary (e2e)', () => {
     ] as const) {
       await prisma.expense.create({
         data: {
+          number: testNumber('EX'),
           tripRunId: runId,
           categoryId: categories.get('Fuel') as string,
           amount,
@@ -312,6 +315,7 @@ describe('M6-05 trip run summary (e2e)', () => {
     const category = await prisma.expenseCategory.create({ data: { name: 'Porter' } });
     await prisma.expense.create({
       data: {
+        number: testNumber('EX'),
         tripRunId: runId,
         categoryId: category.id,
         amount: 2_000,
@@ -368,7 +372,7 @@ describe('M6-05 trip run summary (e2e)', () => {
     expect(missing.body.message).toBe('Trip run not found');
     await summaryOf('operations', archived).expect(404);
     await summaryOf('accounts', '00000000-0000-4000-8000-000000000000').expect(404);
-    await summaryOf('accounts', 'not-a-uuid').expect(400);
+    await summaryOf('accounts', 'not-a-uuid').expect(404);
 
     for (const status of ['planned', 'ongoing', 'completed', 'cancelled'] as const) {
       const runId = await createRun({ status });

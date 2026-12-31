@@ -467,10 +467,10 @@ describe('Admin vendors (e2e)', () => {
     const detail = await agent('accounts').get(`/api/v1/admin/vendors/${vendor.id}`).expect(200);
     expect(Object.keys(detail.body).sort()).toEqual(DETAIL_KEYS);
     expect(detail.body.hotels).toEqual([
-      { id: aunty.id, name: 'Aunty Inn' },
-      { id: zee.id, name: 'Zee Inn' },
+      { id: aunty.id, name: 'Aunty Inn', slug: aunty.slug },
+      { id: zee.id, name: 'Zee Inn', slug: zee.slug },
     ]);
-    expect(detail.body.vehicles).toEqual([{ id: prado.id, name: 'Prado' }]);
+    expect(detail.body.vehicles).toEqual([{ id: prado.id, name: 'Prado', slug: prado.slug }]);
     expect(detail.body.code).toBe(`TVN-${String(vendor.codeNumber).padStart(3, '0')}`);
   });
 
@@ -557,8 +557,8 @@ describe('Admin vendors (e2e)', () => {
     const unknown = await agent('sales').get(`/api/v1/admin/vendors/${randomUUID()}`).expect(404);
     expect(unknown.body.message).toBe(NOT_FOUND_MESSAGE);
 
-    await agent('sales').get('/api/v1/admin/vendors/not-a-uuid').expect(400);
-    await archive('not-a-uuid').expect(400);
+    await agent('sales').get('/api/v1/admin/vendors/not-a-uuid').expect(404);
+    await archive('not-a-uuid').expect(404);
   });
 
   it('AC-9 lets each role do exactly what the matrix allows and refuses signed-out calls', async () => {

@@ -9,6 +9,7 @@ const RANGE = { from: '2027-01-01', to: '2027-01-31' };
 function run(overrides: Partial<ReportRunInput>): ReportRunInput {
   return {
     id: 'run-1',
+    number: 'TR-2027-0001',
     title: 'Hunza Valley',
     status: 'ongoing',
     startDate: '2027-01-05',
@@ -68,6 +69,7 @@ describe('buildTripRunsReport (M6-06)', () => {
 
     expect(report.data[0]).toEqual({
       id: 'run-1',
+      number: 'TR-2027-0001',
       title: 'Hunza Valley',
       status: 'ongoing',
       startDate: '2027-01-05',

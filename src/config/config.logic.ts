@@ -11,6 +11,7 @@ import {
   readWebUrl,
   type ConfigRequirements,
 } from './config.readers.js';
+import { readGoogleContactsEnv } from './config.google-contacts.js';
 import { readPrivateStorageEnv } from './config.private-storage.js';
 import { readStorageEnv } from './config.storage.js';
 import type {
@@ -119,6 +120,7 @@ export function parseEnv(env: EnvSource, options: ParseEnvOptions = {}): AppConf
   const webProxySecret = readWebProxySecret(env, issues, requirements.integrationsRequired);
   const storage = readStorageEnv(env, issues, requirements.integrationsRequired);
   const privateStorage = readPrivateStorageEnv(env, issues);
+  const googleContacts = readGoogleContactsEnv(env, issues);
   const monitoring = readMonitoringEnv(env, issues);
 
   if (nodeEnv === undefined || port === undefined || issues.length > 0) {
@@ -138,6 +140,7 @@ export function parseEnv(env: EnvSource, options: ParseEnvOptions = {}): AppConf
     ...auth,
     ...storage,
     ...privateStorage,
+    ...googleContacts,
     ...monitoring,
   };
 }

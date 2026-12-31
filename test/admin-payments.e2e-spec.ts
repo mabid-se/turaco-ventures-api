@@ -5,7 +5,7 @@ import { AppModule } from '../src/app.module.js';
 import type { Role } from '../src/auth/permissions.js';
 import { configureApp } from '../src/common/setup-app.js';
 import { receiptNumberYear } from '../src/payments/payments.logic.js';
-import { createLead } from './factories/public-content.factory.js';
+import { createLead, testNumber } from './factories/public-content.factory.js';
 import { signInAs, type SignedInAgent } from './helpers/auth-session.js';
 import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 
@@ -83,6 +83,7 @@ describe('M6-03 payments (e2e)', () => {
   ): Promise<string> {
     const row = await prisma.tripRun.create({
       data: {
+        number: testNumber('TR'),
         title: 'Hunza Valley',
         startDate: new Date('2026-10-28T00:00:00.000Z'),
         endDate: new Date('2026-11-01T00:00:00.000Z'),

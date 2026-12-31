@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Put } from '@nestjs/common';
+import { Body, Controller, Get, Put } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiNotFoundResponse,
@@ -9,6 +9,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { ReplaceVendorBankAccountsDto } from './dto/replace-vendor-bank-accounts.dto.js';
 import { VendorBankAccountListResponseDto } from './dto/vendor-bank-account-response.dto.js';
 import { VendorBankAccountsService } from './vendor-bank-accounts.service.js';
@@ -34,9 +35,8 @@ export class AdminVendorBankAccountsController {
     description: 'Active accounts in their saved order; the first one is the default',
     type: VendorBankAccountListResponseDto,
   })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: VENDOR_NOT_FOUND_MESSAGE })
-  list(@Param('id', new ParseUUIDPipe()) id: string): Promise<VendorBankAccountListResponseDto> {
+  list(@ItemId('vendor') id: string): Promise<VendorBankAccountListResponseDto> {
     return this.bankAccountsService.list(id);
   }
 
@@ -55,7 +55,7 @@ export class AdminVendorBankAccountsController {
   })
   @ApiNotFoundResponse({ description: VENDOR_NOT_FOUND_MESSAGE })
   replace(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('vendor') id: string,
     @Body() dto: ReplaceVendorBankAccountsDto,
     @CurrentUser() user: SessionUser,
   ): Promise<VendorBankAccountListResponseDto> {

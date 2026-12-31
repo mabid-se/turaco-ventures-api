@@ -12,6 +12,7 @@ import type {
   AdminVehicleDetailDto,
   AdminVehicleImageDto,
   AdminVehicleListItemDto,
+  VehicleVendorRefDto,
 } from './dto/vehicle-response.dto.js';
 import { presentVehicleRate } from './vehicles.logic.js';
 
@@ -31,6 +32,7 @@ export const VEHICLE_RATE_SELECT = {
 
 export const VEHICLE_LIST_SELECT = {
   id: true,
+  slug: true,
   name: true,
   type: true,
   capacity: true,
@@ -39,13 +41,14 @@ export const VEHICLE_LIST_SELECT = {
   deletedAt: true,
   updatedAt: true,
   createdBy: CREATOR_SELECT,
-  vendor: { select: { id: true, name: true } },
+  vendor: { select: { id: true, name: true, codeNumber: true } },
   images: { where: ACTIVE, select: { url: true, sortOrder: true }, orderBy: [...IMAGE_ORDER] },
   _count: { select: { rates: { where: ACTIVE } } },
 } satisfies Prisma.VehicleSelect;
 
 export const VEHICLE_DETAIL_SELECT = {
   id: true,
+  slug: true,
   name: true,
   type: true,
   capacity: true,
@@ -73,6 +76,13 @@ export const VEHICLE_DETAIL_SELECT = {
 type VehicleListRow = Prisma.VehicleGetPayload<{ select: typeof VEHICLE_LIST_SELECT }>;
 type VehicleDetailRow = Prisma.VehicleGetPayload<{ select: typeof VEHICLE_DETAIL_SELECT }>;
 
+function toVendorRef(
+  vendor: { id: string; name: string; codeNumber: number } | null,
+): VehicleVendorRefDto | null {
+  if (vendor === null) return null;
+  return { id: vendor.id, name: vendor.name, code: formatVendorCode(vendor.codeNumber) };
+}
+
 function iso(value: Date | null): string | null {
   return value === null ? null : value.toISOString();
 }
@@ -84,10 +94,11 @@ export function toVehicleImage(row: AdminVehicleImageDto): AdminVehicleImageDto 
 export function toVehicleListItem(row: VehicleListRow): AdminVehicleListItemDto {
   return {
     id: row.id,
+    slug: row.slug,
     name: row.name,
     type: row.type,
     capacity: row.capacity,
-    vendor: row.vendor,
+    vendor: toVendorRef(row.vendor),
     isPublished: row.isPublished,
     isPricePublic: row.isPricePublic,
     coverImageUrl: pickCoverImageUrl(row.images),
@@ -102,18 +113,15 @@ export function toVehicleDetail(
   row: VehicleDetailRow,
   showCostPrice: boolean,
 ): AdminVehicleDetailDto {
-  const vendor =
-    row.vendor === null
-      ? null
-      : { id: row.vendor.id, name: row.vendor.name, code: formatVendorCode(row.vendor.codeNumber) };
   return {
     id: row.id,
+    slug: row.slug,
     name: row.name,
     type: row.type,
     capacity: row.capacity,
     description: row.description,
     features: row.features,
-    vendor,
+    vendor: toVendorRef(row.vendor),
     isPublished: row.isPublished,
     isPricePublic: row.isPricePublic,
     images: row.images.map(toVehicleImage),

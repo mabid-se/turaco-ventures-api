@@ -281,12 +281,12 @@ describe('M9-10 quotation plan (e2e)', () => {
     );
   });
 
-  it('AC-2 a missing or archived trip is 404, a non-UUID id 400', async () => {
+  it('AC-2 a missing or archived trip is 404, a mistyped id too', async () => {
     const archived = await createTrip(prisma, { deletedAt: new Date() });
     for (const id of [archived.id, '00000000-0000-4000-8000-000000000000']) {
       expect((await tripPlan(id).expect(404)).body.message).toBe('Trip not found');
     }
-    await tripPlan('not-a-uuid').expect(400);
+    await tripPlan('not-a-uuid').expect(404);
   });
 
   it('AC-3 the plan stays when the trip changes, and a duplicate copies it', async () => {

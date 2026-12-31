@@ -10,6 +10,8 @@ import {
   statusWhere,
 } from '../common/listing/list-filter.logic.js';
 import { canSeeCostPrice } from '../common/rates/cost-price.logic.js';
+import { saveWithFreeSlug } from '../common/slug/save-with-free-slug.js';
+import { slugOrWord } from '../common/slug/slug.logic.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateVehicleDto } from './dto/create-vehicle.dto.js';
@@ -109,9 +111,18 @@ export class VehiclesService {
   async create(dto: CreateVehicleDto, actor: SessionUser): Promise<AdminVehicleDetailDto> {
     const data = buildCreateVehicleData(dto);
     await this.checkVendor(data.vendorId);
-    const row = await this.prisma.vehicle.create({
-      data: { ...data, createdById: actor.id },
-      select: VEHICLE_DETAIL_SELECT,
+    // Archived vehicles keep their slug, so they count as taken too.
+    const row = await saveWithFreeSlug(slugOrWord(data.name, 'vehicle'), {
+      taken: (prefix) =>
+        this.prisma.vehicle.findMany({
+          where: { slug: { startsWith: prefix } },
+          select: { slug: true },
+        }),
+      save: (slug) =>
+        this.prisma.vehicle.create({
+          data: { ...data, slug, createdById: actor.id },
+          select: VEHICLE_DETAIL_SELECT,
+        }),
     });
     this.logger.log(
       `Vehicle created vehicleId=${row.id} type=${data.type} vendor=${data.vendorId === null ? 'none' : 'set'} published=${String(data.isPublished)} by=${actor.id}`,

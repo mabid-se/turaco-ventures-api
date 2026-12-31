@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Post, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -12,6 +12,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import {
   BOOKING_REQUEST_NOT_FOUND_MESSAGE,
   DUPLICATE_REQUEST_MESSAGE,
@@ -65,11 +66,10 @@ export class MeBookingRequestsController {
   @RequirePermission('booking-requests:read:own')
   @ApiOperation({ operationId: 'getMyBookingRequest', summary: 'One of my booking requests' })
   @ApiOkResponse({ type: BookingRequestDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: BOOKING_REQUEST_NOT_FOUND_MESSAGE })
   getOne(
     @CurrentUser() user: SessionUser,
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('bookingRequest') id: string,
   ): Promise<BookingRequestDto> {
     return this.requests.findOne(user.id, id);
   }
@@ -78,12 +78,11 @@ export class MeBookingRequestsController {
   @RequirePermission('booking-requests:update:own')
   @ApiOperation({ operationId: 'cancelMyBookingRequest', summary: 'Cancel my pending request' })
   @ApiOkResponse({ type: BookingRequestDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: BOOKING_REQUEST_NOT_FOUND_MESSAGE })
   @ApiConflictResponse({ description: ONLY_PENDING_CANCEL_MESSAGE })
   cancel(
     @CurrentUser() user: SessionUser,
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('bookingRequest') id: string,
   ): Promise<BookingRequestDto> {
     return this.requests.cancel(user.id, id);
   }

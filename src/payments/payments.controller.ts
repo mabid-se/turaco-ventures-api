@@ -22,6 +22,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { PageQueryDto } from '../common/http/page-query.dto.js';
 import { CreatePaymentDto, UpdatePaymentDto } from './dto/payment-request.dto.js';
 import { PaymentDto, PaymentListDto } from './dto/payment-response.dto.js';
@@ -43,10 +44,10 @@ export class PaymentsController {
     summary: `A trip run's payments, latest first, with the run's totals. ${SALES_SCOPE}.`,
   })
   @ApiOkResponse({ type: PaymentListDto })
-  @ApiBadRequestResponse({ description: 'Invalid query parameter or a non-UUID id' })
+  @ApiBadRequestResponse({ description: 'Invalid query parameter' })
   @ApiNotFoundResponse({ description: TRIP_RUN_NOT_FOUND_MESSAGE })
   list(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('tripRun') id: string,
     @Query() query: PageQueryDto,
     @CurrentUser() user: SessionUser,
   ): Promise<PaymentListDto> {
@@ -63,7 +64,7 @@ export class PaymentsController {
   @ApiBadRequestResponse({ description: 'A bad field or a future paidAt' })
   @ApiNotFoundResponse({ description: TRIP_RUN_NOT_FOUND_MESSAGE })
   create(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('tripRun') id: string,
     @Body() dto: CreatePaymentDto,
     @CurrentUser() user: SessionUser,
   ): Promise<PaymentDto> {

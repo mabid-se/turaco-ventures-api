@@ -32,6 +32,7 @@ const DETAIL_KEYS = [
   'isPricePublic',
   'isPublished',
   'name',
+  'slug',
   'rates',
   'type',
   'updatedAt',
@@ -46,6 +47,7 @@ const LIST_KEYS = [
   'isPricePublic',
   'isPublished',
   'name',
+  'slug',
   'rateCount',
   'type',
   'updatedAt',
@@ -126,7 +128,11 @@ describe('Admin vehicles (e2e)', () => {
       'Bravo Prado',
     ]);
     expect(Object.keys(all.body.data[0]).sort()).toEqual(LIST_KEYS);
-    expect(all.body.data[0].vendor).toEqual({ id: vendor.id, name: 'Northern Wheels' });
+    expect(all.body.data[0].vendor).toEqual({
+      id: vendor.id,
+      name: 'Northern Wheels',
+      code: `TVN-${String(vendor.codeNumber).padStart(3, '0')}`,
+    });
     expect(all.body.data[1]).toMatchObject({
       coverImageUrl: 'https://images.example.com/bravo.jpg',
       rateCount: 1,
@@ -296,7 +302,7 @@ describe('Admin vehicles (e2e)', () => {
         seasonLabel: 'Summer peak',
       }),
     ]);
-    await detail('not-a-uuid').expect(400);
+    await detail('not-a-uuid').expect(404);
     expect((await detail(randomUUID()).expect(404)).body.message).toBe(NOT_FOUND);
   });
 
@@ -357,7 +363,7 @@ describe('Admin vehicles (e2e)', () => {
       expect(response.status).toBe(404);
       expect(response.body.message).toBe(NOT_FOUND);
     }
-    await archive('not-a-uuid').expect(400);
+    await archive('not-a-uuid').expect(404);
   });
 
   it('AC-6 replaces images in order, keeps ids, archives the rest and the public card follows', async () => {

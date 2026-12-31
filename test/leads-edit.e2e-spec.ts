@@ -134,7 +134,7 @@ describe('M4-01 manual leads: edit details and archive (e2e)', () => {
     expect(response.body.items).toEqual([
       expect.objectContaining({
         kind: 'hotel',
-        hotel: { id: newHotel.id, name: newHotel.name },
+        hotel: { id: newHotel.id, name: newHotel.name, slug: newHotel.slug },
         rooms: 3,
       }),
     ]);

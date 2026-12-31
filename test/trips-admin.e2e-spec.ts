@@ -169,7 +169,9 @@ describe('Admin trips (e2e)', () => {
       destinations: [],
       basePrice: 50_000,
     });
-    expect(all.body.data[1].destinations).toEqual([{ id: hunza.id, name: 'Hunza Valley' }]);
+    expect(all.body.data[1].destinations).toEqual([
+      { id: hunza.id, name: 'Hunza Valley', slug: hunza.slug },
+    ]);
 
     const titles = async (query: Record<string, unknown>) =>
       (await list(query).expect(200)).body.data.map((row: { title: string }) => row.title);
@@ -478,7 +480,7 @@ describe('Admin trips (e2e)', () => {
       expect.objectContaining({ url: 'https://images.example.com/a.jpg', caption: 'Attabad' }),
       expect.objectContaining({ url: 'https://images.example.com/b.jpg', caption: null }),
     ]);
-    await detail('not-a-uuid').expect(400);
+    await detail('not-a-uuid').expect(404);
     expect((await detail(randomUUID()).expect(404)).body.message).toBe(NOT_FOUND);
   });
 
@@ -576,7 +578,7 @@ describe('Admin trips (e2e)', () => {
       expect(response.status).toBe(404);
       expect(response.body.message).toBe(NOT_FOUND);
     }
-    await archive('not-a-uuid').expect(400);
+    await archive('not-a-uuid').expect(404);
   });
 
   it('AC-11 replaces images in order, keeps ids, archives the rest and the cover follows', async () => {

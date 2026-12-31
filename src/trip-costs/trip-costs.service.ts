@@ -56,6 +56,7 @@ export class TripCostsService {
       where: { id: tripId, deletedAt: null },
       select: {
         title: true,
+        slug: true,
         durationDays: true,
         basePrice: true,
         costs: {
@@ -69,6 +70,7 @@ export class TripCostsService {
     if (trip === null) throw new NotFoundException(TRIP_NOT_FOUND_MESSAGE);
     return {
       tripId,
+      tripSlug: trip.slug,
       tripTitle: trip.title,
       tripDays: trip.durationDays,
       tripPrice: trip.basePrice,

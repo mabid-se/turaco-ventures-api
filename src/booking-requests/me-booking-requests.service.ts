@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { resolvePage } from '../common/http/page-query.dto.js';
 import { toPakistanDateOnly } from '../common/listing/public-listing.logic.js';
+import { nextBookingRequestNumber } from '../common/numbering/next-yearly-number.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { BOOKING_REQUEST_SELECT, toBookingRequest } from './booking-request.mapper.js';
@@ -76,6 +77,7 @@ export class MeBookingRequestsService {
       }
       return tx.bookingRequest.create({
         data: {
+          number: await nextBookingRequestNumber(tx),
           userId: customerId,
           ...itemWhere,
           travelStartDate,

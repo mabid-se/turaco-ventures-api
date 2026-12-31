@@ -53,7 +53,7 @@ export const COST_SELECT = {
   usedPriceAt: true,
   createdAt: true,
   updatedAt: true,
-  trip: { select: { durationDays: true } },
+  trip: { select: { durationDays: true, slug: true } },
   lines: { ...IN_ORDER, select: LINE_SELECT },
   cities: { ...IN_ORDER, select: CITY_SELECT },
 } as const satisfies Prisma.TripCostSelect;
@@ -117,6 +117,7 @@ export function toTripCost(row: CostRow): TripCostDto {
   const { trip, usedPriceAt, createdAt, updatedAt, ...version } = row;
   return {
     ...version,
+    tripSlug: trip.slug,
     ...withResults(version, trip.durationDays),
     usedPriceAt: usedPriceAt?.toISOString() ?? null,
     createdAt: createdAt.toISOString(),

@@ -92,7 +92,8 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
 - [x] Choose the stamp and signature for the receipt (M9-11): stamp B and signature 3, December 27th, 2026.
 - [ ] Have the physical stamp made from `docs/design/stamp/stamp-b-signature-black.svg`, 45 or 50 mm wide. Ask for a paper proof first.
 - [ ] Keep a private backup of `docs/signatures/`: it is not in git.
-- [ ] When M9-03 is about to be built, not earlier: `docs/reference/google-contacts-setup.md`.
+- [ ] M9-03: when its web part is live, not earlier, follow `docs/reference/google-contacts-setup.md`. Then, on one test lead: add it,
+      change its name and press "Update contact", delete the contact in Google and reopen the lead (the button is back).
 
 - [ ] Web `M9-05-fresh-lists-after-save` (merged December 29th, 2026, pull request #100). Quick check on the live site, without
       reloading: rename a destination, then open Add trip (the picker shows the new name); add a payment, then open
@@ -123,6 +124,10 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
       page (there was no mockup), then merge the code in main with CI passed.
 - [ ] M9-11 profession, when that merge is live: do step 6.9 of `docs/reference/full-test-flow.md`.
 - [ ] M9-01: before using it on your computer, run `npx prisma migrate dev` once (it adds four empty tables).
+- [ ] M9-02 and M9-03 (API): branch `M9-03-GoogleContacts` holds both. At a quiet hour, merge the code in main with CI passed. While Render switches versions (a few minutes),
+      nobody should save hotels, vehicles, trip runs, booking requests or expenses; a save then may show an error, so try again.
+- [ ] M9-02 and M9-03: before using them on your computer, run `npx prisma migrate dev` once (it gives saved items their readable ids and
+      adds one empty table).
 
 ## 6. M7 launch setup
 

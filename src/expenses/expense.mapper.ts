@@ -6,6 +6,7 @@ import { expenseEditableUntil } from './expenses.logic.js';
 
 export const EXPENSE_SELECT = {
   id: true,
+  number: true,
   amount: true,
   paymentMethod: true,
   spentAt: true,
@@ -14,7 +15,9 @@ export const EXPENSE_SELECT = {
   addedById: true,
   createdAt: true,
   updatedAt: true,
-  tripRun: { select: { id: true, title: true, endDate: true, staff: LIVE_STAFF_USER_IDS } },
+  tripRun: {
+    select: { id: true, number: true, title: true, endDate: true, staff: LIVE_STAFF_USER_IDS },
+  },
   category: { select: { id: true, name: true, isActive: true } },
   addedBy: { select: { id: true, name: true, image: true } },
 } as const satisfies Prisma.ExpenseSelect;
@@ -25,7 +28,8 @@ export type ExpenseRow = Prisma.ExpenseGetPayload<{ select: typeof EXPENSE_SELEC
 export function toExpense(row: ExpenseRow): ExpenseDto {
   return {
     id: row.id,
-    tripRun: { id: row.tripRun.id, title: row.tripRun.title },
+    number: row.number,
+    tripRun: { id: row.tripRun.id, number: row.tripRun.number, title: row.tripRun.title },
     amount: row.amount,
     category: row.category,
     paymentMethod: row.paymentMethod,

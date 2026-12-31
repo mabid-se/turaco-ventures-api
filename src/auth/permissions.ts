@@ -87,6 +87,12 @@ export const PERMISSIONS = {
   'leads:read:all': ADMIN_AND_SA,
   'leads:assign': ADMIN_AND_SA,
 
+  // Google Contacts (M9-03): sales only for their own leads. The link opens the
+  // company's Google account, so only the owner gets it.
+  'google-contacts:read': SALES_ADMIN_AND_SA,
+  'google-contacts:update': SALES_ADMIN_AND_SA,
+  'google-contacts:link': SA,
+
   // Quotations
   'quotations:read': ALL_STAFF,
   'quotations:create': SALES_ADMIN_AND_SA,

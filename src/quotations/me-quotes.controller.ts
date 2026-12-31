@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query, StreamableFile } from '@nestjs/common';
+import { Controller, Get, Query, StreamableFile } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiNotFoundResponse,
@@ -9,6 +9,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { PageQueryDto } from '../common/http/page-query.dto.js';
 import { MyQuoteDto, MyQuoteListDto } from './dto/my-quote.dto.js';
 import { MeQuotesService } from './me-quotes.service.js';
@@ -36,12 +37,8 @@ export class MeQuotesController {
   @Get(':id')
   @ApiOperation({ operationId: 'getMyQuote', summary: 'One of my quotations' })
   @ApiOkResponse({ type: MyQuoteDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: QUOTE_NOT_FOUND_MESSAGE })
-  getOne(
-    @CurrentUser() user: SessionUser,
-    @Param('id', new ParseUUIDPipe()) id: string,
-  ): Promise<MyQuoteDto> {
+  getOne(@CurrentUser() user: SessionUser, @ItemId('quotation') id: string): Promise<MyQuoteDto> {
     return this.quotes.findOne(user.id, id);
   }
 
@@ -51,11 +48,10 @@ export class MeQuotesController {
     description: 'The PDF file, named like QT-2026-0001.pdf',
     content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } },
   })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: QUOTE_NOT_FOUND_MESSAGE })
   async download(
     @CurrentUser() user: SessionUser,
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('quotation') id: string,
   ): Promise<StreamableFile> {
     const file = await this.pdfs.downloadForCustomer(id, user.id);
     return new StreamableFile(file.content, {

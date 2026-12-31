@@ -358,7 +358,7 @@ describe('Vendor bank accounts (e2e)', () => {
     );
   });
 
-  it('AC-5 answers 404 for an unknown or archived vendor, 400 for a non-UUID, and archiving keeps the rows', async () => {
+  it('AC-5 answers 404 for an unknown or archived vendor or a mistyped id, and archiving keeps the rows', async () => {
     const vendor = await createVendor(prisma);
     await createVendorBankAccount(prisma, vendor.id);
 
@@ -367,8 +367,8 @@ describe('Vendor bank accounts (e2e)', () => {
     const unknownGet = await list(randomUUID()).expect(404);
     expect(unknownGet.body.message).toBe(NOT_FOUND_MESSAGE);
 
-    await list('not-a-uuid').expect(400);
-    await replace('accounts', 'not-a-uuid', { bankAccounts: [] }).expect(400);
+    await list('not-a-uuid').expect(404);
+    await replace('accounts', 'not-a-uuid', { bankAccounts: [] }).expect(404);
 
     await agent('operations').delete(`/api/v1/admin/vendors/${vendor.id}`).expect(200);
 

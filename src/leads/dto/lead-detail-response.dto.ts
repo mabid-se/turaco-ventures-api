@@ -35,6 +35,9 @@ export class LeadHotelRefDto {
 
   @ApiProperty({ example: 'Pine Park Shogran' })
   name!: string;
+
+  @ApiProperty({ example: 'pine-park-shogran' })
+  slug!: string;
 }
 
 export class LeadRoomTypeRefDto {
@@ -51,6 +54,9 @@ export class LeadVehicleRefDto {
 
   @ApiProperty({ example: 'Toyota Hiace' })
   name!: string;
+
+  @ApiProperty({ example: 'toyota-hiace' })
+  slug!: string;
 }
 
 export class LeadItemDto {

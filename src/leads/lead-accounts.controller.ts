@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -11,6 +11,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import {
   ACCOUNT_DOES_NOT_MATCH_MESSAGE,
   CUSTOMER_NOT_FOUND_MESSAGE,
@@ -34,10 +35,9 @@ export class LeadAccountsController {
     summary: "Active customer accounts whose phone or email matches the lead's",
   })
   @ApiOkResponse({ type: LeadAccountMatchListDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: LEAD_NOT_FOUND_MESSAGE })
   listMatches(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('lead') id: string,
     @CurrentUser() user: SessionUser,
   ): Promise<LeadAccountMatchListDto> {
     return this.accounts.findMatches(id, user);
@@ -51,14 +51,14 @@ export class LeadAccountsController {
     summary: 'Link the lead and its quotations to a matching customer account',
   })
   @ApiOkResponse({ description: 'The lead, now with its account', type: LeadDetailResponseDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id or userId' })
+  @ApiBadRequestResponse({ description: 'A non-UUID userId' })
   @ApiNotFoundResponse({
     description: `${LEAD_NOT_FOUND_MESSAGE} or ${CUSTOMER_NOT_FOUND_MESSAGE}`,
   })
   @ApiConflictResponse({ description: LEAD_LINKED_ELSEWHERE_MESSAGE })
   @ApiUnprocessableEntityResponse({ description: ACCOUNT_DOES_NOT_MATCH_MESSAGE })
   link(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('lead') id: string,
     @Body() dto: LinkLeadUserDto,
     @CurrentUser() user: SessionUser,
   ): Promise<LeadDetailResponseDto> {

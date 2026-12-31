@@ -129,6 +129,7 @@ describe('Admin trip itinerary, inclusions and departures (e2e)', () => {
       {
         id: past.id,
         tripId: trip.id,
+        tripSlug: trip.slug,
         startDate: '2020-01-10',
         seatsTotal: 20,
         seatsTaken: 18,
@@ -269,6 +270,7 @@ describe('Admin trip itinerary, inclusions and departures (e2e)', () => {
     expect(created.body).toEqual({
       id: expect.any(String),
       tripId: trip.id,
+      tripSlug: trip.slug,
       startDate: '2027-04-10',
       seatsTotal: 25,
       seatsTaken: 0,

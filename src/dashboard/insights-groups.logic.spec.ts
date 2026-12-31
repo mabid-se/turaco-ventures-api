@@ -17,6 +17,7 @@ function lead(overrides: Partial<InsightLead> = {}): InsightLead {
     source: 'website',
     city: 'Lahore',
     tripId: null,
+    tripSlug: null,
     tripTitle: null,
     assignedToId: null,
     quotations: [],

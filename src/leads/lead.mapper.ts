@@ -24,8 +24,11 @@ import type { LeadListItemDto } from './dto/lead-response.dto.js';
 /** A person (assignee, note author): name and photo, so the web shows the photo or initials. */
 export const PERSON_SELECT = { select: { id: true, name: true, image: true } } as const;
 
-/** A hotel, room type or vehicle on a lead item. */
+/** A room type on a lead item. */
 const NAME_SELECT = { select: { id: true, name: true } } as const;
+
+/** A hotel or vehicle on a lead item. */
+const LINK_SELECT = { select: { id: true, name: true, slug: true } } as const;
 
 export const LIST_SELECT = {
   id: true,
@@ -68,9 +71,9 @@ export const DETAIL_SELECT = {
       kind: true,
       rooms: true,
       vehicles: true,
-      hotel: NAME_SELECT,
+      hotel: LINK_SELECT,
       roomType: NAME_SELECT,
-      vehicle: NAME_SELECT,
+      vehicle: LINK_SELECT,
     },
   },
   leadNotes: {
@@ -83,7 +86,7 @@ export const DETAIL_SELECT = {
 type NamedRef = { id: string; name: string };
 type PersonRef = { id: string; name: string; image: string | null };
 type TripRef = { id: string; title: string; slug: string };
-type DestinationRef = { id: string; name: string; slug: string };
+type LinkRef = { id: string; name: string; slug: string };
 
 /** A date-only column comes back as UTC midnight; the API sends `YYYY-MM-DD`. */
 export function toDateOnly(value: Date | null): string | null {
@@ -107,7 +110,7 @@ export type LeadListRow = {
   children: number;
   createdAt: Date;
   trip: TripRef | null;
-  destination: DestinationRef | null;
+  destination: LinkRef | null;
   assignedTo: PersonRef | null;
 };
 
@@ -167,9 +170,9 @@ export type LeadItemRow = {
   kind: LeadItemKind;
   rooms: number | null;
   vehicles: number | null;
-  hotel: NamedRef | null;
+  hotel: LinkRef | null;
   roomType: NamedRef | null;
-  vehicle: NamedRef | null;
+  vehicle: LinkRef | null;
 };
 
 function toLeadItem(row: LeadItemRow): LeadItemDto {

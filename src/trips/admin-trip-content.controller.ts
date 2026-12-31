@@ -11,6 +11,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { TripQuotationPlanDto } from '../quotations/dto/quotation-plan.dto.js';
 import { CreateDepartureDto, UpdateDepartureDto } from './dto/departure-input.dto.js';
 import { ReplaceTripDaysDto } from './dto/replace-trip-days.dto.js';
@@ -43,9 +44,8 @@ export class AdminTripContentController {
     summary: "A trip's content as plain text, to start a quotation's plan (saves nothing)",
   })
   @ApiOkResponse({ type: TripQuotationPlanDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: TRIP_NOT_FOUND_MESSAGE })
-  findQuotationPlan(@Param('id', new ParseUUIDPipe()) id: string): Promise<TripQuotationPlanDto> {
+  findQuotationPlan(@ItemId('trip') id: string): Promise<TripQuotationPlanDto> {
     return this.quotationPlans.find(id);
   }
 
@@ -59,7 +59,7 @@ export class AdminTripContentController {
   @ApiBadRequestResponse({ description: 'Invalid day or stop, or not one day per trip day' })
   @ApiNotFoundResponse({ description: TRIP_NOT_FOUND_MESSAGE })
   replaceDays(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('trip') id: string,
     @Body() dto: ReplaceTripDaysDto,
     @CurrentUser() actor: SessionUser,
   ): Promise<TripDayListResponseDto> {
@@ -76,7 +76,7 @@ export class AdminTripContentController {
   @ApiBadRequestResponse({ description: 'Invalid line, or the same line twice in one kind' })
   @ApiNotFoundResponse({ description: TRIP_NOT_FOUND_MESSAGE })
   replaceInclusions(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('trip') id: string,
     @Body() dto: ReplaceTripInclusionsDto,
     @CurrentUser() actor: SessionUser,
   ): Promise<TripInclusionListResponseDto> {
@@ -91,7 +91,7 @@ export class AdminTripContentController {
   @ApiNotFoundResponse({ description: TRIP_NOT_FOUND_MESSAGE })
   @ApiConflictResponse({ description: SAME_DATE_MESSAGE })
   createDeparture(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('trip') id: string,
     @Body() dto: CreateDepartureDto,
     @CurrentUser() actor: SessionUser,
   ): Promise<AdminDepartureDto> {

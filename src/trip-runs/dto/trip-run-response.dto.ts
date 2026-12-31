@@ -8,6 +8,21 @@ export class TripRunTripDto {
 
   @ApiProperty({ example: 'Hunza Valley' })
   title!: string;
+
+  @ApiProperty({ example: 'hunza-valley' })
+  slug!: string;
+}
+
+/** A trip run named by an expense or a payment. */
+export class TripRunRefDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ example: 'TR-2026-0001' })
+  number!: string;
+
+  @ApiProperty({ example: 'Hunza Valley' })
+  title!: string;
 }
 
 export class TripRunDepartureDto {
@@ -58,6 +73,12 @@ export class TripRunStaffMemberDto extends TripRunStaffDto {
 export class TripRunDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
+
+  @ApiProperty({
+    example: 'TR-2026-0001',
+    description: 'Its readable id in addresses; never reused',
+  })
+  number!: string;
 
   @ApiProperty({ example: 'Hunza Valley' })
   title!: string;

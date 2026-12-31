@@ -1,16 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Patch, Post, Put, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -25,6 +13,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import {
   CreateTripRunDto,
   ListTripRunsQueryDto,
@@ -93,9 +82,8 @@ export class TripRunsController {
   @RequirePermission('trip-runs:read')
   @ApiOperation({ operationId: 'getTripRun', summary: 'One trip run' })
   @ApiOkResponse({ type: TripRunDto })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: TRIP_RUN_NOT_FOUND_MESSAGE })
-  getOne(@Param('id', new ParseUUIDPipe()) id: string): Promise<TripRunDto> {
+  getOne(@ItemId('tripRun') id: string): Promise<TripRunDto> {
     return this.tripRuns.findOne(id);
   }
 
@@ -103,11 +91,11 @@ export class TripRunsController {
   @RequirePermission('trip-runs:update')
   @ApiOperation({ operationId: 'updateTripRun', summary: 'Change the fields or the status' })
   @ApiOkResponse({ type: TripRunDto })
-  @ApiBadRequestResponse({ description: 'Empty body, a reversed date range or a non-UUID id' })
+  @ApiBadRequestResponse({ description: 'Empty body or a reversed date range' })
   @ApiNotFoundResponse({ description: TRIP_RUN_NOT_FOUND_MESSAGE })
   @ApiConflictResponse({ description: 'A trip run that is completed cannot become ongoing' })
   update(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('tripRun') id: string,
     @Body() dto: UpdateTripRunDto,
     @CurrentUser() user: SessionUser,
   ): Promise<TripRunDto> {
@@ -127,7 +115,7 @@ export class TripRunsController {
   @ApiForbiddenResponse({ description: 'You are not assigned to this trip run' })
   @ApiNotFoundResponse({ description: TRIP_RUN_NOT_FOUND_MESSAGE })
   replaceStaff(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('tripRun') id: string,
     @Body() dto: ReplaceTripRunStaffDto,
     @CurrentUser() user: SessionUser,
   ): Promise<TripRunDto> {
@@ -139,12 +127,8 @@ export class TripRunsController {
   @RequirePermission('trip-runs:delete')
   @ApiOperation({ operationId: 'archiveTripRun', summary: 'Archive a trip run' })
   @ApiNoContentResponse({ description: 'Archived' })
-  @ApiBadRequestResponse({ description: 'A non-UUID id' })
   @ApiNotFoundResponse({ description: TRIP_RUN_NOT_FOUND_MESSAGE })
-  archive(
-    @Param('id', new ParseUUIDPipe()) id: string,
-    @CurrentUser() user: SessionUser,
-  ): Promise<void> {
+  archive(@ItemId('tripRun') id: string, @CurrentUser() user: SessionUser): Promise<void> {
     return this.tripRuns.archive(id, user);
   }
 }

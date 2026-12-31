@@ -12,6 +12,7 @@ const IMAGES = {
 
 export const BOOKING_REQUEST_SELECT = {
   id: true,
+  number: true,
   status: true,
   travelStartDate: true,
   travelEndDate: true,
@@ -22,8 +23,8 @@ export const BOOKING_REQUEST_SELECT = {
   createdAt: true,
   updatedAt: true,
   trip: { select: { id: true, slug: true, title: true, images: IMAGES } },
-  hotel: { select: { id: true, name: true, images: IMAGES } },
-  vehicle: { select: { id: true, name: true, images: IMAGES } },
+  hotel: { select: { id: true, slug: true, name: true, images: IMAGES } },
+  vehicle: { select: { id: true, slug: true, name: true, images: IMAGES } },
   quotation: { select: { id: true, number: true, status: true, deletedAt: true } },
 } as const satisfies Prisma.BookingRequestSelect;
 
@@ -44,10 +45,10 @@ function toItem(row: BookingRequestRow): { kind: BookingItemKind; item: BookingI
     };
   }
   if (row.hotel !== null) {
-    const { id, name, images } = row.hotel;
+    const { id, slug, name, images } = row.hotel;
     return {
       kind: 'hotel',
-      item: { id, slug: null, name, coverImageUrl: pickCoverImageUrl(images) },
+      item: { id, slug, name, coverImageUrl: pickCoverImageUrl(images) },
     };
   }
   // The database check makes sure one of the three is set.
@@ -56,7 +57,7 @@ function toItem(row: BookingRequestRow): { kind: BookingItemKind; item: BookingI
     kind: 'vehicle',
     item: {
       id: vehicle.id,
-      slug: null,
+      slug: vehicle.slug,
       name: vehicle.name,
       coverImageUrl: pickCoverImageUrl(vehicle.images),
     },
@@ -75,6 +76,7 @@ export function toBookingRequest(row: BookingRequestRow, forCustomer: boolean): 
     !(forCustomer && quotation.status === 'draft');
   return {
     id: row.id,
+    number: row.number,
     status: row.status,
     ...toItem(row),
     travelStartDate: toDateOnly(row.travelStartDate),

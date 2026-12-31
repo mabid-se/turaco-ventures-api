@@ -10,6 +10,7 @@ export const LIVE_STAFF_USER_IDS = {
 
 export const TRIP_RUN_SELECT = {
   id: true,
+  number: true,
   title: true,
   startDate: true,
   endDate: true,
@@ -19,7 +20,7 @@ export const TRIP_RUN_SELECT = {
   notes: true,
   createdAt: true,
   updatedAt: true,
-  trip: { select: { id: true, title: true } },
+  trip: { select: { id: true, title: true, slug: true } },
   departure: { select: { id: true, startDate: true } },
   quotation: { select: { id: true, number: true } },
   user: { select: { id: true, name: true } },
@@ -48,6 +49,7 @@ export function toTripRun(row: TripRunRow): TripRunDto {
   const { departure } = row;
   return {
     id: row.id,
+    number: row.number,
     title: row.title,
     startDate: toDateOnly(row.startDate),
     endDate: toDateOnly(row.endDate),

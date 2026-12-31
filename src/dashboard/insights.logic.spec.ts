@@ -18,6 +18,7 @@ function lead(overrides: Partial<InsightLead> = {}): InsightLead {
     source: 'website',
     city: null,
     tripId: null,
+    tripSlug: null,
     tripTitle: null,
     assignedToId: null,
     quotations: [],
@@ -134,15 +135,16 @@ describe('buildInsights (pure)', () => {
 
   it('AC-7 byTrip: most handled first, then A to Z, leads without a trip as one row', () => {
     const result = build([
-      lead({ tripId: 't-hunza', tripTitle: 'Hunza' }),
-      lead({ tripId: 't-hunza', tripTitle: 'Hunza', status: 'confirmed' }),
-      lead({ tripId: 't-naran', tripTitle: 'Naran' }),
+      lead({ tripId: 't-hunza', tripSlug: 'hunza', tripTitle: 'Hunza' }),
+      lead({ tripId: 't-hunza', tripSlug: 'hunza', tripTitle: 'Hunza', status: 'confirmed' }),
+      lead({ tripId: 't-naran', tripSlug: 'naran', tripTitle: 'Naran' }),
       lead(),
     ]);
 
     expect(result.byTrip).toEqual([
       {
         tripId: 't-hunza',
+        tripSlug: 'hunza',
         title: 'Hunza',
         isOther: false,
         handled: 2,
@@ -151,13 +153,22 @@ describe('buildInsights (pure)', () => {
       },
       {
         tripId: 't-naran',
+        tripSlug: 'naran',
         title: 'Naran',
         isOther: false,
         handled: 1,
         confirmed: 0,
         successRate: 0,
       },
-      { tripId: null, title: null, isOther: false, handled: 1, confirmed: 0, successRate: 0 },
+      {
+        tripId: null,
+        tripSlug: null,
+        title: null,
+        isOther: false,
+        handled: 1,
+        confirmed: 0,
+        successRate: 0,
+      },
     ]);
   });
 
@@ -167,7 +178,14 @@ describe('buildInsights (pure)', () => {
       const title = `Trip ${String(index).padStart(2, '0')}`;
       // Trip 01 has 12 leads, Trip 12 has 1.
       for (let count = 0; count < 13 - index; count += 1) {
-        leads.push(lead({ tripId: `t-${index}`, tripTitle: title, status: 'confirmed' }));
+        leads.push(
+          lead({
+            tripId: `t-${index}`,
+            tripSlug: `trip-${index}`,
+            tripTitle: title,
+            status: 'confirmed',
+          }),
+        );
       }
     }
 
@@ -179,6 +197,7 @@ describe('buildInsights (pure)', () => {
     expect(result.byTrip[9].title).toBe('Trip 10');
     expect(result.byTrip[10]).toEqual({
       tripId: null,
+      tripSlug: null,
       title: null,
       isOther: true,
       handled: 3,
@@ -212,6 +231,7 @@ describe('buildInsights (pure)', () => {
           status: 'confirmed',
           source: 'call',
           tripId: 't-naran',
+          tripSlug: 'naran',
           tripTitle: 'Naran',
           assignedToId: 'u-ayesha',
         }),
@@ -220,6 +240,7 @@ describe('buildInsights (pure)', () => {
           status: 'confirmed',
           source: 'call',
           tripId: 't-naran',
+          tripSlug: 'naran',
           tripTitle: 'Naran',
           assignedToId: 'u-ayesha',
         }),
@@ -228,6 +249,7 @@ describe('buildInsights (pure)', () => {
           status: 'confirmed',
           source: 'website',
           tripId: 't-hunza',
+          tripSlug: 'hunza',
           tripTitle: 'Hunza',
           assignedToId: 'u-bilal',
         }),
@@ -237,7 +259,7 @@ describe('buildInsights (pure)', () => {
 
     expect(result.highlights).toEqual({
       bestMonth: { month: '2026-10', confirmed: 2 },
-      topTrip: { tripId: 't-naran', title: 'Naran', confirmed: 2 },
+      topTrip: { tripId: 't-naran', tripSlug: 'naran', title: 'Naran', confirmed: 2 },
       topSource: { source: 'call', confirmed: 2 },
       topPerson: { userId: 'u-ayesha', name: 'Ayesha', confirmed: 2 },
     });
@@ -251,6 +273,7 @@ describe('buildInsights (pure)', () => {
           status: 'confirmed',
           source: 'whatsapp',
           tripId: 't-naran',
+          tripSlug: 'naran',
           tripTitle: 'Naran',
           assignedToId: 'u-bilal',
         }),
@@ -259,6 +282,7 @@ describe('buildInsights (pure)', () => {
           status: 'confirmed',
           source: 'call',
           tripId: 't-hunza',
+          tripSlug: 'hunza',
           tripTitle: 'Hunza',
           assignedToId: 'u-ayesha',
         }),
@@ -268,7 +292,7 @@ describe('buildInsights (pure)', () => {
 
     expect(result.highlights).toEqual({
       bestMonth: { month: '2026-10', confirmed: 1 },
-      topTrip: { tripId: 't-hunza', title: 'Hunza', confirmed: 1 },
+      topTrip: { tripId: 't-hunza', tripSlug: 'hunza', title: 'Hunza', confirmed: 1 },
       topSource: { source: 'call', confirmed: 1 },
       topPerson: { userId: 'u-ayesha', name: 'Ayesha', confirmed: 1 },
     });

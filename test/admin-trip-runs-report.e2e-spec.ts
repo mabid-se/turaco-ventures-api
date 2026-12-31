@@ -4,7 +4,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import type { Role } from '../src/auth/permissions.js';
 import { configureApp } from '../src/common/setup-app.js';
-import { createLead } from './factories/public-content.factory.js';
+import { createLead, testNumber } from './factories/public-content.factory.js';
 import { signInAs, type SignedInAgent } from './helpers/auth-session.js';
 import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
 
@@ -98,6 +98,7 @@ describe('M6-06 trip runs report and CSV (e2e)', () => {
     end.setUTCDate(end.getUTCDate() + 4);
     const row = await prisma.tripRun.create({
       data: {
+        number: testNumber('TR'),
         title: options.title ?? 'Hunza Valley',
         startDate: day(options.startDate),
         endDate: end,
@@ -139,6 +140,7 @@ describe('M6-06 trip runs report and CSV (e2e)', () => {
   ): Promise<void> {
     await prisma.expense.create({
       data: {
+        number: testNumber('EX'),
         tripRunId: runId,
         categoryId: categories.get(categoryName) as string,
         amount,

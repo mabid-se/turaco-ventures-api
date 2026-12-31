@@ -5,7 +5,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import type { Role } from '../src/auth/permissions.js';
 import { configureApp } from '../src/common/setup-app.js';
-import { createLead } from './factories/public-content.factory.js';
+import { createLead, testNumber } from './factories/public-content.factory.js';
 import type { SignedInAgent } from './helpers/auth-session.js';
 import { signInAs } from './helpers/auth-session.js';
 import { createTestPrismaClient, resetDatabase } from './helpers/test-database.js';
@@ -239,6 +239,7 @@ describe('Admin dashboard counts (e2e)', () => {
       const day = new Date(`${local.toISOString().slice(0, 10)}T00:00:00.000Z`);
       return prisma.tripRun.create({
         data: {
+          number: testNumber('TR'),
           title: 'Dashboard run',
           startDate: day,
           endDate: day,

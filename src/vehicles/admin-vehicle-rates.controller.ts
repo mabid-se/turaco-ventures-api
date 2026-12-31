@@ -11,6 +11,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
+import { ItemId } from '../common/readable-id/item-id.decorator.js';
 import { CreateVehicleRateDto, UpdateVehicleRateDto } from './dto/vehicle-rate-input.dto.js';
 import { AdminVehicleRateDto } from './dto/vehicle-response.dto.js';
 import { VehicleRatesService } from './vehicle-rates.service.js';
@@ -31,7 +32,7 @@ export class AdminVehicleRatesController {
   @ApiNotFoundResponse({ description: VEHICLE_NOT_FOUND_MESSAGE })
   @ApiConflictResponse({ description: CLASH })
   create(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ItemId('vehicle') id: string,
     @Body() dto: CreateVehicleRateDto,
     @CurrentUser() actor: SessionUser,
   ): Promise<AdminVehicleRateDto> {

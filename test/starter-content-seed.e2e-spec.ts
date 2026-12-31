@@ -144,6 +144,7 @@ describe('Starter content seed (e2e)', () => {
       data: {
         destinationId: destination.id,
         name: 'Serena Hunza',
+        slug: 'serena-hunza-by-hand',
         address: 'Manual row outside the seed key set',
         isPublished: false,
       },

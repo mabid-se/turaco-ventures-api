@@ -13,6 +13,7 @@ import { tripSummary } from './trip-summary.logic.js';
 
 const RUN_SELECT = {
   id: true,
+  number: true,
   title: true,
   status: true,
   startDate: true,
@@ -59,6 +60,7 @@ export class ReportsService {
     return {
       tripRun: {
         id: run.id,
+        number: run.number,
         title: run.title,
         status: run.status,
         startDate: toDateOnly(run.startDate),

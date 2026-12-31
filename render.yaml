@@ -116,6 +116,15 @@ services:
         sync: false
       - key: PRIVATE_STORAGE_SECRET_ACCESS_KEY
         sync: false
+      # The company's Google Contacts (M9-03). Optional: all three or none; without
+      # them the button on a lead is hidden.
+      # Setup: docs/reference/google-contacts-setup.md.
+      - key: GOOGLE_CONTACTS_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CONTACTS_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CONTACTS_REFRESH_TOKEN
+        sync: false
       # Sentry error reports (M7-04). Optional: without it nothing is sent.
       # Setup: docs/reference/deployment-runbook.md, section 5.
       - key: SENTRY_DSN

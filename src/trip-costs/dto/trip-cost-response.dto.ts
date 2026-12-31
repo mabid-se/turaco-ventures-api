@@ -101,6 +101,9 @@ export class TripCostDto extends TripCostTotalsDto {
   @ApiProperty({ format: 'uuid' })
   tripId!: string;
 
+  @ApiProperty({ example: 'neelum-valley' })
+  tripSlug!: string;
+
   @ApiProperty({ example: 'Summer 2025, coaster' })
   name!: string;
 
@@ -167,6 +170,9 @@ export class CompanyPriceListDto {
 export class TripCostListDto {
   @ApiProperty({ format: 'uuid' })
   tripId!: string;
+
+  @ApiProperty({ example: 'neelum-valley' })
+  tripSlug!: string;
 
   @ApiProperty({ example: 'Neelum Valley' })
   tripTitle!: string;
