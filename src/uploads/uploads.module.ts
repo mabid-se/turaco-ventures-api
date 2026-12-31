@@ -19,6 +19,6 @@ import { UploadsService } from './uploads.service.js';
     ReceiptStorageService,
     ReceiptFilesService,
   ],
-  exports: [UploadsService, PrivateStorageService, ReceiptFilesService],
+  exports: [UploadsService, StorageService, PrivateStorageService, ReceiptFilesService],
 })
 export class UploadsModule {}

@@ -7,11 +7,15 @@
 export const UPLOAD_PURPOSES = ['destination', 'trip', 'hotel', 'vehicle'] as const;
 export type UploadPurpose = (typeof UPLOAD_PURPOSES)[number];
 
-/** Every first folder: the photo purposes plus expense receipts (M6-02, own upload route). */
-export type UploadFolder = UploadPurpose | 'expense';
+/** Every first folder: the photo purposes plus expense receipts (M6-02) and the gallery (M9-04). */
+export type UploadFolder = UploadPurpose | 'expense' | 'gallery';
 
 export const UPLOAD_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export type UploadContentType = (typeof UPLOAD_CONTENT_TYPES)[number];
+
+/** What the gallery takes (M9-04 AC-3). */
+export const MEDIA_CONTENT_TYPES = [...UPLOAD_CONTENT_TYPES, 'video/mp4'] as const;
+export type MediaContentType = (typeof MEDIA_CONTENT_TYPES)[number];
 
 /** 5 MB, the largest photo staff may upload. */
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
@@ -19,19 +23,34 @@ export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 /** How long an upload link works: 5 minutes. */
 export const UPLOAD_LINK_SECONDS = 5 * 60;
 
-const EXTENSIONS: Record<UploadContentType, string> = {
+/** 50 MB, the largest gallery video. */
+export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+
+/** 50 MB is slow on a phone connection, so its link works for 30 minutes. */
+const VIDEO_LINK_SECONDS = 30 * 60;
+
+export function maxBytesFor(contentType: MediaContentType): number {
+  return contentType === 'video/mp4' ? MAX_VIDEO_BYTES : MAX_UPLOAD_BYTES;
+}
+
+export function uploadLinkSeconds(contentType: MediaContentType): number {
+  return contentType === 'video/mp4' ? VIDEO_LINK_SECONDS : UPLOAD_LINK_SECONDS;
+}
+
+const EXTENSIONS: Record<MediaContentType, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
   'image/webp': 'webp',
+  'video/mp4': 'mp4',
 };
 
-export function extensionFor(contentType: UploadContentType): string {
+export function extensionFor(contentType: MediaContentType): string {
   return EXTENSIONS[contentType];
 }
 
 export type UploadKeyInput = {
   purpose: UploadFolder;
-  contentType: UploadContentType;
+  contentType: MediaContentType;
   now: Date;
   /** A random UUID; the staff member's own file name is never used. */
   id: string;
@@ -48,12 +67,22 @@ export function buildFileUrl(publicUrl: string, key: string): string {
   return `${publicUrl.replace(/\/+$/, '')}/${key}`;
 }
 
-export function uploadExpiresAt(now: Date): Date {
-  return new Date(now.getTime() + UPLOAD_LINK_SECONDS * 1000);
+export function uploadExpiresAt(now: Date, seconds: number = UPLOAD_LINK_SECONDS): Date {
+  return new Date(now.getTime() + seconds * 1000);
 }
 
 const UPLOADED_FILE_NAME =
   /^\d{4}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$/;
+
+const GALLERY_KEY =
+  /^gallery\/\d{4}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:jpg|png|webp|mp4)$/;
+
+/** M9-04: the key of a file that came from a gallery upload link, else `null`. */
+export function galleryKeyOf(publicUrl: string, url: string): string | null {
+  const base = buildFileUrl(publicUrl, '');
+  const key = url.startsWith(base) ? url.slice(base.length) : '';
+  return GALLERY_KEY.test(key) ? key : null;
+}
 
 const RECEIPT_KEY =
   /\/(expense\/\d{4}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:jpg|png|webp))$/;

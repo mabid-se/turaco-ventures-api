@@ -35,6 +35,12 @@ const EXPECTED: Record<string, Role[]> = {
   'trip-costs:update': ['super_admin'],
   'trip-costs:delete': ['super_admin'],
 
+  // Gallery (M9-04 Q3 A): hiding is for admins, removing for good for the owner
+  'media:read': ['super_admin', 'admin', 'operations'],
+  'media:create': ['super_admin', 'admin', 'operations'],
+  'media:hide': ['super_admin', 'admin'],
+  'media:delete': ['super_admin'],
+
   // Leads
   'leads:read': ['super_admin', 'admin', 'sales'],
   'leads:create': ['super_admin', 'admin', 'sales'],

@@ -1,6 +1,6 @@
 # M9-04 Gallery of photos and videos
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: `M3-07-uploads-presign`, `M9-09-private-receipts` (built first); web M9-04 (not written yet)
 Drafted: December 31st, 2026
@@ -59,15 +59,15 @@ Given a video, when staff try to add it to a photo list, then it is refused with
 
 ## API contract
 
-| Method and path                       | Request                                             | Responses                                  |
-| ------------------------------------- | --------------------------------------------------- | ------------------------------------------ |
-| `GET /admin/media`                    | `search`, `type`, `used`, `hidden`, `page`, `limit` | `200` page of files                        |
-| `GET /admin/media/:id`                | none                                                | `200` file with `uses`; `404`              |
-| `POST /admin/media/upload`            | type, size                                          | `201` upload link and address; `400` `503` |
-| `POST /admin/media`                   | the address, caption                                | `201` file; `400` when it was not uploaded |
-| `PATCH /admin/media/:id`              | caption                                             | `200` file; `404`                          |
-| `POST /admin/media/:id/hide`, `/show` | none                                                | `200` file; `404`                          |
-| `DELETE /admin/media/:id`             | none                                                | `204`; `404` `409` `503`                   |
+| Method and path                       | Request                                                | Responses                                  |
+| ------------------------------------- | ------------------------------------------------------ | ------------------------------------------ |
+| `GET /admin/media`                    | `search`, `type`, `used`, `hidden`, `page`, `pageSize` | `200` page of files                        |
+| `GET /admin/media/:id`                | none                                                   | `200` file with `uses`; `404`              |
+| `POST /admin/media/upload`            | type, size                                             | `201` upload link and address; `400` `503` |
+| `POST /admin/media`                   | the address, caption                                   | `201` file; `400` when it was not uploaded |
+| `PATCH /admin/media/:id`              | caption                                                | `200` file; `404`                          |
+| `POST /admin/media/:id/hide`, `/show` | none                                                   | `200` file; `404`                          |
+| `DELETE /admin/media/:id`             | none                                                   | `204`; `404` `409` `503`                   |
 
 A file has `id`, `url`, `type`, `sizeBytes`, `caption`, `uploadedAt`, `uploadedBy` (empty for old files), `hidden` and `usedCount`.
 
@@ -121,15 +121,25 @@ None. The answers are below.
 - Q3 A: only super admin, admin and operations open the gallery.
 - Q4 A: expense receipts are never in the gallery.
 
+## Build notes
+
+- Files uploaded by hand in Cloudflare are listed when they are JPG, PNG, WebP or MP4; other kinds are left out.
+- "Uploaded by" is known only for uploads in the gallery, not for photos added on a trip or hotel page.
+- A file is matched by its name in the bucket, not its full address, so uses are still found after the public address changes.
+- A video is refused for an attraction's photo too, not only in photo lists.
+- Someone could add a photo to a page in the same second it is removed. The page would then show an empty photo.
+
 ## Test evidence
+
+Built December 31st, 2026 on branch `M9-04-Gallery`, tests first. Red: the module, routes, permissions and table did not exist. Green: see `docs/PROGRESS.md`.
 
 | AC         | Level       | File                                                      | Test                                      |
 | ---------- | ----------- | --------------------------------------------------------- | ----------------------------------------- |
 | AC-1, AC-9 | unit + HTTP | `src/media/media.logic.spec.ts`, `test/media.e2e-spec.ts` | old and new files, receipts left out      |
 | AC-2       | HTTP        | `test/media.e2e-spec.ts`                                  | caption, page name, each filter           |
 | AC-3       | unit + HTTP | `src/uploads/uploads.logic.spec.ts`, same HTTP file       | sizes, types, listed at once              |
-| AC-4, AC-5 | HTTP        | `test/media-uses.e2e-spec.ts`                             | each kind of page, text photos, use again |
-| AC-6       | HTTP        | `test/media-roles.e2e-spec.ts`                            | hide and show by role                     |
+| AC-4, AC-5 | HTTP        | `test/media.e2e-spec.ts`                                  | each kind of page, text photos, use again |
+| AC-6       | HTTP        | `test/media.e2e-spec.ts`                                  | hide and show by role                     |
 | AC-7, AC-8 | HTTP        | `test/media-remove.e2e-spec.ts`                           | removed, in use, archived, storage fails  |
 | AC-10      | unit + HTTP | `src/common/images/image-list.logic.spec.ts`, media file  | video refused                             |
 | Roles      | HTTP        | `test/role-matrix.e2e-spec.ts`                            | every role and guest                      |

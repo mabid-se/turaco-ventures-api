@@ -23,6 +23,7 @@ import { PublicLeadsModule } from './public/leads/public-leads.module.js';
 import { PublicQuotesModule } from './public/quotes/public-quotes.module.js';
 import { PublicReviewsModule } from './public/reviews/public-reviews.module.js';
 import { PublicTripsModule } from './public/trips/public-trips.module.js';
+import { MediaModule } from './media/media.module.js';
 import { PublicVehiclesModule } from './public/vehicles/public-vehicles.module.js';
 import { QuotationsModule } from './quotations/quotations.module.js';
 import { ReportsModule } from './reports/reports.module.js';
@@ -71,6 +72,7 @@ export const DEFAULT_THROTTLE = { name: 'default', ttl: 60_000, limit: 60 } as c
     TripCostsModule,
     VehiclesModule,
     UploadsModule,
+    MediaModule,
     TripRunsModule,
     ExpensesModule,
     PaymentsModule,

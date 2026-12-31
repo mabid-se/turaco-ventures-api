@@ -124,10 +124,15 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
       page (there was no mockup), then merge the code in main with CI passed.
 - [ ] M9-11 profession, when that merge is live: do step 6.9 of `docs/reference/full-test-flow.md`.
 - [ ] M9-01: before using it on your computer, run `npx prisma migrate dev` once (it adds four empty tables).
-- [ ] M9-02 and M9-03 (API): branch `M9-03-GoogleContacts` holds both. At a quiet hour, merge the code in main with CI passed. While Render switches versions (a few minutes),
-      nobody should save hotels, vehicles, trip runs, booking requests or expenses; a save then may show an error, so try again.
+- [x] M9-02 and M9-03 (API): merged December 31st, 2026 (pull request #112).
 - [ ] M9-02 and M9-03: before using them on your computer, run `npx prisma migrate dev` once (it gives saved items their readable ids and
       adds one empty table).
+- [x] M9-04 and M9-09: specs approved, all six A (December 31st, 2026).
+- [ ] M9-04 and M9-09 (API): branch `M9-04-Gallery` holds both. Merge the code in main with CI passed.
+- [ ] M9-04: before using it on your computer, run `npx prisma migrate dev` once (it adds one empty table).
+- [ ] M9-09: when its web part is live, not earlier, follow `docs/reference/storage-setup.md`, section 10 (a private bucket, three settings
+      on Render, then one command that moves the old receipts).
+- [ ] M9-04: when its web part is live, upload a test photo in the gallery, then remove it for good. In Cloudflare the file is gone too.
 
 ## 6. M7 launch setup
 

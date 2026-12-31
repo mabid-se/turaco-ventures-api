@@ -2,7 +2,11 @@ import {
   buildFileUrl,
   buildUploadKey,
   extensionFor,
+  galleryKeyOf,
   isUploadedFileUrl,
+  maxBytesFor,
+  receiptKeyOf,
+  uploadLinkSeconds,
   MAX_UPLOAD_BYTES,
   UPLOAD_CONTENT_TYPES,
   UPLOAD_LINK_SECONDS,
@@ -83,5 +87,35 @@ describe('upload rules (M3-07)', () => {
     expect(
       isUploadedFileUrl(base, 'expense', 'https://images.example.com/expense/2026/a.jpg'),
     ).toBe(false);
+  });
+});
+
+describe('gallery uploads (M9-04 AC-3) and receipt addresses (M9-09)', () => {
+  it('takes a video up to 50 MB with a 30-minute link; photos stay at 5 MB and 5 minutes', () => {
+    expect(maxBytesFor('video/mp4')).toBe(50 * 1024 * 1024);
+    expect(maxBytesFor('image/webp')).toBe(MAX_UPLOAD_BYTES);
+    expect(uploadLinkSeconds('video/mp4')).toBe(1800);
+    expect(uploadLinkSeconds('image/jpeg')).toBe(300);
+    expect(extensionFor('video/mp4')).toBe('mp4');
+  });
+
+  it('reads the key of a gallery upload, and of nothing else', () => {
+    const base = 'https://images.example.com';
+    expect(galleryKeyOf(base, `${base}/gallery/2026/${ID}.mp4`)).toBe(`gallery/2026/${ID}.mp4`);
+    for (const url of [
+      `${base}/expense/2026/${ID}.jpg`,
+      `${base}/trip/2026/${ID}.jpg`,
+      `${base}/gallery/2026/../${ID}.jpg`,
+      `https://evil.example.com/gallery/2026/${ID}.jpg`,
+    ]) {
+      expect(galleryKeyOf(base, url)).toBeNull();
+    }
+  });
+
+  it('reads the same key from the old and the private receipt address', () => {
+    const key = `expense/2026/${ID}.png`;
+    expect(receiptKeyOf(`https://images.example.com/${key}`)).toBe(key);
+    expect(receiptKeyOf(`https://account.r2.cloudflarestorage.com/receipts/${key}`)).toBe(key);
+    expect(receiptKeyOf(`https://images.example.com/trip/2026/${ID}.png`)).toBeNull();
   });
 });

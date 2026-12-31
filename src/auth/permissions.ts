@@ -59,6 +59,12 @@ export const PERMISSIONS = {
   'content:update': CONTENT_WRITERS,
   'content:delete': CONTENT_WRITERS,
 
+  // Gallery (M9-04 Q3 A): hiding is for admins, removing for good for the owner.
+  'media:read': CONTENT_WRITERS,
+  'media:create': CONTENT_WRITERS,
+  'media:hide': ADMIN_AND_SA,
+  'media:delete': SA,
+
   // Vendors and rates (cost price is owner-only, decision 30). Vendors stay with
   // operations and the super admin (M4-12 Q2 C).
   'vendors:read': ALL_STAFF,

@@ -8,16 +8,16 @@ import {
   buildFileUrl,
   buildUploadKey,
   isUploadedFileUrl,
-  UPLOAD_LINK_SECONDS,
+  type MediaContentType,
   uploadExpiresAt,
-  type UploadContentType,
+  uploadLinkSeconds,
   type UploadFolder,
 } from './uploads.logic.js';
 
 /** What a caller asks a link for: the folder, the file type and the exact size. */
 export type PresignRequest = {
   purpose: UploadFolder;
-  contentType: UploadContentType;
+  contentType: MediaContentType;
   sizeBytes: number;
 };
 
@@ -56,7 +56,7 @@ export class UploadsService {
     return {
       uploadUrl,
       fileUrl: buildFileUrl(address, key),
-      expiresAt: uploadExpiresAt(now).toISOString(),
+      expiresAt: uploadExpiresAt(now, uploadLinkSeconds(dto.contentType)).toISOString(),
     };
   }
 
@@ -66,7 +66,7 @@ export class UploadsService {
         key,
         contentType: dto.contentType,
         sizeBytes: dto.sizeBytes,
-        expiresInSeconds: UPLOAD_LINK_SECONDS,
+        expiresInSeconds: uploadLinkSeconds(dto.contentType),
       });
     } catch (error) {
       const reason = error instanceof Error ? error.name : 'unknown';
