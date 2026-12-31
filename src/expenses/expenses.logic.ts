@@ -30,6 +30,7 @@ export const TRIP_RUN_NOT_FOUND_MESSAGE = 'Trip run not found';
 export const EXPENSE_NOT_FOUND_MESSAGE = 'Expense not found';
 export const CATEGORY_NOT_FOUND_MESSAGE = 'Expense category not found';
 export const INACTIVE_CATEGORY_MESSAGE = 'Choose an active expense category';
+export const NO_RECEIPT_MESSAGE = 'This expense has no receipt photo';
 export const RECEIPT_URL_MESSAGE = 'Upload the receipt photo first';
 export const FUTURE_SPENT_AT_MESSAGE = 'spentAt cannot be in the future';
 export const NOTHING_TO_CHANGE_MESSAGE = 'Send at least one field to change';

@@ -13,6 +13,7 @@ import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { RequirePermission } from '../auth/require-permission.decorator.js';
 import { ItemId } from '../common/readable-id/item-id.decorator.js';
+import { FileLinkDto } from '../uploads/dto/file-link.dto.js';
 import { PresignUploadResponseDto } from '../uploads/dto/presign-upload-response.dto.js';
 import {
   CreateExpenseDto,
@@ -21,7 +22,11 @@ import {
   UpdateExpenseDto,
 } from './dto/expense-request.dto.js';
 import { ExpenseDto, ExpenseListDto } from './dto/expense-response.dto.js';
-import { EXPENSE_NOT_FOUND_MESSAGE, TRIP_RUN_NOT_FOUND_MESSAGE } from './expenses.logic.js';
+import {
+  EXPENSE_NOT_FOUND_MESSAGE,
+  NO_RECEIPT_MESSAGE,
+  TRIP_RUN_NOT_FOUND_MESSAGE,
+} from './expenses.logic.js';
 import { ExpensesService } from './expenses.service.js';
 
 const NOT_ALLOWED =
@@ -89,6 +94,19 @@ export class ExpensesController {
   @ApiNotFoundResponse({ description: EXPENSE_NOT_FOUND_MESSAGE })
   getOne(@ItemId('expense') id: string, @CurrentUser() user: SessionUser): Promise<ExpenseDto> {
     return this.expenses.findOne(id, user);
+  }
+
+  @Get('expenses/:id/receipt')
+  @RequirePermission('expenses:read')
+  @ApiOperation({
+    operationId: 'getExpenseReceipt',
+    summary: 'A 5-minute link that shows the receipt photo, for whoever may open the expense',
+  })
+  @ApiOkResponse({ type: FileLinkDto })
+  @ApiNotFoundResponse({ description: `${EXPENSE_NOT_FOUND_MESSAGE}, or: ${NO_RECEIPT_MESSAGE}` })
+  @ApiServiceUnavailableResponse({ description: 'File storage is not set up on this server' })
+  receipt(@ItemId('expense') id: string, @CurrentUser() user: SessionUser): Promise<FileLinkDto> {
+    return this.expenses.receiptLink(id, user);
   }
 
   @Patch('expenses/:id')

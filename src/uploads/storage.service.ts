@@ -1,27 +1,18 @@
-import { PutObjectCommand, type S3Client } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Injectable } from '@nestjs/common';
 import { AppConfigService, type StorageSettings } from '../config/app-config.service.js';
-import { createS3Client } from './s3-client.js';
+import { BucketClient, type PresignPutInput } from './bucket-client.js';
 
 export type { StorageSettings } from '../config/app-config.service.js';
-
-export type PresignPutInput = {
-  key: string;
-  contentType: string;
-  sizeBytes: number;
-  expiresInSeconds: number;
-};
+export type { PresignPutInput } from './bucket-client.js';
 
 /**
- * The only code that talks to file storage (Cloudflare R2, which speaks the S3
- * protocol). It signs upload links; signing is local maths, so no request
- * leaves the server here. The HTTP tests give it fake settings.
+ * The public photo bucket (Cloudflare R2, which speaks the S3 protocol). The
+ * HTTP tests give it fake settings.
  */
 @Injectable()
 export class StorageService {
   private readonly settings: StorageSettings | undefined;
-  private client: S3Client | undefined;
+  private client: BucketClient | undefined;
 
   constructor(config: AppConfigService) {
     this.settings = config.storage;
@@ -31,33 +22,23 @@ export class StorageService {
     return this.settings?.publicUrl;
   }
 
+  /** Where every bucket of the account lives; a private address starts with it. */
+  get endpoint(): string | undefined {
+    return this.settings?.endpoint.replace(/\/+$/, '');
+  }
+
   isConfigured(): boolean {
     return this.settings !== undefined;
   }
 
-  /**
-   * A link for one `PUT` of exactly this size and type. Both headers are
-   * signed, so storage refuses any other file.
-   */
-  async presignPut(input: PresignPutInput): Promise<string> {
-    const settings = this.settings;
-    if (settings === undefined) {
-      throw new Error('Storage is not set up');
-    }
-    const command = new PutObjectCommand({
-      Bucket: settings.bucket,
-      Key: input.key,
-      ContentType: input.contentType,
-      ContentLength: input.sizeBytes,
-    });
-    return getSignedUrl(this.clientFor(settings), command, {
-      expiresIn: input.expiresInSeconds,
-      signableHeaders: new Set(['content-type', 'content-length']),
-    });
+  /** The bucket's files; throws when storage is not set up. */
+  get files(): BucketClient {
+    if (this.settings === undefined) throw new Error('Storage is not set up');
+    this.client ??= new BucketClient(this.settings);
+    return this.client;
   }
 
-  private clientFor(settings: StorageSettings): S3Client {
-    this.client ??= createS3Client(settings);
-    return this.client;
+  async presignPut(input: PresignPutInput): Promise<string> {
+    return this.files.presignPut(input);
   }
 }

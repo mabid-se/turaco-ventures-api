@@ -1,6 +1,6 @@
 # M9-09 Private expense receipts
 
-Status: approved
+Status: implemented
 Repo: api
 Related spec: `M6-02` (expenses), `M9-11-booking-receipt-pdf` (the private bucket), `M9-04-gallery`; web M9-09 (not written yet)
 Drafted: December 31st, 2026
@@ -98,13 +98,20 @@ None. The answers are below.
 - Q1 A: a receipt opens with a link that works for 5 minutes.
 - Q2 A: the public copy is removed after the private copy is checked.
 
+## Build notes
+
+- The move takes every file in the public receipts folder, also photos that no expense uses any more, because their old addresses open too.
+- An edit form opened before the move sends the old address back. The API sees it is the same photo and keeps the new address.
+
 ## Test evidence
 
-| AC         | Level       | File                                                             | Test                                    |
-| ---------- | ----------- | ---------------------------------------------------------------- | --------------------------------------- |
-| AC-1, AC-2 | HTTP        | `test/expense-receipts.e2e-spec.ts`                              | upload to the private bucket, open      |
-| AC-3       | HTTP        | same file, `test/role-matrix.e2e-spec.ts`                        | every role, another run, guest          |
-| AC-4       | unit + HTTP | `src/uploads/uploads.logic.spec.ts`, same HTTP file              | keep, replace, clear, foreign address   |
-| AC-5       | HTTP        | `test/expense-receipts.e2e-spec.ts`                              | old address, before and after the move  |
-| AC-6, AC-7 | unit + HTTP | `src/tools/receipts/*.spec.ts`, `test/receipts-move.e2e-spec.ts` | move, stop halfway, run again, archived |
-| AC-8       | unit + HTTP | `src/config/config.logic.spec.ts`, `test/expenses.e2e-spec.ts`   | none, some, all values; as today        |
+Built December 31st, 2026 on branch `M9-04-Gallery`, tests first. Red: the settings, storage service, route and command did not exist. Green: see `docs/PROGRESS.md`.
+
+| AC         | Level       | File                                                                 | Test                                    |
+| ---------- | ----------- | -------------------------------------------------------------------- | --------------------------------------- |
+| AC-1, AC-2 | HTTP        | `test/expense-receipts.e2e-spec.ts`                                  | upload to the private bucket, open      |
+| AC-3       | HTTP        | same file, `test/role-matrix.e2e-spec.ts`                            | every role, another run, guest          |
+| AC-4       | unit + HTTP | `src/uploads/uploads.logic.spec.ts`, same HTTP file                  | keep, replace, clear, foreign address   |
+| AC-5       | HTTP        | `test/expense-receipts.e2e-spec.ts`                                  | old address, before and after the move  |
+| AC-6, AC-7 | database    | `test/receipts-move.e2e-spec.ts`                                     | move, stop halfway, run again, archived |
+| AC-8       | unit + HTTP | `src/config/config.logic.spec.ts`, `test/admin-expenses.e2e-spec.ts` | none, some, all values; as today        |

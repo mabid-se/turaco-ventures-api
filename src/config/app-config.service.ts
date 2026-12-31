@@ -143,9 +143,19 @@ export class AppConfigService {
 
   /** M9-11: the private bucket, or `undefined` when it is not set up. */
   get privateStorage(): PrivateStorageSettings | undefined {
-    const bucket = this.config.get<string>('PRIVATE_STORAGE_BUCKET');
-    const accessKeyId = this.config.get<string>('PRIVATE_STORAGE_ACCESS_KEY_ID');
-    const secretAccessKey = this.config.get<string>('PRIVATE_STORAGE_SECRET_ACCESS_KEY');
+    return this.extraBucket('PRIVATE_STORAGE');
+  }
+
+  /** M9-09: the private bucket for expense receipts, or `undefined` when it is not set up. */
+  get receiptsStorage(): BucketSettings | undefined {
+    return this.extraBucket('RECEIPTS_STORAGE');
+  }
+
+  /** Another bucket in the photo storage's account, with its own key. */
+  private extraBucket(prefix: string): BucketSettings | undefined {
+    const bucket = this.config.get<string>(`${prefix}_BUCKET`);
+    const accessKeyId = this.config.get<string>(`${prefix}_ACCESS_KEY_ID`);
+    const secretAccessKey = this.config.get<string>(`${prefix}_SECRET_ACCESS_KEY`);
     const { endpoint, region } = this.storage ?? {};
     // An empty value reaches here from `process.env` and also means "not set".
     if (!bucket || !accessKeyId || !secretAccessKey || !endpoint || !region) return undefined;

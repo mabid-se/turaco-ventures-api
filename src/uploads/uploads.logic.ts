@@ -55,6 +55,14 @@ export function uploadExpiresAt(now: Date): Date {
 const UPLOADED_FILE_NAME =
   /^\d{4}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$/;
 
+const RECEIPT_KEY =
+  /\/(expense\/\d{4}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:jpg|png|webp))$/;
+
+/** M9-09: `expense/2026/<uuid>.jpg`, the same in the old and the private bucket. */
+export function receiptKeyOf(url: string): string | null {
+  return RECEIPT_KEY.exec(url)?.[1] ?? null;
+}
+
 /** True when `url` is a file our upload links make, in `folder` (for example a receipt photo). */
 export function isUploadedFileUrl(publicUrl: string, folder: UploadFolder, url: string): boolean {
   const prefix = `${publicUrl.replace(/\/+$/, '')}/${folder}/`;
