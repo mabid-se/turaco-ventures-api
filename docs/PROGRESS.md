@@ -121,6 +121,10 @@
   1. [x] M9-02 readable ids (`docs/specs/M9-02-readable-ids.spec.md`), on a branch such as `M9-02-ReadableIds` started from `M9-02-03-Specs`. Migration `m9_02_readable_ids`. Built December 31st, 2026.
   2. [x] M9-03 Google Contacts (`docs/specs/M9-03-google-contacts.spec.md`), on a branch such as `M9-03-GoogleContacts` started from `M9-02-ReadableIds`. Migration `m9_03_google_contact`. Built December 31st, 2026; the last slice of this order. The owner's steps are in `docs/OWNER-CHECKLIST.md`. The owner follows `docs/reference/google-contacts-setup.md` before using it.
   - Web specs for both come after the API parts.
+- **API build order (specs approved December 31st, 2026, branch `M9-04-09-Specs`; the owner asked for both in one go, on one branch `M9-04-Gallery`):**
+  1. [ ] M9-09 private expense receipts (`docs/specs/M9-09-private-receipts.spec.md`). No migration.
+  2. [ ] M9-04 gallery (`docs/specs/M9-04-gallery.spec.md`). Migration `m9_04_media_file`.
+  - Web specs for both come after the API parts.
 - [ ] **Next for M9-01: the web slice** (web repo; spec `web: docs/specs/M9-01-trip-cost-calculator.spec.md` approved December 31st, 2026; then the mockup, then the code; built after M9-11). The API part is merged (pull request #109), so nothing blocks it.
   - Later, each with its own spec: a trip price for each departure city (Q1 B), and costs for quotations without a trip (Q5 B).
   - Owner, after the web part is live: type in the cost versions still in use (Q7 A), and check the Skardu May 2025 hotel nights (see the notes file).
