@@ -11,5 +11,8 @@ export default defineConfig({
     root: './',
     coverage,
     include: ['**/*.spec.ts'],
+    // Coverage makes the PDF tests about five times slower, so Vitest's own limit
+    // (5 seconds) failed good tests (M9-13).
+    testTimeout: 30_000,
   },
 });
