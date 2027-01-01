@@ -6,7 +6,7 @@ Related spec: API `M2-01-better-auth-setup`; a small web slice (the web's `proxy
 Drafted: November 21st, 2026
 Approved: November 21st, 2026 (owner, in chat: "keep suggestions and specs approved")
 Implemented: November 22nd, 2026 (PR #42). Changed November 22nd, 2026: the Render assumption, AC-2 and Rollout, after the live check (owner, in chat: "ok go ahead")
-Notes: `docs/specs/m2-12-client-ip-behind-proxies.notes.md`
+Notes: `docs/specs/M2/m2-12-client-ip-behind-proxies.notes.md`
 
 ## Goal
 

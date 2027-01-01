@@ -5,7 +5,7 @@ Repo: api
 Related spec: API `M2-07-admin-dashboard-counts`, `M2-10-admin-role-and-lead-visibility`; web `M4-08-dashboard-insights`
 Drafted: December 3rd, 2026
 Approved: December 3rd, 2026 (owner)
-Notes: `docs/specs/m4-08-dashboard-insights.notes.md` (owner Q&A)
+Notes: `docs/specs/M4/m4-08-dashboard-insights.notes.md` (owner Q&A)
 
 ## Goal
 

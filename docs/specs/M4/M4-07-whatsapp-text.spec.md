@@ -6,7 +6,7 @@ Repo: api
 Related spec: API `M4-05-quotation-pdf`, `M4-06-share-link-and-public-quote`; web `M4` quotation builder ("Copy WhatsApp text" button)
 Drafted: December 2nd, 2026
 Approved: December 2nd, 2026 (owner)
-Notes: `docs/specs/m4-07-whatsapp-text.notes.md` (full examples, owner Q&A)
+Notes: `docs/specs/M4/m4-07-whatsapp-text.notes.md` (full examples, owner Q&A)
 
 ## Goal
 

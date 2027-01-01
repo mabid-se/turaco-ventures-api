@@ -331,35 +331,9 @@ because an open duplicate exists.
 
 ## 5. Cloudflare Turnstile setup
 
-### 5.1 Create the widget
+### 5.1 Create the widget, and 5.2 test keys
 
-1. Log in to Cloudflare.
-2. Open **Turnstile**.
-3. Choose **Add widget manually** (top right), not **Set up with Spin**.
-4. Name it, for example `Turaco Website`.
-5. Add the production hostnames. Add `localhost` only if you want to test with
-   the real key locally.
-6. Choose **Managed** mode.
-7. Create it.
-8. Copy the **Site Key** and **Secret Key**.
-
-### 5.2 Use the test keys locally
-
-Use this combination when you want the real API verification path without a
-real challenge:
-
-```env
-# turaco-api/.env
-TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
-```
-
-```env
-# turaco-web/.env.local
-NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
-```
-
-The widget will produce `XXXX.DUMMY.TOKEN.XXXX`, and the test secret will
-accept it.
+In the web repo, with the table of which key pair to use where: `web: docs/reference/deployment.md`, "Cloudflare Turnstile".
 
 ### 5.3 Add the secret to Render
 
@@ -388,96 +362,12 @@ Do not put the real secret directly in `render.yaml`.
 The existing Render build command already runs `npx prisma migrate deploy`, so
 the M1-04 migration is applied on the next deploy.
 
-### 5.4 Add the site key to the web app
+### 5.4 Site key, and 5.5 the widget on the page
 
-In Vercel (or the web repo's local `.env.local`):
+Built in the web repo. The site key goes into Vercel: `web: docs/reference/deployment.md`. What the API expects from the page:
 
-```env
-NEXT_PUBLIC_TURNSTILE_SITE_KEY=your-real-site-key
-```
-
-The site key is public. It is safe to expose it to the browser. The secret key
-is the one that must stay on the API.
-
-Redeploy the web app after adding or changing the variable.
-
-### 5.5 Frontend integration
-
-Load Cloudflare's script:
-
-```html
-<script
-  src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-  async
-  defer
-></script>
-```
-
-Render the widget into a container and keep the token in state. A minimal
-Next.js pattern:
-
-```tsx
-'use client';
-
-import Script from 'next/script';
-import { useEffect, useRef, useState } from 'react';
-
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (
-        container: HTMLElement,
-        options: {
-          sitekey: string;
-          callback: (token: string) => void;
-          'expired-callback': () => void;
-          'error-callback': () => void;
-        },
-      ) => string;
-      reset: (widgetId?: string) => void;
-    };
-  }
-}
-
-export function TurnstileWidget({ onToken }: { onToken: (token: string | null) => void }) {
-  const container = useRef<HTMLDivElement>(null);
-  const widgetId = useRef<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    if (!loaded || !container.current || !window.turnstile) {
-      return;
-    }
-
-    widgetId.current = window.turnstile.render(container.current, {
-      sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!,
-      callback: (token) => onToken(token),
-      'expired-callback': () => onToken(null),
-      'error-callback': () => onToken(null),
-    });
-  }, [loaded, onToken]);
-
-  return (
-    <>
-      <Script
-        src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-        strategy="afterInteractive"
-        onLoad={() => setLoaded(true)}
-      />
-      <div ref={container} />
-    </>
-  );
-}
-```
-
-The important parts:
-
-- The widget is rendered with the **site key**.
-- The token is stored in state and sent as `turnstileToken`.
-- The submit button stays disabled until the token exists.
-- After a successful submit, reset the widget before the next form fill.
-- After an expired or failed token, reset the widget and ask the visitor to try
-  again.
+- It sends the token as `turnstileToken`.
+- After a send, an expired token or an error, it resets the widget and sends a fresh token.
 
 ### 5.6 How the API verifies the token
 

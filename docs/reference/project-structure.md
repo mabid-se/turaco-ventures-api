@@ -1,4 +1,4 @@
-<!-- Extracted from the full requirements document (docs/requirements-full.md). Section numbers are kept so cross-references still work. The tree was brought up to date with src/ in M7-07 (December 13th, 2026). -->
+<!-- The section numbers come from the first requirements document (shared: archive/); specs still use them. -->
 
 ## 5. Project structure
 

@@ -6,7 +6,7 @@ Related spec: API `M1-04-quote-request-and-contact` (the form's field rules), `M
 Drafted: December 7th, 2026
 Approved: December 7th, 2026 (owner)
 Implemented: December 7th, 2026 (merged in PR #82)
-Notes: `docs/specs/m4-11-quick-quote-required-fields.notes.md` (owner Q&A)
+Notes: `docs/specs/M4/m4-11-quick-quote-required-fields.notes.md` (owner Q&A)
 Decisions: Q1 A (owner, December 7th, 2026): city is required for trip, hotel and transport requests. Q3 A: release order below
 Tests: first (HTTP e2e), see Test evidence
 

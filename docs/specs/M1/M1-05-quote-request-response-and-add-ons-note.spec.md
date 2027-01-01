@@ -3,7 +3,7 @@
 Status: implemented
 Approved: November 8th, 2026
 Repo: api
-Related spec: `docs/specs/M1-04-quote-request-and-contact.spec.md`
+Related spec: `docs/specs/M1/M1-04-quote-request-and-contact.spec.md`
 Tests: first (unit + HTTP e2e), see Test evidence
 
 ## Goal

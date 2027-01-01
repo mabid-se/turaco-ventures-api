@@ -3,32 +3,33 @@
 | Field              | Value                                                                                                    |
 | ------------------ | -------------------------------------------------------------------------------------------------------- |
 | Repo               | `turaco-api`                                                                                             |
+| State              | Built and live                                                                                           |
 | Previous milestone | M3                                                                                                       |
 | Counterpart        | `turaco-web` milestone M4 (this repo goes first: build the endpoint and export `openapi.json`)           |
 | Standards          | `docs/STANDARDS.md`                                                                                      |
 | Also read          | `docs/reference/quotation-pricing.md`, `docs/reference/database.md`, `docs/reference/api-conventions.md` |
 
-> Section numbers below refer to `docs/requirements-full.md`; see `docs/milestones/README.md` for the matching files.
-> Every task in this milestone starts with an approved spec (`docs/specs/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
+> Section numbers below are explained in `docs/milestones/README.md`.
+> Every task in this milestone starts with an approved spec (`docs/specs/<milestone>/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
 
-## Suggested spec slices
+## Slices
 
-Suggestions only; split or merge as the work shows. Each line becomes one spec.
+All built and merged. Open hand checks are in `docs/PROGRESS.md`.
 
-- `M4-01-manual-leads-and-filters`: manual leads (`GET /admin/staff/options` moved forward to `M2-13-leads-inbox-support`, owner, November 26th, 2026)
-- `M4-02-pricing-logic`: pure functions, worked example as tests (section 10)
-- `M4-03-quotation-crud-and-preview`: plus duplicate
-- `M4-04-quotation-numbering-and-status`: QT numbers in a transaction, expiry
-- `M4-05-quotation-pdf`
-- `M4-06-share-link-and-public-quote`
-- `M4-07-whatsapp-text`: English and Urdu templates
-- `M4-08-dashboard-insights`: per staff member and team insights for the web's `/admin` (owner, November 26th, 2026)
-- `M4-09-fast-local-e2e` (owner, December 3rd, 2026): the HTTP tests can run against a local Postgres 17 (`docs/SETUP-LOCAL-TEST-DB.md`), so a full local `npm test` takes minutes instead of about 1.5 hours; when that Postgres is not running, the fallback rule in `AGENTS.md` says which tests are enough before pushing. No app code, test, schema or CI change (Tests: n/a, test setup and docs). Built and merged December 3rd, 2026 (PR #67)
-- `M4-10-drop-quotation-level` (owner, December 6th, 2026; web `M4-09` Q8 and Q9 A): a quick quote is the guest's website request (a lead from `POST /public/quote-requests`), so staff quotations are all detailed. Remove `level` from the quotation API: create, update, read, list and duplicate (the column stays, made optional, with old values kept: owner, December 7th, 2026, never delete data for good), the list's `level` and `levelMode` filters, and `openapi.json`. Needs its own approved spec; the web regenerates its client after it
-- `M4-11-quick-quote-required-fields` (owner, December 6th, 2026; web `M4-09` Q10): `POST /public/quote-requests` requires `city` and `preferredContact` (WhatsApp or call); `email` stays optional. Same endpoint, no migration expected (older leads keep empty values). Needs its own approved spec; goes with the web's `M4-07-quick-quote-review`. The form's other gaps (a "not sure" trip, hotel or vehicle; days, rooms, vehicle count) are `M4-13-quick-quote-rules` (owner, December 7th, 2026)
-- `M4-12-admins-manage-content` (owner, December 7th, 2026, web `M4-02` Q3: "super admin, operations and admins all can add trip"): `admin` joins `content:create` and `content:update` in `src/auth/permissions.ts` (destinations, trips, hotels, vehicles), with the role-matrix tests. The spec settles `content:delete` and the vendor keys. Needs its own approved spec; the web follows with `M4-10-admins-manage-content`
-- `M4-13-quick-quote-rules` (owner, December 7th, 2026, web `M4-07-quick-quote-review` Q1 A): `POST /public/quote-requests` accepts the short website quick quote: a trip, hotel or vehicle may be "not sure" (none named, no destination), and `days`, rooms and the vehicle count may be left out. City and preferred contact stay required (M4-11). Needs its own approved spec; the web's `M4-07-quick-quote-review` is built after it
-- `M4-14-quote-decided-date-and-lead-filters` (owner, December 9th, 2026, web `M4-06` Q1 B and `M4-08` Q1 C: "can we do both the date and filter in api alongside?"): the public quote adds `decidedOn` (the Pakistan day it was accepted or declined, from `decided_at`); `GET /admin/leads` adds a trip filter (`trip`, `none`, include or exclude) and an exact city filter (`cityIs`), so every insights bar opens exactly its leads. No migration. Spec drafted, approved and implemented December 9th, 2026; built before web `M4-06-public-quote-page` and `M4-08-dashboard-insights`. Merged December 10th, 2026 (PR #84)
+- [M4-01](../specs/M4/M4-01-manual-leads-and-filters.spec.md): Manual leads, detail edits and archive
+- [M4-02](../specs/M4/M4-02-pricing-logic.spec.md): Quotation pricing logic
+- [M4-03](../specs/M4/M4-03-quotation-crud-and-preview.spec.md): Quotation CRUD, preview and duplicate
+- [M4-04](../specs/M4/M4-04-quotation-numbering-and-status.spec.md): Quotation status and expiry
+- [M4-05](../specs/M4/M4-05-quotation-pdf.spec.md): Quotation PDF
+- [M4-06](../specs/M4/M4-06-share-link-and-public-quote.spec.md): Share link and public quote
+- [M4-07](../specs/M4/M4-07-whatsapp-text.spec.md): WhatsApp text
+- [M4-08](../specs/M4/M4-08-dashboard-insights.spec.md): Dashboard insights
+- [M4-09](../specs/M4/M4-09-fast-local-e2e.spec.md): Fast local HTTP tests
+- [M4-10](../specs/M4/M4-10-drop-quotation-level.spec.md): Drop the quotation level from the API
+- [M4-11](../specs/M4/M4-11-quick-quote-required-fields.spec.md): Quick quote required fields
+- [M4-12](../specs/M4/M4-12-admins-manage-content.spec.md): Admins manage content
+- [M4-13](../specs/M4/M4-13-quick-quote-rules.spec.md): Quick quote rules
+- [M4-14](../specs/M4/M4-14-quote-decided-date-and-lead-filters.spec.md): Quote decided date and lead filters
 
 ---
 

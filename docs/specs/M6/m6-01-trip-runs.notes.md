@@ -1,6 +1,6 @@
 # M6-01 Trip runs: notes
 
-Owner answers, December 5th, 2026. Spec `docs/specs/M6-01-trip-runs.spec.md`, drafted and approved the same day.
+Owner answers, December 5th, 2026. Spec `docs/specs/M6/M6-01-trip-runs.spec.md`, drafted and approved the same day.
 
 ## Q1 Who writes trip runs
 

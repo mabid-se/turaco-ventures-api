@@ -213,6 +213,17 @@ the missing ones. With none it starts, and the upload route answers `503`.
 
 ---
 
+### If something goes wrong
+
+| You see                                    | Fix                                                              |
+| ------------------------------------------ | ---------------------------------------------------------------- |
+| `503` or "Uploads are not set up yet"      | Fill the six settings in `.env` and restart the API              |
+| The API does not start and names settings  | Some of the six are empty: fill all six                          |
+| Upload blocked in the browser (CORS error) | Section 5 on the right bucket; no slash at the end of the origin |
+| New public photo address                   | Add it to the website's `IMAGE_HOSTS` too                        |
+
+---
+
 ## 9. The private bucket for the signed stamp (M9-11)
 
 Receipts carry the company stamp with the owner's signature. That file must

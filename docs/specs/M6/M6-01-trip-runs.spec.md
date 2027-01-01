@@ -6,7 +6,7 @@ Related spec: API `M3-10` (Day 0 date rule), `M5-02` (itinerary dates), `M2-07` 
 Drafted: December 5th, 2026
 Approved: December 5th, 2026 (owner, all recommended answers)
 Implemented: December 5th, 2026
-Notes: `docs/specs/m6-01-trip-runs.notes.md` (owner Q&A)
+Notes: `docs/specs/M6/m6-01-trip-runs.notes.md` (owner Q&A)
 
 ## Goal
 

@@ -6,7 +6,7 @@ Related spec: API `M1-04-quote-request-and-contact` (today's rules), `M4-11-quic
 Drafted: December 7th, 2026
 Approved: December 7th, 2026 (owner)
 Implemented: December 7th, 2026 (branch `M4-12-13-AdminsContent-QuickQuoteRules`, with M4-12)
-Notes: `docs/specs/m4-13-quick-quote-rules.notes.md`
+Notes: `docs/specs/M4/m4-13-quick-quote-rules.notes.md`
 Decisions (owner, December 7th, 2026): Q1 A: a trip request's date stays optional; the API never fills in a date the guest did not give.
 Tests: first (unit and HTTP e2e), see Test evidence
 

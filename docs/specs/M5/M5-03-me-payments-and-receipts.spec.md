@@ -5,7 +5,7 @@ Repo: api
 Related spec: API `M6-03` (payments, receipt numbers), `M6-04` (receipt PDF); web `M5-10` mockup `m5-05-my-payments` (My payments)
 Drafted: December 3rd, 2026; refreshed December 10th, 2026 on the built M6 payments
 Approved: December 10th, 2026
-Notes: `docs/specs/m5-03-me-payments-and-receipts.notes.md` (owner Q&A)
+Notes: `docs/specs/M5/m5-03-me-payments-and-receipts.notes.md` (owner Q&A)
 
 ## Goal
 

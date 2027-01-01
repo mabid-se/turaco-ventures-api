@@ -5,7 +5,7 @@ Repo: api
 Related spec: API `M3-01-vendors-crud`, `M3-02` to `M3-05` (the lists this slice extends), `M2-14` (the filter style); web `M3-08-m3-mockups` (asked for it), web `M3-02-vendors-panel` (waits for it)
 Drafted: December 3rd, 2026
 Approved: December 3rd, 2026 (owner)
-Notes: `docs/specs/m3-09-vendor-code-and-list-filters.notes.md`
+Notes: `docs/specs/M3/m3-09-vendor-code-and-list-filters.notes.md`
 Tests: first (unit + HTTP e2e), see Test evidence
 
 ## Goal

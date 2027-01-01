@@ -5,7 +5,7 @@ Repo: api
 Related spec: `M3-07-uploads-presign`, `M9-09-private-receipts` (built first); web M9-04 (not written yet)
 Drafted: December 31st, 2026
 Approved: December 31st, 2026 (owner, in chat)
-Notes: `docs/specs/m9-04-gallery.notes.md`
+Notes: `docs/specs/M9/m9-04-gallery.notes.md`
 
 ## Goal
 

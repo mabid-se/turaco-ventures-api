@@ -7,7 +7,7 @@ export default defineConfig({
   migrations: {
     path: 'prisma/migrations',
     // The seed entry lives in src/ so `nest build` compiles it; see
-    // docs/specs/M0-03-prisma-and-test-database.spec.md.
+    // docs/specs/M0/M0-03-prisma-and-test-database.spec.md.
     seed: 'npm run db:seed',
   },
   // The CLI's engine needs a longer connection budget than its 5 second

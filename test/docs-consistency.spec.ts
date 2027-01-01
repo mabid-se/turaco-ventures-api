@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 /*
   Spec M7-07: the living docs name only scripts, variables and paths that exist,
   so a renamed script or a moved file breaks a test instead of a newcomer's setup.
-  Specs, notes, milestones, PROGRESS, prompts, the full requirements and
-  SETUP-M0 are history and are not scanned.
+  Specs, notes, milestones, PROGRESS and prompts are history
+  and are not scanned.
 */
 
 const ROOT = process.cwd();

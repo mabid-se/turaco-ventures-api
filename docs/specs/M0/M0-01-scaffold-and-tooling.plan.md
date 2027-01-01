@@ -1,6 +1,6 @@
 # M0-01 Implementation plan
 
-Spec: `docs/specs/M0-01-scaffold-and-tooling.spec.md` (start only after its Status is `approved` and the open questions are answered).
+Spec: `docs/specs/M0/M0-01-scaffold-and-tooling.spec.md` (start only after its Status is `approved` and the open questions are answered).
 Branch: `app-setup`. Shell: PowerShell on Windows (the guide's `mkdir -p` becomes `New-Item -ItemType Directory -Force`).
 
 ## Who does what

@@ -1,8 +1,8 @@
 # M2-10 admin role and lead visibility notes
 
 Date: November 18th, 2026
-Spec: `docs/specs/M2-10-admin-role-and-lead-visibility.spec.md`
-Depends on: `docs/specs/M2-09-admin-role-requirements-alignment.spec.md` (decision 32 and the section 7 matrix, owner decisions of November 16th, 2026)
+Spec: `docs/specs/M2/M2-10-admin-role-and-lead-visibility.spec.md`
+Depends on: `docs/specs/M2/M2-09-admin-role-requirements-alignment.spec.md` (decision 32 and the section 7 matrix, owner decisions of November 16th, 2026)
 Web counterparts: web `M2-03` (guards and menus), web `M2-08` mockup round 3, web `M2-05` (leads inbox). All three wait for this slice's `openapi.json`.
 
 ## Q&A decisions (owner confirmed)

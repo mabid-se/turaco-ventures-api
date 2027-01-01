@@ -6,7 +6,7 @@ Related spec: API `M6-02` (expenses, implemented), `M6-05` (trip summary); web `
 Drafted: December 11th, 2026
 Approved: December 11th, 2026 (owner)
 Implemented: December 11th, 2026
-Notes: `docs/specs/m6-02b-expense-day-totals.notes.md`
+Notes: `docs/specs/M6/m6-02b-expense-day-totals.notes.md`
 
 ## Goal
 

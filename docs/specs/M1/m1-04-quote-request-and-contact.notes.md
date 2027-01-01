@@ -1,7 +1,7 @@
 # M1-04 quote request and contact notes
 
 Date: November 6th, 2026
-Spec: `docs/specs/M1-04-quote-request-and-contact.spec.md`
+Spec: `docs/specs/M1/M1-04-quote-request-and-contact.spec.md`
 
 ## Open questions and owner decisions
 

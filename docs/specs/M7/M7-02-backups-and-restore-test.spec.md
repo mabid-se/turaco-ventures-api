@@ -2,7 +2,7 @@
 
 Status: implemented
 Repo: api
-Related spec: none (no web counterpart); research in `docs/specs/m7-02-backups-and-restore-test.notes.md`
+Related spec: none (no web counterpart); research in `docs/specs/M7/m7-02-backups-and-restore-test.notes.md`
 Drafted: December 6th, 2026
 Approved: December 6th, 2026 (owner)
 Implemented: December 6th, 2026 (first real run and the AC-8 drill wait for the merge)

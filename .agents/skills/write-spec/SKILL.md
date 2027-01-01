@@ -12,7 +12,7 @@ Every new task, and every behavior change. No spec, no work.
 ## Steps
 
 1. Read AGENTS.md, docs/STANDARDS.md, the milestone file named in the task and docs/specs/_TEMPLATE.spec.md.
-2. Create docs/specs/<id>-<slug>.spec.md (for example M3-02-hotels-admin.spec.md). Title line: `# <id> <short title>`.
+2. Create docs/specs/<milestone>/<id>-<slug>.spec.md (for example M3-02-hotels-admin.spec.md). Title line: `# <id> <short title>`.
 3. Under the title add metadata lines: `Status: draft`, `Repo: api`, `Related spec: <web spec id or none>`.
 4. Keep the ten required headings exactly, in this order, and `## Test evidence` last. If one does not apply write `Not applicable: <reason>`.
 5. Fill each section for the API repo:

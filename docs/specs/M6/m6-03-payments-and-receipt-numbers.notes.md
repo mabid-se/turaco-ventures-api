@@ -1,6 +1,6 @@
 # M6-03 Payments and receipt numbers: notes
 
-Drafted December 5th, 2026. Spec `docs/specs/M6-03-payments-and-receipt-numbers.spec.md`.
+Drafted December 5th, 2026. Spec `docs/specs/M6/M6-03-payments-and-receipt-numbers.spec.md`.
 
 ## Found while drafting
 

@@ -6,7 +6,7 @@ Repo: api
 Related spec: web `M2-00-auth-client-and-rewrites` (session from `GET /me`) and web `M2-07-profile-page` (`/account/profile`)
 Drafted: November 13th, 2026
 Tests: first (unit + HTTP e2e), see Test evidence
-Notes: `docs/specs/m2-05-profile-endpoints.notes.md` (owner Q&A)
+Notes: `docs/specs/M2/m2-05-profile-endpoints.notes.md` (owner Q&A)
 
 ## Goal
 

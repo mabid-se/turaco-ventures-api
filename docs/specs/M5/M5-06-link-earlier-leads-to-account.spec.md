@@ -6,7 +6,7 @@ Related spec: API `M4-01-manual-leads-and-filters`, `M4-03-quotation-crud-and-pr
 Drafted: December 3rd, 2026
 Approved: December 3rd, 2026 (owner)
 Implemented: December 3rd, 2026
-Notes: `docs/specs/m5-06-link-earlier-leads-to-account.notes.md` (owner Q&A)
+Notes: `docs/specs/M5/m5-06-link-earlier-leads-to-account.notes.md` (owner Q&A)
 
 ## Goal
 

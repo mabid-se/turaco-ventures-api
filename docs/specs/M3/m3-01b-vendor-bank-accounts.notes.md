@@ -1,8 +1,8 @@
 # M3-01b vendor bank accounts notes
 
 Date: November 15th, 2026
-Spec: `docs/specs/M3-01b-vendor-bank-accounts.spec.md`
-Depends on: `docs/specs/M3-01-vendors-crud.spec.md` (must be implemented first; notes in `m3-01-vendors-crud.notes.md`)
+Spec: `docs/specs/M3/M3-01b-vendor-bank-accounts.spec.md`
+Depends on: `docs/specs/M3/M3-01-vendors-crud.spec.md` (must be implemented first; notes in `m3-01-vendors-crud.notes.md`)
 Web counterpart: the M3 vendors admin page (spec not written yet)
 
 ## Q&A decisions (owner confirmed)

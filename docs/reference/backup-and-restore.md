@@ -1,6 +1,6 @@
 # Backups and restore (M7-02)
 
-Spec: `docs/specs/M7-02-backups-and-restore-test.spec.md`. Workflow:
+Spec: `docs/specs/M7/M7-02-backups-and-restore-test.spec.md`. Workflow:
 `.github/workflows/backup.yml`.
 
 ## What runs, and when

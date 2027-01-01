@@ -1,4 +1,4 @@
-<!-- Extracted from section 16 of docs/requirements-full.md. Numbering is kept (for example 16.5). -->
+<!-- The section numbers come from the first requirements document (shared: archive/); specs still use them. -->
 
 ## 16. Engineering standards (mandatory)
 

@@ -6,7 +6,7 @@ Related spec: API `M1-02`, `M1-07` and `M1-08` (public trip cards read what this
 Drafted: November 25th, 2026
 Approved: November 26th, 2026 (owner, in chat: "specs approved, run prompt b")
 Implemented: November 26th, 2026
-Notes: `docs/specs/m3-05-trips-crud.notes.md`
+Notes: `docs/specs/M3/m3-05-trips-crud.notes.md`
 
 ## Goal
 

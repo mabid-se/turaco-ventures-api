@@ -1,8 +1,8 @@
 # M3-01 vendors CRUD notes
 
 Date: November 15th, 2026
-Spec: `docs/specs/M3-01-vendors-crud.spec.md`
-Next slice: `docs/specs/M3-01b-vendor-bank-accounts.spec.md` (notes in `m3-01b-vendor-bank-accounts.notes.md`)
+Spec: `docs/specs/M3/M3-01-vendors-crud.spec.md`
+Next slice: `docs/specs/M3/M3-01b-vendor-bank-accounts.spec.md` (notes in `m3-01b-vendor-bank-accounts.notes.md`)
 Web counterpart: the M3 vendors admin page (spec not written yet)
 
 ## Q&A decisions (owner confirmed)

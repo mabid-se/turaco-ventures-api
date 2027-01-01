@@ -1,7 +1,7 @@
 # M1-06 seed starter content notes
 
 Date: November 8th, 2026
-Spec: `docs/specs/M1-06-seed-starter-content.spec.md`
+Spec: `docs/specs/M1/M1-06-seed-starter-content.spec.md`
 
 ## Open questions and owner decisions
 

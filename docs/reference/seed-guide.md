@@ -5,7 +5,7 @@ does, how to run it locally, how to run it once against production, how to
 verify it, and what every error means.
 
 Written November 13th, 2026, for the M2-06 first super admin seed
-(`docs/specs/M2-06-first-super-admin-seed.spec.md`). Related docs:
+(`docs/specs/M2/M2-06-first-super-admin-seed.spec.md`). Related docs:
 
 - `docs/reference/deployment-runbook.md` — Render hosting and the short seed block.
 - `docs/reference/prisma-cli-connectivity.md` — the Neon `P1001` issue on this machine.

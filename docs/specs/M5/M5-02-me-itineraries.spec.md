@@ -6,7 +6,7 @@ Related spec: API `M3-06-itinerary-inclusions-departures`, `M5-01-me-quotes`; we
 Drafted: December 3rd, 2026
 Approved: December 3rd, 2026 (owner)
 Implemented: December 3rd, 2026
-Notes: `docs/specs/m5-02-me-itineraries.notes.md` (owner Q&A)
+Notes: `docs/specs/M5/m5-02-me-itineraries.notes.md` (owner Q&A)
 
 ## Goal
 

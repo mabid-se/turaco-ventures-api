@@ -6,7 +6,7 @@ Repo: api
 Related spec: web `M2-01-auth-pages` (the `/accept-invite` page) and web `M2-06-staff-management` (the `/admin/staff` page)
 Drafted: November 11th, 2026
 Tests: first (unit + HTTP e2e), see Test evidence
-Notes: `docs/specs/m2-03-staff-invites-and-deactivation.notes.md` (owner Q&A)
+Notes: `docs/specs/M2/m2-03-staff-invites-and-deactivation.notes.md` (owner Q&A)
 
 ## Goal
 

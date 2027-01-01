@@ -2,7 +2,7 @@
 
 Status: implemented
 Repo: api
-Related spec: `docs/specs/M1-01-public-destinations.spec.md`, `docs/specs/M1-02-public-trips.spec.md`, `docs/specs/M1-03-public-hotels-and-vehicles.spec.md`, `docs/specs/M1-04-quote-request-and-contact.spec.md`, `docs/specs/M1-05-quote-request-response-and-add-ons-note.spec.md`, `docs/specs/M1-07-public-card-fields-and-types.spec.md`
+Related spec: `docs/specs/M1/M1-01-public-destinations.spec.md`, `docs/specs/M1/M1-02-public-trips.spec.md`, `docs/specs/M1/M1-03-public-hotels-and-vehicles.spec.md`, `docs/specs/M1/M1-04-quote-request-and-contact.spec.md`, `docs/specs/M1/M1-05-quote-request-response-and-add-ons-note.spec.md`, `docs/specs/M1/M1-07-public-card-fields-and-types.spec.md`
 Drafted: November 8th, 2026
 Approved: November 8th, 2026
 Tests: first (unit + HTTP e2e), see Test evidence
@@ -94,7 +94,7 @@ Operational contract for this slice:
 
 ## Open questions
 
-None. All planning questions were resolved and locked by owner decisions on November 8th, 2026 (see `docs/specs/m1-06-seed-starter-content.notes.md`).
+None. All planning questions were resolved and locked by owner decisions on November 8th, 2026 (see `docs/specs/M1/m1-06-seed-starter-content.notes.md`).
 
 ## Dependencies
 

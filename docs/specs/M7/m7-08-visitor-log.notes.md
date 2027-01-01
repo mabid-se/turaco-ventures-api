@@ -3,7 +3,7 @@
 Background for the specs `M7-08-visitor-log` and `M7-09-refused-requests-and-ip-blocks` (planned November 21st,
 2026; both approved December 12th, 2026). What the features do is in `docs/milestones/M7-hardening.md`; the short decision list is in
 `docs/reference/open-items.md` ("TODO: visitor log"). This file keeps the questions, the owner's answers and the
-research. Web side: the web repo's `docs/specs/M7-08-visitor-log-notes.md` and `docs/reference/privacy-policy-drafts.md`.
+research. Web side: the web repo's `docs/specs/M7/M7-08-visitor-log-notes.md` and `docs/reference/privacy-policy-drafts.md`.
 
 ## Owner questions and answers (November 21st, 2026)
 

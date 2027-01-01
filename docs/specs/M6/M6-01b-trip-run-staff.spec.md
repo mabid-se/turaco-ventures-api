@@ -4,7 +4,7 @@ Status: implemented (approved by the owner and built December 12th, 2026)
 Repo: api
 Related spec: API `M6-01`, `M6-02` Q1, `M6-05` AC-7; web `M6-01`, `M6-02`, `M6-03`, and the picker web `M6-09-trip-run-staff`
 Drafted: December 12th, 2026 (Q1 A to Q7 A answered the same day)
-Notes: `docs/specs/m6-01b-trip-run-staff.notes.md`
+Notes: `docs/specs/M6/m6-01b-trip-run-staff.notes.md`
 
 ## Goal
 

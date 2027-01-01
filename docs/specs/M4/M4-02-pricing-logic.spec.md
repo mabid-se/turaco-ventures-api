@@ -6,7 +6,7 @@ Related spec: API `M3-03-hotels-room-types-and-rates` and `M3-04-vehicles-and-ra
 Drafted: November 30th, 2026
 Approved: November 30th, 2026 (owner)
 Implemented: November 30th, 2026
-Notes: `docs/specs/m4-02-pricing-logic.notes.md` (owner Q&A)
+Notes: `docs/specs/M4/m4-02-pricing-logic.notes.md` (owner Q&A)
 Tests: first (unit only), see Test evidence
 
 ## Goal

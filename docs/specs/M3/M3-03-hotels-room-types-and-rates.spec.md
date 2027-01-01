@@ -7,7 +7,7 @@ Drafted: November 22nd, 2026
 Approved: November 23rd, 2026 (owner, in chat: "spec approved. run prompt b.")
 Implemented: November 23rd, 2026
 Tests: first (unit + HTTP e2e), see Test evidence
-Notes: `docs/specs/m3-03-hotels-room-types-and-rates.notes.md`
+Notes: `docs/specs/M3/m3-03-hotels-room-types-and-rates.notes.md`
 
 ## Goal
 

@@ -6,7 +6,7 @@ Related spec: API `M2-14-profile-fields-and-avatars` (the staff list this extend
 Drafted: December 1st, 2026
 Approved: December 1st, 2026 (owner)
 Implemented: December 1st, 2026
-Notes: `docs/specs/m2-15-staff-search-by-phone.notes.md`
+Notes: `docs/specs/M2/m2-15-staff-search-by-phone.notes.md`
 Tests: first (HTTP e2e), see Test evidence
 
 ## Goal

@@ -6,7 +6,7 @@ Related spec: API `M2-09-admin-role-requirements-alignment` (the decision and th
 Drafted: November 17th, 2026
 Approved: November 18th, 2026 (owner)
 Implemented: November 18th, 2026
-Notes: `docs/specs/m2-10-admin-role-and-lead-visibility.notes.md` (owner Q&A)
+Notes: `docs/specs/M2/m2-10-admin-role-and-lead-visibility.notes.md` (owner Q&A)
 Revision 1 (owner, November 18th, 2026, review fixes): `admin` reads expenses only (`expenses:update` and `expenses:delete` had wrongly included `admin`); the AC-11 unassign is one statement that only touches leads still assigned to the person; the role in the AC-11 note is a label (`Operations`, `Accounts`); the request id decorator moves to `src/common/http/`; the dashboard reuses the lead scope helper; `docs/reference/database.md` records `admin` as built. See "Revision 1 evidence" under Test evidence.
 Tests: first (unit + HTTP e2e), see Test evidence
 

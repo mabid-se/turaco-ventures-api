@@ -6,7 +6,7 @@ Related spec: API `M6-01` (trip runs), `M6-01b` (staff on a trip run, later), `M
 Drafted: December 5th, 2026
 Approved: December 5th, 2026 (owner)
 Implemented: December 5th, 2026
-Notes: `docs/specs/m6-02-expenses-and-categories.notes.md`
+Notes: `docs/specs/M6/m6-02-expenses-and-categories.notes.md`
 
 ## Goal
 

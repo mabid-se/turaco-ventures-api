@@ -5,7 +5,7 @@ Repo: api
 Related spec: API `M4-06-share-link-and-public-quote`, `M4-04-quotation-numbering-and-status` (`decidedAt`), `M4-01-manual-leads-and-filters`, `M4-08-dashboard-insights`; web `M4-06-public-quote-page` (Q1 B), `M4-08-dashboard-insights` (Q1 C), built after this slice
 Drafted: December 9th, 2026 (owner: "can we do both the date and filter in api alongside?")
 Approved: December 9th, 2026 (owner, in chat: "approved run prompt b"). Implemented the same day (Prompt B, before web M4-06 and M4-08).
-Notes: `docs/specs/m4-14-quote-decided-date-and-lead-filters.notes.md`
+Notes: `docs/specs/M4/m4-14-quote-decided-date-and-lead-filters.notes.md`
 Tests: first (unit and HTTP e2e), see Test evidence
 
 ## Goal

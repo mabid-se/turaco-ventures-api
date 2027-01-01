@@ -1,6 +1,6 @@
 # M6-06 Trip runs report and CSV: notes
 
-Drafted December 6th, 2026. Spec `docs/specs/M6-06-reports-and-csv.spec.md`.
+Drafted December 6th, 2026. Spec `docs/specs/M6/M6-06-reports-and-csv.spec.md`.
 
 ## Found while drafting
 

@@ -1,6 +1,6 @@
 # M6-02b Expense day totals: notes
 
-Drafted December 11th, 2026. Spec `docs/specs/M6-02b-expense-day-totals.spec.md`.
+Drafted December 11th, 2026. Spec `docs/specs/M6/M6-02b-expense-day-totals.spec.md`.
 
 ## Why this slice
 

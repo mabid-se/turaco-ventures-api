@@ -5,7 +5,7 @@ Repo: api
 Related spec: API `M6-04-receipt-pdf-and-whatsapp-text`, `M9-10-quotation-pdf-design` (same design); web M9-11 (profession field on the lead form, not written yet)
 Drafted: December 30th, 2026
 Approved: December 30th, 2026 (owner, in chat: "keep suggestions", the recommended answer to every open question)
-Notes: `docs/specs/m9-11-booking-receipt-pdf.notes.md` (samples compared, places for the stamp, reasons)
+Notes: `docs/specs/M9/m9-11-booking-receipt-pdf.notes.md` (samples compared, places for the stamp, reasons)
 
 ## Goal
 

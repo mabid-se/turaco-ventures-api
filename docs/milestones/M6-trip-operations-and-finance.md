@@ -3,27 +3,28 @@
 | Field              | Value                                                                                                          |
 | ------------------ | -------------------------------------------------------------------------------------------------------------- |
 | Repo               | `turaco-api`                                                                                                   |
+| State              | Built and live                                                                                                 |
 | Previous milestone | M5                                                                                                             |
 | Counterpart        | `turaco-web` milestone M6 (this repo goes first: build the endpoint and export `openapi.json`)                 |
 | Standards          | `docs/STANDARDS.md`                                                                                            |
 | Also read          | `docs/reference/database.md`, `docs/reference/roles-and-permissions.md`, `docs/reference/quotation-pricing.md` |
 
-> Section numbers below refer to `docs/requirements-full.md`; see `docs/milestones/README.md` for the matching files.
-> Every task in this milestone starts with an approved spec (`docs/specs/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
+> Section numbers below are explained in `docs/milestones/README.md`.
+> Every task in this milestone starts with an approved spec (`docs/specs/<milestone>/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
 
-## Suggested spec slices
+## Slices
 
-Suggestions only; split or merge as the work shows. Each line becomes one spec.
+All built and merged. Open hand checks are in `docs/PROGRESS.md`.
 
-- `M6-01-trip-runs`
-- `M6-01b-trip-run-staff` (owner, December 5th, 2026, M6-02 Q1; built December 12th, 2026): assign staff to a trip run; operations then see and add expenses (M6-02) and see the trip summary (M6-05) only on runs they are assigned to, instead of runs they created. Web counterpart: web `M6-09-trip-run-staff` (the staff picker on the run page and the runs list's Staff filter)
-- `M6-01c-staff-options-for-every-staff-role` (owner, December 12th, 2026; web M6-09 Q2 B): `GET /admin/trip-runs/staff-options` opens to every staff role (`trip-runs:read` instead of `trip-runs:update`; names and pictures only), so admin, sales and accounts can filter the runs list by staff. Who can change a run's staff is unchanged. M6-01b merged without it (pull request #90). Needs its own spec (or a Prompt C on M6-01b)
-- `M6-02-expenses-and-categories`: edit window rule, category endpoints
-- `M6-02b-expense-day-totals` (owner, December 11th, 2026; web M6-04 Q1 A): the expenses list also returns `days` (Pakistan day, count, amount) over every row the filters match, for the web's daily subtotals. Spec drafted and approved December 11th, 2026
-- `M6-03-payments-and-receipt-numbers`: RC numbers in a transaction, concurrency test
-- `M6-04-receipt-pdf-and-whatsapp-text`
-- `M6-05-trip-summary`
-- `M6-06-reports-and-csv`
+- [M6-01](../specs/M6/M6-01-trip-runs.spec.md): Trip runs
+- [M6-01b](../specs/M6/M6-01b-trip-run-staff.spec.md): Trip run staff
+- [M6-01c](../specs/M6/M6-01c-staff-options-for-every-staff-role.spec.md): Staff options for every staff role
+- [M6-02](../specs/M6/M6-02-expenses-and-categories.spec.md): Expenses and categories
+- [M6-02b](../specs/M6/M6-02b-expense-day-totals.spec.md): Expense day totals
+- [M6-03](../specs/M6/M6-03-payments-and-receipt-numbers.spec.md): Payments and receipt numbers
+- [M6-04](../specs/M6/M6-04-receipt-pdf-and-whatsapp-text.spec.md): Receipt PDF and WhatsApp text
+- [M6-05](../specs/M6/M6-05-trip-summary.spec.md): Trip summary
+- [M6-06](../specs/M6/M6-06-reports-and-csv.spec.md): Trip runs report and CSV
 
 ---
 

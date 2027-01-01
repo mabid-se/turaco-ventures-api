@@ -7,7 +7,7 @@ Drafted: November 24th, 2026
 Approved: November 24th, 2026 (owner, in chat: "specs approved, run prompt b")
 Implemented: November 24th, 2026
 Tests: first (HTTP e2e; 3 existing tests already reproduce the bug), see Test evidence
-Notes: `docs/specs/m0-11-prisma-transaction-wait.notes.md`
+Notes: `docs/specs/M0/m0-11-prisma-transaction-wait.notes.md`
 
 ## Goal
 

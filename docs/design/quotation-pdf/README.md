@@ -1,6 +1,6 @@
 # Quotation PDF designs (M9-10, M9-11)
 
-Status: **design D chosen** (owner, December 28th, 2026). Spec: `docs/specs/M9-10-quotation-pdf-design.spec.md`.
+Status: **design D chosen** (owner, December 28th, 2026). Spec: `docs/specs/M9/M9-10-quotation-pdf-design.spec.md`.
 
 **Design D** (`design-d.pdf`) is design A with the photo header of design C and one total price. `design-d-headers.pdf` shows the photo changing.
 

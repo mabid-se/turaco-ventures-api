@@ -137,7 +137,7 @@ Add two public write endpoints (`POST /api/v1/public/quote-requests` and `POST /
 
 ## Open questions
 
-None. All initial open questions were resolved on November 6th, 2026 and recorded in `docs/specs/m1-04-quote-request-and-contact.notes.md`.
+None. All initial open questions were resolved on November 6th, 2026 and recorded in `docs/specs/M1/m1-04-quote-request-and-contact.notes.md`.
 
 ## Dependencies
 

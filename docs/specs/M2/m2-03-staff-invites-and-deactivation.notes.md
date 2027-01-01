@@ -1,7 +1,7 @@
 # M2-03 staff invites and deactivation notes
 
 Date: November 11th, 2026
-Spec: `docs/specs/M2-03-staff-invites-and-deactivation.spec.md`
+Spec: `docs/specs/M2/M2-03-staff-invites-and-deactivation.spec.md`
 Web counterparts: `M2-01-auth-pages` (`/accept-invite`), `M2-06-staff-management` (`/admin/staff`)
 
 ## Q&A decisions (owner confirmed)

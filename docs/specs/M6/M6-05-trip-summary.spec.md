@@ -6,7 +6,7 @@ Related spec: API `M6-01` (trip runs), `M6-02` (expenses), `M6-03` (payments), `
 Drafted: December 6th, 2026
 Approved: December 6th, 2026 (owner)
 Implemented: December 6th, 2026
-Notes: `docs/specs/m6-05-trip-summary.notes.md`
+Notes: `docs/specs/M6/m6-05-trip-summary.notes.md`
 
 ## Goal
 

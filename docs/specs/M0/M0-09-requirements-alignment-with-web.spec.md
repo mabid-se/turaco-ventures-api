@@ -3,7 +3,7 @@
 Status: implemented
 Approved: November 9th, 2026
 Repo: api
-Related spec: web `M0-16-requirements-alignment-with-api` (same decisions, web side); notes `docs/specs/m1-web-mockup-alignment.notes.md`
+Related spec: web `M0-16-requirements-alignment-with-api` (same decisions, web side); notes `docs/specs/M1/m1-web-mockup-alignment.notes.md`
 Tests: n/a (documentation only; no code, schema, endpoint or test changes in this slice)
 
 ## Goal
@@ -74,7 +74,7 @@ Then they say the same thing, and every changed file passes Prettier.
 
 ## Affected modules
 
-Documentation only: `docs/requirements-full.md`, `docs/reference/database.md`, `api-conventions.md`, `roles-and-permissions.md`, `overview-and-decisions.md`, `docs/milestones/M1` to `M7`, `docs/specs/m1-web-mockup-alignment.notes.md`, `docs/PROGRESS.md` and this spec.
+Documentation only: `docs/requirements-full.md`, `docs/reference/database.md`, `api-conventions.md`, `roles-and-permissions.md`, `overview-and-decisions.md`, `docs/milestones/M1` to `M7`, `docs/specs/M1/m1-web-mockup-alignment.notes.md`, `docs/PROGRESS.md` and this spec.
 
 ## API contract
 

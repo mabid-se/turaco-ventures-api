@@ -5,7 +5,7 @@ Repo: api
 Related spec: API `M2-05-profile-endpoints` and `M2-13-leads-inbox-support` (the code this slice extends); web `M2-07-profile-page` and web `M2-06` staff page (wait for this slice)
 Drafted: November 28th, 2026
 Approved: November 28th, 2026 (owner)
-Notes: `docs/specs/m2-14-profile-fields-and-avatars.notes.md` (owner Q&A)
+Notes: `docs/specs/M2/m2-14-profile-fields-and-avatars.notes.md` (owner Q&A)
 Tests: first (unit + HTTP e2e), see Test evidence
 
 ## Goal

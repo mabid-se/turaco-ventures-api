@@ -3,33 +3,34 @@
 | Field              | Value                                                                                                        |
 | ------------------ | ------------------------------------------------------------------------------------------------------------ |
 | Repo               | `turaco-api`                                                                                                 |
+| State              | Built and live                                                                                               |
 | Previous milestone | M1                                                                                                           |
 | Counterpart        | `turaco-web` milestone M2 (this repo goes first: build the endpoint and export `openapi.json`)               |
 | Standards          | `docs/STANDARDS.md`                                                                                          |
 | Also read          | `docs/reference/roles-and-permissions.md`, `docs/reference/api-conventions.md`, `docs/reference/database.md` |
 
-> Section numbers below refer to `docs/requirements-full.md`; see `docs/milestones/README.md` for the matching files.
-> Every task in this milestone starts with an approved spec (`docs/specs/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
+> Section numbers below are explained in `docs/milestones/README.md`.
+> Every task in this milestone starts with an approved spec (`docs/specs/<milestone>/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
 
-## Suggested spec slices
+## Slices
 
-Suggestions only; split or merge as the work shows. Each line becomes one spec.
+All built and merged. Open hand checks are in `docs/PROGRESS.md`.
 
-- `M2-01-better-auth-setup`: email, Google, Facebook, verification, reset
-- `M2-02-roles-guard-and-permissions`: @Roles, permissions.ts, test helper per role
-- `M2-03-staff-invites-and-deactivation`: invite, accept (the invited person sets a password), deactivate
-- `M2-04-leads-inbox-endpoints`
-- `M2-05-profile-endpoints`
-- `M2-06-first-super-admin-seed`
-- `M2-07-admin-dashboard-counts`: new leads, open quotations, upcoming trip runs
-- `M2-08-lead-assignee-required`: a lead past `new` must have an assignee (owner, November 14th, 2026)
-- `M2-09-admin-role-requirements-alignment`: decision 32 written into the requirements (documentation only)
-- `M2-10-admin-role-and-lead-visibility`: `admin` in the `UserRole` enum (one migration) and in `ROLES`/`STAFF_ROLES`; the matrix row in `permissions.ts`; the staff invite and role-change role lists (only `super_admin` invites or promotes an `admin`); assignees `sales`, `admin` and `super_admin` (the M2-08 rule stays); `GET /admin/leads` and `GET /admin/leads/:id` scoped to the assignee for `sales` (`404` for someone else's lead); `PATCH /admin/leads/:id` refusing an assignee change from `sales` (`403`); `403` on lead routes for `operations` and `accounts`; `GET /admin/dashboard` counting only the caller's leads for `sales`; export `openapi.json`
-- `M2-11-gmail-api-auth-email`: verification, reset and staff-invite emails sent from one Gmail account through the Gmail API instead of Resend, so they reach any address without a domain (owner, November 19th, 2026); every failed send is logged with a reason; `resend` removed; setup in `docs/reference/gmail-api-email-setup.md`
-- `M2-12-client-ip-behind-proxies`: read the visitor's real IP behind the Vercel rewrite and Render's proxy, so sessions record it and Better Auth's rate limits count per visitor; a forged header sent straight to Render is not trusted (owner, November 21st, 2026; found by the web's M2-01 live check)
-- `M2-13-leads-inbox-support`: lead number, sorting, multi-value include and exclude filters, search by lead number, `travelEndDate` on list rows, `GET /admin/staff/options` (owner, November 26th, 2026; from the web's M2-08 round 3 review; after `M3-05`)
-- `M2-14-profile-fields-and-avatars`: profile fields (second phone, city, preferred contact, emergency contact, date of birth), last sign-in and sign-in methods on `GET /me`, `image` on person references (owner, November 26th, 2026; before web M2-07)
-- `M2-15-staff-search-by-phone`: `q` on `GET /admin/staff` also matches the phone, however it is typed (`0300 1112233`, `+92 300 1112233`, `3001112233`) (owner, November 29th, 2026, web M2-06 Q1: phone search is a must; before web `M2-15-staff-search-by-phone`)
+- [M2-01](../specs/M2/M2-01-better-auth-setup.spec.md): Better Auth setup
+- [M2-02](../specs/M2/M2-02-roles-guard-and-permissions.spec.md): Roles guard and permissions
+- [M2-03](../specs/M2/M2-03-staff-invites-and-deactivation.spec.md): Staff invites and deactivation
+- [M2-04](../specs/M2/M2-04-leads-inbox-endpoints.spec.md): Leads inbox endpoints
+- [M2-05](../specs/M2/M2-05-profile-endpoints.spec.md): Profile endpoints
+- [M2-06](../specs/M2/M2-06-first-super-admin-seed.spec.md): First super admin seed
+- [M2-07](../specs/M2/M2-07-admin-dashboard-counts.spec.md): Admin dashboard counts
+- [M2-08](../specs/M2/M2-08-lead-assignee-required.spec.md): Lead assignee required after new
+- [M2-09](../specs/M2/M2-09-admin-role-requirements-alignment.spec.md): Admin role and lead visibility: requirements alignment (API)
+- [M2-10](../specs/M2/M2-10-admin-role-and-lead-visibility.spec.md): Admin role and lead visibility
+- [M2-11](../specs/M2/M2-11-gmail-api-auth-email.spec.md): Auth emails through the Gmail API
+- [M2-12](../specs/M2/M2-12-client-ip-behind-proxies.spec.md): Client IP behind the Vercel rewrite and Render's proxy
+- [M2-13](../specs/M2/M2-13-leads-inbox-support.spec.md): Leads inbox support
+- [M2-14](../specs/M2/M2-14-profile-fields-and-avatars.spec.md): Profile fields and avatars
+- [M2-15](../specs/M2/M2-15-staff-search-by-phone.spec.md): Staff search by phone
 
 ---
 

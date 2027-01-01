@@ -1,6 +1,6 @@
 # M6-05 Trip summary: notes
 
-Drafted December 6th, 2026. Spec `docs/specs/M6-05-trip-summary.spec.md`.
+Drafted December 6th, 2026. Spec `docs/specs/M6/M6-05-trip-summary.spec.md`.
 
 ## Found while drafting
 

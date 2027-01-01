@@ -1,6 +1,6 @@
 # M9-03 Google Contacts: notes
 
-Drafted December 31st, 2026. Decided before this spec (owner, December 27th, 2026): `docs/milestones/M9-owner-requests.md`, M9-03.
+Drafted December 31st, 2026. Decided before this spec (owner, December 27th, 2026): `shared: milestones/M9-owner-requests.md`, M9-03.
 
 ## What Google's documents say
 

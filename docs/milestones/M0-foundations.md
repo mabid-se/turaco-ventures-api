@@ -1,38 +1,35 @@
 # M0 - Foundations
 
-| Field              | Value                                                                                                                  |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Repo               | `turaco-api`                                                                                                           |
-| Previous milestone | none                                                                                                                   |
-| Counterpart        | `turaco-web` milestone M0 (this repo goes first: build the endpoint and export `openapi.json`)                         |
-| Standards          | `docs/STANDARDS.md`                                                                                                    |
-| Also read          | `docs/reference/project-structure.md`, `docs/reference/environments-and-deployment.md`, `docs/reference/tech-stack.md` |
+| Field              | Value                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| Repo               | `turaco-api`                                                                                                  |
+| State              | Built and live                                                                                                |
+| Previous milestone | none                                                                                                          |
+| Counterpart        | `turaco-web` milestone M0 (this repo goes first: build the endpoint and export `openapi.json`)                |
+| Standards          | `docs/STANDARDS.md`                                                                                           |
+| Also read          | `docs/reference/project-structure.md`, `docs/reference/deployment-runbook.md`, `docs/reference/tech-stack.md` |
 
-> Section numbers below refer to `docs/requirements-full.md`; see `docs/milestones/README.md` for the matching files.
-> Every task in this milestone starts with an approved spec (`docs/specs/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
+> Section numbers below are explained in `docs/milestones/README.md`.
+> Every task in this milestone starts with an approved spec (`docs/specs/<milestone>/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
 
-> **Manual setup first.** The owner creates the project and installs dependencies by hand using `docs/SETUP-M0.md`. That covers the manual half of `M0-01`. The agent then verifies it with Prompt 1 in `docs/prompts/README.md` and builds the remaining slices.
+## Slices
 
-## Suggested spec slices
+All built and merged. Open hand checks are in `docs/PROGRESS.md`.
 
-Suggestions only; split or merge as the work shows. Each line becomes one spec.
-
-- `M0-01-scaffold-and-tooling`: NestJS with npm, oxlint limits, Prettier, Vitest, Husky, lint-staged, commitlint (Tests: n/a for config)
-- `M0-02-config-and-env-validation`
-- `M0-03-prisma-and-test-database`: first migration, seed, protected test database, test helpers
-- `M0-04-global-validation-errors-logging`
-- `M0-05-swagger-and-openapi-export`: plus CI drift check
-- `M0-06-health-endpoint`
-- `M0-07-docker-and-deploy-pipeline`: revision 1 (November 1st, 2026) moved hosting to Render with one `ci.yml`; the Dockerfile stays as a fallback
-- `M0-08-requirements-alignment-with-web`: docs only; aligns the requirements with the owner's October 24th and 25th, 2026 decisions and the approved web M1 mockups (Tests: n/a)
-- `M0-09-requirements-alignment-with-web`: docs only; owner decisions 26 to 31 (auth in this API, public card parity and room types, website content fields, operations without payments, owner-only `cost_price`, notifications after launch) written into the requirements and milestones (November 9th, 2026; web `M0-16`; Tests: n/a)
-- `M0-10-production-install-without-tooling`: production installs without build and test tooling, so the CI audit passes while `picomatch` has no fixed version (November 18th, 2026; Tests: n/a)
-- `M0-11-prisma-transaction-wait`: one shared transaction limit in `PrismaService` (10 seconds to start, 15 to run), because a transaction that opens the first database connection itself failed after Prisma's 2 seconds (November 24th, 2026)
-- `M0-12-render-auth-variables`: `render.yaml` lists the six sign-in variables, so a new Render service asks for them (December 3rd, 2026; Tests: n/a)
-- `M0-13-dev-tooling-audit`: safe `npm audit fix` and removal of the unused `@nestjs/mau`; tooling audit from 11 issues to 5 (December 12th, 2026; Tests: n/a)
-- `M0-14-production-audit-es-toolkit`: safe `npm audit fix` for the high `es-toolkit` advisory that failed the CI production audit (December 27th, 2026; Tests: n/a)
-
-**Status (checked December 12th, 2026):** every M0 spec is `implemented` and the acceptance criteria hold: the live health URL and `/api/docs` answer `200`, CI migrates an empty database and runs every gate, and the hooks and the `_test` guard are in place. Two small items stay open in `docs/PROGRESS.md` (Decisions and known issues): the fallback Docker image is unbuilt since M0-10, and its health check calls the database route.
+- [M0-01](../specs/M0/M0-01-scaffold-and-tooling.spec.md): Scaffold and tooling
+- [M0-02](../specs/M0/M0-02-config-and-env-validation.spec.md): Config and env validation
+- [M0-03](../specs/M0/M0-03-prisma-and-test-database.spec.md): Prisma and test database
+- [M0-04](../specs/M0/M0-04-global-validation-errors-logging.spec.md): Global validation, errors and logging
+- [M0-05](../specs/M0/M0-05-swagger-and-openapi-export.spec.md): Swagger and OpenAPI export
+- [M0-06](../specs/M0/M0-06-health-endpoint.spec.md): Health endpoint
+- [M0-07](../specs/M0/M0-07-docker-and-deploy-pipeline.spec.md): Docker and deploy pipeline
+- [M0-08](../specs/M0/M0-08-requirements-alignment-with-web.spec.md): Requirements alignment with the web mockups
+- [M0-09](../specs/M0/M0-09-requirements-alignment-with-web.spec.md): Requirements alignment with the web (November 2026)
+- [M0-10](../specs/M0/M0-10-production-install-without-tooling.spec.md): Production install without build and test tooling
+- [M0-11](../specs/M0/M0-11-prisma-transaction-wait.spec.md): Prisma transaction wait
+- [M0-12](../specs/M0/M0-12-render-auth-variables.spec.md): Auth variables in render.yaml
+- [M0-13](../specs/M0/M0-13-dev-tooling-audit.spec.md): Dev tooling audit cleanup
+- [M0-14](../specs/M0/M0-14-production-audit-es-toolkit.spec.md): Production audit fix (es-toolkit)
 
 ---
 

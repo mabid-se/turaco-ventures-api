@@ -5,7 +5,7 @@ Repo: api
 Related spec: API `M4-05-quotation-pdf`, `M4-06-share-link-and-public-quote`; web M9-10 (builder form and share page, not written yet); M9-11 (receipt, same design)
 Drafted: December 28th, 2026
 Approved: December 28th, 2026 (owner, in chat: "approved"), after the total-only rule (Q4) and design D (Q5)
-Notes: `docs/specs/m9-10-quotation-pdf-design.notes.md` (samples compared, reasons)
+Notes: `docs/specs/M9/m9-10-quotation-pdf-design.notes.md` (samples compared, reasons)
 
 ## Goal
 

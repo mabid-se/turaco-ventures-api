@@ -6,7 +6,7 @@ Related spec: API `M6-05` (trip summary), `M6-03` (payments), `M6-02` (expenses)
 Drafted: December 6th, 2026
 Approved: December 6th, 2026 (owner)
 Implemented: December 6th, 2026
-Notes: `docs/specs/m6-06-reports-and-csv.notes.md`
+Notes: `docs/specs/M6/m6-06-reports-and-csv.notes.md`
 
 ## Goal
 

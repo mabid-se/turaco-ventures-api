@@ -113,7 +113,7 @@ There is no `400` (no input) and no `404` (no id in the path).
 
 ## Decisions (November 14th, 2026)
 
-- Q1 "New leads" means every lead still in status `new` (nobody has started on it yet), of any age, source or assignee, not soft deleted. It matches `GET /admin/leads?status=new`, so the dashboard card links straight to that list (owner). The owner also asked that a lead must have an assignee once it leaves `new` (widened from `in_discussion` to every later status in R3). That rule changes `PATCH /admin/leads/:id`, not this endpoint, so it became its own task, `docs/specs/M2-08-lead-assignee-required.spec.md` (merged first). AC-4 here sends an assignee with the status change, as M2-08 requires.
+- Q1 "New leads" means every lead still in status `new` (nobody has started on it yet), of any age, source or assignee, not soft deleted. It matches `GET /admin/leads?status=new`, so the dashboard card links straight to that list (owner). The owner also asked that a lead must have an assignee once it leaves `new` (widened from `in_discussion` to every later status in R3). That rule changes `PATCH /admin/leads/:id`, not this endpoint, so it became its own task, `docs/specs/M2/M2-08-lead-assignee-required.spec.md` (merged first). AC-4 here sends an assignee with the status change, as M2-08 requires.
 - Q2 `openQuotations` and `upcomingTripRuns` are `0` until M4 and M6, not `null`, as both milestone files say (owner). The web type stays `number`.
 - Q3 All four staff roles see the same numbers (owner). A personal count, if wanted later, is a new field (for example `myNewLeads`), not a change to these three.
 

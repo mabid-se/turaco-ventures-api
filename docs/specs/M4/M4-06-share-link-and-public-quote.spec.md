@@ -6,7 +6,7 @@ Related spec: API `M4-03-quotation-crud-and-preview`, `M4-04-quotation-numbering
 Drafted: December 2nd, 2026
 Approved: December 2nd, 2026 (owner)
 Implemented: December 2nd, 2026
-Notes: `docs/specs/m4-06-share-link-and-public-quote.notes.md` (owner Q&A)
+Notes: `docs/specs/M4/m4-06-share-link-and-public-quote.notes.md` (owner Q&A)
 
 ## Goal
 

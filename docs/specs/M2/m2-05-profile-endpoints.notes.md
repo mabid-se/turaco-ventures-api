@@ -1,7 +1,7 @@
 # M2-05 profile endpoints notes
 
 Date: November 13th, 2026
-Spec: `docs/specs/M2-05-profile-endpoints.spec.md`
+Spec: `docs/specs/M2/M2-05-profile-endpoints.spec.md`
 Web counterparts: `M2-00-auth-client-and-rewrites` (session from `GET /me`), `M2-07-profile-page` (`/account/profile`)
 
 ## Q&A decisions (owner confirmed)

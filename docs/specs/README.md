@@ -1,4 +1,4 @@
-<!-- Extracted from section 17 of docs/requirements-full.md. -->
+<!-- The section numbers come from the first requirements document (shared: archive/); specs still use them. -->
 
 ## 17. Spec-first workflow
 
@@ -23,7 +23,7 @@
 - **Never drop or rename a required section.** If one does not apply, keep the heading and write `Not applicable: <reason>` (for example "API contract" in a mockup spec).
 - **Extra sections are welcome** wherever they make the spec clearer (suggestions are listed below the table). Put each extra where it reads best, keep the required sections in their order, and keep `Test evidence` last. Keep the whole spec short.
 - **Metadata lines under the title** (they are not sections): `Status: draft | approved | implemented`, `Repo: api`, `Related spec: <id or none>`, and `Approved: <date>` once the owner approves (date written like `May 12th, 2026`). The agent drafts the spec as `draft`; the owner approves by changing the status; only then does the TDD loop start.
-- **Location and naming:** `docs/specs/<milestone>-<nn>-<slug>.spec.md`, for example `docs/specs/M3-02-hotels-api.spec.md`. The title line is the ID plus a short title (for example `# M3-02 Hotels admin API`). The ID appears in the branch name and commit messages.
+- **Location and naming:** `docs/specs/<milestone>/<milestone>-<nn>-<slug>.spec.md`, for example `docs/specs/M3/M3-02-hotels-api.spec.md`. The title line is the ID plus a short title (for example `# M3-02 Hotels admin API`). The ID appears in the branch name and commit messages.
 - **Open questions:** unknowns go in an `## Open questions` section (an extra). The agent asks about them in its reply instead of guessing. The section must be empty (or removed) before the owner approves.
 - **Size:** one slice per spec, about ten acceptance criteria at most, one to two pages. Short specs save credits because the agent re-reads them often.
 - **Traceability:** number the acceptance criteria (`AC-1`, `AC-2`), each in Given / When / Then form. Every criterion has at least one test, and the **Test evidence** section lists them. Commits mention the spec ID.

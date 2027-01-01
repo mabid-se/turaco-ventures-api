@@ -6,7 +6,7 @@ Related spec: API `M6-01` (trip runs), `M6-04` (receipt PDF and WhatsApp text, l
 Drafted: December 5th, 2026
 Approved: December 5th, 2026 (owner)
 Implemented: December 5th, 2026
-Notes: `docs/specs/m6-03-payments-and-receipt-numbers.notes.md`
+Notes: `docs/specs/M6/m6-03-payments-and-receipt-numbers.notes.md`
 
 ## Goal
 

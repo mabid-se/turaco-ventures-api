@@ -1,6 +1,6 @@
 # M9-02 Readable ids in addresses: notes
 
-Drafted December 31st, 2026. The request: `docs/milestones/M9-owner-requests.md`, M9-02.
+Drafted December 31st, 2026. The request: `shared: milestones/M9-owner-requests.md`, M9-02.
 
 ## Why the lead address has dashes
 

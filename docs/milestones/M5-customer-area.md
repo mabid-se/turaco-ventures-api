@@ -3,27 +3,28 @@
 | Field              | Value                                                                                          |
 | ------------------ | ---------------------------------------------------------------------------------------------- |
 | Repo               | `turaco-api`                                                                                   |
+| State              | Built and live                                                                                 |
 | Previous milestone | M4                                                                                             |
 | Counterpart        | `turaco-web` milestone M5 (this repo goes first: build the endpoint and export `openapi.json`) |
 | Standards          | `docs/STANDARDS.md`                                                                            |
 | Also read          | `docs/reference/roles-and-permissions.md`, `docs/reference/database.md`                        |
 
-> Section numbers below refer to `docs/requirements-full.md`; see `docs/milestones/README.md` for the matching files.
-> Every task in this milestone starts with an approved spec (`docs/specs/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
+> Section numbers below are explained in `docs/milestones/README.md`.
+> Every task in this milestone starts with an approved spec (`docs/specs/<milestone>/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
 
-## Suggested spec slices
+## Slices
 
-Suggestions only; split or merge as the work shows. Each line becomes one spec.
+All built and merged. Open hand checks are in `docs/PROGRESS.md`.
 
-- `M5-01-me-quotes`
-- `M5-02-me-itineraries`
-- `M5-03-me-payments-and-receipts`
-- `M5-04-booking-requests-customer`
-- `M5-05-booking-requests-admin`
-- `M5-06-link-earlier-leads-to-account`
-- `M5-07-reviews-customer`: post, list, edit and delete own pending reviews
-- `M5-08-reviews-moderation-and-public`: staff publish, reject and feature; public list and trip average
-- `M5-09-quotations-customer-filter` (owner, December 10th, 2026; web `M5-06` Q1 B): a customer filter on `GET /admin/quotations` (`listQuotations`), so the staff booking request sheet lists only that customer's quotations to link. Built and merged in PR #86 on December 10th, 2026
+- [M5-01](../specs/M5/M5-01-me-quotes.spec.md): Customer quotes (`/me/quotes`)
+- [M5-02](../specs/M5/M5-02-me-itineraries.spec.md): Customer itineraries (`/me/itineraries`)
+- [M5-03](../specs/M5/M5-03-me-payments-and-receipts.spec.md): Customer payments and receipts (`/me/payments`)
+- [M5-04](../specs/M5/M5-04-booking-requests-customer.spec.md): Booking requests (customer)
+- [M5-05](../specs/M5/M5-05-booking-requests-admin.spec.md): Booking requests (staff)
+- [M5-06](../specs/M5/M5-06-link-earlier-leads-to-account.spec.md): Link earlier leads to a customer account
+- [M5-07](../specs/M5/M5-07-reviews-customer.spec.md): Reviews (customer)
+- [M5-08](../specs/M5/M5-08-reviews-moderation-and-public.spec.md): Reviews moderation and public list
+- [M5-09](../specs/M5/M5-09-quotations-customer-filter.spec.md): Customer filter on the staff quotations list
 
 ---
 

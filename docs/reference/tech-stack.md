@@ -1,4 +1,4 @@
-<!-- Extracted from the full requirements document (docs/requirements-full.md). Section numbers are kept so cross-references still work. -->
+<!-- The section numbers come from the first requirements document (shared: archive/); specs still use them. -->
 
 ## 3. Tech stack (backend)
 
@@ -25,6 +25,6 @@
 **Notes from a verified Nest 12 scaffold (October 2026)**
 
 - `nest new` now produces an **ESM** project (`"type": "module"`): relative imports in source files end in `.js` (`import { AppModule } from './app.module.js'`), even though the files are `.ts`. This surprises people; `AGENTS.md` states it so agents do not break it.
-- The scaffold's sample e2e test imports `supertest/types`, which fails `tsc --noEmit`. Fix it once (see `docs/SETUP-M0.md`).
-- Prisma 7 needs a **driver adapter** (`@prisma/adapter-pg`) and a `prisma.config.ts`; the client is generated into `src/generated/prisma` (git-ignored). Details in `docs/SETUP-M0.md`.
+- The scaffold's sample e2e test imports `supertest/types`, which fails `tsc --noEmit`. It was fixed once in M0-01.
+- Prisma 7 needs a **driver adapter** (`@prisma/adapter-pg`) and a `prisma.config.ts`; the client is generated into `src/generated/prisma` (git-ignored).
 - npm 10.9.x can crash on this dependency tree (`Cannot read properties of null (reading 'edgesOut')`). Update npm, then install again. npm 12 also blocks dependency install scripts until you approve them (`npm install-scripts approve <package>`).

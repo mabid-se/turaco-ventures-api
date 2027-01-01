@@ -1,7 +1,7 @@
 # M2-06 first super admin seed notes
 
 Date: November 13th, 2026
-Spec: `docs/specs/M2-06-first-super-admin-seed.spec.md`
+Spec: `docs/specs/M2/M2-06-first-super-admin-seed.spec.md`
 Web counterparts: none (the seeded super admin uses the existing web login page)
 
 ## Q&A decisions (owner confirmed)

@@ -1,4 +1,4 @@
-<!-- Extracted from the full requirements document (docs/requirements-full.md). Section numbers are kept so cross-references still work. -->
+<!-- The section numbers come from the first requirements document (shared: archive/); specs still use them. -->
 
 ## 8. API conventions (apply to every endpoint)
 

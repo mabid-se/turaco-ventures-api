@@ -2,7 +2,7 @@
 
 Status: implemented
 Repo: api
-Related spec: none (no web counterpart); baseline numbers in `docs/specs/m7-03-test-coverage-review.notes.md`
+Related spec: none (no web counterpart); baseline numbers in `docs/specs/M7/m7-03-test-coverage-review.notes.md`
 Drafted: December 6th, 2026
 Approved: December 6th, 2026 (owner)
 Implemented: December 6th, 2026

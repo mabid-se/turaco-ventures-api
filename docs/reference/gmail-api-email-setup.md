@@ -2,7 +2,7 @@
 
 Status: implemented (spec `M2-11-gmail-api-auth-email`, merged in PR #39 on November 20th, 2026)
 Applies to: `turaco-api` (local `.env` and Render)
-Replaces: `docs/reference/auth-email-setup.md` (Resend)
+Replaces: `docs/reference/gmail-api-email-setup.md` (Resend)
 
 This guide makes the API send verification, password-reset and staff-invite
 emails from one Gmail account, through the Gmail API. It reaches any email

@@ -6,7 +6,7 @@ Related spec: API `M4-03-quotation-crud-and-preview` (where `level` was added), 
 Drafted: December 7th, 2026
 Approved: December 7th, 2026 (owner)
 Implemented: December 7th, 2026 (merged in PR #82)
-Notes: `docs/specs/m4-10-drop-quotation-level.notes.md` (owner Q&A)
+Notes: `docs/specs/M4/m4-10-drop-quotation-level.notes.md` (owner Q&A)
 Decisions: Q2 B (owner, December 7th, 2026): never delete data for good; the column stays, unused
 Tests: first (HTTP e2e), see Test evidence
 

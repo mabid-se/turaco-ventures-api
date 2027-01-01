@@ -5,7 +5,7 @@ Repo: api
 Related spec: API `M2-11-gmail-api-auth-email` (same way of signing in to Google), `M9-02-readable-ids`; web M9-03 (not written yet)
 Drafted: December 31st, 2026
 Approved: December 31st, 2026 (owner, in chat)
-Notes: `docs/specs/m9-03-google-contacts.notes.md` (Google's rules, reasons)
+Notes: `docs/specs/M9/m9-03-google-contacts.notes.md` (Google's rules, reasons)
 Setup: `docs/reference/google-contacts-setup.md`
 
 ## Goal

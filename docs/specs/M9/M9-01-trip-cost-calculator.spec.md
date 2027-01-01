@@ -5,7 +5,7 @@ Repo: api
 Related spec: API `M4-03-quotation-crud-and-preview` (same preview idea), `M3-05-trips-crud`; web M9-01 (not written yet)
 Drafted: December 30th, 2026
 Approved: December 30th, 2026 (owner, in chat: "keep suggestions approved", the recommended answer to every question)
-Notes: `docs/specs/m9-01-trip-cost-calculator.notes.md` (the Excel sheet compared, reasons)
+Notes: `docs/specs/M9/m9-01-trip-cost-calculator.notes.md` (the Excel sheet compared, reasons)
 
 ## Goal
 

@@ -6,7 +6,7 @@ Related spec: web `M4-02-add-lead-and-lead-detail` Q3 (the owner's request); web
 Drafted: December 7th, 2026
 Approved: December 7th, 2026 (owner)
 Implemented: December 7th, 2026 (branch `M4-12-13-AdminsContent-QuickQuoteRules`, with M4-13)
-Notes: `docs/specs/m4-12-admins-manage-content.notes.md`
+Notes: `docs/specs/M4/m4-12-admins-manage-content.notes.md`
 Decisions (owner, December 7th, 2026): Q1 A: admins archive content like operations. Q2 C: vendors stay with the super admin and operations.
 Tests: first (unit and HTTP e2e), see Test evidence
 

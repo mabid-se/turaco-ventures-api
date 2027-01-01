@@ -6,7 +6,7 @@ Related spec: API `M5-04-booking-requests-customer`, `M2-13-leads-inbox-support`
 Drafted: December 3rd, 2026
 Approved: December 3rd, 2026 (owner)
 Implemented: December 3rd, 2026
-Notes: `docs/specs/m5-05-booking-requests-admin.notes.md` (owner Q&A)
+Notes: `docs/specs/M5/m5-05-booking-requests-admin.notes.md` (owner Q&A)
 
 ## Goal
 

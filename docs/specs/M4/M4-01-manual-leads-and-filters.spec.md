@@ -6,7 +6,7 @@ Related spec: API `M1-04-quote-request-and-contact` (field rules reused), `M2-10
 Drafted: November 29th, 2026
 Approved: November 29th, 2026 (owner)
 Implemented: November 30th, 2026
-Notes: `docs/specs/m4-01-manual-leads-and-filters.notes.md` (owner Q&A)
+Notes: `docs/specs/M4/m4-01-manual-leads-and-filters.notes.md` (owner Q&A)
 Tests: first (unit + HTTP e2e), see Test evidence
 
 ## Goal

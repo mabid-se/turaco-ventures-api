@@ -5,7 +5,7 @@ Repo: api
 Related spec: none (CI test database from `M0-07-docker-and-deploy-pipeline`)
 Drafted: December 3rd, 2026
 Approved: December 3rd, 2026 (owner)
-Notes: `docs/specs/m4-09-fast-local-e2e.notes.md` (options weighed, owner choice)
+Notes: `docs/specs/M4/m4-09-fast-local-e2e.notes.md` (options weighed, owner choice)
 
 ## Goal
 

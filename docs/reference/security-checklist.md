@@ -1,9 +1,9 @@
-<!-- Extracted from the full requirements document (docs/requirements-full.md). Section numbers are kept so cross-references still work. -->
+<!-- The section numbers come from the first requirements document (shared: archive/); specs still use them. -->
 
 ## 11. Security checklist (beginner version)
 
 Reviewed December 12th, 2026 (spec `M7-05-security-review`; the first pass is in
-`docs/specs/m7-05-security-review.notes.md`). Each item names its evidence.
+`docs/specs/M7/m7-05-security-review.notes.md`). Each item names its evidence.
 "Owner action" items are built and wait for one step by the owner after the merge.
 
 - [x] All secrets in environment variables, never in git: the config module validates them at start and never prints them; `render.yaml` marks them `sync: false`; `.env` is git-ignored. Tokens in links are masked in the request log (`src/common/logging/logging.logic.spec.ts`, M7-05).

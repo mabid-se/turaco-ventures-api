@@ -4,7 +4,7 @@ Status: implemented
 Approved: October 19th, 2026
 Repo: api
 Related spec: none (web counterpart: its own M0-01 scaffold spec)
-Plan: docs/specs/M0-01-scaffold-and-tooling.plan.md
+Plan: docs/specs/M0/M0-01-scaffold-and-tooling.plan.md
 
 ## Goal
 

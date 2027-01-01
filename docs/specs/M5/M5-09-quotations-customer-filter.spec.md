@@ -5,7 +5,7 @@ Repo: api
 Related spec: API `M4-03` (quotations list), `M5-05` (link a quotation to a booking request); web `M5-06` (booking requests screen, Q1 B)
 Drafted: December 10th, 2026
 Approved: December 10th, 2026
-Notes: `docs/specs/m5-09-quotations-customer-filter.notes.md`
+Notes: `docs/specs/M5/m5-09-quotations-customer-filter.notes.md`
 
 ## Goal
 

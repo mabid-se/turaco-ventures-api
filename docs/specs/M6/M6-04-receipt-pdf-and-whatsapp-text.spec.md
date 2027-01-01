@@ -6,7 +6,7 @@ Related spec: API `M6-03` (payments), `M4-05` (quotation PDF), `M4-07` (quotatio
 Drafted: December 5th, 2026
 Approved: December 5th, 2026 (owner)
 Implemented: December 5th, 2026
-Notes: `docs/specs/m6-04-receipt-pdf-and-whatsapp-text.notes.md`
+Notes: `docs/specs/M6/m6-04-receipt-pdf-and-whatsapp-text.notes.md`
 
 ## Goal
 

@@ -3,7 +3,7 @@
 Status: implemented
 Implemented: November 9th, 2026
 Repo: api
-Related spec: `docs/specs/M0-09-requirements-alignment-with-web.spec.md` (decisions 27 and 28), web M1 pages (`turaco-web` M1-03 to M1-06)
+Related spec: `docs/specs/M0/M0-09-requirements-alignment-with-web.spec.md` (decisions 27 and 28), web M1 pages (`turaco-web` M1-03 to M1-06)
 Tests: first (unit + HTTP e2e), see Test evidence
 Drafted: November 9th, 2026
 Approved: November 9th, 2026

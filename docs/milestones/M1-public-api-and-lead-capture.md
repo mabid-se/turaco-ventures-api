@@ -3,29 +3,29 @@
 | Field              | Value                                                                                                    |
 | ------------------ | -------------------------------------------------------------------------------------------------------- |
 | Repo               | `turaco-api`                                                                                             |
+| State              | Built and live                                                                                           |
 | Previous milestone | M0                                                                                                       |
 | Counterpart        | `turaco-web` milestone M1 (this repo goes first: build the endpoint and export `openapi.json`)           |
 | Standards          | `docs/STANDARDS.md`                                                                                      |
 | Also read          | `docs/reference/database.md`, `docs/reference/api-conventions.md`, `docs/reference/quotation-pricing.md` |
 
-> Section numbers below refer to `docs/requirements-full.md`; see `docs/milestones/README.md` for the matching files.
-> Every task in this milestone starts with an approved spec (`docs/specs/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
+> Section numbers below are explained in `docs/milestones/README.md`.
+> Every task in this milestone starts with an approved spec (`docs/specs/<milestone>/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
 
-## Suggested spec slices
+## Slices
 
-Suggestions only; split or merge as the work shows. Each line becomes one spec.
+All built and merged. Open hand checks are in `docs/PROGRESS.md`.
 
-- `M1-01-public-destinations`
-- `M1-02-public-trips`
-- `M1-03-public-hotels-and-vehicles`: prices only when public
-- `M1-04-quote-request-and-contact`: lead creation, Turnstile, honeypot, throttling, duplicate check, submission key
-- `M1-05-quote-request-response-and-add-ons-note`: keep quote requests lead-only and return add-on guidance when no hotel/vehicle is selected
-- `M1-06-seed-starter-content`: fills the M1-07 card fields too
-- `M1-07-public-card-fields-and-types` (added November 6th, 2026, from the web M1-01 review; build before M1-06): every field the website cards show comes from the list endpoints (trip `primaryDestination`, `bestSeason`, `nextDeparture`, `savings`, `cardNote`; destination `bestSeason`, `tripCount`), and the 11 public fields typed `object` in `openapi.json` get string or number types. Spec `docs/specs/M1-07-public-card-fields-and-types.spec.md` (implemented November 8th, 2026)
-- `M1-08-public-listing-and-quote-parity` (added November 9th, 2026, spec `docs/specs/M0-09-requirements-alignment-with-web.spec.md`; build before the web's M1-03 to M1-06): hotel and vehicle `images[]` with captions, destination hotels with the full hotel card, public room types and an optional `roomTypeId` on hotel requests, captions on every public image, timed stops per trip day, destination `seasonMonths` with a derived `bestSeason`, `travelTips` as a list, attraction `sort_order`, `both` in the trip type filter and `sort=next_departure`
-- `M1-09-hotel-request-by-destination` (added November 14th, 2026, from the web spec `M1-06-request-quote-form`, Decision Q1; build before the web's M1-06; implemented November 14th, 2026): a hotel quote request may name a destination (`destinationId`, or `destinationText` for a place that is not listed) instead of a hotel, for "Let us choose a hotel" and for destinations with no listed hotels (for example Fairy Meadows, whose page offers a hotel quote). Today `validateHotelRules` answers "Choose at least one hotel". The spec decides where the room count goes when no hotel is named (for example a top-level `rooms`, or a hotel item without `hotelId`), how the duplicate check (`409`) compares such a request (phone, hotel request, destination or its text, check-in date), and the error messages; a request that names a listed hotel keeps today's rules. Then export `openapi.json` for the web. No other quote field changes: the destination dropdown and the visitor's own place are already `destinationId` and `destinationText` (web M1-06 Decision Q2), and `startCity` is already free text for any city in Pakistan (Decision Q5)
-
-**Status (checked December 14th, 2026):** every M1 spec is `implemented` and the acceptance criteria hold: the HTTP tests cover each one, and a real quote request was saved on the live site on November 25th, 2026 (M0-11 live check). The web built its M1 pages by November 15th, 2026. Later slices changed the quote request: `M4-11-quick-quote-required-fields` makes city and preferred contact required, `M4-13-quick-quote-rules` allows a "not sure" trip, hotel or vehicle with no days, rooms or vehicle count and shows the add-on note only on trip requests, and `M7-09-refused-requests-and-ip-blocks` records failed Turnstile checks and throttled requests. One owner item stays open in `docs/PROGRESS.md`: the Turnstile check on the live site.
+- [M1-01](../specs/M1/M1-01-public-destinations.spec.md): Public destinations API
+- [M1-02](../specs/M1/M1-02-public-trips.spec.md): Public trips API
+- [M1-03](../specs/M1/M1-03-public-hotels-and-vehicles.spec.md): Public hotels and vehicles API
+- [M1-04](../specs/M1/M1-04-quote-request-and-contact.spec.md): Quote requests and contact form
+- [M1-05](../specs/M1/M1-05-quote-request-response-and-add-ons-note.spec.md): Quote request response and add-on note
+- [M1-06](../specs/M1/M1-06-seed-starter-content.spec.md): Seed starter content for M1 public website
+- [M1-07](../specs/M1/M1-07-public-card-fields-and-types.spec.md): Public card fields and OpenAPI types
+- [M1-08](../specs/M1/M1-08-public-listing-and-quote-parity.spec.md): Public listing and quote parity
+- [M1-09](../specs/M1/M1-09-hotel-request-by-destination.spec.md): Hotel request by destination
+- [M1-10](../specs/M1/M1-10-remove-public-start-city.spec.md): Remove public startCity
 
 ---
 

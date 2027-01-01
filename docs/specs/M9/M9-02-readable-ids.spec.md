@@ -5,7 +5,7 @@ Repo: api
 Related spec: API `M2-13` (lead numbers), `M3-09` (vendor codes), `M4-03` (quotation numbers); web M9-02 (not written yet)
 Drafted: December 31st, 2026
 Approved: December 31st, 2026 (owner, in chat)
-Notes: `docs/specs/m9-02-readable-ids.notes.md` (reasons, the web address rule, full list of routes)
+Notes: `docs/specs/M9/m9-02-readable-ids.notes.md` (reasons, the web address rule, full list of routes)
 
 ## Goal
 

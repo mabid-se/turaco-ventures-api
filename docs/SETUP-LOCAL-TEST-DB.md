@@ -1,6 +1,6 @@
 # Local test database (Windows)
 
-Spec: `docs/specs/M4-09-fast-local-e2e.spec.md`.
+Spec: `docs/specs/M4/M4-09-fast-local-e2e.spec.md`.
 
 ## Why a local Postgres
 
@@ -8,7 +8,7 @@ Spec: `docs/specs/M4-09-fast-local-e2e.spec.md`.
 - Against Neon every query crosses the internet, so a full `npm test` took about 1.5 hours.
 - Against a Postgres on this machine it took 6.4 minutes (December 3rd, 2026: 885 unit and 466 HTTP tests, all passing).
 - CI already tests against a Postgres 17 on the runner, so local runs now match CI.
-- Chosen over Docker (lighter on Windows, no WSL2) and over running only part of the suite. The options weighed are in `docs/specs/m4-09-fast-local-e2e.notes.md`.
+- Chosen over Docker (lighter on Windows, no WSL2) and over running only part of the suite. The options weighed are in `docs/specs/M4/m4-09-fast-local-e2e.notes.md`.
 
 ## Test groups (M9-13)
 
@@ -143,7 +143,7 @@ For a group's database, drop it the same way (for example `turaco_2_test`); the 
 
 `npm run db:seed:e2e` fills a database whose name ends in `_test` with the starter content and six test
 accounts, one per role, all with the password in `E2E_SEED_PASSWORD` (emails in
-`docs/specs/M7-10-e2e-test-seed.spec.md`). The web's nightly Maestro workflow runs it on a throwaway Postgres.
+`docs/specs/M7/M7-10-e2e-test-seed.spec.md`). The web's nightly Maestro workflow runs it on a throwaway Postgres.
 It reads `DIRECT_URL` (else `DATABASE_URL`) and refuses any other database name, so on your laptop it refuses
 the Neon dev database. The HTTP tests empty their databases before each test, so seeding it by hand does not last.
 

@@ -62,4 +62,4 @@ The 2021 sample says 11 adults and 4 kids in the text but 5 adults and 1 child i
 3. Create an API token: Object Read only, for this bucket only.
 4. Render, service `turaco-api`, Environment: enter the three `PRIVATE_STORAGE_` settings.
 5. On your computer: run `npx prisma migrate dev` once. The three settings in `.env` are optional; without them, receipts are unsigned.
-6. Keep a private backup of `docs/signatures/` (already in `docs/OWNER-CHECKLIST.md`).
+6. Keep a private backup of `docs/signatures/` (already in `shared: MY-CHECKLIST.md`).

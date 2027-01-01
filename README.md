@@ -87,7 +87,7 @@ Database commands go through `npx prisma`: `npx prisma migrate dev --name <short
 - Outside production, Swagger UI is at `/api/docs` and the raw document at `/api/docs-json`. In production
   both answer `404`.
 - After any endpoint change run `npm run openapi:export` and commit `openapi.json` with the change.
-- In the web repo (`turaco-ventures`), run `npm run api:sync` then `npm run api:generate` to copy the file and rebuild the typed client.
+- In the web repo (`turaco-ventures`), run `npm run generate:type`: it copies the file and rebuilds the typed client.
 
 ## Deploy and restore
 

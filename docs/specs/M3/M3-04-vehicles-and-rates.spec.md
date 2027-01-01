@@ -6,7 +6,7 @@ Related spec: API `M1-03` and `M1-08` (public vehicle cards read what this slice
 Drafted: November 25th, 2026
 Approved: November 25th, 2026 (owner, in chat: "keep suggestions and specs approved if no more questions.")
 Implemented: November 25th, 2026
-Notes: `docs/specs/m3-04-vehicles-and-rates.notes.md`
+Notes: `docs/specs/M3/m3-04-vehicles-and-rates.notes.md`
 
 ## Goal
 

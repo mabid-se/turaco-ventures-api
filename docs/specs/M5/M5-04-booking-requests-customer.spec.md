@@ -6,7 +6,7 @@ Related spec: API `M5-05-booking-requests-admin`; web M5 customer account
 Drafted: December 3rd, 2026
 Approved: December 3rd, 2026 (owner)
 Implemented: December 3rd, 2026
-Notes: `docs/specs/m5-04-booking-requests-customer.notes.md` (owner Q&A)
+Notes: `docs/specs/M5/m5-04-booking-requests-customer.notes.md` (owner Q&A)
 
 ## Goal
 

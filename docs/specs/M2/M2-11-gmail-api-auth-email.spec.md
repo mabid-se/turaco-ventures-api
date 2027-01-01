@@ -6,7 +6,7 @@ Related spec: API `M2-01-better-auth-setup`, API `M2-03-staff-invites-and-deacti
 Drafted: November 19th, 2026
 Approved: November 20th, 2026 (owner, in chat: "approve spec m2-11 and run prompt b")
 Implemented: November 20th, 2026 (PR #39)
-Notes: `docs/specs/m2-11-gmail-api-auth-email.notes.md`. Setup guide: `docs/reference/gmail-api-email-setup.md`
+Notes: `docs/specs/M2/m2-11-gmail-api-auth-email.notes.md`. Setup guide: `docs/reference/gmail-api-email-setup.md`
 
 ## Goal
 

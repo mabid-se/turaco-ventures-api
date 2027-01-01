@@ -6,7 +6,7 @@ Related spec: API `M2-04-leads-inbox-endpoints`, `M2-10-admin-role-and-lead-visi
 Drafted: November 27th, 2026
 Approved: November 27th, 2026 (owner)
 Implemented: November 28th, 2026
-Notes: `docs/specs/m2-13-leads-inbox-support.notes.md` (owner Q&A)
+Notes: `docs/specs/M2/m2-13-leads-inbox-support.notes.md` (owner Q&A)
 Tests: first (unit + HTTP e2e), see Test evidence
 
 ## Goal

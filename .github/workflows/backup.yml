@@ -1,7 +1,7 @@
 name: backup
 
 # Nightly backup of the production database, with a restore test on every run
-# (spec docs/specs/M7-02-backups-and-restore-test.spec.md, runbook
+# (spec docs/specs/M7/M7-02-backups-and-restore-test.spec.md, runbook
 # docs/reference/backup-and-restore.md).
 # 1. Count production's rows, then dump it (read-only database user).
 # 2. Upload the dump to the private R2 bucket.

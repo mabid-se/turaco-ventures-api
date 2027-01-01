@@ -1,6 +1,6 @@
 # M6-01b Trip run staff: notes
 
-Drafted December 12th, 2026. Spec `docs/specs/M6-01b-trip-run-staff.spec.md`.
+Drafted December 12th, 2026. Spec `docs/specs/M6/M6-01b-trip-run-staff.spec.md`.
 
 ## Where this comes from
 

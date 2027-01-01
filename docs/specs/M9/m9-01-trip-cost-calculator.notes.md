@@ -1,7 +1,7 @@
 # M9-01 Trip cost calculator: notes
 
 Drafted December 30th, 2026, from `docs/sample quotes/25 - Rate List.xlsx`. Every formula in its 7 tabs was read.
-Decided before this spec (owner, December 27th, 2026): `docs/milestones/M9-owner-requests.md`, M9-01.
+Decided before this spec (owner, December 27th, 2026): `shared: milestones/M9-owner-requests.md`, M9-01.
 
 ## Slips in the sheet
 

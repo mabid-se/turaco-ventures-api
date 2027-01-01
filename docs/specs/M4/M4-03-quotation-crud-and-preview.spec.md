@@ -6,7 +6,7 @@ Related spec: API `M4-02-pricing-logic` (prices every line), `M4-01-manual-leads
 Drafted: December 1st, 2026
 Approved: December 1st, 2026 (owner)
 Implemented: December 1st, 2026
-Notes: `docs/specs/m4-03-quotation-crud-and-preview.notes.md` (owner Q&A)
+Notes: `docs/specs/M4/m4-03-quotation-crud-and-preview.notes.md` (owner Q&A)
 
 ## Goal
 

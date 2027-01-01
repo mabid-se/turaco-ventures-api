@@ -13,8 +13,19 @@ prefer simple, conventional solutions over clever ones.
 ## Project map (read once)
 
 Two repos, no monorepo: `turaco-api` (NestJS) and `turaco-web` (Next.js), side by side on the owner's machine. For every slice the API is built first; the web repo then syncs `openapi.json` and generates its client.
-Milestones: M0 foundations; M1 public website and lead capture (go-live #1); M2 authentication, roles and admin shell; M3 content (destinations, trips, hotels, transport, vendors); M4 leads and quotations (PDF, share link, WhatsApp text); M5 customer account and booking requests; M6 trip operations and finance (expenses, payments, receipts, profit and loss); M7 hardening and launch.
+Milestones: M0 foundations; M1 public website and lead capture (go-live #1); M2 authentication, roles and admin shell; M3 content (destinations, trips, hotels, transport, vendors); M4 leads and quotations (PDF, share link, WhatsApp text); M5 customer account and booking requests; M6 trip operations and finance (expenses, payments, receipts, profit and loss); M7 hardening and launch; M8 interactive experience (web only, on hold); M9 owner requests (built; shared: milestones/M9-owner-requests.md).
 The current milestone and next task are in docs/PROGRESS.md. Prompts the owner uses: docs/prompts/README.md.
+
+## Documents (owner, January 2nd, 2027)
+
+Three folders side by side: this repo, the other repo and `turaco-ventures-docs` (shared). In documents, paths start with
+`api:`, `web:` or `shared:`. Each fact is written in one place: what only this app needs stays here, what both need is shared.
+When a slice is finished, in the same turn:
+
+- its line in `docs/PROGRESS.md` (one line, no history) and its spec in `docs/specs/M<number>/`;
+- `shared: TEST-FLOW.md` when a person can see or do something new;
+- `shared: MY-CHECKLIST.md` when something must be done by hand;
+- `shared: PROJECT.md` or `shared: SETUP.md` for a new module, role, service or important decision.
 
 ## Commands (npm only, never pnpm or yarn)
 
@@ -34,7 +45,7 @@ Lint, typecheck and tests must pass before you say a task is done.
 
 ## Workflow (mandatory)
 
-1. No spec, no work. Every task needs docs/specs/<id>-<slug>.spec.md with
+1. No spec, no work. Every task needs docs/specs/<milestone>/<id>-<slug>.spec.md with
    "Status: approved". If it is missing, draft it from
    docs/specs/_TEMPLATE.spec.md (all required sections; extras allowed) and
    stop for approval.

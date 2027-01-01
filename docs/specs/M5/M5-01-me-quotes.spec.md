@@ -6,7 +6,7 @@ Related spec: API `M4-04-quotation-numbering-and-status`, `M4-05-quotation-pdf`,
 Drafted: December 3rd, 2026
 Approved: December 3rd, 2026 (owner)
 Implemented: December 3rd, 2026
-Notes: `docs/specs/m5-01-me-quotes.notes.md` (owner Q&A)
+Notes: `docs/specs/M5/m5-01-me-quotes.notes.md` (owner Q&A)
 
 ## Goal
 

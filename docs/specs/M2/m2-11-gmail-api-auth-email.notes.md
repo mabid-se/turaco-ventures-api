@@ -26,7 +26,7 @@ The consent screen and its scopes belong to the whole project. The sign-in proje
 | File                                         | Change                                                           |
 | -------------------------------------------- | ---------------------------------------------------------------- |
 | `docs/reference/gmail-api-email-setup.md`    | Status to ready                                                  |
-| `docs/reference/auth-email-setup.md`         | Short pointer to the new guide                                   |
+| `docs/reference/gmail-api-email-setup.md`    | Short pointer to the new guide                                   |
 | `docs/reference/auth-endpoints.md` (line 26) | "Auth email uses Resend" → Gmail API, link the new guide         |
 | `docs/reference/oauth-setup.md` (line 7)     | Link the new guide; email uses its own project                   |
 | `docs/reference/tech-stack.md`, requirements | Email row → Gmail API until there is a domain                    |

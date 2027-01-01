@@ -5,7 +5,7 @@ Repo: api
 Related spec: `M6-02` (expenses), `M9-11-booking-receipt-pdf` (the private bucket), `M9-04-gallery`; web M9-09 (not written yet)
 Drafted: December 31st, 2026
 Approved: December 31st, 2026 (owner, in chat)
-Notes: `docs/specs/m9-09-private-receipts.notes.md`
+Notes: `docs/specs/M9/m9-09-private-receipts.notes.md`
 
 ## Goal
 
@@ -13,7 +13,7 @@ A photo of an expense receipt opens only for staff who may see that expense. Tod
 
 ## Non-goals
 
-- Hiding website photos or API addresses completely: not possible, because the browser must load them (`docs/milestones/M9-owner-requests.md`).
+- Hiding website photos or API addresses completely: not possible, because the browser must load them (`shared: milestones/M9-owner-requests.md`).
 - Sending the website's public calls through its own address: web slice. The API already accepts them that way.
 - Photos of destinations, trips, hotels and vehicles stay public, because visitors see them.
 - Our own address for photos: later, when there is a domain.

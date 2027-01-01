@@ -1,6 +1,6 @@
 # M6-04 Receipt PDF and WhatsApp text: notes
 
-Drafted December 5th, 2026. Spec `docs/specs/M6-04-receipt-pdf-and-whatsapp-text.spec.md`.
+Drafted December 5th, 2026. Spec `docs/specs/M6/M6-04-receipt-pdf-and-whatsapp-text.spec.md`.
 
 ## Found while drafting
 

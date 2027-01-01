@@ -6,7 +6,7 @@ Related spec: API `M3-02` to `M3-05` (their image lists store the URL this slice
 Drafted: November 29th, 2026
 Approved: November 29th, 2026 (owner, Q1 to Q3 all A)
 Implemented: November 29th, 2026
-Notes: `docs/specs/m3-07-uploads-presign.notes.md` (storage research, Q&A)
+Notes: `docs/specs/M3/m3-07-uploads-presign.notes.md` (storage research, Q&A)
 Tests: first (unit + HTTP e2e), see Test evidence
 
 ## Goal

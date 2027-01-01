@@ -1,6 +1,6 @@
 # M6-02 Expenses and categories: notes
 
-Drafted December 5th, 2026. Spec `docs/specs/M6-02-expenses-and-categories.spec.md`.
+Drafted December 5th, 2026. Spec `docs/specs/M6/M6-02-expenses-and-categories.spec.md`.
 
 ## Found while drafting
 

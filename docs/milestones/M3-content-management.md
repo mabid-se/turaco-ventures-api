@@ -3,31 +3,31 @@
 | Field              | Value                                                                                                        |
 | ------------------ | ------------------------------------------------------------------------------------------------------------ |
 | Repo               | `turaco-api`                                                                                                 |
+| State              | Built and live                                                                                               |
 | Previous milestone | M2                                                                                                           |
 | Counterpart        | `turaco-web` milestone M3 (this repo goes first: build the endpoint and export `openapi.json`)               |
 | Standards          | `docs/STANDARDS.md`                                                                                          |
 | Also read          | `docs/reference/database.md`, `docs/reference/api-conventions.md`, `docs/reference/roles-and-permissions.md` |
 
-> Section numbers below refer to `docs/requirements-full.md`; see `docs/milestones/README.md` for the matching files.
-> Every task in this milestone starts with an approved spec (`docs/specs/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
+> Section numbers below are explained in `docs/milestones/README.md`.
+> Every task in this milestone starts with an approved spec (`docs/specs/<milestone>/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
 
-## Suggested spec slices
+## Slices
 
-Suggestions only; split or merge as the work shows. Each line becomes one spec.
+All built and merged. Open hand checks are in `docs/PROGRESS.md`.
 
-- `M3-01-vendors-crud`
-- `M3-01b-vendor-bank-accounts`: several bank accounts or mobile wallets per vendor, read and whole-list replace (decision 33)
-- `M3-02-destinations-crud-and-images`: attractions (ordered), captions, season months, travel tips
-- `M3-03-hotels-room-types-and-rates`: overlap rule, owner-only cost price
-- `M3-04-vehicles-and-rates`
-- `M3-05-trips-crud`
-- `M3-06-itinerary-inclusions-departures`: seats rule, timed stops
-- `M3-07-uploads-presign`
-- Web `M3-08-m3-mockups` (owner, December 1st, 2026): the batch 3 mockups of the web content panels, before the web panel slices. Needs no API change. Not this repo's `M3-08-ci-minutes` (the repos number slices separately)
-- `M3-08-ci-minutes`: fewer GitHub Actions minutes: one run per push to a pull request instead of two, no run for branch pushes without a pull request or for docs-only changes, a 20 minute limit; Render still deploys `main` after `ci` passes (Tests: n/a, CI configuration; owner, November 30th, 2026, with web `M2-16-ci-minutes`). Built November 30th, 2026 and merged in PR #58; the owner checks in the spec are left
-- `M3-09-vendor-code-and-list-filters` (owner, December 1st, 2026, from web `M3-08-m3-mockups` round 1): vendor codes read `TVN-001` (three digits, more after `TVN-999`, so `TVN-1000`; search finds `TVN-007`, `tvn-7` and `tvn7`; no migration, the code is built from `code_number`), and the vendor list's `type` and `city` filters take several values, each included or excluded (owner's list rule of November 26th, 2026, as API `M2-14` did for staff). The destination list (`region`, status) and hotel list (`destinationId`, status) filters join it too (web `M3-08` round 2, approved December 1st, 2026); the vehicle list (`type`, status) and trip list (`category`, `type`, status) filters join it too (web `M3-08` round 3, approved December 2nd, 2026). Needs its approved spec first
-- `M3-10-trip-next-departure-and-day-zero` (owner, December 4th, 2026, from web `M3-06-trips-panel` Q1 A and `M3-07-itinerary-inclusions-departures` Q1 A): the admin trips list rows carry the next departure (the earliest upcoming scheduled date, or none), and a trip's itinerary can start at Day 0 ("starts the night before": the bus leaves on the departure date at night, Day 1 is the next day; public trip and customer itinerary dates follow it). Web `M3-06` and `M3-07` wait for it. Built December 5th, 2026 (no migration; Q1 A, a full departure still counts)
-- Web `M3-09-phone-field-all-countries` (owner, December 1st, 2026): one phone box with every country in the web forms. Needs no API change (`normalizePhone` takes any code of 1 to 3 digits). Implemented in the web December 5th, 2026. Not this repo's `M3-09-vendor-code-and-list-filters` (the repos number slices separately)
+- [M3-01](../specs/M3/M3-01-vendors-crud.spec.md): Vendors CRUD
+- [M3-01b](../specs/M3/M3-01b-vendor-bank-accounts.spec.md): Vendor bank accounts
+- [M3-02](../specs/M3/M3-02-destinations-crud-and-images.spec.md): Destinations CRUD, attractions and images
+- [M3-03](../specs/M3/M3-03-hotels-room-types-and-rates.spec.md): Hotels, room types and rates
+- [M3-04](../specs/M3/M3-04-vehicles-and-rates.spec.md): Vehicles and rates
+- [M3-05](../specs/M3/M3-05-trips-crud.spec.md): Trips CRUD and images
+- [M3-06](../specs/M3/M3-06-itinerary-inclusions-departures.spec.md): Trip itinerary, inclusions and departures
+- [M3-07](../specs/M3/M3-07-uploads-presign.spec.md): Image uploads with presigned URLs
+- [M3-08](../specs/M3/M3-08-ci-minutes.spec.md): Fewer CI minutes
+- [M3-09](../specs/M3/M3-09-vendor-code-and-list-filters.spec.md): Vendor code and list filters
+- [M3-10](../specs/M3/M3-10-trip-next-departure-and-day-zero.spec.md): Trip next departure and Day 0
+- [M3-11](../specs/M3/M3-11-content-created-by-filter.spec.md): "Added by" on content and its list filter
 
 ---
 

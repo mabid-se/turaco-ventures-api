@@ -2,7 +2,7 @@
 
 Status: implemented
 Repo: api
-Related spec: web M1-01 landing page (`turaco-web/docs/specs/M1-01-landing-page.spec.md`, revision 2, November 6th, 2026); API M1-01 and M1-02 (implemented).
+Related spec: web M1-01 landing page (`turaco-web/docs/specs/M1/M1-01-landing-page.spec.md`, revision 2, November 6th, 2026); API M1-01 and M1-02 (implemented).
 Drafted: November 8th, 2026 (from the web M1-01 review with the owner)
 Approved: November 8th, 2026
 Implemented: November 8th, 2026

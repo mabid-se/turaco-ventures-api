@@ -6,7 +6,7 @@ Repo: api
 Related spec: none (the web needs no change; the seeded super admin signs in on the existing web login page)
 Drafted: November 13th, 2026
 Tests: first (unit + database e2e), see Test evidence
-Notes: `docs/specs/m2-06-first-super-admin-seed.notes.md` (owner Q&A and the exact run steps)
+Notes: `docs/specs/M2/m2-06-first-super-admin-seed.notes.md` (owner Q&A and the exact run steps)
 
 ## Goal
 

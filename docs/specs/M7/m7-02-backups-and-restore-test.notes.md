@@ -1,6 +1,6 @@
 # M7-02 notes: backups and restore test
 
-Research for `docs/specs/M7-02-backups-and-restore-test.spec.md` (December 6th, 2026).
+Research for `docs/specs/M7/M7-02-backups-and-restore-test.spec.md` (December 6th, 2026).
 
 ## Neon free plan (checked December 6th, 2026)
 

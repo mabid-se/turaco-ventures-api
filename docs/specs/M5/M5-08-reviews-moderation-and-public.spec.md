@@ -6,7 +6,7 @@ Related spec: API `M5-07-reviews-customer`; decision 23; web M5 admin reviews an
 Drafted: December 3rd, 2026
 Approved: December 3rd, 2026 (owner)
 Implemented: December 3rd, 2026
-Notes: `docs/specs/m5-08-reviews-moderation-and-public.notes.md` (owner Q&A)
+Notes: `docs/specs/M5/m5-08-reviews-moderation-and-public.notes.md` (owner Q&A)
 
 ## Goal
 
