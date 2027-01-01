@@ -93,7 +93,9 @@ class-validator DTOs, @nestjs/swagger, @nestjs/throttler, Vitest + Supertest.
 ## Tests
 
 - Co-locate unit tests: x.logic.spec.ts next to x.logic.ts.
-- HTTP tests live in test/ and run against the test database only.
+- HTTP tests live in test/ and run against the test databases only: four files
+  at once, each on its own database, made by the run itself (M9-13). Never
+  start two HTTP runs at the same time. `TEST_GROUPS=1` runs one at a time.
 - Full run (M4-09): before saying a task is done, run the full `npm test`
   against the local test database (docs/SETUP-LOCAL-TEST-DB.md). If the local
   Postgres is not running (the HTTP tests cannot connect), run

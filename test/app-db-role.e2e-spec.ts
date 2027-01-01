@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import pg from 'pg';
 import { requireTestDatabaseUrl } from './helpers/test-db-guard.js';
+import { databaseName } from './helpers/test-groups.js';
 
 /**
  * M7-05 AC-4 and AC-5: the database user the running API uses. The test runs
@@ -9,7 +10,8 @@ import { requireTestDatabaseUrl } from './helpers/test-db-guard.js';
  * connects as that role and checks what it may and may not do.
  */
 const SCRIPT_PATH = 'src/tools/db-roles/app-role.sql';
-const TEST_ROLE = 'turaco_app_e2e';
+// All databases on a server share their users, so each group has its own (M9-13).
+const TEST_ROLE = `app_e2e_${databaseName(requireTestDatabaseUrl(process.env)).replaceAll(/\W/g, '_')}`;
 
 function scriptFor(owner: string, database: string, password: string): string {
   return readFileSync(SCRIPT_PATH, 'utf8')

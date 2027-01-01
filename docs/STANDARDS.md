@@ -12,20 +12,20 @@ This file is the full set of engineering standards. `AGENTS.md` holds the short 
 - Add dependencies only with the owner's approval, and say why in the spec.
 - Scripts every repo must have:
 
-| Script                    | Command (idea)                                                                                        | Used by                             |
-| ------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `start:dev`               | `nest start --watch`                                                                                  | developer                           |
-| `build` / `start:prod`    | `nest build` / `node dist/main`                                                                       | CI, hosting                         |
-| `lint`                    | `oxlint -c oxlint.json src/ test/ --deny-warnings`                                                    | hook, CI                            |
-| `format` / `format:check` | `prettier --write .` / `prettier --check .`                                                           | hook, CI                            |
-| `typecheck`               | `tsc --noEmit`                                                                                        | hook, CI                            |
-| `test:unit`               | `vitest run` (files named `*.spec.ts`; pure logic, no database)                                       | hook (related), pre-push, CI        |
-| `test:e2e`                | `vitest run --config ./vitest.config.e2e.ts` (files named `*.e2e-spec.ts`; HTTP tests, test database) | CI, slice end                       |
-| `test`                    | runs both                                                                                             | CI, slice end                       |
-| `test:coverage`           | `vitest run --coverage`                                                                               | CI                                  |
-| `openapi:export`          | writes `openapi.json`                                                                                 | after endpoint changes, CI check    |
-| `db:migrate:test`         | `prisma migrate deploy` against the test database                                                     | test setup                          |
-| `prepare`                 | `husky`                                                                                               | installs git hooks on `npm install` |
+| Script                    | Command (idea)                                                                                       | Used by                             |
+| ------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `start:dev`               | `nest start --watch`                                                                                 | developer                           |
+| `build` / `start:prod`    | `nest build` / `node dist/main`                                                                      | CI, hosting                         |
+| `lint`                    | `oxlint -c oxlint.json src/ test/ --deny-warnings`                                                   | hook, CI                            |
+| `format` / `format:check` | `prettier --write .` / `prettier --check .`                                                          | hook, CI                            |
+| `typecheck`               | `tsc --noEmit`                                                                                       | hook, CI                            |
+| `test:unit`               | `vitest run` (files named `*.spec.ts`; pure logic, no database)                                      | hook (related), pre-push, CI        |
+| `test:e2e`                | `vitest run --config ./vitest.config.e2e.ts` (files named `*.e2e-spec.ts`; HTTP tests, four at once) | CI, slice end                       |
+| `test`                    | runs both                                                                                            | CI, slice end                       |
+| `test:coverage`           | `vitest run --coverage`                                                                              | CI                                  |
+| `openapi:export`          | writes `openapi.json`                                                                                | after endpoint changes, CI check    |
+| `db:migrate:test`         | `prisma migrate deploy` against the test database                                                    | test setup                          |
+| `prepare`                 | `husky`                                                                                              | installs git hooks on `npm install` |
 
 ### 16.2 Strict test-driven development
 

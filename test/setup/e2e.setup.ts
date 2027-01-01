@@ -1,11 +1,18 @@
 import 'dotenv/config';
+import { inject } from 'vitest';
 import { requireTestDatabaseUrl } from '../helpers/test-db-guard.js';
+import { groupDatabaseUrl } from '../helpers/test-groups.js';
 
 /**
- * Runs before every e2e test file. It stops the whole run unless
+ * Runs before every e2e test file. Each worker gets the database of its own
+ * group (M9-13), so files that run at the same time never share one. It stops the whole run unless
  * `TEST_DATABASE_URL` points at a database whose name ends with `_test`, so no
  * HTTP test can ever reach the development database.
  */
+process.env.TEST_DATABASE_URL = groupDatabaseUrl(
+  inject('testDatabaseUrls'),
+  process.env.VITEST_POOL_ID,
+);
 requireTestDatabaseUrl(process.env);
 
 // Deterministic CORS origin for the HTTP tests: the config module reads the

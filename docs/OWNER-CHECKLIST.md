@@ -128,7 +128,8 @@ Paths starting `web:` are in the `turaco-ventures` repo; the others are in this 
 - [ ] M9-02 and M9-03: before using them on your computer, run `npx prisma migrate dev` once (it gives saved items their readable ids and
       adds one empty table).
 - [x] M9-04 and M9-09: specs approved, all six A (December 31st, 2026).
-- [ ] M9-04 and M9-09 (API): branch `M9-04-Gallery` holds both. Merge the code in main with CI passed.
+- [x] M9-04 and M9-09 (API): merged December 31st, 2026 (pull request #113).
+- [ ] M9-13 (faster tests): branch `M9-13-FasterTests`. Merge the code in main with CI passed.
 - [ ] M9-04: before using it on your computer, run `npx prisma migrate dev` once (it adds one empty table).
 - [ ] M9-09: when its web part is live, not earlier, follow `docs/reference/storage-setup.md`, section 10 (a private bucket, three settings
       on Render, then one command that moves the old receipts).

@@ -4,11 +4,21 @@ Spec: `docs/specs/M4-09-fast-local-e2e.spec.md`.
 
 ## Why a local Postgres
 
-- The HTTP (e2e) tests run one file at a time, because each file resets the shared test database.
+- Each HTTP (e2e) test file empties the database it runs on, so files that run at the same time need their own databases (below).
 - Against Neon every query crosses the internet, so a full `npm test` took about 1.5 hours.
 - Against a Postgres on this machine it took 6.4 minutes (December 3rd, 2026: 885 unit and 466 HTTP tests, all passing).
 - CI already tests against a Postgres 17 on the runner, so local runs now match CI.
 - Chosen over Docker (lighter on Windows, no WSL2) and over running only part of the suite. The options weighed are in `docs/specs/m4-09-fast-local-e2e.notes.md`.
+
+## Test groups (M9-13)
+
+- Against a Postgres on this computer, four test files run at the same time, on `turaco_1_test` to `turaco_4_test`.
+- The run makes these databases from your `TEST_DATABASE_URL`, and applies new migrations to them. There is nothing to prepare.
+- A full HTTP run takes about 5 minutes this way, and about 20 one file at a time (January 1st, 2027: 956 tests).
+- The address in this project's `.env` always wins over a Windows setting with the same name, so another project's database is never used.
+- To choose the number of groups (1 to 8), in PowerShell: `$env:TEST_GROUPS = '1'; npm run test:e2e`. It stays set until you close the terminal or run `Remove-Item Env:TEST_GROUPS`. With 1, the tests run one file at a time on `turaco_test`.
+- On Neon the tests always run one file at a time.
+- Start only one HTTP test run at a time: two runs would empty each other's databases.
 
 ## What this guide does
 
@@ -111,7 +121,7 @@ Unit tests run first, then every HTTP file. Expect minutes, not hours. The full 
 
 | When                                           | Do                                                                                        |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| A new migration was added (yours or from main) | `npm run db:migrate:test` before `npm test`                                               |
+| A new migration was added (yours or from main) | nothing: the tests apply it. Only for Neon: `npm run db:migrate:test`                     |
 | Tests fail with `ECONNREFUSED`                 | the service is stopped: step 3                                                            |
 | You want Neon again for one run                | swap the two `TEST_DATABASE_URL` lines in `.env`                                          |
 | The local database is in a strange state       | start fresh (below)                                                                       |
@@ -127,13 +137,15 @@ psql -U postgres -h 127.0.0.1 -c "CREATE DATABASE turaco_test;"
 npm run db:migrate:test
 ```
 
+For a group's database, drop it the same way (for example `turaco_2_test`); the next test run makes it again.
+
 ### The e2e test seed (M7-10)
 
 `npm run db:seed:e2e` fills a database whose name ends in `_test` with the starter content and six test
 accounts, one per role, all with the password in `E2E_SEED_PASSWORD` (emails in
 `docs/specs/M7-10-e2e-test-seed.spec.md`). The web's nightly Maestro workflow runs it on a throwaway Postgres.
 It reads `DIRECT_URL` (else `DATABASE_URL`) and refuses any other database name, so on your laptop it refuses
-the Neon dev database. The HTTP tests empty `turaco_test` before each test, so seeding it by hand does not last.
+the Neon dev database. The HTTP tests empty their databases before each test, so seeding it by hand does not last.
 
 ## Troubleshooting
 
@@ -145,7 +157,7 @@ the Neon dev database. The HTTP tests empty `turaco_test` before each test, so s
 | `database "turaco_test" does not exist` or Prisma `P1003`                 | step 4 was skipped                                                                              |
 | `The server does not support SSL connections`                             | remove `?sslmode=require` from the local URL                                                    |
 | `TEST_DATABASE_URL must point at a database whose name ends with "_test"` | the URL names another database; use `turaco_test`                                               |
-| `relation "..." does not exist` in a test                                 | migrations not applied: step 6                                                                  |
+| `relation "..." does not exist` in a test                                 | migrations not applied (Neon): step 6                                                           |
 | Installer says port 5432 is in use                                        | pick `5433` and use `127.0.0.1:5433` in the URL                                                 |
 
 Reset the `postgres` password (if you chose another one at install and want `postgres`):

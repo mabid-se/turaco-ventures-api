@@ -71,7 +71,9 @@ Database commands go through `npx prisma`: `npx prisma migrate dev --name <short
 - Unit tests (`npm run test:unit`) sit next to the code they test, for example `src/quotations/pricing.spec.ts`.
 - HTTP tests (`npm run test:e2e`) live in `test/` and call the real app against a real Postgres. They refuse
   to run unless `TEST_DATABASE_URL` names a database ending in `_test`. Set it up once with
-  `docs/SETUP-LOCAL-TEST-DB.md`, then run `npm run db:migrate:test` after every new migration.
+  `docs/SETUP-LOCAL-TEST-DB.md`, then just run them: four files run at once, each on
+  its own database (`turaco_1_test` to `turaco_4_test`), created and migrated by the run itself (spec M9-13).
+  `TEST_GROUPS=1` runs one file at a time.
 - Coverage floors: 90% for each `*.logic.ts` file and 80% overall (`npm run test:coverage`).
 - `npm run ci:local` runs what CI runs, so a green local run means a green pull request.
 - Git hooks: each commit formats and lints the staged files and runs their related tests, and the message must
